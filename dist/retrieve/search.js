@@ -1,0 +1,191 @@
+import { basename, dirname, extname, join, normalize } from 'node:path/posix';
+import { expandTerm, indexTerms, matchesTerm, queryWeight, tokenizeQuery } from './terms.js';
+export { tokenizeQuery } from './terms.js';
+const MIN_COVERAGE = 0.55;
+const ALIAS_CREDIT = 0.8;
+const COMMAND_LINE = /^\s*(?:[$>]\s*)?(?:node|deno|bun|python3?|ruby|bash|sh|tsx)\s+/;
+function referencePaths(line) {
+    return [...line.matchAll(/\]\(([^\s)#]+)(?:#[^\s)]*)?\)|`([^`\n]+)`/g)]
+        .map((match) => match[1] ?? match[2])
+        .filter((path) => !path.startsWith('/') && /^(?:[\w.@-]+\/)*[\w.@-]+\.[\w-]+$/.test(path));
+}
+function matchUnit(unit, ctx, consumed) {
+    const probe = (variant) => ({
+        name: matchesTerm(variant, ctx.name, ctx.fileName),
+        symbol: matchesTerm(variant, ctx.symbol, ctx.symbolText),
+        path: matchesTerm(variant, ctx.path, ctx.pathText),
+        body: matchesTerm(variant, ctx.body, ctx.bodyText),
+    });
+    const literal = probe(unit.primary);
+    const literalHit = literal.name || literal.symbol || literal.path || literal.body;
+    let chosen;
+    if (literalHit)
+        chosen = { key: unit.primary, probe: literal };
+    for (const variant of unit.variants) {
+        if (chosen)
+            break;
+        if (consumed.has(variant))
+            continue;
+        const p = probe(variant);
+        if (p.name || p.symbol || p.path || p.body)
+            chosen = { key: variant, probe: p };
+    }
+    if (!chosen)
+        return { matched: false, viaAlias: false, inName: false, inSymbol: false, inPath: false, used: [] };
+    return {
+        matched: true,
+        viaAlias: !literalHit,
+        inName: chosen.probe.name,
+        inSymbol: chosen.probe.symbol,
+        inPath: chosen.probe.path,
+        used: [chosen.key],
+    };
+}
+function sumMatched(text, units) {
+    const tokens = new Set(indexTerms(text));
+    return units
+        .filter((unit) => [unit.primary, ...unit.variants].some((v) => matchesTerm(v, tokens, text)))
+        .reduce((sum, unit) => sum + unit.weight, 0);
+}
+export function search(db, question, opts = {}) {
+    const units = tokenizeQuery(question).map((term) => ({
+        primary: term,
+        weight: queryWeight(term),
+        variants: expandTerm(term).filter((variant) => variant !== term),
+    }));
+    if (units.length === 0)
+        return [];
+    const coreUnits = units.filter((unit) => unit.weight === 1);
+    if (coreUnits.length === 0)
+        return [];
+    const hanOnly = units.every(({ primary }) => /^\p{Script=Han}/u.test(primary));
+    const coreCount = coreUnits.length;
+    const total = units.reduce((sum, unit) => sum + unit.weight, 0);
+    const match = units
+        .flatMap((unit) => [unit.primary, ...unit.variants])
+        .map((term) => `"${[...indexTerms(term)].join(' ')}"`)
+        .join(' OR ');
+    const rows = db.prepare(`
+    SELECT c.id, c.path, c.module, c.kind, c.start_line AS startLine,
+           c.end_line AS endLine, c.symbol, c.text, chunks_fts.body AS bodyTerms,
+           chunks_fts.path AS pathTerms, chunks_fts.symbol AS symbolTerms,
+           bm25(chunks_fts, 4, 1, 2) AS bm
+    FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.chunk_id
+    WHERE chunks_fts MATCH ?
+    ORDER BY bm, c.id
+    LIMIT 500
+  `).all(match);
+    const scored = new Map();
+    const referenceScores = new Map();
+    for (const row of rows) {
+        const fileName = basename(row.path, extname(row.path));
+        const ctx = {
+            name: new Set(indexTerms(fileName)),
+            fileName,
+            symbol: new Set(row.symbolTerms.split(' ')),
+            symbolText: row.symbol,
+            path: new Set(row.pathTerms.split(' ')),
+            pathText: row.path,
+            body: new Set(row.bodyTerms.split(' ')),
+            bodyText: row.text,
+        };
+        let covered = 0;
+        let core = 0;
+        let structure = 0;
+        let namedCore = 0;
+        const consumed = new Set();
+        for (const unit of units) {
+            const m = matchUnit(unit, ctx, consumed);
+            if (!m.matched)
+                continue;
+            for (const key of m.used)
+                consumed.add(key);
+            const credit = unit.weight * (m.viaAlias ? ALIAS_CREDIT : 1);
+            covered += credit;
+            if (unit.weight === 1)
+                core++;
+            if (m.inName && unit.weight === 1)
+                namedCore++;
+            structure += credit * (m.inName ? 1 : m.inSymbol && row.kind === 'code' ? 0.85 : m.inPath ? 0.45 : m.inSymbol ? 0.3 : 0);
+        }
+        const coverage = covered / total;
+        if (core === 0)
+            continue;
+        const relevance = Math.max(0, -row.bm);
+        const structureCoverage = structure / total;
+        const lines = row.text.split('\n');
+        const usage = row.kind === 'code'
+            ? sumMatched(lines.filter((line) => COMMAND_LINE.test(line) && line.trim().split(/\s+/).includes(row.path)).join('\n'), units) / total
+            : 0;
+        const score = 0.52 * coverage + 0.33 * structureCoverage + 0.05 * relevance / (1 + relevance)
+            + (namedCore >= 2 ? 0.16 : 0) + 0.2 * usage
+            + (row.kind === 'code' ? 0.06 * coverage : 0);
+        if ((!hanOnly || core >= Math.min(2, coreCount)) && (coverage + 0.4 * structureCoverage >= MIN_COVERAGE || namedCore >= 2)) {
+            scored.set(row.id, { row, score });
+        }
+        // 文档中的相对路径引用，作为指向真实文件的间接证据
+        if (row.kind !== 'doc' || coverage < 0.35)
+            continue;
+        const headingMatches = sumMatched(row.symbol, units) > 0;
+        for (const line of lines) {
+            const refs = referencePaths(line);
+            if (refs.length === 0)
+                continue;
+            if (sumMatched(line, units) <= 0)
+                continue;
+            for (const ref of refs) {
+                const named = sumMatched(basename(ref, extname(ref)), coreUnits) > 0;
+                const contextualRef = refs.length === 1 && headingMatches && named;
+                if (coverage < (hanOnly ? 0.48 : 0.42) && !contextualRef)
+                    continue;
+                const relative = normalize(join(dirname(row.path), ref));
+                for (const target of new Set([relative, normalize(ref)])) {
+                    if (target === row.path || target.startsWith('../'))
+                        continue;
+                    const score = 0.55 * coverage + 0.12 + (contextualRef ? 0.15 : 0);
+                    referenceScores.set(target, Math.max(referenceScores.get(target) ?? 0, score));
+                }
+            }
+        }
+    }
+    const loadTarget = db.prepare(`
+    SELECT id, path, module, kind, start_line AS startLine, end_line AS endLine, symbol, text
+    FROM chunks WHERE path = ? AND kind <> 'doc' ORDER BY start_line
+  `);
+    for (const [path, referenceScore] of referenceScores) {
+        const targets = loadTarget.all(path);
+        let best;
+        for (const row of targets) {
+            const local = sumMatched(`${row.symbol}\n${row.text}`, units) / total;
+            const score = Math.max(scored.get(row.id)?.score ?? 0, referenceScore + 0.1 * local);
+            if (!best || score > best.score)
+                best = { row, score };
+        }
+        if (best)
+            scored.set(best.row.id, best);
+    }
+    const perFile = new Map();
+    const hits = [];
+    const ranked = [...scored.values()];
+    while (ranked.length && hits.length < (opts.limit ?? 6)) {
+        const priority = ({ row, score }) => score * (0.75 ** (perFile.get(row.path) ?? 0));
+        ranked.sort((left, right) => priority(right) - priority(left) || left.row.id - right.row.id);
+        const { row, score } = ranked.shift();
+        const count = perFile.get(row.path) ?? 0;
+        if (count >= (opts.maxPerFile ?? 2))
+            continue;
+        perFile.set(row.path, count + 1);
+        hits.push({
+            hitId: `hit-${hits.length + 1}`,
+            path: row.path,
+            startLine: row.startLine,
+            endLine: row.endLine,
+            title: row.symbol,
+            snippet: row.text,
+            moduleId: row.module,
+            kind: row.kind,
+            score: { type: 'keyword', value: Number(score.toFixed(4)) },
+        });
+    }
+    return hits;
+}

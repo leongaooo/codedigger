@@ -1,0 +1,146 @@
+{
+  "repoId": "ai-graph",
+  "revision": "d1db156",
+  "indexedAt": "2026-12-04T12:25:34.215Z",
+  "modules": [
+    {
+      "name": "eval",
+      "dir": "eval/",
+      "summary": "30 个 fixture 测三件事：",
+      "entryFiles": [
+        "eval/run-eval.mjs"
+      ],
+      "dependsOn": [
+        "tools"
+      ],
+      "layer": "app",
+      "fileCount": 68,
+      "lineCount": 29277
+    },
+    {
+      "name": "tools",
+      "dir": "tools/",
+      "summary": "Builds a small set of “human” SVG symbols from @opeepsfun/open-peeps and writes them into:",
+      "entryFiles": [
+        "tools/pipeline.mjs",
+        "tools/build-illustration-showcase.mjs",
+        "tools/visual-spec-lint.mjs"
+      ],
+      "dependsOn": [],
+      "layer": "core",
+      "fileCount": 42,
+      "lineCount": 9306
+    },
+    {
+      "name": "demos",
+      "dir": "demos/",
+      "summary": "四个 demo 共用同一套 MCP 工具，不允许为单个 demo 写专用工具。",
+      "entryFiles": [],
+      "dependsOn": [
+        "tools"
+      ],
+      "layer": "asset",
+      "fileCount": 19,
+      "lineCount": 4489
+    },
+    {
+      "name": "assets",
+      "dir": "assets/",
+      "summary": "Motif = a reusable SVG <symbol> (people / objects / backgrounds) referenced via <use>.",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "asset",
+      "fileCount": 32,
+      "lineCount": 3624
+    },
+    {
+      "name": "art",
+      "dir": "art/",
+      "summary": "art 模块",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "asset",
+      "fileCount": 4,
+      "lineCount": 1893
+    },
+    {
+      "name": "root",
+      "dir": ".",
+      "summary": "仓库根目录零散文件",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "other",
+      "fileCount": 11,
+      "lineCount": 1331
+    },
+    {
+      "name": "docs",
+      "dir": "docs/",
+      "summary": "已落地（本次开发）：",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "docs",
+      "fileCount": 8,
+      "lineCount": 980
+    },
+    {
+      "name": "showcase",
+      "dir": "showcase/",
+      "summary": "showcase 模块",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "asset",
+      "fileCount": 7,
+      "lineCount": 463
+    },
+    {
+      "name": "examples",
+      "dir": "examples/",
+      "summary": "examples 模块",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "asset",
+      "fileCount": 8,
+      "lineCount": 259
+    },
+    {
+      "name": "schema",
+      "dir": "schema/",
+      "summary": "schema 模块",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "core",
+      "fileCount": 1,
+      "lineCount": 157
+    },
+    {
+      "name": "templates",
+      "dir": "templates/",
+      "summary": "templates 模块",
+      "entryFiles": [],
+      "dependsOn": [],
+      "layer": "asset",
+      "fileCount": 1,
+      "lineCount": 25
+    }
+  ],
+  "edges": [
+    {
+      "from": "demos",
+      "to": "tools",
+      "kind": "imports",
+      "evidence": "demos/incident-state/verify-downgrade.mjs → tools/runtime/validate.mjs"
+    },
+    {
+      "from": "eval",
+      "to": "tools",
+      "kind": "imports",
+      "evidence": "eval/run-eval.mjs → tools/runtime/validate.mjs"
+    }
+  ],
+  "stats": {
+    "files": 201,
+    "chunks": 1221,
+    "lines": 51804
+  }
+}

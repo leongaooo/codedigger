@@ -1,0 +1,133 @@
+import { search } from '../retrieve/search.js';
+import { validateHits, auditClaims } from './citation.js';
+const DIAG = /重复|冗余|可以合并|优化|风险|问题|建议|瓶颈|该不该|能不能拆|重构/;
+export async function answerQuestion(opts) {
+    const started = Date.now();
+    const { db, repoRoot, repoId, revision, question, model } = opts;
+    const hits = search(db, question, { limit: opts.limit ?? 6, maxPerFile: 2 });
+    const base = {
+        question,
+        repoId,
+        revision,
+        modelId: model.id,
+        createdAt: new Date().toISOString(),
+    };
+    if (hits.length === 0) {
+        return {
+            ...base,
+            answerStatus: 'miss',
+            overview: '仓库内未找到相关内容，已按负例降级，不编造文件或出处。',
+            claims: [],
+            hits: [],
+            references: [],
+            relatedModules: [],
+            trace: {
+                retrieval: 'empty', generation: 'skipped', citation: 'none',
+                revision, model: model.id, contextChunks: 0, durationMs: Date.now() - started,
+            },
+            degradedReason: 'retrieval-empty',
+        };
+    }
+    const verified = validateHits(db, repoRoot, hits);
+    const good = verified.filter((h) => h.verified);
+    const dropped = verified.filter((h) => !h.verified);
+    if (good.length === 0) {
+        return {
+            ...base,
+            answerStatus: 'unavailable',
+            overview: '检索到疑似片段，但出处校验未通过，按规则不输出结论。',
+            claims: [],
+            hits: verified,
+            references: [],
+            relatedModules: [...new Set(verified.map((h) => h.moduleId))],
+            trace: {
+                retrieval: 'hit', generation: 'skipped', citation: 'unverified',
+                revision, model: model.id, contextChunks: verified.length, durationMs: Date.now() - started,
+            },
+            degradedReason: `citation-failed:${dropped.map((h) => h.reason).join(',')}`,
+        };
+    }
+    const draft = await model.draft({
+        question,
+        repoId,
+        context: good.map((h) => ({
+            hitId: h.hitId, path: h.path, startLine: h.startLine, endLine: h.endLine,
+            symbol: h.title, text: h.snippet,
+        })),
+    });
+    const auditedClaims = auditClaims(draft.claims, good);
+    const citedIds = new Set(auditedClaims.flatMap((c) => c.evidenceIds));
+    const references = good.filter((h) => citedIds.has(h.hitId));
+    const supported = auditedClaims.filter((c) => c.supportStatus !== 'unsupported');
+    const issues = buildIssues(question, draft.suggestion, good);
+    const answerStatus = supported.length === 0 ? 'partial'
+        : dropped.length > 0 || auditedClaims.some((c) => c.supportStatus === 'partial') ? 'partial'
+            : 'hit';
+    return {
+        ...base,
+        answerStatus,
+        overview: draft.overview,
+        claims: auditedClaims,
+        hits: good,
+        issues,
+        references: references.length > 0 ? references : good.slice(0, 1),
+        relatedModules: [...new Set(good.map((h) => h.moduleId))],
+        trace: {
+            retrieval: 'hit',
+            generation: draft.degradedReason === 'no-context' ? 'skipped' : 'ok',
+            citation: dropped.length === 0 ? 'verified' : 'unverified',
+            revision,
+            model: draft.modelId,
+            contextChunks: good.length,
+            durationMs: Date.now() - started,
+        },
+        degradedReason: draft.degradedReason,
+    };
+}
+/** 诊断类：只有模型给出建议、且建议有已校验出处时才成条；否则不出建议 */
+function buildIssues(question, suggestion, hits) {
+    if (!DIAG.test(question) || !suggestion)
+        return undefined;
+    const anchor = hits[0];
+    if (!anchor)
+        return undefined;
+    return [{
+            issueId: 'issue-1',
+            title: `${anchor.title} 可能需要收敛`,
+            priority: 'low',
+            point: `命中 ${anchor.path}:${anchor.startLine}–${anchor.endLine}（${anchor.title}）。`,
+            location: { hitId: anchor.hitId, path: anchor.path, startLine: anchor.startLine, endLine: anchor.endLine },
+            suggestion,
+            evidenceIds: [anchor.hitId],
+            refs: [`${anchor.path}:${anchor.startLine}–${anchor.endLine}`],
+            supportStatus: 'partial',
+        }];
+}
+export function cardToText(card) {
+    const out = [];
+    out.push(`Q: ${card.question}`);
+    out.push(`状态: ${card.answerStatus}  (检索 ${card.trace.retrieval} / 生成 ${card.trace.generation} / 出处 ${card.trace.citation})`);
+    out.push('');
+    out.push(card.overview);
+    if (card.claims.length) {
+        out.push('', '结论：');
+        for (const c of card.claims) {
+            out.push(`- [${c.supportStatus}] ${c.text}`);
+        }
+    }
+    if (card.issues?.length) {
+        out.push('', '诊断：');
+        for (const i of card.issues) {
+            out.push(`- (${i.priority}) ${i.title} @ ${i.location.path}:${i.location.startLine}–${i.location.endLine}`);
+            out.push(`  现象：${i.point}`);
+            out.push(`  建议：${i.suggestion}`);
+        }
+    }
+    if (card.references.length) {
+        out.push('', '出处：');
+        for (const r of card.references)
+            out.push(`- ${r.path}:${r.startLine}–${r.endLine}  ${r.title}`);
+    }
+    out.push('', `耗时 ${card.trace.durationMs}ms · 模型 ${card.modelId}${card.degradedReason ? ` · ${card.degradedReason}` : ''}`);
+    return out.join('\n');
+}
