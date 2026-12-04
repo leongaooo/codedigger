@@ -70,8 +70,8 @@ out/                 产物
 ```bash
 brew install llama.cpp                                  # 一次性
 # 模型放 models/（已进 .gitignore，不进仓库）
-curl -L -o models/qwen2.5-0.5b-instruct-q4_k_m.gguf \
-  https://hf-mirror.com/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+curl -L -o models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+  https://hf-mirror.com/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
 
 sh scripts/serve-model.sh                               # 起服务，默认 8080
 node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库>
@@ -87,9 +87,10 @@ node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库>
 | 模型 | 通过 | 召回均值 | 报告 |
 |---|---|---|---|
 | 确定性桩（不联网） | 14/14 | 91.7% | `out/eval-report-extractive.md` |
-| 本地 Qwen2.5-0.5B（llama.cpp） | 14/14 | 91.7% | `out/eval-report-local.md` |
+| 本地 Qwen2.5-1.5B（默认，llama.cpp） | 14/14 | 91.7% | `out/eval-report-local.md` |
+| 本地 Qwen2.5-0.5B（轻量档） | 14/14 | 91.7% | 同上口径，措辞更薄 |
 
-基线为 6/14。0.5B 的措辞偏薄、q03 这类"字段有哪些"只给位置不给结论，属已知短板；换 1.5B/3B 只需换模型文件。
+基线为 6/14。1.5B 能稳定给出 2–3 条带出处的结论；0.5B 常只能给位置。换模型只换 `models/` 里的文件，链路不变。
 
 ## 本地 Web
 

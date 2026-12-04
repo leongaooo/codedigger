@@ -58,7 +58,11 @@ export async function answerQuestion(opts) {
     const cleaned = sanitizeDraft(question, draft.overview, draft.claims, good);
     const auditedClaims = auditClaims(cleaned.claims, good);
     const citedIds = new Set(auditedClaims.flatMap((c) => c.evidenceIds));
-    const references = good.filter((h) => citedIds.has(h.hitId));
+    // 出处区 = 结论引用到的位置 + 检索最相关的前两处（都是已校验的真实位置，不虚构）
+    const references = [
+        ...good.filter((h) => citedIds.has(h.hitId)),
+        ...good.slice(0, 2).filter((h) => !citedIds.has(h.hitId)),
+    ];
     const supported = auditedClaims.filter((c) => c.supportStatus !== 'unsupported');
     const issues = buildIssues(question, draft.suggestion, good);
     const answerStatus = supported.length === 0 ? 'partial'
@@ -85,6 +89,24 @@ export async function answerQuestion(opts) {
         degradedReason: draft.degradedReason,
     };
 }
+/** 字符二元组重合度：抓"换了个说法把问题复述一遍"这类现象 */
+function similarity(a, b) {
+    const grams = (text) => {
+        const set = new Set();
+        for (let i = 0; i < text.length - 1; i++)
+            set.add(text.slice(i, i + 2));
+        return set;
+    };
+    const left = grams(a);
+    const right = grams(b);
+    if (left.size === 0 || right.size === 0)
+        return 0;
+    let hit = 0;
+    for (const gram of left)
+        if (right.has(gram))
+            hit++;
+    return hit / Math.min(left.size, right.size);
+}
 const FILLER_CLAIM = /^[.…·\-—\s]*$|^同上$|^略$|^无$/;
 /** 小模型常出现两类坏输出：概述照抄问题、结论是占位或复述问题。这里只做降级，不改写语义。 */
 function sanitizeDraft(question, overview, claims, hits) {
@@ -92,21 +114,31 @@ function sanitizeDraft(question, overview, claims, hits) {
     const q = norm(question);
     const isEcho = (text) => {
         const t = norm(text);
-        return t.length === 0 || t === q || (q.length > 8 && (t.includes(q) || q.includes(t)));
+        return t.length === 0 || t === q || (q.length > 8 && (t.includes(q) || q.includes(t))) || similarity(t, q) >= 0.72;
     };
     const kept = claims.filter((c) => c.text.length >= 6 && !FILLER_CLAIM.test(c.text.trim()) && !isEcho(c.text));
     // 与概述同义（或包含关系）的结论并入概述，避免同一句话在卡里出现两次
     const overviewNorm = norm(overview);
     const distinct = kept.filter((c) => {
         const t = norm(c.text);
-        return !(overviewNorm.length > 10 && (t === overviewNorm || overviewNorm.includes(t) || t.includes(overviewNorm)));
+        if (t === overviewNorm)
+            return false;
+        const near = Math.abs(t.length - overviewNorm.length) / Math.max(t.length, overviewNorm.length, 1) < 0.2;
+        return !(near && similarity(t, overviewNorm) >= 0.9);
     });
     const top = hits[0];
     const fallbackOverview = top
         ? `在 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）找到与问题最相关的一段，共命中 ${hits.length} 处。`
         : '模型未给出可用概述。';
+    const tidyOverview = overview
+        .replace(/```[\w-]*\s*```/g, '')
+        .replace(/[，。；]?\s*[\u4e00-\u9fa5A-Za-z]{0,8}(示例|例子|如下)[:：]?。?$/, '')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/[，。；]?\s*[\u4e00-\u9fa5A-Za-z]{0,8}(示例|例子|如下)[:：]?$/, '')
+        .replace(/[：:，,、\s]+$/, '')
+        .trim();
     return {
-        overview: isEcho(overview) ? fallbackOverview : overview,
+        overview: isEcho(tidyOverview) ? fallbackOverview : tidyOverview || fallbackOverview,
         claims: distinct,
     };
 }

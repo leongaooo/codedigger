@@ -6,7 +6,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/mcp-server.mjs, docs/mcp-runtime.md, docs/ai-native-runtime-plan.md"
+    "detail": "tools/mcp-server.mjs, docs/mcp-runtime.md"
   },
   {
     "id": "q02",
@@ -15,7 +15,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/runtime/cli.mjs, tools/mcp-server.mjs, tools/runtime/compile.mjs"
+    "detail": "tools/runtime/cli.mjs, tools/mcp-server.mjs"
   },
   {
     "id": "q03",
@@ -24,12 +24,12 @@
     "hitRecall": 0.5,
     "citationOk": 1,
     "pass": true,
-    "detail": "brief-spec.schema.json, scene-spec.schema.json, schema/visual-spec.v0.2.schema.json"
+    "detail": "brief-spec.schema.json, scene-spec.schema.json"
   },
   {
     "id": "q04",
     "question": "评估脚本怎么运行、断言了什么？",
-    "status": "partial",
+    "status": "hit",
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
@@ -42,7 +42,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/evidence-hash.mjs"
+    "detail": "tools/evidence-hash.mjs, tools/evidence-viewer.mjs"
   },
   {
     "id": "q06",
@@ -56,29 +56,29 @@
   {
     "id": "q07",
     "question": "证据查看器 evidence viewer 做了什么？",
-    "status": "hit",
+    "status": "partial",
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/evidence-viewer.mjs, tools/evidence-viewer.mjs, docs/quickstart.md"
+    "detail": "tools/evidence-viewer.mjs, tools/evidence-viewer.mjs"
   },
   {
     "id": "q08",
     "question": "视觉规格 lint 检查哪些规则？",
-    "status": "partial",
+    "status": "hit",
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/visual-spec-lint.mjs, tools/pipeline.mjs, tools/scene-spec-lint.mjs"
+    "detail": "tools/scene-visual-lint.mjs, tools/visual-spec-lint.mjs, tools/pipeline.mjs"
   },
   {
     "id": "q09",
     "question": "MCP runtime 和 Agent 之间是怎么通信的？",
-    "status": "partial",
+    "status": "hit",
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "docs/mcp-runtime.md, tools/mcp-server.mjs, docs/mcp-runtime.md"
+    "detail": "docs/mcp-runtime.md, tools/mcp-server.mjs"
   },
   {
     "id": "q10",
@@ -87,7 +87,7 @@
     "hitRecall": 0.3333333333333333,
     "citationOk": 1,
     "pass": true,
-    "detail": "README.md, effect-depends-cdn.md, demos/research-claims/sources/design-flow.mdx"
+    "detail": "README.md, effect-depends-cdn.md"
   },
   {
     "id": "n01",
