@@ -63,6 +63,32 @@ eval/questions.json  评估集（含负例）
 out/                 产物
 ```
 
+## 模型
+
+默认走 `ExtractiveModel`（确定性抽取，不联网），用于无模型环境跑通链路与评估。
+接真实模型只需三个环境变量，密钥不落盘：
+
+```bash
+export CODEDIGGER_BASE_URL=https://<你的兼容端点>/v1
+export CODEDIGGER_API_KEY=...
+export CODEDIGGER_MODEL=<模型名>
+node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库> --model=openai
+```
+
+`--model=openai` 强制走真实模型，`--model=extractive` 强制走桩；都不传时按环境变量自动选择。
+真实模型只负责归纳措辞，文件名与行号仍由检索提供并经 `citation.ts` 回读校验。
+
+## 评估结果
+
+`eval/questions.json` 14 条（10 正例 + 4 负例，负例必须判 miss）：
+
+| 模型 | 通过 | 召回均值 | 报告 |
+|---|---|---|---|
+| extractive-stub | 14/14 | 91.7% | `out/eval-report.md` |
+| gpt-6.2-sol（兼容端点） | 14/14 | 91.7% | `out/eval-report-openai.md` |
+
+基线为 6/14。真实模型下 q06、q10 有部分结论被降级为 partial（措辞超出上下文），属已知待调项。
+
 ## 状态
 
-M0/M1 已完成（骨架、索引、repo map）；M2 检索与闸门打磨中；M3 评估集已建立并在迭代。详见 `docs/architecture.md`。
+M1/M2/M3 已完成（索引、repo map、检索闸门、出处校验、评估集）；M0 的本地小模型未接入（现用 OpenAI 兼容适配器 + 确定性桩）；M4 Web 未开始。详见 `docs/architecture.md`。
