@@ -113,7 +113,10 @@ function isGrounded(claim, hits) {
 }
 /** 模型给不出可用结论时的兜底：只用已校验命中的首行文字，不生成任何新内容 */
 function synthesizeClaims(hits) {
-    return hits.slice(0, 3).map((h, index) => {
+    // 跨行太多的块（整份 JSON 之类）不当作结论条目
+    const compact = hits.filter((h) => h.endLine - h.startLine <= 120);
+    const pool = compact.length > 0 ? compact : hits;
+    return pool.slice(0, 3).map((h, index) => {
         const lines = h.snippet.split('\n').map((line) => line.trim()).filter(Boolean);
         // 跳过 "{"、"}" 这类无信息量的行，取第一行有内容的
         const picked = lines.find((line) => /[\u4e00-\u9fa5A-Za-z]/.test(line) && line.replace(/[^\w\u4e00-\u9fa5]/g, '').length >= 6) ?? lines[0] ?? '';
