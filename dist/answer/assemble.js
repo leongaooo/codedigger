@@ -55,7 +55,8 @@ export async function answerQuestion(opts) {
             symbol: h.title, text: h.snippet,
         })),
     });
-    const auditedClaims = auditClaims(draft.claims, good);
+    const cleaned = sanitizeDraft(question, draft.overview, draft.claims, good);
+    const auditedClaims = auditClaims(cleaned.claims, good);
     const citedIds = new Set(auditedClaims.flatMap((c) => c.evidenceIds));
     const references = good.filter((h) => citedIds.has(h.hitId));
     const supported = auditedClaims.filter((c) => c.supportStatus !== 'unsupported');
@@ -66,11 +67,11 @@ export async function answerQuestion(opts) {
     return {
         ...base,
         answerStatus,
-        overview: draft.overview,
+        overview: cleaned.overview,
         claims: auditedClaims,
         hits: good,
         issues,
-        references: references.length > 0 ? references : good.slice(0, 1),
+        references: references.length > 0 ? references : good.slice(0, 3),
         relatedModules: [...new Set(good.map((h) => h.moduleId))],
         trace: {
             retrieval: 'hit',
@@ -82,6 +83,25 @@ export async function answerQuestion(opts) {
             durationMs: Date.now() - started,
         },
         degradedReason: draft.degradedReason,
+    };
+}
+const FILLER_CLAIM = /^[.…·\-—\s]*$|^同上$|^略$|^无$/;
+/** 小模型常出现两类坏输出：概述照抄问题、结论是占位或复述问题。这里只做降级，不改写语义。 */
+function sanitizeDraft(question, overview, claims, hits) {
+    const norm = (text) => text.replace(/[\s。？?！!，,、]/g, '');
+    const q = norm(question);
+    const isEcho = (text) => {
+        const t = norm(text);
+        return t.length === 0 || t === q || (q.length > 8 && (t.includes(q) || q.includes(t)));
+    };
+    const kept = claims.filter((c) => c.text.length >= 6 && !FILLER_CLAIM.test(c.text.trim()) && !isEcho(c.text));
+    const top = hits[0];
+    const fallbackOverview = top
+        ? `在 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）找到与问题最相关的一段，共命中 ${hits.length} 处。`
+        : '模型未给出可用概述。';
+    return {
+        overview: isEcho(overview) ? fallbackOverview : overview,
+        claims: kept,
     };
 }
 /** 诊断类：只有模型给出建议、且建议有已校验出处时才成条；否则不出建议 */

@@ -7,7 +7,7 @@ import { buildRepoMap, repoMapToMarkdown } from '../index/repoMap.js';
 import { openDb, clearIndex, insertChunks, insertFile, writeMeta, readMeta } from '../store/db.js';
 import { answerQuestion, cardToText } from '../answer/assemble.js';
 import { ExtractiveModel } from '../model/adapter.js';
-import { modelFromEnv, OpenAIModel } from '../model/openai.js';
+import { LocalModel, modelAuto } from '../model/local.js';
 const argv = process.argv.slice(2);
 const command = argv[0];
 const flags = new Map();
@@ -98,7 +98,7 @@ async function cmdAsk() {
         repoId: meta.repoId,
         revision: meta.revision,
         question,
-        model: pickModel(),
+        model: await pickModel(),
     });
     if (flags.get('json')) {
         console.log(JSON.stringify(card, null, 2));
@@ -113,7 +113,7 @@ async function cmdEval() {
     const meta = readMeta(db);
     const suitePath = flags.get('suite') ?? 'eval/questions.json';
     const suite = JSON.parse(readFileSync(suitePath, 'utf8'));
-    const evalModel = pickModel();
+    const evalModel = await pickModel();
     const results = [];
     for (const item of suite) {
         const card = await answerQuestion({
@@ -152,21 +152,19 @@ async function cmdEval() {
     writeFileSync(join('out', 'eval-report.json'), JSON.stringify(results, null, 2));
     console.log(lines.join('\n'));
 }
-function pickModel() {
+async function pickModel() {
     const choice = flags.get('model');
+    const baseUrl = process.env.CODEDIGGER_LOCAL_URL ?? 'http://127.0.0.1:8080/v1';
+    const name = process.env.CODEDIGGER_LOCAL_MODEL ?? 'qwen2.5-0.5b-instruct';
     if (choice === 'extractive')
         return new ExtractiveModel();
-    if (choice === 'openai') {
-        const baseUrl = process.env.CODEDIGGER_BASE_URL;
-        const apiKey = process.env.CODEDIGGER_API_KEY;
-        const model = process.env.CODEDIGGER_MODEL;
-        if (!baseUrl || !apiKey || !model) {
-            console.error('使用 --model=openai 需设置 CODEDIGGER_BASE_URL / CODEDIGGER_API_KEY / CODEDIGGER_MODEL');
-            process.exit(1);
-        }
-        return new OpenAIModel({ baseUrl, apiKey, model });
+    if (choice === 'local')
+        return new LocalModel(name, baseUrl);
+    const auto = await modelAuto();
+    if (auto instanceof ExtractiveModel) {
+        console.error('（未检测到本机 llama-server，回退到确定性桩；启动方式见 README「本地模型」）');
     }
-    return modelFromEnv();
+    return auto;
 }
 async function main() {
     switch (command) {

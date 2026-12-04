@@ -14,7 +14,7 @@
 | 出处校验 | ✅ | 确定性回读真实文件核对路径/行号/片段，不信任生成结果 |
 | 问答卡片 | ✅ | AnswerCard 结构化输出，结论与出处分列 |
 | 诊断建议 | ⚠️ | 仅在存在已校验出处时给出文字方向，不生成补丁 |
-| 模型接入 | ⚠️ | 默认确定性抽取桩；OpenAI 兼容适配器待接 |
+| 模型接入 | ✅ | 本机 llama.cpp + Qwen2.5-0.5B，无外部服务 |
 | Web / App | ⏳ | 前端原型已完成，接后端排在后续 |
 
 ## 快速开始
@@ -63,20 +63,22 @@ eval/questions.json  评估集（含负例）
 out/                 产物
 ```
 
-## 模型
+## 本地模型
 
-默认走 `ExtractiveModel`（确定性抽取，不联网），用于无模型环境跑通链路与评估。
-接真实模型只需三个环境变量，密钥不落盘：
+模型跑在本机，不经过任何外部服务：llama.cpp 起一个只监听 `127.0.0.1` 的服务，仓库内容不出机器。
 
 ```bash
-export CODEDIGGER_BASE_URL=https://<你的兼容端点>/v1
-export CODEDIGGER_API_KEY=...
-export CODEDIGGER_MODEL=<模型名>
-node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库> --model=openai
+brew install llama.cpp                                  # 一次性
+# 模型放 models/（已进 .gitignore，不进仓库）
+curl -L -o models/qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  https://hf-mirror.com/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+
+sh scripts/serve-model.sh                               # 起服务，默认 8080
+node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库>
 ```
 
-`--model=openai` 强制走真实模型，`--model=extractive` 强制走桩；都不传时按环境变量自动选择。
-真实模型只负责归纳措辞，文件名与行号仍由检索提供并经 `citation.ts` 回读校验。
+不传 `--model` 时会自动探测本机 8080 是否在跑模型：在跑就用本地模型，没在跑就回退到确定性桩（`--model=extractive` 强制桩）。
+模型只负责组织措辞，文件名与行号仍由检索给出，再由 `citation.ts` 回读真实文件校验；小模型答不出时降级为「只报位置、不给结论」，不硬编。
 
 ## 评估结果
 
@@ -84,11 +86,11 @@ node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库> --mo
 
 | 模型 | 通过 | 召回均值 | 报告 |
 |---|---|---|---|
-| extractive-stub | 14/14 | 91.7% | `out/eval-report.md` |
-| gpt-6.2-sol（兼容端点） | 14/14 | 91.7% | `out/eval-report-openai.md` |
+| 确定性桩（不联网） | 14/14 | 91.7% | `out/eval-report-extractive.md` |
+| 本地 Qwen2.5-0.5B（llama.cpp） | 14/14 | 88.1% | `out/eval-report-local.md` |
 
-基线为 6/14。真实模型下 q06、q10 有部分结论被降级为 partial（措辞超出上下文），属已知待调项。
+基线为 6/14。0.5B 的措辞偏薄、q03 这类"字段有哪些"只能给位置不给结论，属已知短板；换 1.5B/3B 只需换模型文件。
 
 ## 状态
 
-M1/M2/M3 已完成（索引、repo map、检索闸门、出处校验、评估集）；M0 的本地小模型未接入（现用 OpenAI 兼容适配器 + 确定性桩）；M4 Web 未开始。详见 `docs/architecture.md`。
+M1/M2/M3/M0 已完成（索引、repo map、检索闸门、出处校验、评估集、本机 0.5B 模型）；M4 Web 未开始。详见 `docs/architecture.md`。

@@ -25,7 +25,9 @@ Last updated: 2026-12-04
 
 ## 模型位置
 
-`src/model/adapter.ts` 定义 `ModelAdapter`，当前实现是 `ExtractiveModel`（确定性抽取，不调用任何外部模型），用于在没有模型的环境里跑通链路与评估。模型与检索、校验链路解耦：换模型不影响出处校验语义。
+`src/model/adapter.ts` 定义 `ModelAdapter`，两个实现：`ExtractiveModel`（确定性抽取桩，不联网）和 `LocalModel`（本机 llama.cpp 的 `llama-server`，模型与服务都在本机）。模型与检索、校验链路解耦：换模型不影响出处校验语义，也不改变"位置只来自检索"的约束。
+
+小模型的坏输出在 `assemble.ts` 的 `sanitizeDraft` 里降级：概述照抄问题、结论是占位或复述问题的一律丢弃，降级为"只报位置、不给结论"，不补写。
 
 ## 产品口径
 
