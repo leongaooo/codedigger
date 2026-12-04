@@ -87,9 +87,18 @@ node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库>
 | 模型 | 通过 | 召回均值 | 报告 |
 |---|---|---|---|
 | 确定性桩（不联网） | 14/14 | 91.7% | `out/eval-report-extractive.md` |
-| 本地 Qwen2.5-0.5B（llama.cpp） | 14/14 | 88.1% | `out/eval-report-local.md` |
+| 本地 Qwen2.5-0.5B（llama.cpp） | 14/14 | 91.7% | `out/eval-report-local.md` |
 
-基线为 6/14。0.5B 的措辞偏薄、q03 这类"字段有哪些"只能给位置不给结论，属已知短板；换 1.5B/3B 只需换模型文件。
+基线为 6/14。0.5B 的措辞偏薄、q03 这类"字段有哪些"只给位置不给结论，属已知短板；换 1.5B/3B 只需换模型文件。
+
+## 本地 Web
+
+```bash
+node --experimental-sqlite dist/cli/index.js serve --repo ~/GitHub/ai-graph --port 4173
+# 浏览器打开 http://127.0.0.1:4173
+```
+
+只监听 `127.0.0.1`，只读。页面：仓库标识 + 提问框 + 结论卡（状态/概述/结论/出处/技术详情）+ 右侧仓库结构；暗色为默认，可切亮色。
 
 ## 状态
 

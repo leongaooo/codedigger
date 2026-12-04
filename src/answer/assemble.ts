@@ -120,13 +120,19 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
     return t.length === 0 || t === q || (q.length > 8 && (t.includes(q) || q.includes(t)));
   };
   const kept = claims.filter((c) => c.text.length >= 6 && !FILLER_CLAIM.test(c.text.trim()) && !isEcho(c.text));
+  // 与概述同义（或包含关系）的结论并入概述，避免同一句话在卡里出现两次
+  const overviewNorm = norm(overview);
+  const distinct = kept.filter((c) => {
+    const t = norm(c.text);
+    return !(overviewNorm.length > 10 && (t === overviewNorm || overviewNorm.includes(t) || t.includes(overviewNorm)));
+  });
   const top = hits[0];
   const fallbackOverview = top
     ? `在 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）找到与问题最相关的一段，共命中 ${hits.length} 处。`
     : '模型未给出可用概述。';
   return {
     overview: isEcho(overview) ? fallbackOverview : overview,
-    claims: kept,
+    claims: distinct,
   };
 }
 

@@ -6,6 +6,7 @@ import { chunkFile } from '../index/chunk.js';
 import { buildRepoMap, repoMapToMarkdown } from '../index/repoMap.js';
 import { openDb, clearIndex, insertChunks, insertFile, writeMeta, readMeta } from '../store/db.js';
 import { answerQuestion, cardToText } from '../answer/assemble.js';
+import { startServer } from '../server/index.js';
 import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
@@ -181,8 +182,28 @@ async function pickModel() {
   return auto;
 }
 
+async function cmdServe() {
+  const root = requireRepo();
+  const db = openDb(dbPath(), false);
+  const meta = readMeta(db);
+  if (!meta.repoPath) {
+    console.error('索引不存在，请先运行 index');
+    process.exit(1);
+  }
+  const port = Number(flags.get('port') ?? 4173);
+  const model = await pickModel();
+  const url = await startServer({
+    db, repoRoot: root, revision: meta.revision, repoId: meta.repoId, model,
+    webRoot: resolve('web'), port, mapFile: resolve('out/repomap.json'),
+  });
+  console.log(`码探本地服务已启动 ${url}
+  仓库 ${meta.repoId}@${meta.revision} · 模型 ${model.id}
+  Ctrl+C 结束`);
+}
+
 async function main() {
   switch (command) {
+    case 'serve': return cmdServe();
     case 'index': return cmdIndex();
     case 'map': return cmdMap();
     case 'ask': return cmdAsk();

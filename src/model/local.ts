@@ -10,7 +10,7 @@ const DEFAULT_URL = 'http://127.0.0.1:8080/v1';
  */
 export class LocalModel extends ChatModel {
   constructor(modelName: string, baseUrl = DEFAULT_URL) {
-    const clean = modelName.split('/').pop()!.replace(/\.gguf$/i, '');
+    const clean = modelName.split('/').pop()!.replace(/\.gguf$/i, '').replace(/-q\d+_k_m$/i, '');
     super({ baseUrl, model: modelName, timeoutMs: 120_000 });
     (this as { id: string }).id = `local:${clean}`;
   }

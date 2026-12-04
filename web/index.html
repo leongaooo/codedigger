@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>码探 CodeDigger</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 80 64" width="26" height="21" aria-hidden="true">
+      <path d="M8 10h44l20 14-20 14H8z" fill="var(--brand-1)"/>
+      <path d="M8 10h44l6 4H8z" fill="var(--brand-2)"/>
+      <path d="M8 24h44l6 4H8z" fill="var(--brand-3)"/>
+      <path d="M8 38h44l6 4H8z" fill="var(--brand-4)"/>
+    </svg>
+    <span class="name">码探</span>
+  </div>
+  <div class="repo" id="repo-line">
+    <span class="repo-name" id="repo-name">未连接</span>
+    <span class="repo-rev" id="repo-rev"></span>
+  </div>
+  <div class="top-right">
+    <span class="model" id="model-line"></span>
+    <button class="ghost" id="theme" title="切换主题" aria-label="切换主题">◐</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stream" id="stream">
+    <div class="intro" id="intro">
+      <h1>问它这个仓库怎么跑</h1>
+      <p>回答只来自仓库里的真实代码，每条结论都带可核对的文件与行号；找不到就说没找到。</p>
+      <div class="samples" id="samples"></div>
+    </div>
+  </section>
+
+  <aside class="map" id="map">
+    <div class="map-head">
+      <span>仓库结构</span>
+      <button class="ghost small" id="map-toggle">收起</button>
+    </div>
+    <div class="map-body" id="map-body"></div>
+  </aside>
+</main>
+
+<form class="composer" id="composer">
+  <input id="question" placeholder="问这个仓库…（例如：MCP 工具是怎么注册的）" autocomplete="off">
+  <button class="send" id="send" type="submit" disabled>提问</button>
+</form>
+
+<footer class="foot">
+  <span id="foot-note">只读 · 不生成本地修改</span>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
