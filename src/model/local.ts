@@ -1,4 +1,4 @@
-import { OpenAIModel } from './openai.js';
+import { ChatModel } from './chat-client.js';
 import type { ModelAdapter } from './adapter.js';
 import { ExtractiveModel } from './adapter.js';
 
@@ -8,10 +8,10 @@ const DEFAULT_URL = 'http://127.0.0.1:8080/v1';
  * 本地模型适配器：接本机 llama.cpp 的 `llama-server`（OpenAI 兼容路由）。
  * 模型文件、进程、端口都在本机，不经过任何外部服务。
  */
-export class LocalModel extends OpenAIModel {
+export class LocalModel extends ChatModel {
   constructor(modelName: string, baseUrl = DEFAULT_URL) {
     const clean = modelName.split('/').pop()!.replace(/\.gguf$/i, '');
-    super({ baseUrl, apiKey: 'local', model: modelName, timeoutMs: 120_000 });
+    super({ baseUrl, model: modelName, timeoutMs: 120_000 });
     (this as { id: string }).id = `local:${clean}`;
   }
 }

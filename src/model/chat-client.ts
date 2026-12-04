@@ -1,15 +1,12 @@
 import { ExtractiveModel, type ModelAdapter, type ModelDraft, type ModelInput } from './adapter.js';
 
 /**
- * OpenAI 兼容端点适配器（/v1/chat/completions）。
- * 只从环境变量读配置，不落盘、不写死任何密钥：
- *   CODEDIGGER_BASE_URL  例：https://host/v1
- *   CODEDIGGER_API_KEY
- *   CODEDIGGER_MODEL     例：gpt-6.2-sol
+ * 走 /v1/chat/completions 的本地对话模型客户端。
+ * 默认对接本机 llama.cpp 的 llama-server；baseUrl 只允许本机地址，
+ * 保证仓库内容不出机器。
  */
-export interface OpenAIConfig {
+export interface ChatConfig {
   baseUrl: string;
-  apiKey: string;
   model: string;
   timeoutMs?: number;
 }
@@ -22,13 +19,13 @@ const SYSTEM = [
   '若块内信息不足以回答，claims 返回 []。suggestion 只在块内明确支持时给出，否则不要写。',
 ].join('\n');
 
-export class OpenAIModel implements ModelAdapter {
+export class ChatModel implements ModelAdapter {
   readonly id: string;
   readonly generative = true;
   private readonly fallback = new ExtractiveModel();
 
-  constructor(private readonly config: OpenAIConfig) {
-    this.id = `openai:${config.model}`;
+  constructor(private readonly config: ChatConfig) {
+    this.id = `chat:${config.model}`;
   }
 
   async draft(input: ModelInput): Promise<ModelDraft> {
@@ -36,7 +33,7 @@ export class OpenAIModel implements ModelAdapter {
       return await this.call(input);
     } catch (error) {
       const degraded = await this.fallback.draft(input);
-      return { ...degraded, modelId: this.id, degradedReason: `openai-failed:${(error as Error).message.slice(0, 120)}` };
+      return { ...degraded, modelId: this.id, degradedReason: `model-failed:${(error as Error).message.slice(0, 120)}` };
     }
   }
 
@@ -58,7 +55,7 @@ export class OpenAIModel implements ModelAdapter {
     });
     const post = async (payload: string) => fetch(`${this.config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST', signal: controller.signal,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${this.config.apiKey}` },
+      headers: { 'content-type': 'application/json' },
       body: payload,
     });
     let response: Response;
@@ -145,10 +142,3 @@ function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max)}\n…` : text;
 }
 
-export function modelFromEnv(): ModelAdapter {
-  const baseUrl = process.env.CODEDIGGER_BASE_URL;
-  const apiKey = process.env.CODEDIGGER_API_KEY;
-  const model = process.env.CODEDIGGER_MODEL;
-  if (baseUrl && apiKey && model) return new OpenAIModel({ baseUrl, apiKey, model });
-  return new ExtractiveModel();
-}
