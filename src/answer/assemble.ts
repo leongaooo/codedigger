@@ -138,8 +138,10 @@ function isGrounded(claim: Claim, hits: VerifiedHit[]): boolean {
 /** 模型给不出可用结论时的兜底：只用已校验命中的首行文字，不生成任何新内容 */
 function synthesizeClaims(hits: VerifiedHit[]): Claim[] {
   return hits.slice(0, 3).map((h, index) => {
-    const firstLine = h.snippet.split('\n').map((line) => line.trim()).filter(Boolean)[0] ?? '';
-    const head = firstLine.length > 80 ? `${firstLine.slice(0, 80)}…` : firstLine;
+    const lines = h.snippet.split('\n').map((line) => line.trim()).filter(Boolean);
+    // 跳过 "{"、"}" 这类无信息量的行，取第一行有内容的
+    const picked = lines.find((line) => /[\u4e00-\u9fa5A-Za-z]/.test(line) && line.replace(/[^\w\u4e00-\u9fa5]/g, '').length >= 6) ?? lines[0] ?? '';
+    const head = picked.length > 80 ? `${picked.slice(0, 80)}…` : picked;
     return {
       claimId: `claim-s${index + 1}`,
       text: `${h.title}（${h.path}:${h.startLine}–${h.endLine}）：${head}`,

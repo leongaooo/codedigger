@@ -5,6 +5,13 @@ const sendBtn = $('send');
 const footNote = $('foot-note');
 
 const STATUS_TEXT = { hit: '已匹配', partial: '部分匹配', miss: '未匹配', unavailable: '无法确认' };
+const REASON_TEXT = {
+  'model-claims-empty': '模型这次没给出可用结论，上面是已校验的代码片段',
+  'no-context': '上下文不足，未调用模型',
+  'retrieval-empty': '仓库里没有相关内容',
+  'citation-failed': '出处校验未通过，按规则不出结论',
+};
+
 const TRACE_LABEL = {
   retrieval: { hit: '检索命中', empty: '检索为空' },
   generation: { ok: '已生成', skipped: '跳过', degraded: '降级' },
@@ -158,7 +165,8 @@ async function ask(question) {
     const card = await res.json();
     holder.replaceWith(renderCard(card));
     highlightModules(card.relatedModules);
-    if (card.degradedReason) footNote.textContent = `降级原因：${card.degradedReason}`;
+    const humanReason = REASON_TEXT[String(card.degradedReason).split(':')[0]];
+    if (humanReason) footNote.textContent = humanReason;
     else footNote.textContent = '只读 · 不生成本地修改';
     holder.scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (error) {
