@@ -6,7 +6,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/mcp-server.mjs, docs/mcp-runtime.md, docs/ai-native-runtime-plan.md"
+    "detail": "tools/mcp-server.mjs, docs/mcp-runtime.md"
   },
   {
     "id": "q02",
@@ -15,7 +15,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/runtime/cli.mjs, tools/mcp-server.mjs, tools/runtime/compile.mjs"
+    "detail": "tools/runtime/cli.mjs, tools/runtime/compile.mjs, tools/runtime/query.mjs"
   },
   {
     "id": "q03",
@@ -24,7 +24,7 @@
     "hitRecall": 0.5,
     "citationOk": 1,
     "pass": true,
-    "detail": "brief-spec.schema.json, scene-spec.schema.json, schema/visual-spec.v0.2.schema.json"
+    "detail": "brief-spec.schema.json, scene-spec.schema.json"
   },
   {
     "id": "q04",
@@ -42,7 +42,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/evidence-hash.mjs, tools/evidence-viewer.mjs, eval/expected/020-stale-text-hash.json"
+    "detail": "tools/evidence-hash.mjs, tools/evidence-viewer.mjs"
   },
   {
     "id": "q06",
@@ -60,7 +60,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/evidence-viewer.mjs, tools/evidence-viewer.mjs, docs/quickstart.md"
+    "detail": "tools/evidence-viewer.mjs, docs/quickstart.md, tools/evidence-viewer.mjs"
   },
   {
     "id": "q08",
@@ -69,7 +69,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/visual-spec-lint.mjs, tools/pipeline.mjs, tools/scene-spec-lint.mjs"
+    "detail": "tools/scene-visual-lint.mjs, tools/visual-spec-lint.mjs, tools/pipeline.mjs"
   },
   {
     "id": "q09",
@@ -78,7 +78,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "docs/mcp-runtime.md, tools/mcp-server.mjs, docs/mcp-runtime.md"
+    "detail": "docs/mcp-runtime.md, tools/mcp-server.mjs"
   },
   {
     "id": "q10",

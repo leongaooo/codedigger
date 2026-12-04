@@ -143,6 +143,14 @@ function similarity(a, b) {
     return hit / Math.min(left.size, right.size);
 }
 const META_TALK = /如何在(代码库|仓库|代码|项目)(中|里)/;
+/** 概述必须锚定到具体位置或符号，否则就是空话或跑题，退回确定性描述 */
+function isAnchored(text) {
+    if (!text)
+        return false;
+    if (text.includes('？') || text.includes('?'))
+        return false;
+    return PATH_REF.test(text) || /[A-Za-z][A-Za-z0-9_.-]{3,}/.test(text) || /[\u4e00-\u9fa5]{2,6}\(/.test(text);
+}
 function isMetaTalk(text) {
     return META_TALK.test(text) && !PATH_REF.test(text);
 }
@@ -177,7 +185,9 @@ function sanitizeDraft(question, overview, claims, hits) {
         .replace(/[：:，,、\s]+$/, '')
         .trim();
     return {
-        overview: isEcho(tidyOverview) || isMetaTalk(tidyOverview) ? fallbackOverview : tidyOverview || fallbackOverview,
+        overview: isEcho(tidyOverview) || isMetaTalk(tidyOverview) || !isAnchored(tidyOverview)
+            ? fallbackOverview
+            : tidyOverview,
         claims: distinct,
     };
 }
