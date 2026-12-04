@@ -29,6 +29,15 @@ Last updated: 2026-12-04
 
 小模型的坏输出在 `assemble.ts` 的 `sanitizeDraft` 里降级：概述照抄问题、结论是占位或复述问题的一律丢弃，降级为"只报位置、不给结论"，不补写。
 
+## 部署形态（公网）
+
+- 进程：`codedigger.service`（systemd，`User=ubuntu`，`MemoryMax=900M`）跑 `serve --repo ~/apps/ai-graph --port 4173`，只监听 `127.0.0.1`。
+- 模型：`codedigger-model.service`（systemd）跑 llama.cpp `llama-server`，Qwen2.5-0.5B q4_k_m，`127.0.0.1:8081`，`-c 4096 -np 1 -t 2`，`MemoryMax=1100M`。
+- 入口：nginx 站点 `ai-graph`（`:80`）新增 `location /codedigger/`，反代到 `127.0.0.1:4173/`（剥前缀），并加 `limit_req` 12r/m、`burst=6`。
+- 前端资源与接口全部走相对路径，所以能在子路径下工作，不需要给页面加 base href。
+- 不开放新端口、不动安全组：4173 与 8081 都只在环回地址上。
+- 回滚：`sudo systemctl disable --now codedigger codedigger-model`；nginx 配置备份在 `/root/backup/ai-graph.2026-12-04.bak`。
+
 ## 产品口径
 
 只读：不生成补丁、不产生 diff、不开 PR。结论与出处分列展示；建议只给文字方向 + 位置回指，没有已校验出处就不给建议。内部枚举 hit/miss 不外露，对外只有"已匹配/未匹配"。

@@ -103,4 +103,4 @@ node --experimental-sqlite dist/cli/index.js serve --repo ~/GitHub/ai-graph --po
 
 ## 状态
 
-M1/M2/M3/M0 已完成（索引、repo map、检索闸门、出处校验、评估集、本机 0.5B 模型）；M4 Web 未开始。详见 `docs/architecture.md`。
+M0–M4 已完成：索引、repo map、检索闸门、出处校验、评估集、本机模型、Web 界面，并已在服务器上跑通公网访问（nginx 子路径 + systemd 双服务）。详见 `docs/architecture.md`。
