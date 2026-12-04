@@ -82,7 +82,12 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     ...good.filter((h) => citedIds.has(h.hitId)),
     ...good.slice(0, 2).filter((h) => !citedIds.has(h.hitId)),
   ];
-  const supported = auditedClaims.filter((c) => c.supportStatus !== 'unsupported');
+  let finalClaims = auditedClaims;
+  const supportedRaw = finalClaims.filter((c) => c.supportStatus !== 'unsupported');
+  // 小模型偶尔整条结论都不可用：此时用已校验的命中片段直出，宁少不多，不编造
+  const synthesized = supportedRaw.length === 0 ? synthesizeClaims(good) : [];
+  if (synthesized.length > 0) finalClaims = synthesized;
+  const supported = finalClaims.filter((c) => c.supportStatus !== 'unsupported');
 
   const issues = buildIssues(question, draft.suggestion, good);
 
@@ -95,7 +100,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     ...base,
     answerStatus,
     overview: cleaned.overview,
-    claims: auditedClaims,
+    claims: finalClaims,
     hits: good,
     issues,
     references: references.length > 0 ? references : good.slice(0, 3),
@@ -109,8 +114,23 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
       contextChunks: good.length,
       durationMs: Date.now() - started,
     },
-    degradedReason: draft.degradedReason,
+    degradedReason: synthesized.length > 0 ? 'model-claims-empty:synthesized' : draft.degradedReason,
   };
+}
+
+
+/** 模型给不出可用结论时的兜底：只用已校验命中的首行文字，不生成任何新内容 */
+function synthesizeClaims(hits: VerifiedHit[]): Claim[] {
+  return hits.slice(0, 3).map((h, index) => {
+    const firstLine = h.snippet.split('\n').map((line) => line.trim()).filter(Boolean)[0] ?? '';
+    const head = firstLine.length > 80 ? `${firstLine.slice(0, 80)}…` : firstLine;
+    return {
+      claimId: `claim-s${index + 1}`,
+      text: `${h.title}（${h.path}:${h.startLine}–${h.endLine}）：${head}`,
+      evidenceIds: [h.hitId],
+      supportStatus: 'supported' as const,
+    };
+  });
 }
 
 /** 字符二元组重合度：抓"换了个说法把问题复述一遍"这类现象 */
