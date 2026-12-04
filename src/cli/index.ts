@@ -7,6 +7,7 @@ import { buildRepoMap, repoMapToMarkdown } from '../index/repoMap.js';
 import { openDb, clearIndex, insertChunks, insertFile, writeMeta, readMeta } from '../store/db.js';
 import { answerQuestion, cardToText } from '../answer/assemble.js';
 import { ExtractiveModel } from '../model/adapter.js';
+import { modelFromEnv, OpenAIModel } from '../model/openai.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
 const argv = process.argv.slice(2);
@@ -105,7 +106,7 @@ async function cmdAsk() {
     repoId: meta.repoId,
     revision: meta.revision,
     question,
-    model: new ExtractiveModel(),
+    model: pickModel(),
   });
   if (flags.get('json')) {
     console.log(JSON.stringify(card, null, 2));
@@ -122,6 +123,7 @@ async function cmdEval() {
   const suite = JSON.parse(readFileSync(suitePath, 'utf8')) as {
     id: string; question: string; expectAny: string[]; expectNone?: boolean;
   }[];
+  const evalModel = pickModel();
   const results: {
     id: string; question: string; status: string; hitRecall: number; citationOk: number;
     pass: boolean; detail: string;
@@ -130,7 +132,7 @@ async function cmdEval() {
   for (const item of suite) {
     const card: AnswerCard = await answerQuestion({
       db, repoRoot: root, repoId: meta.repoId, revision: meta.revision,
-      question: item.question, model: new ExtractiveModel(),
+      question: item.question, model: evalModel,
     });
     const paths = card.references.map((r) => r.path);
     if (item.expectNone) {
@@ -164,6 +166,22 @@ async function cmdEval() {
   writeFileSync(join('out', 'eval-report.md'), lines.join('\n'));
   writeFileSync(join('out', 'eval-report.json'), JSON.stringify(results, null, 2));
   console.log(lines.join('\n'));
+}
+
+function pickModel() {
+  const choice = flags.get('model');
+  if (choice === 'extractive') return new ExtractiveModel();
+  if (choice === 'openai') {
+    const baseUrl = process.env.CODEDIGGER_BASE_URL;
+    const apiKey = process.env.CODEDIGGER_API_KEY;
+    const model = process.env.CODEDIGGER_MODEL;
+    if (!baseUrl || !apiKey || !model) {
+      console.error('使用 --model=openai 需设置 CODEDIGGER_BASE_URL / CODEDIGGER_API_KEY / CODEDIGGER_MODEL');
+      process.exit(1);
+    }
+    return new OpenAIModel({ baseUrl, apiKey, model });
+  }
+  return modelFromEnv();
 }
 
 async function main() {

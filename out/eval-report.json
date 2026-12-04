@@ -6,7 +6,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/mcp-server.mjs, docs/mcp-runtime.md, docs/ai-native-runtime-plan.md"
+    "detail": "tools/mcp-server.mjs"
   },
   {
     "id": "q02",
@@ -24,7 +24,7 @@
     "hitRecall": 0.5,
     "citationOk": 1,
     "pass": true,
-    "detail": "brief-spec.schema.json, scene-spec.schema.json, schema/visual-spec.v0.2.schema.json"
+    "detail": "scene-spec.schema.json"
   },
   {
     "id": "q04",
@@ -42,16 +42,16 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/evidence-hash.mjs, tools/evidence-viewer.mjs, eval/expected/020-stale-text-hash.json"
+    "detail": "tools/evidence-hash.mjs, tools/evidence-hash.mjs"
   },
   {
     "id": "q06",
     "question": "插图生成流水线的入口是什么？",
-    "status": "hit",
+    "status": "partial",
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/pipeline.mjs, tools/scene-auto-fill.mjs"
+    "detail": "tools/pipeline.mjs"
   },
   {
     "id": "q07",
@@ -69,7 +69,7 @@
     "hitRecall": 1,
     "citationOk": 1,
     "pass": true,
-    "detail": "tools/visual-spec-lint.mjs, tools/pipeline.mjs, tools/scene-spec-lint.mjs"
+    "detail": "tools/visual-spec-lint.mjs, tools/scene-visual-lint.mjs"
   },
   {
     "id": "q09",
@@ -83,11 +83,11 @@
   {
     "id": "q10",
     "question": "这个仓库分哪几个模块，各自负责什么？",
-    "status": "hit",
+    "status": "partial",
     "hitRecall": 0.3333333333333333,
     "citationOk": 1,
     "pass": true,
-    "detail": "README.md, effect-depends-cdn.md, demos/research-claims/sources/design-flow.mdx"
+    "detail": "README.md"
   },
   {
     "id": "n01",
