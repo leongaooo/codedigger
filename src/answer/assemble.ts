@@ -82,7 +82,9 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     ...good.filter((h) => citedIds.has(h.hitId)),
     ...good.slice(0, 2).filter((h) => !citedIds.has(h.hitId)),
   ];
-  let finalClaims = auditedClaims;
+  // 接地检查：结论必须带上被引片段里的标识符或明确位置，否则视为模型的自说自话
+  const groundedClaims = auditedClaims.filter((c) => isGrounded(c, good));
+  let finalClaims = groundedClaims;
   const supportedRaw = finalClaims.filter((c) => c.supportStatus !== 'unsupported');
   // 小模型偶尔整条结论都不可用：此时用已校验的命中片段直出，宁少不多，不编造
   const synthesized = supportedRaw.length === 0 ? synthesizeClaims(good) : [];
@@ -119,6 +121,20 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
 }
 
 
+
+const IDENT = /[A-Za-z_][A-Za-z0-9_-]{3,}/g;
+const PATH_REF = /[\w./-]+\.[a-z]{1,5}:\d+/i;
+
+/** 结论是否落在被引片段上：含明确位置，或与被引片段共享至少一个标识符 */
+function isGrounded(claim: Claim, hits: VerifiedHit[]): boolean {
+  if (PATH_REF.test(claim.text)) return true;
+  const cited = hits.filter((h) => claim.evidenceIds.includes(h.hitId));
+  if (cited.length === 0) return false;
+  const claimIds = new Set((claim.text.match(IDENT) ?? []).map((t) => t.toLowerCase()));
+  if (claimIds.size === 0) return false;
+  return cited.some((h) => (h.snippet.match(IDENT) ?? []).some((t) => claimIds.has(t.toLowerCase())));
+}
+
 /** 模型给不出可用结论时的兜底：只用已校验命中的首行文字，不生成任何新内容 */
 function synthesizeClaims(hits: VerifiedHit[]): Claim[] {
   return hits.slice(0, 3).map((h, index) => {
@@ -146,6 +162,12 @@ function similarity(a: string, b: string): number {
   let hit = 0;
   for (const gram of left) if (right.has(gram)) hit++;
   return hit / Math.min(left.size, right.size);
+}
+
+const META_TALK = /如何在(代码库|仓库|代码|项目)(中|里)/;
+
+function isMetaTalk(text: string): boolean {
+  return META_TALK.test(text) && !PATH_REF.test(text);
 }
 
 const FILLER_CLAIM = /^[.…·\-—\s]*$|^同上$|^略$|^无$/;
@@ -179,7 +201,7 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
     .replace(/[：:，,、\s]+$/, '')
     .trim();
   return {
-    overview: isEcho(tidyOverview) ? fallbackOverview : tidyOverview || fallbackOverview,
+    overview: isEcho(tidyOverview) || isMetaTalk(tidyOverview) ? fallbackOverview : tidyOverview || fallbackOverview,
     claims: distinct,
   };
 }
