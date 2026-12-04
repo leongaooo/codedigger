@@ -150,7 +150,7 @@ async function ask(question) {
   holder.scrollIntoView({ block: 'start', behavior: 'smooth' });
 
   try {
-    const res = await fetch('/api/ask', {
+    const res = await fetch('api/ask', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ question: text }),
@@ -183,7 +183,7 @@ $('map-toggle').onclick = () => {
 async function boot() {
   renderSamples();
   try {
-    const health = await (await fetch('/api/health')).json();
+    const health = await (await fetch('api/health')).json();
     $('repo-name').textContent = health.repoId;
     $('repo-rev').textContent = health.revision;
     $('model-line').textContent = health.generative ? health.model : `${health.model}（无模型）`;
@@ -191,7 +191,7 @@ async function boot() {
     $('repo-name').textContent = '服务未就绪';
   }
   try {
-    const map = await (await fetch('/api/map')).json();
+    const map = await (await fetch('api/map')).json();
     const body = $('map-body');
     for (const mod of map.modules ?? []) {
       const node = el('div', 'mod');
