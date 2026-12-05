@@ -63,6 +63,24 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   if (hits.length === 0 && history.length > 0) {
     hits = search(db, `${history[history.length - 1].question} ${question}`, { limit, maxPerFile: 2, focusPaths, intent });
   }
+  // 启动类问题常把不同子包的同名入口混在一起（vite 的 bin 和 create-vite 的 start）；
+  // 只保留最相关那个子包内的命中，避免读者被无关包带走
+  if (intent === 'start' && hits.length > 2) {
+    const pkgOf = (path: string) => path.match(/^packages\/[^/]+/)?.[0] ?? path.split('/')[0];
+    const topPkg = pkgOf(hits[0].path);
+    const same = hits.filter((hit) => pkgOf(hit.path) === topPkg);
+    if (same.length >= 2) hits = same;
+  }
+
+  let relaxed = false;
+  if (hits.length === 0) {
+    // 整句检索不到时，丢掉代码里压根不存在的提问词再试一次；结果标为「部分匹配」
+    const loose = search(db, question, { limit, maxPerFile: 2, focusPaths, intent, relax: true });
+    if (loose.length > 0) {
+      hits = loose;
+      relaxed = true;
+    }
+  }
   const base = {
     question,
     repoId,
@@ -154,14 +172,18 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const issues = buildIssues(question, draft.suggestion, good);
 
   const answerStatus: AnswerCard['answerStatus'] =
-    supported.length === 0 ? 'partial'
+    relaxed || supported.length === 0 ? 'partial'
       : dropped.length > 0 || auditedClaims.some((c) => c.supportStatus === 'partial') ? 'partial'
         : 'hit';
+
+  const overviewText = intent === 'start' && synthesized.length > 0 && good.length >= 2
+    ? startChainOverview(good) ?? cleaned.overview
+    : cleaned.overview;
 
   return {
     ...base,
     answerStatus,
-    overview: cleaned.overview,
+    overview: overviewText,
     claims: finalClaims,
     hits: good,
     issues,
@@ -267,6 +289,21 @@ function startChainRank(hit: Hit): number {
     if (START_CHAIN[i].test(hit.path) || START_CHAIN[i].test(hit.title)) return i;
   }
   return START_CHAIN.length;
+}
+
+/** 启动类：把命中串成一条链，读者先看到流程再看到文件 */
+function startChainOverview(hits: VerifiedHit[]): string | undefined {
+  const chain = [...hits]
+    .sort((a, b) => startChainRank(a) - startChainRank(b))
+    .filter((hit, index, list) => list.findIndex((other) => other.title === hit.title) === index)
+    .slice(0, 3);
+  if (chain.length < 2) return undefined;
+  const steps = chain.map((hit) => {
+    const name = hit.path.split('/').pop() ?? hit.path;
+    return `${name} ${hit.title}()`;
+  });
+  const top = hits[0];
+  return `启动链路：${steps.join(' → ')}。最相关的一处是 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）。`;
 }
 
 function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Claim[] {

@@ -11,6 +11,8 @@ export interface SearchOptions {
   /** 上一轮的焦点文件；同一文件里继续找时加权 */
   focusPaths?: string[];
   intent?: Intent;
+  /** 空结果时的宽容模式：丢掉代码里根本不存在的提问词再检索一次 */
+  relax?: boolean;
 }
 
 interface Candidate {
@@ -83,12 +85,21 @@ function sumMatched(text: string, units: QueryUnit[]): number {
     .reduce((sum, unit) => sum + unit.weight, 0);
 }
 
+/** 该提问词在索引里有没有出现过（任一变体命中一次即可） */
+function unitExists(db: DatabaseSync, unit: QueryUnit): boolean {
+  const terms = [unit.primary, ...unit.variants].flatMap((term) => [...indexTerms(term)]);
+  if (terms.length === 0) return false;
+  const probe = terms.map((term) => `"${term}"`).join(' OR ');
+  return !!db.prepare('SELECT 1 FROM chunks_fts WHERE chunks_fts MATCH ? LIMIT 1').get(probe);
+}
+
 export function search(db: DatabaseSync, question: string, opts: SearchOptions = {}): Hit[] {
-  const units: QueryUnit[] = tokenizeQuery(question).map((term) => ({
+  let units: QueryUnit[] = tokenizeQuery(question).map((term) => ({
     primary: term,
     weight: queryWeight(term),
     variants: expandTerm(term).filter((variant) => variant !== term),
   }));
+  if (opts.relax) units = units.filter((unit) => unitExists(db, unit));
   if (units.length === 0) return [];
   const coreUnits = units.filter((unit) => unit.weight === 1);
   if (coreUnits.length === 0) return [];
