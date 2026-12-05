@@ -31,12 +31,21 @@ Last updated: 2026-12-04
 
 ## 部署形态（公网）
 
-- 进程：`codedigger.service`（systemd，`User=ubuntu`，`MemoryMax=900M`）跑 `serve --repo ~/apps/ai-graph --port 4173`，只监听 `127.0.0.1`。
+- 进程：`codedigger.service`（systemd，`User=ubuntu`，`MemoryMax=900M`）跑 `serve --data /home/ubuntu/apps/codedigger-data --port 4173`，多仓模式，只监听 `127.0.0.1`。
 - 模型：`codedigger-model.service`（systemd）跑 llama.cpp `llama-server`，Qwen2.5-0.5B q4_k_m，`127.0.0.1:8081`，`-c 4096 -np 1 -t 2`，`MemoryMax=1100M`。
-- 入口：nginx 站点 `ai-graph`（`:80`）新增 `location /codedigger/`，反代到 `127.0.0.1:4173/`（剥前缀），并加 `limit_req` 12r/m、`burst=6`。
+- 入口：nginx 站点 `ai-graph`（`:80`）`location /codedigger/` 剥前缀反代到 `127.0.0.1:4173/`；限流分三级（`conf.d/codedigger-ratelimit.conf`）：页面/轮询 120r/m burst 60、`POST /api/repo` 3r/m burst 2、`POST /api/ask` 10r/m burst 3。
+- 仓库获取：优先 `codeload.github.com` 的 tarball（不带 .git、不碰 hook/LFS/子模块），失败回退 git 浅克隆；预检走 `api.github.com`（size/private/默认分支，301 跟随，缓存 24h）。
+- 回收：`codedigger-gc.timer` 每天 04:10 跑 `codedigger-gc.service`（`gc --data ... --ttl-days 7 --max-age-days 30 --global-gb 20`），日志 `<data>/logs/gc.log`。
+- 示例仓：`leongaooo/ai-graph` 预置索引并置 `featured=1`，所有人可见可问、不占配额、不可删除。
 - 前端资源与接口全部走相对路径，所以能在子路径下工作，不需要给页面加 base href。
 - 不开放新端口、不动安全组：4173 与 8081 都只在环回地址上。
-- 回滚：`sudo systemctl disable --now codedigger codedigger-model`；nginx 配置备份在 `/root/backup/ai-graph.2026-12-04.bak`。
+- 回滚：`sudo systemctl disable --now codedigger codedigger-model codedigger-gc.timer`；nginx 配置备份 `/root/backup/ai-graph.2026-12-04.bak` 与 `.2026-12-05.bak`。
+
+## 资源边界（服务器实测）
+
+- 服务器到 GitHub 的带宽不稳：正常 60–130KB/s，晚高峰可掉到 15–20KB/s。
+- 因此单仓上限取 **8MB**（`CODEDIGGER_MAX_REPO_MB` 可覆盖），拉取超时 5 分钟；超限在预检阶段就回绝，不占配额。
+- 每会话 2 仓 / 80MB，单仓 4000 文件 / 30000 块，全局 20GB；GC 按"7 天未访问 + 30 天硬上限"回收。
 
 ## 产品口径
 

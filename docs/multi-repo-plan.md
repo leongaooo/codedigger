@@ -131,3 +131,15 @@ systemd-run --scope --uid=codedigger \
 1. 单仓上限 40MB / 3,000 文件够不够（够覆盖 95% 的中小开源项目）。
 2. TTL 7 天 + 硬上限 30 天是否可接受。
 3. 是否现在就接 GitHub OAuth，还是先纯匿名跑一段看真实使用。
+
+## 上线实况（2026-12-05）
+
+- 已切到多仓模式对外：`serve --data /home/ubuntu/apps/codedigger-data`，示例仓 `leongaooo/ai-graph` 置 featured。
+- 拉取改为 tarball 优先（codeload）+ git 克隆兜底：服务器到 GitHub 常有 IP 段连不通（SYN 无响应），单走 git 会卡死。
+- 预检前移到 `POST /api/repo`：仓库不存在 / 私有 / 超限当场回绝，不写 access 记录、不占配额。
+- 单仓上限由 40MB 收紧到 **8MB**（实测带宽 15–130KB/s，8MB 已是可接受等待上限），文件上限 3000→4000；`CODEDIGGER_MAX_REPO_MB` 可临时放宽。
+- nginx 限流拆成三级（页面 120r/m、加仓 3r/m、提问 10r/m），原来的 12r/m 会把前端轮询打进 429。
+- GC 已挂 systemd timer（每天 04:10）。
+- 示例仓不可被用户删除（DELETE 返回 403）；仓库条不再显示"剩余 null 天"。
+- 检索侧补了 40 条中文概念桥接（重试/超时/请求/中间件/重定向…），任意仓库上的中文提问召回明显变好，评估集仍 14/14。
+
