@@ -282,12 +282,27 @@ function renderCard(card, repo, followUp) {
 
   cardEl.append(el('p', 'overview', card.overview));
 
+  const hitById = new Map((card.hits ?? []).map((hit) => [hit.hitId, hit]));
   if (card.claims.length > 0) {
     const list = el('ul', 'claims');
     for (const claim of card.claims) {
       const item = el('li', `claim ${claim.supportStatus === 'supported' ? '' : 'unsupported'}`);
       item.append(el('span', 'dot'));
-      item.append(el('p', null, claim.text));
+      const hit = (claim.evidenceIds ?? []).map((id) => hitById.get(id)).find(Boolean);
+      if (!hit) {
+        item.append(el('p', null, claim.text));
+        list.append(item);
+        continue;
+      }
+      const details = el('details', 'snippet');
+      details.append(el('summary', null, claim.text));
+      const meta = el('div', 'snippet-meta');
+      meta.append(el('span', null, `${hit.path}:${hit.startLine}–${hit.endLine}`));
+      details.append(meta);
+      const lines = hit.snippet.split('\n');
+      const shown = lines.slice(0, 24).join('\n');
+      details.append(el('pre', 'code', shown + (lines.length > 24 ? `\n… 共 ${lines.length} 行，完整内容见下方链接` : '')));
+      item.append(details);
       list.append(item);
     }
     cardEl.append(list);

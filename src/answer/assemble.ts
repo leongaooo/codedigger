@@ -128,7 +128,8 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   ];
   // 接地检查：结论必须带上被引片段里的标识符或明确位置，否则视为模型的自说自话
   const groundedClaims = auditedClaims.filter((c) => isGrounded(c, good));
-  let finalClaims = groundedClaims;
+  const WEAK_CLAIM = /与问题相关|首行内容|相关内容[:：]|见下方/;
+  let finalClaims = groundedClaims.filter((c) => !WEAK_CLAIM.test(c.text));
   const supportedRaw = finalClaims.filter((c) => c.supportStatus !== 'unsupported');
   // 小模型偶尔整条结论都不可用：此时用已校验的命中片段直出，宁少不多，不编造
   const synthesized = supportedRaw.length === 0 ? synthesizeClaims(good) : [];
@@ -179,16 +180,37 @@ function isGrounded(claim: Claim, hits: VerifiedHit[]): boolean {
   return cited.some((h) => (h.snippet.match(IDENT) ?? []).some((t) => claimIds.has(t.toLowerCase())));
 }
 
+const SIGNATURE = /^(export\s+)?(default\s+)?(async\s+)?(function|class|const|let|var|interface|type|enum|public|private|protected|static|def|export default function)\b/;
+const CHANGELOG_LIKE = /^v?\d+\.\d+|#\d{3,}|due to|bug in|changelog|^\d{4}-\d{2}-\d{2}/i;
+
+/** 从已校验片段里取一句真正描述这一段的文字：紧邻声明的注释首句，否则函数/类签名 */
+function describeHit(hit: VerifiedHit): string {
+  const lines = hit.snippet.split('\n').map((line) => line.trim());
+  const sigIndex = lines.findIndex((line) => SIGNATURE.test(line));
+  if (sigIndex >= 0) {
+    for (let i = sigIndex - 1; i >= Math.max(0, sigIndex - 4); i--) {
+      const raw = lines[i];
+      if (!raw) continue;
+      const isComment = /^(\*|\/\/|#)/.test(raw) || raw === '*/' || raw === '/**';
+      if (!isComment) break;
+      const text = raw.replace(/^(\*|\/\/|#)+\s*/, '').replace(/\*\/$/, '').trim();
+      if (text.length < 10 || text.length > 90) continue;
+      if (text.startsWith('@') || CHANGELOG_LIKE.test(text)) continue;
+      return text;
+    }
+    const signature = lines[sigIndex].replace(/\s*\{$/, '');
+    return signature.length > 90 ? `${signature.slice(0, 88)}…` : signature;
+  }
+  return '';
+}
+
 /** 模型给不出可用结论时的兜底：只用已校验命中的首行文字，不生成任何新内容 */
 function synthesizeClaims(hits: VerifiedHit[]): Claim[] {
   // 跨行太多的块（整份 JSON 之类）不当作结论条目
   const compact = hits.filter((h) => h.endLine - h.startLine <= 120);
-  const pool = compact.length > 0 ? compact : hits;
+  const pool = (compact.length > 0 ? compact : hits).filter((h) => describeHit(h));
   return pool.slice(0, 3).map((h, index) => {
-    const lines = h.snippet.split('\n').map((line) => line.trim()).filter(Boolean);
-    // 跳过 "{"、"}" 这类无信息量的行，取第一行有内容的
-    const picked = lines.find((line) => /[\u4e00-\u9fa5A-Za-z]/.test(line) && line.replace(/[^\w\u4e00-\u9fa5]/g, '').length >= 6) ?? lines[0] ?? '';
-    const head = picked.length > 80 ? `${picked.slice(0, 80)}…` : picked;
+    const head = describeHit(h);
     return {
       claimId: `claim-s${index + 1}`,
       text: `${h.title}（${h.path}:${h.startLine}–${h.endLine}）：${head}`,
@@ -255,8 +277,9 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
     .map((path) => path.replace(/\s*\/\s*/g, '/'));
   const hallucinatedPath = mentioned.some((path) => !knownPaths.has(path) && ![...knownPaths].some((known) => known.endsWith(`/${path}`)));
   const top = hits[0];
+  const fileCount = new Set(hits.map((hit) => hit.path)).size;
   const fallbackOverview = top
-    ? `在 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）找到与问题最相关的一段，共命中 ${hits.length} 处。`
+    ? `最相关的位置是 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）${describeHit(top) ? `，${describeHit(top)}` : ''}；同主题共命中 ${hits.length} 处，分布在 ${fileCount} 个文件。`
     : '模型未给出可用概述。';
   const tidyOverview = overview
     .replace(/```[\w-]*\s*```/g, '')
