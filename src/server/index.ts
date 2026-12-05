@@ -1,11 +1,17 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { answerQuestion } from '../answer/assemble.js';
-import { readMeta } from '../store/db.js';
+import { openDb, readMeta } from '../store/db.js';
 import type { ModelAdapter } from '../model/adapter.js';
 import type { RepoMap } from '../schema/types.js';
+import {
+  getRepo, grantAccess, hasAccess, listForSid, removeAccess, renewAccess, touchAccess,
+  usageForSid, totalUsage, openRegistry,
+} from '../store/registry.js';
+import { RepoManager, parseRepoInput, repoIdOf } from '../repo/manage.js';
 
 export interface ServeOptions {
   db: DatabaseSync;
@@ -48,6 +54,17 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
   }
 }
 
+function serveStatic(res: ServerResponse, webRoot: string, pathname: string) {
+  const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  if (relative.includes('..')) return send(res, 403, JSON.stringify({ error: 'forbidden' }));
+  const file = resolve(join(webRoot, relative));
+  if (!file.startsWith(resolve(webRoot)) || !existsSync(file)) {
+    return send(res, 404, JSON.stringify({ error: 'not-found' }));
+  }
+  send(res, 200, readFileSync(file).toString('utf8'), MIME[extname(file)] ?? 'application/octet-stream');
+}
+
+/** 单仓库模式：本地开发与既有 CLI 用法保持不变 */
 export function startServer(opts: ServeOptions): Promise<string> {
   const port = opts.port ?? 4173;
   const meta = readMeta(opts.db);
@@ -58,8 +75,15 @@ export function startServer(opts: ServeOptions): Promise<string> {
     try {
       if (url.pathname === '/api/health') {
         send(res, 200, JSON.stringify({
-          repoId: opts.repoId, revision: opts.revision, model: opts.model.id,
+          mode: 'single', repoId: opts.repoId, revision: opts.revision, model: opts.model.id,
           generative: opts.model.generative, repoPath: meta.repoPath, ready: true,
+        }));
+        return;
+      }
+      if (url.pathname === '/api/repos') {
+        send(res, 200, JSON.stringify({
+          repos: [{ id: opts.repoId, owner: opts.repoId, name: '', status: 'ready', sizeKb: 0, files: 0, chunks: 0 }],
+          quota: null,
         }));
         return;
       }
@@ -70,46 +94,195 @@ export function startServer(opts: ServeOptions): Promise<string> {
       if (url.pathname === '/api/ask' && req.method === 'POST') {
         const body = await readJson(req);
         const question = String(body.question ?? '').trim();
-        if (!question) {
-          send(res, 400, JSON.stringify({ error: 'question 不能为空' }));
-          return;
-        }
-        if (question.length > 500) {
-          send(res, 400, JSON.stringify({ error: '问题过长（上限 500 字）' }));
-          return;
-        }
+        if (!question) return send(res, 400, JSON.stringify({ error: 'question 不能为空' }));
+        if (question.length > 500) return send(res, 400, JSON.stringify({ error: '问题过长（上限 500 字）' }));
         const card = await answerQuestion({
-          db: opts.db,
-          repoRoot: opts.repoRoot,
-          repoId: opts.repoId,
-          revision: opts.revision,
-          question,
-          model: opts.model,
+          db: opts.db, repoRoot: opts.repoRoot, repoId: opts.repoId, revision: opts.revision, question, model: opts.model,
         });
         send(res, 200, JSON.stringify(card));
         return;
       }
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        send(res, 405, JSON.stringify({ error: 'method-not-allowed' }));
+      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, JSON.stringify({ error: 'method-not-allowed' }));
+      serveStatic(res, opts.webRoot, url.pathname);
+    } catch (error) {
+      const message = (error as Error).message;
+      send(res, message === 'bad-json' || message === 'body-too-large' ? 400 : 500, JSON.stringify({ error: message }));
+    }
+  });
+
+  return new Promise((done, fail) => {
+    server.once('error', fail);
+    server.listen(port, '127.0.0.1', () => done(`http://127.0.0.1:${port}`));
+  });
+}
+
+export interface MultiServeOptions {
+  dataDir: string;
+  indexPath: string;
+  webRoot: string;
+  model: ModelAdapter;
+  port?: number;
+  ttlDays?: number;
+  maxAgeDays?: number;
+  maxReposPerSid?: number;
+  maxBytesPerSid?: number;
+}
+
+interface LoadedRepo { db: DatabaseSync; map: RepoMap; revision: string; repoId: string; repoRoot: string }
+
+/** 多仓库模式：任意公开 GitHub 仓库 + 匿名会话配额 + 过期 */
+export function startMultiServer(opts: MultiServeOptions): Promise<string> {
+  const port = opts.port ?? 4173;
+  const registry = openRegistry(join(opts.dataDir, 'registry.db'));
+  const manager = new RepoManager(registry, { dataDir: opts.dataDir, indexPath: opts.indexPath });
+  const ttlMs = (opts.ttlDays ?? 7) * 24 * 3600 * 1000;
+  const maxAgeMs = (opts.maxAgeDays ?? 30) * 24 * 3600 * 1000;
+  const maxRepos = opts.maxReposPerSid ?? manager.limits.maxReposPerSid;
+  const maxBytes = opts.maxBytesPerSid ?? manager.limits.maxBytesPerSid;
+  const cache = new Map<string, LoadedRepo>();
+
+  function sidOf(req: IncomingMessage, res: ServerResponse): string {
+    const cookie = req.headers.cookie ?? '';
+    const match = cookie.match(/(?:^|;\s*)cd_sid=([a-f0-9]{32})/);
+    let sid = match?.[1];
+    if (!sid) {
+      sid = randomBytes(16).toString('hex');
+      res.setHeader('set-cookie', `cd_sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`);
+    }
+    return createHash('sha256').update(sid).digest('hex').slice(0, 32);
+  }
+
+  function loadRepo(id: string): LoadedRepo | undefined {
+    const cached = cache.get(id);
+    if (cached) return cached;
+    const repo = getRepo(registry, id);
+    if (!repo || repo.status !== 'ready') return undefined;
+    const db = openDb(manager.dbOf(id), false);
+    const meta = readMeta(db);
+    const map = JSON.parse(readFileSync(manager.mapOf(id), 'utf8')) as RepoMap;
+    const loaded: LoadedRepo = {
+      db, map, revision: meta.revision ?? repo.sha ?? 'unknown',
+      repoId: `${repo.owner}/${repo.name}`, repoRoot: manager.srcOf(id),
+    };
+    if (cache.size >= 4) cache.delete(cache.keys().next().value as string);
+    cache.set(id, loaded);
+    return loaded;
+  }
+
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    try {
+      const sid = sidOf(req, res);
+
+      if (url.pathname === '/api/health') {
+        const usage = totalUsage(registry);
+        send(res, 200, JSON.stringify({
+          mode: 'multi', model: opts.model.id, generative: opts.model.generative, ready: true,
+          queue: manager.state(), repos: usage.repos, bytes: usage.bytes,
+        }));
         return;
       }
 
-      const relative = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
-      if (relative.includes('..')) {
-        send(res, 403, JSON.stringify({ error: 'forbidden' }));
+      if (url.pathname === '/api/repos' && req.method === 'GET') {
+        const rows = listForSid(registry, sid);
+        const now = Date.now();
+        send(res, 200, JSON.stringify({
+          repos: rows.map((r) => {
+            const expiresAt = Math.min(r.accessLast + ttlMs, r.accessCreated + maxAgeMs);
+            return {
+              id: r.id, owner: r.owner, name: r.name, status: r.status, error: r.error,
+              sizeKb: r.sizeKb, files: r.files, chunks: r.chunks, sha: r.sha, expiresAt,
+              daysLeft: Math.max(0, Math.ceil((expiresAt - now) / 86400000)),
+            };
+          }),
+          quota: { maxRepos, maxBytes, used: usageForSid(registry, sid) },
+        }));
         return;
       }
-      const file = resolve(join(opts.webRoot, relative));
-      if (!file.startsWith(resolve(opts.webRoot))) {
-        send(res, 403, JSON.stringify({ error: 'forbidden' }));
+
+      if (url.pathname === '/api/repo' && req.method === 'POST') {
+        const body = await readJson(req);
+        const parsed = parseRepoInput(String(body.url ?? ''));
+        if (!parsed) return send(res, 400, JSON.stringify({ error: '请填 owner/repo，例如 vercel/next.js' }));
+
+        const usage = usageForSid(registry, sid);
+        const id = repoIdOf(parsed.owner, parsed.name);
+        const already = hasAccess(registry, id, sid);
+        if (!already && usage.repos >= maxRepos) {
+          return send(res, 429, JSON.stringify({ error: `每人最多 ${maxRepos} 个仓库，先删一个再添加` }));
+        }
+        if (already && usage.bytes >= maxBytes) {
+          return send(res, 429, JSON.stringify({ error: '存储额度已满，先删一个仓库' }));
+        }
+        const { queued } = manager.request(parsed.owner, parsed.name);
+        grantAccess(registry, id, sid);
+        send(res, 202, JSON.stringify({ id, owner: parsed.owner, name: parsed.name, status: queued ? 'queued' : 'ready' }));
         return;
       }
-      const content = readFileSync(file);
-      send(res, 200, content.toString('utf8'), MIME[extname(file)] ?? 'application/octet-stream');
+
+      const repoMatch = url.pathname.match(/^\/api\/repo\/([a-f0-9]{16})(\/renew)?$/);
+      if (repoMatch) {
+        const id = repoMatch[1];
+        const access = hasAccess(registry, id, sid);
+        if (!access) return send(res, 404, JSON.stringify({ error: '仓库不存在' }));
+        if (repoMatch[2] && req.method === 'POST') {
+          if (Date.now() - access.lastAccess < 12 * 3600 * 1000) {
+            return send(res, 429, JSON.stringify({ error: '今天已经续过期了' }));
+          }
+          renewAccess(registry, id, sid);
+          return send(res, 200, JSON.stringify({ ok: true }));
+        }
+        if (req.method === 'DELETE') {
+          removeAccess(registry, id, sid);
+          setImmediate(() => {
+            const still = getRepo(registry, id);
+            if (!still) return;
+            const held = listForSid(registry, sid).some((r) => r.id === id);
+            if (!held && !hasAccess(registry, id, sid)) manager.removeRepo(id);
+          });
+          return send(res, 200, JSON.stringify({ ok: true }));
+        }
+        if (req.method === 'GET') {
+          return send(res, 200, JSON.stringify({ repo: getRepo(registry, id) }));
+        }
+      }
+
+      if (url.pathname === '/api/map' && req.method === 'GET') {
+        const id = url.searchParams.get('repo') ?? '';
+        if (!hasAccess(registry, id, sid)) return send(res, 404, JSON.stringify({ error: '仓库不存在' }));
+        const repo = loadRepo(id);
+        if (!repo) return send(res, 409, JSON.stringify({ error: '仓库还在准备中' }));
+        send(res, 200, JSON.stringify(repo.map));
+        return;
+      }
+
+      if (url.pathname === '/api/ask' && req.method === 'POST') {
+        const body = await readJson(req);
+        const id = String(body.repo ?? url.searchParams.get('repo') ?? '');
+        const access = hasAccess(registry, id, sid);
+        if (!access) return send(res, 404, JSON.stringify({ error: '仓库不存在或不属于你' }));
+        if (Date.now() - access.lastAccess > ttlMs) {
+          return send(res, 410, JSON.stringify({ error: '这个仓库已过期，重新添加即可继续' }));
+        }
+        const question = String(body.question ?? '').trim();
+        if (!question) return send(res, 400, JSON.stringify({ error: 'question 不能为空' }));
+        if (question.length > 500) return send(res, 400, JSON.stringify({ error: '问题过长（上限 500 字）' }));
+        const repo = loadRepo(id);
+        if (!repo) return send(res, 409, JSON.stringify({ error: '仓库还在准备中，稍等几秒' }));
+        const card = await answerQuestion({
+          db: repo.db, repoRoot: repo.repoRoot, repoId: repo.repoId, revision: repo.revision,
+          question, model: opts.model,
+        });
+        touchAccess(registry, id, sid);
+        send(res, 200, JSON.stringify(card));
+        return;
+      }
+
+      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, JSON.stringify({ error: 'method-not-allowed' }));
+      serveStatic(res, opts.webRoot, url.pathname);
     } catch (error) {
       const message = (error as Error).message;
-      const status = message === 'bad-json' || message === 'body-too-large' ? 400 : 500;
-      send(res, status, JSON.stringify({ error: message }));
+      send(res, message === 'bad-json' || message === 'body-too-large' ? 400 : 500, JSON.stringify({ error: message }));
     }
   });
 

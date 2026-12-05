@@ -1,165 +1,112 @@
-:root {
-  --page:#070a0c; --bg:#0e1316; --panel:#161d21; --panel2:#212c32;
-  --line:#2b3740; --line-soft:#202a30;
-  --text:#e7eef1; --muted:#93a6ad; --faint:#6b7d84;
-  --green:#3ddc97; --red:#ef6f6f; --amber:#f5b453; --cyan:#6fd3ff;
-  --code:#0b1012; --pre-text:#c6d4d9;
-  --brand-1:#A2F8D6; --brand-2:#229F81; --brand-3:#3DDC97; --brand-4:#96CDBF;
-  --r-lg:14px; --r-md:10px; --r-sm:8px;
-  --ease:cubic-bezier(.2,.8,.3,1); --t1:.15s; --t2:.25s;
-  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-}
-:root[data-theme="light"] {
-  --page:#e9edf0; --bg:#f6f8f9; --panel:#fff; --panel2:#f0f3f4;
-  --line:#dbe2e5; --line-soft:#e7ecee;
-  --text:#182226; --muted:#4f6168; --faint:#687980;
-  --green:#179a68; --red:#cf514c; --amber:#b97f24; --cyan:#1c86b8;
-  --code:#eef2f3; --pre-text:#2a3940;
-  --brand-1:#51AF93; --brand-2:#0B6758; --brand-3:#0A8266; --brand-4:#164E45;
-}
-* { box-sizing:border-box; }
-html, body { height:100%; }
-body {
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:var(--sans); font-size:13px; line-height:1.6;
-  display:flex; flex-direction:column;
-}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>码探 CodeDigger</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 80 64" width="26" height="21" aria-hidden="true">
+      <path d="M8 10h44l20 14-20 14H8z" fill="var(--brand-1)"/>
+      <path d="M8 10h44l6 4H8z" fill="var(--brand-2)"/>
+      <path d="M8 24h44l6 4H8z" fill="var(--brand-3)"/>
+      <path d="M8 38h44l6 4H8z" fill="var(--brand-4)"/>
+    </svg>
+    <span class="name">码探</span>
+  </div>
+  <div class="repo" id="repo-line">
+    <span class="repo-name" id="repo-name">未连接</span>
+    <span class="repo-rev" id="repo-rev"></span>
+  </div>
+  <div class="top-right">
+    <span class="model" id="model-line"></span>
+    <button class="ghost" id="theme" title="切换主题" aria-label="切换主题">◐</button>
+  </div>
+</header>
 
-/* 顶栏 */
-.top {
-  display:flex; align-items:center; gap:14px; padding:10px 16px; flex:none; min-width:0;
-  border-bottom:1px solid var(--line); background:var(--bg);
-}
-.brand { display:flex; align-items:center; gap:7px; flex:none; }
-.brand svg { flex:none; }
-.brand .name { font-weight:600; letter-spacing:.2px; white-space:nowrap; }
-.repo { display:flex; align-items:baseline; gap:8px; min-width:0; flex:1 1 auto; overflow:hidden; }
-.repo-name { font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.repo-rev { font-family:var(--mono); font-size:11px; color:var(--faint); flex:none; }
-.top-right { margin-left:auto; display:flex; align-items:center; gap:10px; flex:none; }
-.model { font-family:var(--mono); font-size:11px; color:var(--faint); }
-.ghost {
-  border:1px solid var(--line); background:transparent; color:var(--muted);
-  border-radius:var(--r-sm); padding:4px 8px; cursor:pointer;
-  transition:background-color var(--t1) var(--ease), color var(--t1) var(--ease), border-color var(--t1) var(--ease);
-}
-.ghost:hover { background:var(--panel2); color:var(--text); border-color:var(--line-soft); }
-.ghost.small { font-size:11px; padding:2px 7px; }
+<section class="repo-bar" id="repo-bar">
+  <form class="repo-form" id="repo-form">
+    <input id="repo-input" placeholder="粘贴 GitHub 仓库，如 vercel/next.js" autocomplete="off" spellcheck="false">
+    <button type="submit" class="add">添加</button>
+    <span class="quota" id="repo-quota"></span>
+  </form>
+  <div class="repo-list" id="repo-list"></div>
+  <div class="repo-error" id="repo-error"></div>
+</section>
 
-/* 主区 */
-.wrap {
-  flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 268px;
-  gap:0;
-}
-.stream { overflow-y:auto; padding:22px 20px 26px; }
-.stream > * + * { margin-top:16px; }
 
-.intro h1 { margin:0 0 6px; font-size:18px; font-weight:600; letter-spacing:.2px; }
-.intro p { margin:0 0 14px; color:var(--muted); max-width:52ch; }
-.samples { display:flex; flex-wrap:wrap; gap:8px; }
-.sample {
-  border:1px solid var(--line); background:var(--panel); color:var(--muted);
-  border-radius:999px; padding:5px 11px; font-size:12px; cursor:pointer;
-  transition:background-color var(--t1) var(--ease), color var(--t1) var(--ease), border-color var(--t1) var(--ease);
-}
-.sample:hover { background:var(--panel2); color:var(--text); border-color:var(--line-soft); }
+<main class="wrap">
+  <section class="stream" id="stream">
+    <div class="intro" id="intro">
+      <h1>问任意一个 GitHub 仓库</h1>
+      <p>回答只来自仓库里的真实代码，每条结论都带可核对的文件与行号；找不到就说没找到。</p>
+      <div class="samples" id="samples"></div>
+    </div>
+  </section>
 
-/* 问答 */
-.qa { display:flex; flex-direction:column; gap:10px; }
-.ask {
-  align-self:flex-end; max-width:min(78%, 520px); padding:8px 12px;
-  background:var(--panel2); border:1px solid var(--line-soft); border-radius:12px 12px 4px 12px;
-}
-.card {
-  border:1px solid var(--line); border-radius:var(--r-lg); background:var(--panel);
-  padding:14px 16px; box-shadow:0 1px 2px rgba(0,0,0,.18);
-}
-.card-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-.status { font-size:12px; }
-.status.hit { color:var(--green); }
-.status.miss { color:var(--muted); }
-.status.partial { color:var(--amber); }
-.meta { margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--faint); }
-.overview { margin:0 0 10px; }
-.claims { display:flex; flex-direction:column; gap:6px; margin:0; padding:0; list-style:none; }
-.claim {
-  display:flex; gap:8px; padding:6px 9px; border-radius:var(--r-sm);
-  background:var(--panel2); border:1px solid var(--line-soft);
-}
-.claim .dot { flex:none; width:5px; height:5px; margin-top:7px; border-radius:50%; background:var(--green); }
-.claim.unsupported .dot { background:var(--amber); }
-.claim p { margin:0; }
-.refs { margin:12px 0 0; padding:0; list-style:none; border-top:1px solid var(--line-soft); }
-.refs li {
-  padding:6px 0; border-bottom:1px solid var(--line-soft); display:grid;
-  grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:baseline;
-}
-.refs li:last-child { border-bottom:0; }
-.ref-path { font-family:var(--mono); font-size:11.5px; color:var(--cyan); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.ref-lines { font-family:var(--mono); font-size:11px; color:var(--faint); white-space:nowrap; }
-.ref-sym { color:var(--muted); font-size:12px; max-width:42%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.miss-panel { padding:6px 0 2px; color:var(--muted); }
-.miss-panel .big { color:var(--text); font-weight:500; margin-bottom:4px; }
-details.trace { margin-top:10px; }
-details.trace summary {
-  cursor:pointer; color:var(--faint); font-size:11.5px; list-style:none;
-}
-details.trace summary::-webkit-details-marker { display:none; }
-details.trace summary::before { content:"▸ "; }
-details.trace[open] summary::before { content:"▾ "; }
-.trace-body { margin-top:8px; font-family:var(--mono); font-size:11px; color:var(--muted); display:grid; gap:2px; }
-.loading { color:var(--muted); display:flex; align-items:center; gap:8px; }
-.typing { display:inline-flex; gap:3px; }
-.typing i { width:4px; height:4px; border-radius:50%; background:var(--green); animation:blink 1s infinite; }
-.typing i:nth-child(2) { animation-delay:.2s; }
-.typing i:nth-child(3) { animation-delay:.4s; }
-@keyframes blink { 0%,100% { opacity:.2 } 50% { opacity:1 } }
+  <aside class="map" id="map">
+    <div class="map-head">
+      <span>仓库结构</span>
+      <button class="ghost small" id="map-toggle">收起</button>
+    </div>
+    <div class="map-body" id="map-body"></div>
+  </aside>
+</main>
 
-/* 右侧结构 */
-.map { border-left:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0; }
-.map-head {
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:10px 14px; border-bottom:1px solid var(--line); color:var(--muted); font-size:12px;
-}
-.map-body { overflow-y:auto; padding:8px 10px 16px; }
-.map-body.collapsed { display:none; }
-.mod { padding:7px 8px; border-radius:var(--r-sm); }
-.mod:hover { background:var(--panel2); }
-.mod-top { display:flex; align-items:baseline; gap:8px; }
-.mod-name { font-family:var(--mono); font-size:12px; }
-.mod-layer { font-size:10.5px; color:var(--faint); }
-.mod-count { margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--faint); }
-.mod-sum { color:var(--muted); font-size:11.5px; margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.mod.hot { background:color-mix(in srgb, var(--green) 10%, transparent); }
-.mod.hot .mod-name { color:var(--green); }
+<form class="composer" id="composer">
+  <input id="question" placeholder="问这个仓库…（例如：MCP 工具是怎么注册的）" autocomplete="off">
+  <button class="send" id="send" type="submit" disabled>提问</button>
+</form>
 
-/* 输入 */
-.composer {
-  display:flex; gap:8px; padding:10px 20px; border-top:1px solid var(--line); background:var(--bg);
-}
-.composer input {
-  flex:1; min-width:0; border:1px solid var(--line); border-radius:11px;
-  background:var(--panel2); color:var(--text); padding:9px 12px; font-size:13px; outline:none;
-  transition:border-color var(--t1) var(--ease), box-shadow var(--t1) var(--ease), background-color var(--t2) ease;
-}
-.composer input:focus { border-color:var(--green); box-shadow:0 0 0 3px color-mix(in srgb, var(--green) 12%, transparent); }
-.send {
-  border:1px solid transparent; border-radius:11px; padding:0 16px; font-size:13px; font-weight:500;
-  background:var(--green); color:#07110d; cursor:pointer;
-  transition:filter var(--t1) var(--ease), opacity var(--t1) var(--ease);
-}
-.send:hover:not(:disabled) { filter:brightness(1.08); }
-.send:disabled { opacity:.4; cursor:not-allowed; }
-.foot { padding:6px 20px 10px; color:var(--faint); font-size:11px; background:var(--bg); }
+<footer class="foot">
+  <span id="foot-note">只读 · 不生成本地修改</span>
+</footer>
 
-@media (max-width: 760px) {
-  .model { display:none; }
-  .top { gap:10px; }
-  .map { max-height:34vh; }
+<script type="module" src="app.js"></script>
+</body>
+</html>
+.repo-bar {
+  position: sticky; top: 0; z-index: 6;
+  padding: 10px 14px 9px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-soft, rgba(255,255,255,.06));
+  display: grid; gap: 8px;
 }
-
-@media (max-width: 900px) {
-  .wrap { grid-template-columns:minmax(0,1fr); }
-  .map { border-left:0; border-top:1px solid var(--line); max-height:38vh; }
+.repo-form { display: flex; align-items: center; gap: 8px; }
+.repo-form input {
+  flex: 1; min-width: 0;
+  padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--line, rgba(255,255,255,.1));
+  background: var(--panel-2, rgba(255,255,255,.03));
+  color: var(--text, #e6e6e6); font-size: 13px;
 }
+.repo-form input:focus { outline: none; border-color: var(--brand-3, #3ddc97); }
+.repo-form .add {
+  padding: 7px 13px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--brand-3, #3ddc97);
+  background: transparent; color: var(--brand-3, #3ddc97); font-size: 13px;
+}
+.repo-form .add:hover { background: rgba(61,220,151,.12); }
+.repo-form .quota { font-size: 11px; color: var(--faint, #7a7a7a); white-space: nowrap; }
+.repo-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.repo-empty { font-size: 12px; color: var(--faint, #7a7a7a); }
+.repo-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 6px 4px 9px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line, rgba(255,255,255,.1));
+  background: var(--panel-2, rgba(255,255,255,.03)); font-size: 12px;
+}
+.repo-chip.on { border-color: var(--brand-3, #3ddc97); background: rgba(61,220,151,.1); }
+.chip-name { color: var(--text, #e6e6e6); }
+.chip-state { color: var(--faint, #7a7a7a); font-size: 11px; }
+.chip-state.failed { color: #e07878; }
+.chip-del {
+  border: none; background: transparent; cursor: pointer;
+  color: var(--faint, #7a7a7a); font-size: 14px; line-height: 1; padding: 0 3px;
+}
+.chip-del:hover { color: #e07878; }
+.repo-error { font-size: 12px; color: #e07878; min-height: 0; }
+.map-empty { font-size: 12px; color: var(--faint, #7a7a7a); padding: 8px 0; }

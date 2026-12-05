@@ -27,10 +27,21 @@
   </div>
 </header>
 
+<section class="repo-bar" id="repo-bar">
+  <form class="repo-form" id="repo-form">
+    <input id="repo-input" placeholder="粘贴 GitHub 仓库，如 vercel/next.js" autocomplete="off" spellcheck="false">
+    <button type="submit" class="add">添加</button>
+    <span class="quota" id="repo-quota"></span>
+  </form>
+  <div class="repo-list" id="repo-list"></div>
+  <div class="repo-error" id="repo-error"></div>
+</section>
+
+
 <main class="wrap">
   <section class="stream" id="stream">
     <div class="intro" id="intro">
-      <h1>问它这个仓库怎么跑</h1>
+      <h1>问任意一个 GitHub 仓库</h1>
       <p>回答只来自仓库里的真实代码，每条结论都带可核对的文件与行号；找不到就说没找到。</p>
       <div class="samples" id="samples"></div>
     </div>

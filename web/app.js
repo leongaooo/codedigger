@@ -137,6 +137,10 @@ function highlightModules(modules) {
 async function ask(question) {
   const text = question.trim();
   if (!text) return;
+  if (!state.activeId) {
+    setFoot('先在上面加一个 GitHub 仓库，再提问');
+    return;
+  }
   $('intro')?.remove();
   input.value = '';
   syncSend();
@@ -160,7 +164,7 @@ async function ask(question) {
     const res = await fetch('api/ask', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question: text }),
+      body: JSON.stringify({ question: text, repo: state.activeId }),
     });
     const card = await res.json();
     holder.replaceWith(renderCard(card));
@@ -188,19 +192,87 @@ $('map-toggle').onclick = () => {
   $('map-toggle').textContent = collapsed ? '展开' : '收起';
 };
 
-async function boot() {
-  renderSamples();
-  try {
-    const health = await (await fetch('api/health')).json();
-    $('repo-name').textContent = health.repoId;
-    $('repo-rev').textContent = health.revision;
-    $('model-line').textContent = health.generative ? health.model : `${health.model}（无模型）`;
-  } catch {
-    $('repo-name').textContent = '服务未就绪';
+const state = { repos: [], activeId: localStorage.getItem('codedigger-active') ?? '', pollTimer: null };
+
+function setFoot(text) { footNote.textContent = text; }
+
+function repoLabel(repo) { return `${repo.owner}/${repo.name}`; }
+
+function statusText(repo) {
+  if (repo.status === 'ready') return `剩余 ${repo.daysLeft} 天`;
+  if (repo.status === 'queued') return '排队中';
+  if (repo.status === 'cloning') return '克隆中';
+  if (repo.status === 'indexing') return '建索引中';
+  if (repo.status === 'failed') return repo.error || '失败';
+  return repo.status;
+}
+
+function renderRepoBar() {
+  const list = $('repo-list');
+  list.innerHTML = '';
+  if (state.repos.length === 0) {
+    list.append(el('span', 'repo-empty', '还没有仓库，填 owner/repo 加一个'));
   }
+  for (const repo of state.repos) {
+    const chip = el('div', `repo-chip${repo.id === state.activeId ? ' on' : ''}`);
+    chip.append(el('span', 'chip-name', repoLabel(repo)));
+    chip.append(el('span', `chip-state ${repo.status}`, statusText(repo)));
+    chip.onclick = () => selectRepo(repo.id);
+    const del = el('button', 'chip-del', '×');
+    del.title = '删除这个仓库';
+    del.onclick = async (event) => {
+      event.stopPropagation();
+      await fetch(`api/repo/${repo.id}`, { method: 'DELETE' });
+      if (state.activeId === repo.id) state.activeId = '';
+      await refreshRepos();
+    };
+    chip.append(del);
+    list.append(chip);
+  }
+  const active = state.repos.find((r) => r.id === state.activeId);
+  $('repo-name').textContent = active ? repoLabel(active) : '未选仓库';
+  $('repo-rev').textContent = active?.sha ?? '';
+}
+
+function selectRepo(id) {
+  state.activeId = id;
+  localStorage.setItem('codedigger-active', id);
+  renderRepoBar();
+  loadMap();
+}
+
+async function refreshRepos() {
+  const data = await (await fetch('api/repos')).json();
+  state.repos = data.repos ?? [];
+  if (data.quota?.maxRepos) {
+    $('repo-quota').textContent = `${state.repos.length}/${data.quota.maxRepos} 个仓库 · 单仓上限 40MB`;
+  }
+  if (!state.repos.some((r) => r.id === state.activeId)) {
+    state.activeId = state.repos.find((r) => r.status === 'ready')?.id ?? state.repos[0]?.id ?? '';
+    localStorage.setItem('codedigger-active', state.activeId);
+  }
+  renderRepoBar();
+  const busy = state.repos.some((r) => ['queued', 'cloning', 'indexing'].includes(r.status));
+  if (busy && !state.pollTimer) {
+    state.pollTimer = setInterval(async () => {
+      await refreshRepos();
+      if (!state.repos.some((r) => ['queued', 'cloning', 'indexing'].includes(r.status))) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+        loadMap();
+      }
+    }, 2500);
+  }
+}
+
+async function loadMap() {
+  const body = $('map-body');
+  body.innerHTML = '';
+  const repo = state.repos.find((r) => r.id === state.activeId);
+  if (!repo) { body.append(el('div', 'map-empty', '先加一个仓库')); return; }
+  if (repo.status !== 'ready') { body.append(el('div', 'map-empty', statusText(repo))); return; }
   try {
-    const map = await (await fetch('api/map')).json();
-    const body = $('map-body');
+    const map = await (await fetch(`api/map?repo=${repo.id}`)).json();
     for (const mod of map.modules ?? []) {
       const node = el('div', 'mod');
       node.dataset.name = mod.name;
@@ -213,7 +285,42 @@ async function boot() {
       body.append(node);
     }
   } catch {
-    $('map-body').textContent = '仓库结构未生成';
+    body.append(el('div', 'map-empty', '仓库结构未生成'));
+  }
+}
+
+$('repo-form').onsubmit = async (event) => {
+  event.preventDefault();
+  const url = $('repo-input').value.trim();
+  if (!url) return;
+  $('repo-error').textContent = '';
+  const res = await fetch('api/repo', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+  const data = await res.json();
+  if (!res.ok) { $('repo-error').textContent = data.error ?? '添加失败'; return; }
+  $('repo-input').value = '';
+  state.activeId = data.id;
+  localStorage.setItem('codedigger-active', data.id);
+  await refreshRepos();
+  loadMap();
+};
+
+async function boot() {
+  renderSamples();
+  try {
+    const health = await (await fetch('api/health')).json();
+    $('model-line').textContent = health.generative ? health.model : `${health.model}（无模型）`;
+  } catch {
+    $('repo-name').textContent = '服务未就绪';
+  }
+  try {
+    await refreshRepos();
+    await loadMap();
+  } catch {
+    $('map-body').textContent = '仓库列表读取失败';
   }
 }
 

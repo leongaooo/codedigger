@@ -6,7 +6,9 @@ import { chunkFile } from '../index/chunk.js';
 import { buildRepoMap, repoMapToMarkdown } from '../index/repoMap.js';
 import { openDb, clearIndex, insertChunks, insertFile, writeMeta, readMeta } from '../store/db.js';
 import { answerQuestion, cardToText } from '../answer/assemble.js';
-import { startServer } from '../server/index.js';
+import { startMultiServer, startServer } from '../server/index.js';
+import { openRegistry, listAccesses, removeAccess, listOrphanRepos, totalUsage } from '../store/registry.js';
+import { RepoManager, DEFAULT_LIMITS } from '../repo/manage.js';
 import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
@@ -47,7 +49,8 @@ function requireRepo(): string {
 function cmdIndex() {
   const root = requireRepo();
   const repoId = flags.get('name') ?? basename(root);
-  const revision = repoRevision(root);
+  const revision = flags.get('revision') ?? repoRevision(root);
+  const outDir = resolve(flags.get('out') ?? 'out');
   const db = openDb(dbPath(), true);
   clearIndex(db);
 
@@ -66,13 +69,13 @@ function cmdIndex() {
 
   const map = buildRepoMap(repoId, revision, root, files);
   map.stats.chunks = chunkCount;
-  mkdirSync('out', { recursive: true });
-  writeFileSync(join('out', 'repomap.json'), JSON.stringify(map, null, 2));
-  writeFileSync(join('out', 'repomap.md'), repoMapToMarkdown(map));
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, 'repomap.json'), JSON.stringify(map, null, 2));
+  writeFileSync(join(outDir, 'repomap.md'), repoMapToMarkdown(map));
 
   console.log(`索引完成 ${repoId}@${revision}`);
   console.log(`  文件 ${files.length} · 代码块 ${chunkCount} · 模块 ${map.modules.length}`);
-  console.log(`  产物 out/repomap.json, out/repomap.md`);
+  console.log(`  产物 ${join(outDir, 'repomap.json')}`);
 }
 
 function cmdMap() {
@@ -183,6 +186,26 @@ async function pickModel() {
 }
 
 async function cmdServe() {
+  const dataDir = flags.get('data');
+  if (dataDir) {
+    const port = Number(flags.get('port') ?? 4173);
+    const model = await pickModel();
+    const url = await startMultiServer({
+      dataDir: resolve(dataDir),
+      indexPath: resolve(flags.get('self') ?? 'dist/cli/index.js'),
+      webRoot: resolve('web'),
+      port,
+      model,
+      ttlDays: Number(flags.get('ttl-days') ?? 7),
+      maxAgeDays: Number(flags.get('max-age-days') ?? 30),
+      maxReposPerSid: Number(flags.get('max-repos') ?? DEFAULT_LIMITS.maxReposPerSid),
+    });
+    console.log(`码探服务（多仓库）已启动 ${url}
+  数据目录 ${resolve(dataDir)} · 模型 ${model.id}
+  配额 每会话 ${flags.get('max-repos') ?? DEFAULT_LIMITS.maxReposPerSid} 个仓库 · 有效期 ${flags.get('ttl-days') ?? 7} 天（上限 ${flags.get('max-age-days') ?? 30} 天）
+  Ctrl+C 结束`);
+    return;
+  }
   const root = requireRepo();
   const db = openDb(dbPath(), false);
   const meta = readMeta(db);
@@ -201,6 +224,48 @@ async function cmdServe() {
   Ctrl+C 结束`);
 }
 
+function cmdGc() {
+  const dataDir = resolve(flags.get('data') ?? 'data');
+  const ttlMs = Number(flags.get('ttl-days') ?? 7) * 86400000;
+  const maxAgeMs = Number(flags.get('max-age-days') ?? 30) * 86400000;
+  const globalLimit = Number(flags.get('global-gb') ?? 20) * 1024 * 1024 * 1024;
+  const registry = openRegistry(join(dataDir, 'registry.db'));
+  const manager = new RepoManager(registry, { dataDir, indexPath: resolve('dist/cli/index.js') });
+  const now = Date.now();
+  const removed: string[] = [];
+
+  for (const a of listAccesses(registry)) {
+    const stale = now - a.last_access > ttlMs || now - a.created_at > maxAgeMs;
+    if (stale) {
+      removeAccess(registry, a.repo_id, a.sid);
+      removed.push(`${a.repo_id}(过期)`);
+    }
+  }
+  for (const repo of listOrphanRepos(registry)) {
+    manager.removeRepo(repo.id);
+    removed.push(`${repo.owner}/${repo.name}(无归属)`);
+  }
+  let usage = totalUsage(registry);
+  if (usage.bytes > globalLimit) {
+    const oldest = listAccesses(registry).sort((x, y) => x.last_access - y.last_access);
+    for (const a of oldest) {
+      if (usage.bytes <= globalLimit * 0.8) break;
+      removeAccess(registry, a.repo_id, a.sid);
+      if (!listAccesses(registry).some((x) => x.repo_id === a.repo_id)) manager.removeRepo(a.repo_id);
+      removed.push(`${a.repo_id}(容量回收)`);
+      usage = totalUsage(registry);
+    }
+  }
+  const after = totalUsage(registry);
+  const line = JSON.stringify({
+    at: new Date().toISOString(), removed: removed.length, ids: removed.slice(0, 50),
+    repos: after.repos, bytes: after.bytes,
+  });
+  mkdirSync(join(dataDir, 'logs'), { recursive: true });
+  writeFileSync(join(dataDir, 'logs', 'gc.log'), `${line}\n`, { flag: 'a' });
+  console.log(line);
+}
+
 async function main() {
   switch (command) {
     case 'serve': return cmdServe();
@@ -208,6 +273,7 @@ async function main() {
     case 'map': return cmdMap();
     case 'ask': return cmdAsk();
     case 'eval': return cmdEval();
+    case 'gc': return cmdGc();
     default:
       console.log('用法: codedigger <index|map|ask|eval> [--repo 路径] [--db 路径]');
   }
