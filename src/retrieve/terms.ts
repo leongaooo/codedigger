@@ -1,7 +1,7 @@
 const RUNS = /\p{Script=Han}+|[a-zA-Z0-9]+/gu;
 const HAN = /^\p{Script=Han}/u;
 const SEGMENTER = new Intl.Segmenter('zh', { granularity: 'word' });
-const HAN_FILLER = /分别是什么|是什么|为什么|在哪里|在哪儿|在哪个|在哪|放在|哪几个|哪一些|哪些|哪个|哪里|怎么|如何|什么|这个|那个|之间|各自|几个|做了|出来|有没有|请问|的|了|吗|呢/gu;
+const HAN_FILLER = /它会|它们|他们|它|分别是什么|是什么|为什么|在哪里|在哪儿|在哪个|在哪|放在|哪几个|哪一些|哪些|哪个|哪里|怎么|如何|什么|这个|那个|之间|各自|几个|做了|出来|有没有|请问|的|了|吗|呢/gu;
 const EN_FILLER = new Set('the a an is are of to in on for and or what how which where do does it this please'.split(' '));
 const HAN_PARTICLES = new Set('是 在 和 与 或 分 里 中'.split(' '));
 const CONTEXT = new Set('文件 接口 脚本 逻辑 实现 定义 运行 规则 检查 校验 入口 生成 负责 子命令 仓库 command commands file files script scripts code run js mjs cjs ts tsx md json'.split(' '));

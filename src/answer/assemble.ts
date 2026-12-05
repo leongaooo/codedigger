@@ -59,10 +59,6 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const prevIntent = history.length > 0 ? detectIntent(history[history.length - 1].question) : null;
   if (prevIntent && prevIntent !== intent) focusPaths.length = 0;
   let hits = search(db, question, { limit, maxPerFile: 2, focusPaths, intent });
-  // 追问里常有「它 / 这个 / 那这里」这类指代，单独检索为空时把上一问一并带上再试一次
-  if (hits.length === 0 && history.length > 0) {
-    hits = search(db, `${history[history.length - 1].question} ${question}`, { limit, maxPerFile: 2, focusPaths, intent });
-  }
   // 启动类问题常把不同子包的同名入口混在一起（vite 的 bin 和 create-vite 的 start）；
   // 只保留最相关那个子包内的命中，避免读者被无关包带走
   if (intent === 'start' && hits.length > 2) {
@@ -74,11 +70,15 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
 
   let relaxed = false;
   if (hits.length === 0) {
-    // 整句检索不到时，丢掉代码里压根不存在的提问词再试一次；结果标为「部分匹配」
+    // 整句检索不到时，先丢掉代码里压根不存在的提问词重试（最忠于原问句）；
+    // 仍为空、且问题类型没变，才把上一问拼进来，用于接「它 / 这个」这类指代
     const loose = search(db, question, { limit, maxPerFile: 2, focusPaths, intent, relax: true });
     if (loose.length > 0) {
       hits = loose;
       relaxed = true;
+    } else if (history.length > 0 && (!prevIntent || prevIntent === intent)) {
+      hits = search(db, `${history[history.length - 1].question} ${question}`, { limit, maxPerFile: 2, focusPaths, intent, relax: true });
+      relaxed = hits.length > 0;
     }
   }
   const base = {
