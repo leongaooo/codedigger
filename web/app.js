@@ -306,8 +306,12 @@ $('repo-form').onsubmit = async (event) => {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ url }),
   });
-  const data = await res.json();
-  if (!res.ok) { $('repo-error').textContent = data.error ?? '添加失败'; return; }
+  let data = {};
+  try { data = await res.json(); } catch { /* nginx 限流等返回非 JSON */ }
+  if (!res.ok) {
+    $('repo-error').textContent = data.error ?? (res.status === 429 ? '操作太频繁，等一分钟再试' : '添加失败');
+    return;
+  }
   $('repo-input').value = '';
   state.activeId = data.id;
   localStorage.setItem('codedigger-active', data.id);
