@@ -199,6 +199,7 @@ function setFoot(text) { footNote.textContent = text; }
 function repoLabel(repo) { return `${repo.owner}/${repo.name}`; }
 
 function statusText(repo) {
+  if (repo.featured) return repo.status === 'ready' ? '示例' : statusText({ ...repo, featured: false });
   if (repo.status === 'ready') return `剩余 ${repo.daysLeft} 天`;
   if (repo.status === 'queued') return '排队中';
   if (repo.status === 'cloning') return '克隆中';
@@ -218,6 +219,7 @@ function renderRepoBar() {
     chip.append(el('span', 'chip-name', repoLabel(repo)));
     chip.append(el('span', `chip-state ${repo.status}`, statusText(repo)));
     chip.onclick = () => selectRepo(repo.id);
+    if (!repo.featured) {
     const del = el('button', 'chip-del', '×');
     del.title = '删除这个仓库';
     del.onclick = async (event) => {
@@ -227,6 +229,7 @@ function renderRepoBar() {
       await refreshRepos();
     };
     chip.append(del);
+    }
     list.append(chip);
   }
   const active = state.repos.find((r) => r.id === state.activeId);
@@ -245,7 +248,8 @@ async function refreshRepos() {
   const data = await (await fetch('api/repos')).json();
   state.repos = data.repos ?? [];
   if (data.quota?.maxRepos) {
-    $('repo-quota').textContent = `${state.repos.length}/${data.quota.maxRepos} 个仓库 · 单仓上限 40MB`;
+    const used = data.quota.used?.repos ?? state.repos.filter((r) => !r.featured).length;
+    $('repo-quota').textContent = `${used}/${data.quota.maxRepos} 个仓库 · 单仓上限 40MB`;
   }
   if (!state.repos.some((r) => r.id === state.activeId)) {
     state.activeId = state.repos.find((r) => r.status === 'ready')?.id ?? state.repos[0]?.id ?? '';

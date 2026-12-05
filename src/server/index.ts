@@ -240,6 +240,9 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
           return send(res, 200, JSON.stringify({ ok: true }));
         }
         if (req.method === 'DELETE') {
+          if (getRepo(registry, id)?.featured === 1) {
+            return send(res, 403, JSON.stringify({ error: '示例仓库不可删除' }));
+          }
           removeAccess(registry, id, sid);
           setImmediate(() => {
             const still = getRepo(registry, id);

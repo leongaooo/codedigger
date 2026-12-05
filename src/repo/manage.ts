@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import https from 'node:https';
 import type { DatabaseSync } from 'node:sqlite';
@@ -115,6 +115,70 @@ function run(cmd: string, args: string[], opts: { cwd?: string; timeoutMs: numbe
   });
 }
 
+function fetchHeadSha(owner: string, name: string, branch: string, timeoutMs = 8000): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const req = https.get({
+      hostname: 'api.github.com',
+      path: `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/commits/${encodeURIComponent(branch)}`,
+      headers: { 'user-agent': 'codedigger/0.1', accept: 'application/vnd.github+json' },
+      timeout: timeoutMs,
+    }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c) => chunks.push(c as Buffer));
+      res.on('end', () => {
+        if (res.statusCode !== 200) return reject(new Error(`取版本失败（${res.statusCode}）`));
+        try {
+          const sha = String((JSON.parse(Buffer.concat(chunks).toString('utf8')) as { sha?: string }).sha ?? '');
+          if (!/^[0-9a-f]{40}$/.test(sha)) return reject(new Error('取版本返回异常'));
+          resolve(sha);
+        } catch {
+          reject(new Error('取版本返回异常'));
+        }
+      });
+    });
+    req.on('timeout', () => { req.destroy(new Error('取版本超时')); });
+    req.on('error', (err) => reject(err instanceof Error ? err : new Error(String(err))));
+  });
+}
+
+function downloadTarball(url: string, dest: string, maxBytes: number, timeoutMs: number, hops = 3): Promise<void> {
+  return new Promise((resolve, reject) => {
+    mkdirSync(dest, { recursive: true });
+    const req = https.get(url, { headers: { 'user-agent': 'codedigger/0.1' }, timeout: timeoutMs }, (res) => {
+      const status = res.statusCode ?? 0;
+      if (status >= 300 && status < 400 && res.headers.location && hops > 0) {
+        res.resume();
+        return downloadTarball(new URL(res.headers.location, url).toString(), dest, maxBytes, timeoutMs, hops - 1).then(resolve, reject);
+      }
+      if (status !== 200) { res.resume(); return reject(new Error(`下载仓库失败（${status}）`)); }
+      const declared = Number(res.headers['content-length'] ?? 0);
+      if (declared && declared > maxBytes) { res.resume(); return reject(new Error('仓库压缩包超过上限')); }
+      const file = join(dest, '__archive.tgz');
+      const out = createWriteStream(file);
+      let seen = 0;
+      res.on('data', (chunk: Buffer) => {
+        seen += chunk.length;
+        if (seen > maxBytes) { req.destroy(new Error('仓库压缩包超过上限')); return; }
+        out.write(chunk);
+      });
+      res.on('end', () => {
+        out.end(() => {
+          run('tar', ['-xzf', file, '--strip-components=1', '--no-same-owner', '--no-same-permissions', '-C', dest], { timeoutMs: 60_000 })
+            .then((untar) => {
+              try { rmSync(file, { force: true }); } catch { /* noop */ }
+              if (untar.code !== 0) return reject(new Error(`解压失败：${untar.stderr.split('\n').filter(Boolean).slice(-1)[0] ?? '未知原因'}`));
+              resolve();
+            })
+            .catch(reject);
+        });
+      });
+      res.on('error', (err) => { out.destroy(); reject(err instanceof Error ? err : new Error(String(err))); });
+    });
+    req.on('timeout', () => { req.destroy(new Error('下载仓库超时')); });
+    req.on('error', (err) => reject(err instanceof Error ? err : new Error(String(err))));
+  });
+}
+
 function dirSizeBytes(path: string): number {
   let total = 0;
   const stack = [path];
@@ -207,21 +271,38 @@ export class RepoManager {
       throw new Error(`仓库太大（约 ${Math.round(meta.sizeKb / 1024)}MB），暂不支持，上限 ${Math.round(this.limits.maxSizeKb / 1024)}MB`);
     }
 
-    const clone = await run('git', [
-      '-c', 'core.hooksPath=/dev/null',
-      '-c', 'filter.lfs.smudge=cat',
-      '-c', 'filter.lfs.required=false',
-      'clone', '--depth', '1', '--single-branch', '--no-recurse-submodules',
-      '--template=', '--config', 'core.symlinks=false',
-      `https://github.com/${owner}/${name}.git`, src,
-    ], { timeoutMs: this.limits.cloneTimeoutMs });
-    if (clone.code !== 0) {
-      throw new Error(`克隆失败：${(clone.stderr || clone.stdout).split('\n').filter(Boolean).slice(-1)[0] ?? '未知原因'}`);
+    // 优先走 codeload 的 tarball：不碰 git 协议、不带 .git、无 hook/LFS/子模块面
+    let sha = '';
+    try {
+      sha = await fetchHeadSha(owner, name, meta.defaultBranch);
+      await downloadTarball(
+        `https://codeload.github.com/${owner}/${name}/tar.gz/${sha}`,
+        src, this.limits.maxSizeKb * 1024, 90_000,
+      );
+    } catch (error) {
+      // 兜底：git 浅克隆（GitHub 偶尔有 IP 段连不通，两条路互相补）
+      rmSync(src, { recursive: true, force: true });
+      const clone = await run('git', [
+        '-c', 'core.hooksPath=/dev/null',
+        '-c', 'filter.lfs.smudge=cat',
+        '-c', 'filter.lfs.required=false',
+        'clone', '--depth', '1', '--single-branch', '--no-recurse-submodules',
+        '--template=', '--config', 'core.symlinks=false',
+        `https://github.com/${owner}/${name}.git`, src,
+      ], { timeoutMs: this.limits.cloneTimeoutMs });
+      if (clone.code !== 0) {
+        const detail = (clone.stderr || clone.stdout).split('\n').filter(Boolean).slice(-1)[0] ?? '';
+        const hint = /not found|Repository not found|404/i.test(detail)
+          ? '仓库不存在或不是公开仓库'
+          : /timeout|超时|Could not resolve|connection/i.test(`${detail} ${(error as Error).message}`)
+            ? '网络连不上 GitHub，稍后再试'
+            : '拉取仓库失败，稍后再试';
+        throw new Error(hint);
+      }
+      const rev = await run('git', ['rev-parse', '--short', 'HEAD'], { cwd: src, timeoutMs: 5000 });
+      sha = rev.code === 0 ? rev.stdout.trim() : 'no-git';
+      rmSync(join(src, '.git'), { recursive: true, force: true });
     }
-
-    const rev = await run('git', ['rev-parse', '--short', 'HEAD'], { cwd: src, timeoutMs: 5000 });
-    const sha = rev.code === 0 ? rev.stdout.trim() : 'no-git';
-    rmSync(join(src, '.git'), { recursive: true, force: true });
 
     const bytes = dirSizeBytes(src);
     if (bytes > this.limits.maxSizeKb * 1024) {
@@ -244,7 +325,7 @@ export class RepoManager {
     if (files > this.limits.maxFiles || chunks > this.limits.maxChunks) {
       throw new Error(`仓库结构过大（${files} 文件 / ${chunks} 代码块），暂不支持`);
     }
-    setRepoIndexed(this.registry, id, { sha, files, chunks, sizeKb: Math.round(bytes / 1024) });
+    setRepoIndexed(this.registry, id, { sha: sha.slice(0, 7), files, chunks, sizeKb: Math.round(bytes / 1024) });
   }
 
   removeRepo(id: string) {
