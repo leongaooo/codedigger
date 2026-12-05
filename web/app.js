@@ -249,8 +249,10 @@ async function refreshRepos() {
   state.repos = data.repos ?? [];
   if (data.quota?.maxRepos) {
     const used = data.quota.used?.repos ?? state.repos.filter((r) => !r.featured).length;
-    const cap = data.quota.maxSingleKb ? Math.round(data.quota.maxSingleKb / 1024) : 120;
-    $('repo-quota').textContent = `${used}/${data.quota.maxRepos} 个仓库 · 单仓上限 ${cap}MB`;
+    const cap = data.quota.maxSingleKb ? Math.round(data.quota.maxSingleKb / 1024) : 0;
+    $('repo-quota').textContent = cap && cap < 512
+      ? `${used}/${data.quota.maxRepos} 个仓库 · 单仓上限 ${cap}MB`
+      : `${used}/${data.quota.maxRepos} 个仓库`;
   }
   if (!state.repos.some((r) => r.id === state.activeId)) {
     state.activeId = state.repos.find((r) => r.status === 'ready')?.id ?? state.repos[0]?.id ?? '';

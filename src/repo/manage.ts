@@ -21,13 +21,13 @@ export interface Limits {
 
 export const DEFAULT_LIMITS: Limits = {
   maxReposPerSid: 2,
-  maxSizeKb: 8 * 1024,
-  maxFiles: 4000,
+  maxSizeKb: 2 * 1024 * 1024,
+  maxFiles: 8000,
   maxChunks: 30000,
-  maxBytesPerSid: 80 * 1024 * 1024,
+  maxBytesPerSid: 512 * 1024 * 1024,
   globalBytes: 20 * 1024 * 1024 * 1024,
-  cloneTimeoutMs: 480_000,
-  indexTimeoutMs: 120_000,
+  cloneTimeoutMs: 900_000,
+  indexTimeoutMs: 600_000,
 };
 
 const NAME_RE = /^[A-Za-z0-9_.-]{1,39}$/;
@@ -324,7 +324,7 @@ export class RepoManager {
       sha = await fetchHeadSha(owner, name, meta.defaultBranch);
       await downloadTarball(
         `https://codeload.github.com/${owner}/${name}/tar.gz/${sha}`,
-        src, this.limits.maxSizeKb * 1024, Math.min(this.limits.cloneTimeoutMs, 300_000),
+        src, this.limits.maxSizeKb * 1024, Math.min(this.limits.cloneTimeoutMs, 840_000),
       );
     } catch (error) {
       // 兜底：git 浅克隆（GitHub 偶尔有 IP 段连不通，两条路互相补）
