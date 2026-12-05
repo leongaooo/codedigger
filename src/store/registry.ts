@@ -16,6 +16,7 @@ export interface RepoRow {
   createdAt: number;
   clonedAt: number | null;
   featured: number;
+  source: string | null;
 }
 
 export interface AccessRow {
@@ -43,7 +44,8 @@ export function openRegistry(path: string): DatabaseSync {
       dir TEXT NOT NULL,
       created_at INTEGER NOT NULL,
       cloned_at INTEGER,
-      featured INTEGER NOT NULL DEFAULT 0
+      featured INTEGER NOT NULL DEFAULT 0,
+      source TEXT
     );
     CREATE TABLE IF NOT EXISTS access (
       repo_id TEXT NOT NULL,
@@ -55,6 +57,7 @@ export function openRegistry(path: string): DatabaseSync {
     CREATE INDEX IF NOT EXISTS idx_access_sid ON access(sid);
   `);
   try { db.exec('ALTER TABLE repos ADD COLUMN featured INTEGER NOT NULL DEFAULT 0'); } catch { /* 已有列 */ }
+  try { db.exec('ALTER TABLE repos ADD COLUMN source TEXT'); } catch { /* 已有列 */ }
   return db;
 }
 
@@ -72,6 +75,7 @@ const mapRepo = (r: Record<string, unknown>): RepoRow => ({
   createdAt: Number(r.created_at ?? 0),
   clonedAt: r.cloned_at ? Number(r.cloned_at) : null,
   featured: Number(r.featured ?? 0),
+  source: r.source ? String(r.source) : null,
 });
 
 export function getRepo(db: DatabaseSync, id: string): RepoRow | undefined {
@@ -176,4 +180,8 @@ export function deleteRepoRow(db: DatabaseSync, id: string) {
 export function totalUsage(db: DatabaseSync): { repos: number; bytes: number } {
   const row = db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(size_kb), 0) AS kb FROM repos').get() as Record<string, unknown>;
   return { repos: Number(row?.n ?? 0), bytes: Number(row?.kb ?? 0) * 1024 };
+}
+
+export function setRepoSource(db: DatabaseSync, id: string, source: string): void {
+  db.prepare('UPDATE repos SET source = ? WHERE id = ?').run(source, id);
 }

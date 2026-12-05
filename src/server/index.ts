@@ -200,6 +200,7 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
               id: r.id, owner: r.owner, name: r.name, status: r.status, error: r.error,
               sizeKb: r.sizeKb, files: r.files, chunks: r.chunks, sha: r.sha, expiresAt,
               featured: r.featured === 1,
+              source: r.source ?? null,
               daysLeft: r.featured === 1 ? null : Math.max(0, Math.ceil((expiresAt - now) / 86400000)),
             };
           }),

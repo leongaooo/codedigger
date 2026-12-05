@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import https from 'node:https';
 import type { DatabaseSync } from 'node:sqlite';
 import {
-  deleteRepoRow, getRepo, grantAccess, setRepoIndexed, setRepoStatus, upsertRepo, type RepoRow,
+  deleteRepoRow, getRepo, grantAccess, setRepoIndexed, setRepoStatus, setRepoSource, upsertRepo, type RepoRow,
 } from '../store/registry.js';
 
 export interface Limits {
@@ -350,15 +350,18 @@ export class RepoManager {
     ];
 
     const errors: string[] = [];
+    let usedSource = '';
     for (const source of sources) {
       if (sha) break;
       rmSync(src, { recursive: true, force: true });
       try {
         sha = await source.run();
+        usedSource = source.label;
       } catch (error) {
         errors.push(`${source.label}: ${(error as Error).message}`);
       }
     }
+    if (usedSource) setRepoSource(this.registry, id, usedSource);
     if (!sha) {
       const joined = errors.join(' | ');
       const hint = /not found|不存在|404|私有/i.test(joined)

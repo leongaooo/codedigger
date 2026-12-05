@@ -17,10 +17,11 @@
     </svg>
     <span class="name">码探</span>
   </div>
-  <div class="repo" id="repo-line">
+  <button class="repo" id="repo-line" type="button" title="查看仓库详情">
     <span class="repo-name" id="repo-name">未连接</span>
     <span class="repo-rev" id="repo-rev"></span>
-  </div>
+    <span class="repo-caret">▾</span>
+  </button>
   <div class="top-right">
     <span class="model" id="model-line"></span>
     <button class="ghost" id="theme" title="切换主题" aria-label="切换主题">◐</button>
@@ -34,6 +35,7 @@
     <span class="quota" id="repo-quota"></span>
   </form>
   <div class="repo-list" id="repo-list"></div>
+  <div class="repo-detail" id="repo-detail" hidden></div>
   <div class="repo-error" id="repo-error"></div>
 </section>
 
