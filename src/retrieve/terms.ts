@@ -178,13 +178,15 @@ const CONCEPTS: Record<string, string[]> = {
   关键词: ['keyword', 'term'],
 };
 
-export type Intent = 'start' | 'test' | 'config' | 'error' | 'default';
+export type Intent = 'start' | 'test' | 'config' | 'error' | 'port' | 'default';
 
 /** 意图：决定检索时偏向哪类文件/符号，避免“启动流程”落到零散引用上 */
 export function detectIntent(question: string): Intent {
   // 先判测试：「测试怎么跑」既像测试又像运行，语义上问的是测试
   if (/测试|用例|断言|test|spec|coverage/i.test(question)) return 'test';
   if (/启动|入口|怎么运行|运行起来|命令行|command|cli|bootstrap/i.test(question)) return 'start';
+  // 端口/监听：真正回答它的代码一定出现 listen( / .port，光有 host、port 变量名的文件不算
+  if (/端口|监听|\blisten\b|\bports?\b/i.test(question)) return 'port';
   if (/配置|选项|参数|config|option|setting|环境变量/i.test(question)) return 'config';
   if (/错误|异常|失败|重试|error|exception|throw|retry/i.test(question)) return 'error';
   return 'default';

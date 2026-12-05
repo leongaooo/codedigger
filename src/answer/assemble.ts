@@ -165,8 +165,14 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const IDENT = /[A-Za-z_$][A-Za-z0-9_$]{2,}/;
   const identified = supportedRaw.filter((c) => IDENT.test(c.text) || /[\w.-]+\.[a-z]{2,4}:\d+/.test(c.text)).length;
   const weakClaims = supportedRaw.length === 0 || identified * 2 < supportedRaw.length;
-  const synthesized = weakClaims ? synthesizeClaims(good, intent) : [];
+  let synthesized = weakClaims ? synthesizeClaims(good, intent) : [];
   if (synthesized.length > 0) finalClaims = synthesized;
+  // 只有一条结论时补上并列命中，读者才看得到「同主题还有哪些地方」
+  if (synthesized.length === 0 && supportedRaw.length < 2 && good.length >= 3) {
+    const cited = new Set(finalClaims.flatMap((claim) => claim.evidenceIds));
+    const extra = synthesizeClaims(good, intent).filter((claim) => !claim.evidenceIds.some((id) => cited.has(id)));
+    if (extra.length > 0) finalClaims = [...finalClaims, ...extra].slice(0, 3);
+  }
   const supported = finalClaims.filter((c) => c.supportStatus !== 'unsupported');
 
   const issues = buildIssues(question, draft.suggestion, good);
