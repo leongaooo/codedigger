@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>码探 CodeDigger</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 80 64" width="26" height="21" aria-hidden="true">
+    <svg viewBox="0 0 80 64" width="24" height="19" aria-hidden="true">
       <path d="M8 10h44l20 14-20 14H8z" fill="var(--brand-1)"/>
       <path d="M8 10h44l6 4H8z" fill="var(--brand-2)"/>
       <path d="M8 24h44l6 4H8z" fill="var(--brand-3)"/>
@@ -17,30 +17,35 @@
     </svg>
     <span class="name">码探</span>
   </div>
-  <button class="repo" id="repo-line" type="button" title="查看仓库详情">
-    <span class="repo-name" id="repo-name">未连接</span>
-    <span class="repo-rev" id="repo-rev"></span>
-    <span class="repo-caret">▾</span>
+
+  <button class="repopick" id="repo-line" type="button" aria-haspopup="dialog" aria-expanded="false">
+    <span class="pick-dot" id="pick-dot"></span>
+    <span class="pick-name" id="repo-name">未选择仓库</span>
+    <span class="pick-rev" id="repo-rev"></span>
+    <span class="pick-caret">▾</span>
   </button>
-  <div class="top-right">
-    <span class="model" id="model-line"></span>
-    <button class="ghost" id="theme" title="切换主题" aria-label="切换主题">◐</button>
+
+  <div class="top-actions">
+    <button class="icon" id="map-btn" type="button" title="仓库结构" aria-label="仓库结构">▤</button>
+    <button class="icon" id="theme" type="button" title="切换主题" aria-label="切换主题">◐</button>
   </div>
 </header>
 
-<section class="repo-bar" id="repo-bar">
-  <form class="repo-form" id="repo-form">
-    <input id="repo-input" placeholder="粘贴 GitHub 仓库，如 vercel/next.js" autocomplete="off" spellcheck="false">
-    <button type="submit" class="add">添加</button>
-    <span class="quota" id="repo-quota"></span>
+<div class="pop" id="repopop" hidden>
+  <section class="pop-cur" id="pop-cur"></section>
+  <div class="pop-sec-title">我的仓库</div>
+  <div class="pop-list" id="pop-list"></div>
+  <form class="pop-add" id="repo-form">
+    <input id="repo-input" placeholder="owner/repo 或 GitHub 链接" autocomplete="off" spellcheck="false">
+    <button class="add" type="submit">添加</button>
   </form>
-  <div class="repo-list" id="repo-list"></div>
-  <div class="repo-detail" id="repo-detail" hidden></div>
-  <div class="repo-error" id="repo-error"></div>
-</section>
+  <div class="pop-foot">
+    <span id="repo-quota"></span>
+    <span class="pop-err" id="repo-error"></span>
+  </div>
+</div>
 
-
-<main class="wrap">
+<main class="main" id="main">
   <section class="stream" id="stream">
     <div class="intro" id="intro">
       <h1>问任意一个 GitHub 仓库</h1>
@@ -48,25 +53,24 @@
       <div class="samples" id="samples"></div>
     </div>
   </section>
-
-  <aside class="map" id="map">
-    <div class="map-head">
-      <span>仓库结构</span>
-      <button class="ghost small" id="map-toggle">收起</button>
-    </div>
-    <div class="map-body" id="map-body"></div>
-  </aside>
 </main>
+
+<aside class="drawer" id="drawer" aria-label="仓库结构">
+  <div class="drawer-head">
+    <span id="drawer-title">仓库结构</span>
+    <button class="icon small" id="map-close" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="drawer-body" id="map-body"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
 
 <form class="composer" id="composer">
   <input id="question" placeholder="问这个仓库…（例如：MCP 工具是怎么注册的）" autocomplete="off">
   <button class="send" id="send" type="submit" disabled>提问</button>
 </form>
 
-<footer class="foot">
-  <span id="foot-note">只读 · 不生成本地修改</span>
-</footer>
+<footer class="foot"><span id="foot-note">只读 · 不生成修改</span></footer>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

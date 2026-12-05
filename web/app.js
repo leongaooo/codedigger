@@ -3,6 +3,11 @@ const stream = $('stream');
 const input = $('question');
 const sendBtn = $('send');
 const footNote = $('foot-note');
+const pop = $('repopop');
+
+const inner = document.createElement('div');
+inner.className = 'inner';
+stream.append(inner);
 
 const STATUS_TEXT = { hit: '已匹配', partial: '部分匹配', miss: '未匹配', unavailable: '无法确认' };
 const REASON_TEXT = {
@@ -11,7 +16,6 @@ const REASON_TEXT = {
   'retrieval-empty': '仓库里没有相关内容',
   'citation-failed': '出处校验未通过，按规则不出结论',
 };
-
 const TRACE_LABEL = {
   retrieval: { hit: '检索命中', empty: '检索为空' },
   generation: { ok: '已生成', skipped: '跳过', degraded: '降级' },
@@ -23,6 +27,20 @@ const SAMPLES = [
   '证据哈希是怎么算出来的？',
   '这个仓库大概由哪些模块组成？',
 ];
+const SOURCE_TEXT = {
+  gitcode: '国内镜像 GitCode',
+  codeload: 'GitHub 直连',
+  'gh-proxy': '加速代理',
+  'github-git': 'GitHub 直连',
+};
+const SOURCE_SHORT = { gitcode: '镜像', codeload: '直连', 'gh-proxy': '代理', 'github-git': '直连' };
+
+const state = {
+  repos: [],
+  activeId: localStorage.getItem('codedigger-active') ?? '',
+  pollTimer: null,
+  mapOpen: false,
+};
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -31,25 +49,25 @@ function el(tag, cls, text) {
   return node;
 }
 
+/* ── 主题 ── */
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem('codedigger-theme', theme);
 }
-
 $('theme').onclick = () => {
   setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 };
 setTheme(localStorage.getItem('codedigger-theme') ?? 'dark');
 
-function syncSend() {
-  sendBtn.disabled = input.value.trim().length === 0;
-}
+/* ── 输入框 ── */
+function syncSend() { sendBtn.disabled = input.value.trim().length === 0; }
 input.addEventListener('input', syncSend);
 syncSend();
 
+function setFoot(text) { footNote.textContent = text; }
+
 function renderSamples() {
   const host = $('samples');
-  if (!host) return;
   for (const text of SAMPLES) {
     const chip = el('button', 'sample', text);
     chip.type = 'button';
@@ -58,6 +76,136 @@ function renderSamples() {
   }
 }
 
+/* ── 仓库状态描述 ── */
+function repoLabel(repo) { return `${repo.owner}/${repo.name}`; }
+function sourceText(repo) {
+  if (!repo.source) return repo.status === 'ready' ? '未记录' : '拉取中';
+  return SOURCE_TEXT[repo.source] ?? repo.source;
+}
+function sourceShort(repo) {
+  if (!repo.source) return '';
+  return SOURCE_SHORT[repo.source] ?? '';
+}
+function chipState(repo) {
+  if (repo.status === 'failed') return 'failed';
+  if (['queued', 'cloning', 'indexing'].includes(repo.status)) return 'busy';
+  return 'ready';
+}
+function statusLine(repo) {
+  if (repo.status === 'queued') return '排队中';
+  if (repo.status === 'cloning') return '拉取中';
+  if (repo.status === 'indexing') return '建索引中';
+  if (repo.status === 'failed') return repo.error || '失败';
+  return repo.featured ? '示例仓库' : '已就绪';
+}
+
+/* ── 顶栏仓库选择器 ── */
+function renderPicker() {
+  const active = state.repos.find((r) => r.id === state.activeId);
+  $('pick-dot').className = `pick-dot ${active ? chipState(active) : ''}`;
+  $('repo-name').textContent = active ? repoLabel(active) : '未选择仓库';
+  $('repo-rev').textContent = active && active.sha ? `@${active.sha}` : '';
+}
+
+function curCell(key, value, mono) {
+  const cell = el('div', 'cur-cell');
+  cell.append(el('span', 'cur-k', key));
+  cell.append(el('span', `cur-v${mono ? ' mono' : ''}`, value));
+  return cell;
+}
+
+function renderPop() {
+  const active = state.repos.find((r) => r.id === state.activeId);
+  const cur = $('pop-cur');
+  cur.innerHTML = '';
+  cur.classList.toggle('empty', !active);
+  if (!active) {
+    cur.textContent = '还没有选中的仓库，下面加一个（owner/repo）';
+  } else {
+    const grid = el('div', 'cur-grid');
+    grid.append(curCell('状态', statusLine(active)));
+    grid.append(curCell('来源', sourceText(active)));
+    grid.append(curCell('版本', active.sha || '—', true));
+    grid.append(curCell('规模', active.status === 'ready' ? `${active.files} 文件 · ${active.chunks} 块` : '—'));
+    grid.append(active.featured
+      ? curCell('说明', '公共示例仓，不计配额')
+      : curCell('有效期', active.daysLeft == null ? '—' : `剩余 ${active.daysLeft} 天`));
+    cur.append(grid);
+    const actions = el('div', 'cur-actions');
+    if (!active.featured) {
+      const renew = el('button', 'ghost small', '续期 7 天');
+      renew.type = 'button';
+      renew.onclick = async () => {
+        const res = await fetch(`api/repo/${active.id}/renew`, { method: 'POST' });
+        if (!res.ok) { $('repo-error').textContent = '今天已经续过期了'; return; }
+        $('repo-error').textContent = '';
+        await refreshRepos();
+      };
+      const del = el('button', 'ghost small danger', '删除仓库');
+      del.type = 'button';
+      del.onclick = async () => {
+        await fetch(`api/repo/${active.id}`, { method: 'DELETE' });
+        if (state.activeId === active.id) state.activeId = '';
+        await refreshRepos();
+        if (state.mapOpen) loadMap();
+      };
+      actions.append(renew, del);
+    } else {
+      actions.append(el('span', 'cur-note', '示例仓常驻，不占个人配额'));
+    }
+    cur.append(actions);
+  }
+
+  const list = $('pop-list');
+  list.innerHTML = '';
+  for (const repo of state.repos) {
+    const row = el('button', `pop-row ${chipState(repo)}${repo.id === state.activeId ? ' on' : ''}`);
+    row.type = 'button';
+    row.append(el('span', 'row-dot'));
+    row.append(el('span', 'row-name', repoLabel(repo)));
+    row.append(el('span', 'row-src', sourceShort(repo)));
+    row.append(el('span', 'row-check', repo.id === state.activeId ? '✓' : ''));
+    row.onclick = () => selectRepo(repo.id);
+    list.append(row);
+  }
+}
+
+function setPop(open) {
+  pop.hidden = !open;
+  $('repo-line').classList.toggle('open', open);
+  $('repo-line').setAttribute('aria-expanded', String(open));
+}
+
+$('repo-line').onclick = (event) => {
+  event.stopPropagation();
+  setPop(pop.hidden);
+};
+
+pop.addEventListener('click', (event) => event.stopPropagation());
+document.addEventListener('click', () => setPop(false));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') { setPop(false); closeDrawer(); }
+});
+
+/* ── 结构抽屉 ── */
+function openDrawer() {
+  state.mapOpen = true;
+  $('drawer').classList.add('open');
+  $('map-btn').classList.add('on');
+  if (window.innerWidth <= 900) $('scrim').hidden = false;
+  loadMap();
+}
+function closeDrawer() {
+  state.mapOpen = false;
+  $('drawer').classList.remove('open');
+  $('map-btn').classList.remove('on');
+  $('scrim').hidden = true;
+}
+$('map-btn').onclick = () => (state.mapOpen ? closeDrawer() : openDrawer());
+$('map-close').onclick = closeDrawer;
+$('scrim').onclick = closeDrawer;
+
+/* ── 问答卡片 ── */
 function traceBlock(trace) {
   const box = el('details', 'trace');
   box.append(el('summary', null, '技术详情'));
@@ -78,8 +226,7 @@ function traceBlock(trace) {
 
 function renderCard(card, source) {
   const wrap = el('div', 'qa');
-  const askBubble = el('div', 'ask', card.question);
-  wrap.append(askBubble);
+  wrap.append(el('div', 'ask', card.question));
 
   const cardEl = el('div', 'card');
   const head = el('div', 'card-head');
@@ -139,7 +286,8 @@ async function ask(question) {
   const text = question.trim();
   if (!text) return;
   if (!state.activeId) {
-    setFoot('先在上面加一个 GitHub 仓库，再提问');
+    setPop(true);
+    $('repo-error').textContent = '先加一个 GitHub 仓库，再提问';
     return;
   }
   $('intro')?.remove();
@@ -158,7 +306,7 @@ async function ask(question) {
   const holder = el('div', 'qa');
   holder.append(el('div', 'ask', text));
   holder.append(pending);
-  stream.append(holder);
+  inner.append(holder);
   holder.scrollIntoView({ block: 'start', behavior: 'smooth' });
 
   try {
@@ -171,8 +319,7 @@ async function ask(question) {
     holder.replaceWith(renderCard(card, state.repos.find((r) => r.id === state.activeId)?.source));
     highlightModules(card.relatedModules);
     const humanReason = REASON_TEXT[String(card.degradedReason).split(':')[0]];
-    if (humanReason) footNote.textContent = humanReason;
-    else footNote.textContent = '只读 · 不生成本地修改';
+    setFoot(humanReason ?? '只读 · 不生成修改');
     holder.scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (error) {
     pending.remove();
@@ -187,120 +334,13 @@ $('composer').onsubmit = (event) => {
   ask(input.value);
 };
 
-$('repo-line').onclick = () => {
-  state.detailOpen = !state.detailOpen;
-  renderRepoBar();
-};
-
-function setMapCollapsed(collapsed) {
-  $('map-body').classList.toggle('collapsed', collapsed);
-  $('map').classList.toggle('collapsed', collapsed);
-  $('map-toggle').textContent = collapsed ? '展开' : '收起';
-}
-
-$('map-toggle').onclick = () => {
-  setMapCollapsed(!$('map-body').classList.contains('collapsed'));
-};
-
-const state = { repos: [], activeId: localStorage.getItem('codedigger-active') ?? '', pollTimer: null, detailOpen: false };
-
-function setFoot(text) { footNote.textContent = text; }
-
-function repoLabel(repo) { return `${repo.owner}/${repo.name}`; }
-
-const SOURCE_TEXT = {
-  gitcode: '国内镜像 GitCode',
-  codeload: 'GitHub 直连',
-  'gh-proxy': '加速代理',
-  'github-git': 'GitHub 直连',
-};
-
-function sourceText(repo) {
-  if (!repo.source) return repo.status === 'ready' ? '未记录' : '拉取中';
-  return SOURCE_TEXT[repo.source] ?? repo.source;
-}
-
-function chipState(repo) {
-  if (repo.status === 'failed') return 'failed';
-  if (['queued', 'cloning', 'indexing'].includes(repo.status)) return 'busy';
-  return 'ready';
-}
-
-function statusLine(repo) {
-  if (repo.status === 'queued') return '排队中';
-  if (repo.status === 'cloning') return '拉取中';
-  if (repo.status === 'indexing') return '建索引中';
-  if (repo.status === 'failed') return repo.error || '失败';
-  return repo.featured ? '示例仓库' : '已就绪';
-}
-
-function renderRepoBar() {
-  const list = $('repo-list');
-  list.innerHTML = '';
-  if (state.repos.length === 0) {
-    list.append(el('span', 'repo-empty', '还没有仓库，填 owner/repo 加一个'));
-  }
-  for (const repo of state.repos) {
-    const chip = el('div', `repo-chip${repo.id === state.activeId ? ' on' : ''} ${chipState(repo)}`);
-    chip.append(el('span', 'chip-dot'));
-    chip.append(el('span', 'chip-name', repoLabel(repo)));
-    chip.onclick = () => selectRepo(repo.id);
-    chip.title = `${repoLabel(repo)} · ${statusLine(repo)} · 来源 ${sourceText(repo)}`;
-    list.append(chip);
-  }
-  const active = state.repos.find((r) => r.id === state.activeId);
-  $('repo-name').textContent = active ? repoLabel(active) : '未选仓库';
-  $('repo-rev').textContent = active ? `@${active.sha ?? ''}` : '';
-  renderDetail(active);
-}
-
-function renderDetail(repo) {
-  const box = $('repo-detail');
-  $('repo-line').classList.toggle('open', state.detailOpen);
-  if (!repo || !state.detailOpen) { box.hidden = true; box.innerHTML = ''; return; }
-  box.hidden = false;
-  box.innerHTML = '';
-  const rows = [
-    ['状态', statusLine(repo)],
-    ['来源', sourceText(repo)],
-    ['版本', repo.sha ? repo.sha : '—'],
-    repo.featured ? ['说明', '公共示例仓，不计入配额'] : ['有效期', repo.daysLeft == null ? '—' : `剩余 ${repo.daysLeft} 天`],
-    ['规模', repo.status === 'ready' ? `${repo.files} 文件 · ${repo.chunks} 代码块` : '—'],
-  ];
-  const grid = el('div', 'detail-grid');
-  for (const [key, value] of rows) {
-    const row = el('div', 'detail-row');
-    row.append(el('span', 'detail-key', key));
-    row.append(el('span', 'detail-val', String(value)));
-    grid.append(row);
-  }
-  box.append(grid);
-  if (!repo.featured) {
-    const actions = el('div', 'detail-actions');
-    const renew = el('button', 'ghost small', '续期 7 天');
-    renew.onclick = async () => {
-      const res = await fetch(`api/repo/${repo.id}/renew`, { method: 'POST' });
-      if (!res.ok) { $('repo-error').textContent = '今天已经续过期了'; return; }
-      $('repo-error').textContent = '';
-      await refreshRepos();
-    };
-    const del = el('button', 'ghost small danger', '删除仓库');
-    del.onclick = async () => {
-      await fetch(`api/repo/${repo.id}`, { method: 'DELETE' });
-      if (state.activeId === repo.id) state.activeId = '';
-      await refreshRepos();
-      loadMap();
-    };
-    actions.append(renew, del);
-    box.append(actions);
-  }
-}
-
 function selectRepo(id) {
   state.activeId = id;
   localStorage.setItem('codedigger-active', id);
-  renderRepoBar();
-  loadMap();
+  renderPicker();
+  renderPop();
+  setPop(false);
+  if (state.mapOpen) loadMap();
 }
 
 async function refreshRepos() {
@@ -317,7 +357,9 @@ async function refreshRepos() {
     state.activeId = state.repos.find((r) => r.status === 'ready')?.id ?? state.repos[0]?.id ?? '';
     localStorage.setItem('codedigger-active', state.activeId);
   }
-  renderRepoBar();
+  renderPicker();
+  renderPop();
+
   const busy = state.repos.some((r) => ['queued', 'cloning', 'indexing'].includes(r.status));
   if (busy && !state.pollTimer) {
     state.pollTimer = setInterval(async () => {
@@ -325,7 +367,7 @@ async function refreshRepos() {
       if (!state.repos.some((r) => ['queued', 'cloning', 'indexing'].includes(r.status))) {
         clearInterval(state.pollTimer);
         state.pollTimer = null;
-        loadMap();
+        if (state.mapOpen) loadMap();
       }
     }, 2500);
   }
@@ -335,11 +377,14 @@ async function loadMap() {
   const body = $('map-body');
   body.innerHTML = '';
   const repo = state.repos.find((r) => r.id === state.activeId);
+  $('drawer-title').textContent = repo ? `仓库结构 · ${repoLabel(repo)}` : '仓库结构';
   if (!repo) { body.append(el('div', 'map-empty', '先加一个仓库')); return; }
   if (repo.status !== 'ready') { body.append(el('div', 'map-empty', statusLine(repo))); return; }
   try {
     const map = await (await fetch(`api/map?repo=${repo.id}`)).json();
-    for (const mod of map.modules ?? []) {
+    const modules = map.modules ?? [];
+    if (modules.length === 0) body.append(el('div', 'map-empty', '这个仓库还没生成结构'));
+    for (const mod of modules) {
       const node = el('div', 'mod');
       node.dataset.name = mod.name;
       const top = el('div', 'mod-top');
@@ -375,23 +420,16 @@ $('repo-form').onsubmit = async (event) => {
   state.activeId = data.id;
   localStorage.setItem('codedigger-active', data.id);
   await refreshRepos();
-  loadMap();
+  setPop(false);
+  if (state.mapOpen) loadMap();
 };
 
 async function boot() {
   renderSamples();
-  if (window.innerWidth <= 900) setMapCollapsed(true);
-  try {
-    const health = await (await fetch('api/health')).json();
-    $('model-line').textContent = health.generative ? health.model : `${health.model}（无模型）`;
-  } catch {
-    $('repo-name').textContent = '服务未就绪';
-  }
   try {
     await refreshRepos();
-    await loadMap();
   } catch {
-    $('map-body').textContent = '仓库列表读取失败';
+    $('repo-name').textContent = '服务未就绪';
   }
 }
 
