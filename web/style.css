@@ -252,3 +252,20 @@ details.trace[open] summary::before { content:"▾ "; }
 .ghost.danger { color:var(--red); border-color:color-mix(in srgb, var(--red) 40%, var(--line)); }
 .ghost.danger:hover { background:color-mix(in srgb, var(--red) 12%, transparent); color:var(--red); }
 .cur-note { font-size:11px; color:var(--faint); }
+
+/* 引用可点 + 交互细节 */
+a.ref-path { text-decoration:none; cursor:pointer; }
+a.ref-path:hover { text-decoration:underline; text-underline-offset:2px; }
+a.ref-path::after { content:" ↗"; font-size:9px; color:var(--faint); }
+.mod { cursor:pointer; }
+.mod:hover .mod-name { color:var(--text); }
+.mod .mod-sum::after { content:"点击提问 ›"; display:block; margin-top:3px; font-size:10.5px; color:var(--faint); opacity:0; transition:opacity var(--t1) ease; }
+.mod:hover .mod-sum::after { opacity:1; }
+.composer input:disabled { opacity:.55; }
+
+.try { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; }
+.try-label { font-size:11px; color:var(--faint); margin-right:2px; }
+.sample.small { padding:3px 9px; font-size:11.5px; }
+
+.map-meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:4px 8px 10px; font-size:11px; color:var(--faint); border-bottom:1px solid var(--line-soft); margin-bottom:6px; }
+.map-tip { margin-left:auto; }

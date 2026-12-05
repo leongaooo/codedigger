@@ -7,6 +7,8 @@ const pop = $('repopop');
 
 const inner = document.createElement('div');
 inner.className = 'inner';
+const firstIntro = $('intro');
+if (firstIntro) inner.append(firstIntro);
 stream.append(inner);
 
 const STATUS_TEXT = { hit: '已匹配', partial: '部分匹配', miss: '未匹配', unavailable: '无法确认' };
@@ -22,10 +24,10 @@ const TRACE_LABEL = {
   citation: { verified: '出处已校验', unverified: '出处未通过', none: '无出处' },
 };
 const SAMPLES = [
-  'MCP 工具是怎么注册和对外暴露的？',
-  '评估脚本怎么运行、断言了什么？',
-  '证据哈希是怎么算出来的？',
   '这个仓库大概由哪些模块组成？',
+  '入口文件在哪、启动流程是什么？',
+  '错误和异常是怎么处理的？',
+  '有测试吗，怎么跑？',
 ];
 const SOURCE_TEXT = {
   gitcode: '国内镜像 GitCode',
@@ -57,7 +59,9 @@ function setTheme(theme) {
 $('theme').onclick = () => {
   setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 };
-setTheme(localStorage.getItem('codedigger-theme') ?? 'dark');
+const storedTheme = localStorage.getItem('codedigger-theme');
+const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+setTheme(storedTheme ?? (prefersLight ? 'light' : 'dark'));
 
 /* ── 输入框 ── */
 function syncSend() { sendBtn.disabled = input.value.trim().length === 0; }
@@ -66,8 +70,10 @@ syncSend();
 
 function setFoot(text) { footNote.textContent = text; }
 
-function renderSamples() {
-  const host = $('samples');
+const introTemplate = $('intro').cloneNode(true);
+
+function renderSamples(host) {
+  host.innerHTML = '';
   for (const text of SAMPLES) {
     const chip = el('button', 'sample', text);
     chip.type = 'button';
@@ -76,10 +82,21 @@ function renderSamples() {
   }
 }
 
+function newChat() {
+  inner.innerHTML = '';
+  const intro = introTemplate.cloneNode(true);
+  inner.append(intro);
+  renderSamples($('samples'));
+  setFoot('只读 · 不生成修改');
+  stream.scrollTop = 0;
+}
+
+$('new-chat').onclick = newChat;
+
 /* ── 仓库状态描述 ── */
 function repoLabel(repo) { return `${repo.owner}/${repo.name}`; }
 function sourceText(repo) {
-  if (!repo.source) return repo.status === 'ready' ? '未记录' : '拉取中';
+  if (!repo.source) return repo.status === 'ready' ? '上线前缓存（未记录）' : '拉取中';
   return SOURCE_TEXT[repo.source] ?? repo.source;
 }
 function sourceShort(repo) {
@@ -224,7 +241,13 @@ function traceBlock(trace) {
   return box;
 }
 
-function renderCard(card, source) {
+function refLink(repo, ref) {
+  if (!repo || !repo.sha) return null;
+  return `https://github.com/${repo.owner}/${repo.name}/blob/${repo.sha}/${ref.path}#L${ref.startLine}-L${ref.endLine}`;
+}
+
+function renderCard(card, repo) {
+  const source = repo?.source;
   const wrap = el('div', 'qa');
   wrap.append(el('div', 'ask', card.question));
 
@@ -240,6 +263,15 @@ function renderCard(card, source) {
     panel.append(el('div', 'big', card.answerStatus === 'miss' ? '仓库内未找到相关内容' : '检索到的片段未通过校验'));
     panel.append(el('div', null, card.overview));
     cardEl.append(panel);
+    const tryRow = el('div', 'try');
+    tryRow.append(el('span', 'try-label', '换个问法'));
+    for (const text of ['这个仓库的入口文件在哪？', '这个仓库大概由哪些模块组成？', '依赖是怎么声明的？']) {
+      const chip = el('button', 'sample small', text);
+      chip.type = 'button';
+      chip.onclick = () => ask(text);
+      tryRow.append(chip);
+    }
+    cardEl.append(tryRow);
     cardEl.append(traceBlock(card.trace));
     wrap.append(cardEl);
     return wrap;
@@ -262,7 +294,17 @@ function renderCard(card, source) {
     const refs = el('ul', 'refs');
     for (const ref of card.references) {
       const item = el('li');
-      item.append(el('span', 'ref-path', ref.path));
+      const url = refLink(repo, ref);
+      if (url) {
+        const link = el('a', 'ref-path', ref.path);
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = '在 GitHub 上打开这段代码';
+        item.append(link);
+      } else {
+        item.append(el('span', 'ref-path', ref.path));
+      }
       item.append(el('span', 'ref-lines', `${ref.startLine}–${ref.endLine}`));
       item.append(el('span', 'ref-sym', ref.title));
       refs.append(item);
@@ -292,7 +334,8 @@ async function ask(question) {
   }
   $('intro')?.remove();
   input.value = '';
-  syncSend();
+  input.disabled = true;
+  sendBtn.disabled = true;
 
   const pending = el('div', 'card');
   const head = el('div', 'card-head');
@@ -316,7 +359,7 @@ async function ask(question) {
       body: JSON.stringify({ question: text, repo: state.activeId }),
     });
     const card = await res.json();
-    holder.replaceWith(renderCard(card, state.repos.find((r) => r.id === state.activeId)?.source));
+    holder.replaceWith(renderCard(card, state.repos.find((r) => r.id === state.activeId)));
     highlightModules(card.relatedModules);
     const humanReason = REASON_TEXT[String(card.degradedReason).split(':')[0]];
     setFoot(humanReason ?? '只读 · 不生成修改');
@@ -326,6 +369,10 @@ async function ask(question) {
     const fail = el('div', 'card');
     fail.append(el('div', 'miss-panel', `请求失败：${error.message}`));
     holder.append(fail);
+  } finally {
+    input.disabled = false;
+    syncSend();
+    input.focus();
   }
 }
 
@@ -335,11 +382,13 @@ $('composer').onsubmit = (event) => {
 };
 
 function selectRepo(id) {
+  const changed = state.activeId !== id;
   state.activeId = id;
   localStorage.setItem('codedigger-active', id);
   renderPicker();
   renderPop();
   setPop(false);
+  if (changed) newChat();
   if (state.mapOpen) loadMap();
 }
 
@@ -373,6 +422,15 @@ async function refreshRepos() {
   }
 }
 
+function cleanSummary(text) {
+  const t = String(text ?? '').trim();
+  if (!t || t === '---' || t === '--') return '';
+  if (t.includes('http') || t.includes('](')) return '';
+  // 提交信息式摘要（英文 + 冒号 + 行短）不是模块说明
+  if (t.length < 90 && /^[\w.\-]+(.{0,24})?:\s/.test(t) && !/[\u4e00-\u9fa5]/.test(t)) return '';
+  return t;
+}
+
 async function loadMap() {
   const body = $('map-body');
   body.innerHTML = '';
@@ -384,6 +442,13 @@ async function loadMap() {
     const map = await (await fetch(`api/map?repo=${repo.id}`)).json();
     const modules = map.modules ?? [];
     if (modules.length === 0) body.append(el('div', 'map-empty', '这个仓库还没生成结构'));
+    if (modules.length > 0) {
+      const meta = el('div', 'map-meta');
+      meta.append(el('span', null, `${repo.files ?? '—'} 文件`));
+      meta.append(el('span', null, `${modules.length} 个模块`));
+      meta.append(el('span', 'map-tip', '点模块可带入提问'));
+      body.append(meta);
+    }
     for (const mod of modules) {
       const node = el('div', 'mod');
       node.dataset.name = mod.name;
@@ -392,7 +457,15 @@ async function loadMap() {
       top.append(el('span', 'mod-layer', mod.layer));
       top.append(el('span', 'mod-count', `${mod.fileCount} 文件`));
       node.append(top);
-      if (mod.summary) node.append(el('div', 'mod-sum', mod.summary));
+      const summary = cleanSummary(mod.summary);
+      if (summary) node.append(el('div', 'mod-sum', summary));
+      node.title = `点击把问题填进输入框`;
+      node.onclick = () => {
+        closeDrawer();
+        input.value = `${mod.name} 这个模块是怎么组织的？`;
+        syncSend();
+        input.focus();
+      };
       body.append(node);
     }
   } catch {
@@ -425,7 +498,7 @@ $('repo-form').onsubmit = async (event) => {
 };
 
 async function boot() {
-  renderSamples();
+  renderSamples($('samples'));
   try {
     await refreshRepos();
   } catch {
