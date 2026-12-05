@@ -28,6 +28,7 @@ type Scored = { row: Candidate; score: number };
 
 const MIN_COVERAGE = 0.55;
 const ALIAS_CREDIT = 0.8;
+const SECONDARY_PATH = /(^|\/)(test|tests|__tests__|spec|playground|examples?|benchmarks?|fixtures?|e2e)\//;
 const COMMAND_LINE = /^\s*(?:[$>]\s*)?(?:node|deno|bun|python3?|ruby|bash|sh|tsx)\s+/;
 
 function referencePaths(line: string): string[] {
@@ -145,9 +146,9 @@ export function search(db: DatabaseSync, question: string, opts: SearchOptions =
     const usage = row.kind === 'code'
       ? sumMatched(lines.filter((line) => COMMAND_LINE.test(line) && line.trim().split(/\s+/).includes(row.path)).join('\n'), units) / total
       : 0;
-    const score = 0.52 * coverage + 0.33 * structureCoverage + 0.05 * relevance / (1 + relevance)
+    const score = (0.52 * coverage + 0.33 * structureCoverage + 0.05 * relevance / (1 + relevance)
       + (namedCore >= 2 ? 0.16 : 0) + 0.2 * usage
-      + (row.kind === 'code' ? 0.06 * coverage : 0);
+      + (row.kind === 'code' ? 0.06 * coverage : 0)) * (SECONDARY_PATH.test(row.path) ? 0.72 : 1);
     if ((!hanOnly || core >= Math.min(2, coreCount)) && (coverage + 0.4 * structureCoverage >= MIN_COVERAGE || namedCore >= 2)) {
       scored.set(row.id, { row, score });
     }
