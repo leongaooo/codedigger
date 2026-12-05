@@ -11,7 +11,7 @@ import {
   getRepo, grantAccess, hasAccess, listForSid, removeAccess, renewAccess, touchAccess,
   usageForSid, totalUsage, openRegistry, listFeatured,
 } from '../store/registry.js';
-import { RepoManager, parseRepoInput, repoIdOf } from '../repo/manage.js';
+import { RepoManager, fetchGitHubMeta, parseRepoInput, repoIdOf } from '../repo/manage.js';
 
 export interface ServeOptions {
   db: DatabaseSync;
@@ -139,6 +139,7 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
   const maxAgeMs = (opts.maxAgeDays ?? 30) * 24 * 3600 * 1000;
   const maxRepos = opts.maxReposPerSid ?? manager.limits.maxReposPerSid;
   const maxBytes = opts.maxBytesPerSid ?? manager.limits.maxBytesPerSid;
+  const maxSingleKb = manager.limits.maxSizeKb;
   const cache = new Map<string, LoadedRepo>();
 
   function sidOf(req: IncomingMessage, res: ServerResponse): string {
@@ -202,7 +203,7 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
               daysLeft: r.featured === 1 ? null : Math.max(0, Math.ceil((expiresAt - now) / 86400000)),
             };
           }),
-          quota: { maxRepos, maxBytes, used: usageForSid(registry, sid) },
+          quota: { maxRepos, maxBytes, maxSingleKb, used: usageForSid(registry, sid) },
         }));
         return;
       }
@@ -220,6 +221,19 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         }
         if (already && usage.bytes >= maxBytes) {
           return send(res, 429, JSON.stringify({ error: '存储额度已满，先删一个仓库' }));
+        }
+        // 先预检：仓库不存在 / 私有 / 太大，当场回绝，不占配额也不建访问记录
+        try {
+          const meta = await fetchGitHubMeta(parsed.owner, parsed.name);
+          if (meta.isPrivate) return send(res, 400, JSON.stringify({ error: '仓库不存在或不是公开仓库' }));
+          if (meta.sizeKb > maxSingleKb) {
+            return send(res, 400, JSON.stringify({
+              error: `仓库太大（约 ${Math.round(meta.sizeKb / 1024)}MB），单仓上限 ${Math.round(maxSingleKb / 1024)}MB`,
+            }));
+          }
+        } catch (error) {
+          const message = (error as Error).message || '仓库预检失败';
+          return send(res, /不存在|404/.test(message) ? 404 : 502, JSON.stringify({ error: message }));
         }
         const { queued } = manager.request(parsed.owner, parsed.name);
         grantAccess(registry, id, sid);

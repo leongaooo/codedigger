@@ -202,7 +202,7 @@ function statusText(repo) {
   if (repo.featured) return repo.status === 'ready' ? '示例' : statusText({ ...repo, featured: false });
   if (repo.status === 'ready') return `剩余 ${repo.daysLeft} 天`;
   if (repo.status === 'queued') return '排队中';
-  if (repo.status === 'cloning') return '克隆中';
+  if (repo.status === 'cloning') return '拉取中';
   if (repo.status === 'indexing') return '建索引中';
   if (repo.status === 'failed') return repo.error || '失败';
   return repo.status;
@@ -249,7 +249,8 @@ async function refreshRepos() {
   state.repos = data.repos ?? [];
   if (data.quota?.maxRepos) {
     const used = data.quota.used?.repos ?? state.repos.filter((r) => !r.featured).length;
-    $('repo-quota').textContent = `${used}/${data.quota.maxRepos} 个仓库 · 单仓上限 40MB`;
+    const cap = data.quota.maxSingleKb ? Math.round(data.quota.maxSingleKb / 1024) : 120;
+    $('repo-quota').textContent = `${used}/${data.quota.maxRepos} 个仓库 · 单仓上限 ${cap}MB`;
   }
   if (!state.repos.some((r) => r.id === state.activeId)) {
     state.activeId = state.repos.find((r) => r.status === 'ready')?.id ?? state.repos[0]?.id ?? '';

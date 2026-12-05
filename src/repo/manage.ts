@@ -21,12 +21,12 @@ export interface Limits {
 
 export const DEFAULT_LIMITS: Limits = {
   maxReposPerSid: 2,
-  maxSizeKb: 40 * 1024,
-  maxFiles: 3000,
+  maxSizeKb: 8 * 1024,
+  maxFiles: 4000,
   maxChunks: 30000,
   maxBytesPerSid: 80 * 1024 * 1024,
   globalBytes: 20 * 1024 * 1024 * 1024,
-  cloneTimeoutMs: 90_000,
+  cloneTimeoutMs: 480_000,
   indexTimeoutMs: 120_000,
 };
 
@@ -53,7 +53,32 @@ interface GitHubMeta { sizeKb: number; isPrivate: boolean; defaultBranch: string
 
 const metaCache = new Map<string, { at: number; value: GitHubMeta }>();
 
-export function fetchGitHubMeta(owner: string, name: string, timeoutMs = 8000): Promise<GitHubMeta> {
+function httpsGetJson(path: string, timeoutMs = 8000): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const req = https.get({
+      hostname: 'api.github.com',
+      path,
+      headers: { 'user-agent': 'codedigger/0.1', accept: 'application/vnd.github+json' },
+      timeout: timeoutMs,
+    }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c) => chunks.push(c as Buffer));
+      res.on('end', () => {
+        if (res.statusCode === 404) return reject(new Error('仓库不存在或不是公开仓库'));
+        if (res.statusCode !== 200) return reject(new Error(`仓库预检失败（${res.statusCode}）`));
+        try {
+          resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>);
+        } catch {
+          reject(new Error('仓库预检返回异常'));
+        }
+      });
+    });
+    req.on('timeout', () => { req.destroy(new Error('仓库预检超时')); });
+    req.on('error', (err) => reject(err instanceof Error ? err : new Error(String(err))));
+  });
+}
+
+export function fetchGitHubMeta(owner: string, name: string, timeoutMs = 8000, hops = 2): Promise<GitHubMeta> {
   const key = `${owner}/${name}`.toLowerCase();
   const hit = metaCache.get(key);
   if (hit && Date.now() - hit.at < 24 * 3600 * 1000) return Promise.resolve(hit.value);
@@ -64,6 +89,23 @@ export function fetchGitHubMeta(owner: string, name: string, timeoutMs = 8000): 
       headers: { 'user-agent': 'codedigger/0.1', accept: 'application/vnd.github+json' },
       timeout: timeoutMs,
     }, (res) => {
+      // GitHub 对改名/大小写不敏感的老仓库会 301 到新地址，跟一次
+      if (res.statusCode === 301 && res.headers.location && hops > 0) {
+        res.resume();
+        const m = String(res.headers.location).match(/[?&]url=([^&]+)/);
+        const target = m ? decodeURIComponent(m[1]) : res.headers.location;
+        const paths = target.replace(/^https?:\/\/api\.github\.com/, '');
+        return httpsGetJson(paths).then((data) => {
+          const value: GitHubMeta = {
+            sizeKb: Number((data as Record<string, unknown>).size ?? 0),
+            isPrivate: Boolean((data as Record<string, unknown>).private),
+            defaultBranch: String((data as Record<string, unknown>).default_branch ?? 'main'),
+            stars: Number((data as Record<string, unknown>).stargazers_count ?? 0),
+          };
+          metaCache.set(key, { at: Date.now(), value });
+          resolve(value);
+        }, reject);
+      }
       const chunks: Buffer[] = [];
       res.on('data', (c) => chunks.push(c as Buffer));
       res.on('end', () => {
@@ -209,7 +251,12 @@ export class RepoManager {
   ) {
     this.dataDir = options.dataDir;
     this.indexPath = options.indexPath;
-    this.limits = { ...DEFAULT_LIMITS, ...(options.limits ?? {}) };
+    const envCapMb = Number(process.env.CODEDIGGER_MAX_REPO_MB ?? 0);
+    this.limits = {
+      ...DEFAULT_LIMITS,
+      ...(envCapMb > 0 ? { maxSizeKb: Math.round(envCapMb * 1024) } : {}),
+      ...(options.limits ?? {}),
+    };
   }
 
   readonly limits: Limits;
@@ -277,7 +324,7 @@ export class RepoManager {
       sha = await fetchHeadSha(owner, name, meta.defaultBranch);
       await downloadTarball(
         `https://codeload.github.com/${owner}/${name}/tar.gz/${sha}`,
-        src, this.limits.maxSizeKb * 1024, 90_000,
+        src, this.limits.maxSizeKb * 1024, Math.min(this.limits.cloneTimeoutMs, 300_000),
       );
     } catch (error) {
       // 兜底：git 浅克隆（GitHub 偶尔有 IP 段连不通，两条路互相补）
@@ -313,7 +360,7 @@ export class RepoManager {
     const index = await run(process.execPath, [
       '--experimental-sqlite', this.indexPath,
       'index', '--repo', src, '--db', this.dbOf(id), '--out', this.dirOf(id),
-      '--name', `${owner}/${name}`, '--revision', sha,
+      '--name', `${owner}/${name}`, '--revision', sha.slice(0, 7),
     ], { timeoutMs: this.limits.indexTimeoutMs });
     if (index.code !== 0) {
       throw new Error(`建索引失败：${(index.stderr || index.stdout).split('\n').filter(Boolean).slice(-1)[0] ?? '未知原因'}`);
