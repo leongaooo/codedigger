@@ -34,7 +34,8 @@ Last updated: 2026-12-04
 - 进程：`codedigger.service`（systemd，`User=ubuntu`，`MemoryMax=900M`）跑 `serve --data /home/ubuntu/apps/codedigger-data --port 4173`，多仓模式，只监听 `127.0.0.1`。
 - 模型：`codedigger-model.service`（systemd）跑 llama.cpp `llama-server`，Qwen2.5-0.5B q4_k_m，`127.0.0.1:8081`，`-c 4096 -np 1 -t 2`，`MemoryMax=1100M`。
 - 入口：nginx 站点 `ai-graph`（`:80`）`location /codedigger/` 剥前缀反代到 `127.0.0.1:4173/`；限流分三级（`conf.d/codedigger-ratelimit.conf`）：页面/轮询 120r/m burst 60、`POST /api/repo` 3r/m burst 2、`POST /api/ask` 10r/m burst 3。
-- 仓库获取：优先 `codeload.github.com` 的 tarball（不带 .git、不碰 hook/LFS/子模块），失败回退 git 浅克隆；预检走 `api.github.com`（size/private/默认分支，301 跟随，缓存 24h）。
+- 仓库获取（多源，按实测速度排序）：① `gitcode.com` 国内镜像 git 浅克隆（热门仓库有同步，实测 30MB/s）→ ② `codeload.github.com` tarball → ③ `gh-proxy.com` 代理 tarball → ④ GitHub 直连 git 克隆。任一成功即停。
+- 预检走 `api.github.com`（size/private/默认分支，301 跟随，缓存 24h）；预检网络失败不拦人，交给拉取链判断。
 - 回收：`codedigger-gc.timer` 每天 04:10 跑 `codedigger-gc.service`（`gc --data ... --ttl-days 7 --max-age-days 30 --global-gb 20`），日志 `<data>/logs/gc.log`。
 - 示例仓：`leongaooo/ai-graph` 预置索引并置 `featured=1`，所有人可见可问、不占配额、不可删除。
 - 前端资源与接口全部走相对路径，所以能在子路径下工作，不需要给页面加 base href。
@@ -46,7 +47,8 @@ Last updated: 2026-12-04
 - 服务器到 GitHub 的带宽不稳：正常 60–130KB/s，晚高峰可掉到 15–20KB/s。
 - 2026-12-05 晚本人拍板「先别限制」：单仓体积不再做产品级限制，仅留 2GB 兜底防病态仓库；拉取超时 15 分钟，建索引超时 10 分钟。
 - 每会话 2 仓 / 512MB，单仓 8000 文件 / 30000 块，全局 20GB；GC 按"7 天未访问 + 30 天硬上限"回收。
-- 代价：大仓（如 vite 77MB）在 20KB/s 时可能要几十分钟，且全局并发 1，期间其它加仓会排队。
+- 代价：GitCode 未收录的仓（个人仓、冷门仓）只能走直连兜底，20KB/s 时大仓仍要很久；全局并发 1，期间其它加仓排队。
+- 实测：`vitejs/vite`（45MB / 2172 文件）经 GitCode 约 10 秒内建完索引；`expressjs/express` 2 秒；`sindresorhus/got` 0.5 秒。
 
 ## 产品口径
 

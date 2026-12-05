@@ -233,7 +233,8 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
           }
         } catch (error) {
           const message = (error as Error).message || '仓库预检失败';
-          return send(res, /不存在|404/.test(message) ? 404 : 502, JSON.stringify({ error: message }));
+          if (/不存在|404|私有/.test(message)) return send(res, 404, JSON.stringify({ error: message }));
+          // 预检网络不稳不拦人：直接排队，由拉取阶段的多源链去试
         }
         const { queued } = manager.request(parsed.owner, parsed.name);
         grantAccess(registry, id, sid);

@@ -312,43 +312,62 @@ export class RepoManager {
     mkdirSync(this.dirOf(id), { recursive: true });
     rmSync(src, { recursive: true, force: true });
 
-    const meta = await fetchGitHubMeta(owner, name);
+    // 预检只为快速失败与取默认分支；网络不稳时降级为默认值，不阻塞拉取
+    let meta: GitHubMeta = { sizeKb: 0, isPrivate: false, defaultBranch: 'main', stars: 0 };
+    try { meta = { ...meta, ...(await fetchGitHubMeta(owner, name)) }; } catch { /* 让拉取阶段去判断 */ }
     if (meta.isPrivate) throw new Error('仓库不存在或不是公开仓库');
     if (meta.sizeKb > this.limits.maxSizeKb) {
       throw new Error(`仓库太大（约 ${Math.round(meta.sizeKb / 1024)}MB），暂不支持，上限 ${Math.round(this.limits.maxSizeKb / 1024)}MB`);
     }
 
-    // 优先走 codeload 的 tarball：不碰 git 协议、不带 .git、无 hook/LFS/子模块面
+    // 多源拉取，按实测速度排序：国内镜像优先，慢但通用的直连兜底
     let sha = '';
-    try {
-      sha = await fetchHeadSha(owner, name, meta.defaultBranch);
-      await downloadTarball(
-        `https://codeload.github.com/${owner}/${name}/tar.gz/${sha}`,
-        src, this.limits.maxSizeKb * 1024, Math.min(this.limits.cloneTimeoutMs, 840_000),
-      );
-    } catch (error) {
-      // 兜底：git 浅克隆（GitHub 偶尔有 IP 段连不通，两条路互相补）
+    const sources: { label: string; run: () => Promise<string> }[] = [
+      { label: 'gitcode', run: () => this.fetchFromGitCode(owner, name, src) },
+      {
+        label: 'codeload',
+        run: async () => {
+          const head = await fetchHeadSha(owner, name, meta.defaultBranch);
+          await downloadTarball(
+            `https://codeload.github.com/${owner}/${name}/tar.gz/${head}`,
+            src, this.limits.maxSizeKb * 1024, Math.min(this.limits.cloneTimeoutMs, 840_000),
+          );
+          return head;
+        },
+      },
+      {
+        label: 'gh-proxy',
+        run: async () => {
+          const head = await fetchHeadSha(owner, name, meta.defaultBranch);
+          await downloadTarball(
+            `https://gh-proxy.com/https://codeload.github.com/${owner}/${name}/tar.gz/${head}`,
+            src, this.limits.maxSizeKb * 1024, Math.min(this.limits.cloneTimeoutMs, 840_000),
+          );
+          return head;
+        },
+      },
+      { label: 'github-git', run: () => this.fetchByGitClone(`https://github.com/${owner}/${name}.git`, src) },
+    ];
+
+    const errors: string[] = [];
+    for (const source of sources) {
+      if (sha) break;
       rmSync(src, { recursive: true, force: true });
-      const clone = await run('git', [
-        '-c', 'core.hooksPath=/dev/null',
-        '-c', 'filter.lfs.smudge=cat',
-        '-c', 'filter.lfs.required=false',
-        'clone', '--depth', '1', '--single-branch', '--no-recurse-submodules',
-        '--template=', '--config', 'core.symlinks=false',
-        `https://github.com/${owner}/${name}.git`, src,
-      ], { timeoutMs: this.limits.cloneTimeoutMs });
-      if (clone.code !== 0) {
-        const detail = (clone.stderr || clone.stdout).split('\n').filter(Boolean).slice(-1)[0] ?? '';
-        const hint = /not found|Repository not found|404/i.test(detail)
-          ? '仓库不存在或不是公开仓库'
-          : /timeout|超时|Could not resolve|connection/i.test(`${detail} ${(error as Error).message}`)
-            ? '网络连不上 GitHub，稍后再试'
-            : '拉取仓库失败，稍后再试';
-        throw new Error(hint);
+      try {
+        sha = await source.run();
+      } catch (error) {
+        errors.push(`${source.label}: ${(error as Error).message}`);
       }
-      const rev = await run('git', ['rev-parse', '--short', 'HEAD'], { cwd: src, timeoutMs: 5000 });
-      sha = rev.code === 0 ? rev.stdout.trim() : 'no-git';
-      rmSync(join(src, '.git'), { recursive: true, force: true });
+    }
+    if (!sha) {
+      const joined = errors.join(' | ');
+      const hint = /not found|不存在|404|私有/i.test(joined)
+        ? '仓库不存在或不是公开仓库'
+        : /超时|timeout|connection|resolve/i.test(joined)
+          ? '拉取仓库超时，网络不稳，稍后再试'
+          : '拉取仓库失败，稍后再试';
+      if (process.env.CODEDIGGER_DEBUG) console.error('[fetch]', errors);
+      throw new Error(hint);
     }
 
     const bytes = dirSizeBytes(src);
@@ -373,6 +392,31 @@ export class RepoManager {
       throw new Error(`仓库结构过大（${files} 文件 / ${chunks} 代码块），暂不支持`);
     }
     setRepoIndexed(this.registry, id, { sha: sha.slice(0, 7), files, chunks, sizeKb: Math.round(bytes / 1024) });
+  }
+
+  /** 国内镜像 gitcode：热门仓库有同步镜像，实测 30MB/s；未收录的返回 404 快速失败 */
+  private async fetchFromGitCode(owner: string, name: string, src: string): Promise<string> {
+    return this.fetchByGitClone(`https://gitcode.com/${owner}/${name}.git`, src, 120_000);
+  }
+
+  private async fetchByGitClone(url: string, src: string, timeoutMs = this.limits.cloneTimeoutMs): Promise<string> {
+    const clone = await run('git', [
+      '-c', 'core.hooksPath=/dev/null',
+      '-c', 'filter.lfs.smudge=cat',
+      '-c', 'filter.lfs.required=false',
+      'clone', '--depth', '1', '--single-branch', '--no-recurse-submodules',
+      '--template=', '--config', 'core.symlinks=false',
+      url, src,
+    ], { timeoutMs });
+    if (clone.code !== 0) {
+      const detail = (clone.stderr || clone.stdout).split('\n').filter(Boolean).slice(-1)[0] ?? '';
+      throw new Error(detail || 'git-clone-failed');
+    }
+    const rev = await run('git', ['rev-parse', '--short', 'HEAD'], { cwd: src, timeoutMs: 5000 });
+    const sha = rev.code === 0 ? rev.stdout.trim() : '';
+    rmSync(join(src, '.git'), { recursive: true, force: true });
+    if (!sha) throw new Error('git-rev-parse-failed');
+    return sha;
   }
 
   removeRepo(id: string) {
