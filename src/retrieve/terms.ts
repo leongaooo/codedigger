@@ -55,6 +55,8 @@ export function matchesTerm(term: string, tokens: Set<string>, text: string): bo
 }
 
 export function queryWeight(term: string): number {
+  // 单字（跑/做/看 之类）几乎没有区分度，按弱词处理，别让它拖垮整句的覆盖率
+  if (/^\p{Script=Han}$/u.test(term)) return 0.2;
   return CONTEXT.has(term) ? 0.2 : 1;
 }
 
@@ -68,7 +70,12 @@ const CONCEPTS: Record<string, string[]> = {
   评估: ['eval', 'evaluate', 'benchmark', 'report'],
   评测: ['eval', 'benchmark'],
   断言: ['assert', 'expect', 'check'],
-  测试: ['test', 'spec'],
+  测试: ['test', 'spec', 'tests', 'vitest', 'jest'],
+  用例: ['test', 'spec', 'describe', 'it', 'expect', 'vitest', 'jest'],
+  跑: ['run', 'test', 'script', 'npm'],
+  执行: ['run', 'exec', 'execSync'],
+  运行: ['run', 'start', 'exec'],
+  命令: ['command', 'cmd', 'script', 'npm', 'pnpm'],
   入口: ['cli', 'index', 'main', 'entry', 'bin', 'bin.js'],
   启动: ['start', 'serve', 'dev', 'boot', 'init', 'launch', 'main'],
   端口: ['port', 'listen', 'host'],
@@ -87,7 +94,10 @@ const CONCEPTS: Record<string, string[]> = {
   超时: ['timeout', 'deadline'],
   请求: ['request', 'req', 'fetch', 'http'],
   响应: ['response', 'res', 'reply'],
-  错误: ['error', 'exception'],
+  错误: ['error', 'exception', 'catch'],
+  处理: ['handle', 'handler', 'catch', 'try', 'middleware'],
+  捕获: ['catch', 'capture'],
+  容错: ['catch', 'fallback', 'retry'],
   异常: ['error', 'exception', 'throw'],
   报错: ['error', 'throw', 'fail'],
   重定向: ['redirect', 'location'],
@@ -100,7 +110,14 @@ const CONCEPTS: Record<string, string[]> = {
   删除: ['delete', 'remove', 'unlink'],
   创建: ['create', 'new', 'init'],
   初始化: ['init', 'initialize', 'setup', 'bootstrap'],
-  插件: ['plugin', 'extension', 'hook'],
+  资源: ['asset', 'assets', 'public', 'static'],
+  静态: ['static', 'public', 'asset'],
+  图片: ['image', 'img', 'asset'],
+  插件: ['plugin', 'extension', 'hook', 'definePlugin'],
+  自定义: ['custom', 'define', 'user'],
+  扩展: ['extend', 'extension', 'expand'],
+  新增: ['add', 'create', 'new'],
+  加: ['add', 'create', 'extend'],
   中间件: ['middleware'],
   事件: ['event', 'emit', 'listener'],
   状态: ['state', 'status'],
@@ -156,6 +173,18 @@ const CONCEPTS: Record<string, string[]> = {
   查询词: ['query', 'term'],
   关键词: ['keyword', 'term'],
 };
+
+export type Intent = 'start' | 'test' | 'config' | 'error' | 'default';
+
+/** 意图：决定检索时偏向哪类文件/符号，避免“启动流程”落到零散引用上 */
+export function detectIntent(question: string): Intent {
+  // 先判测试：「测试怎么跑」既像测试又像运行，语义上问的是测试
+  if (/测试|用例|断言|test|spec|coverage/i.test(question)) return 'test';
+  if (/启动|入口|怎么运行|运行起来|命令行|command|cli|bootstrap/i.test(question)) return 'start';
+  if (/配置|选项|参数|config|option|setting|环境变量/i.test(question)) return 'config';
+  if (/错误|异常|失败|重试|error|exception|throw|retry/i.test(question)) return 'error';
+  return 'default';
+}
 
 export function expandTerm(term: string): string[] {
   return CONCEPTS[term] ?? [];

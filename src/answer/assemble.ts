@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { AnswerCard, Claim, Hit, Issue, RepoMap } from '../schema/types.js';
 import { search } from '../retrieve/search.js';
+import { detectIntent, type Intent } from '../retrieve/terms.js';
 import { validateHits, auditClaims, type VerifiedHit } from './citation.js';
 import type { ModelAdapter } from '../model/adapter.js';
 
@@ -53,10 +54,14 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const history = (opts.history ?? []).slice(-2).filter((turn) => turn?.question);
   const focusPaths = [...new Set(history.flatMap((turn) => turn.paths ?? []))].slice(0, 6);
   const limit = opts.limit ?? 6;
-  let hits = search(db, question, { limit, maxPerFile: 2, focusPaths });
+  const intent = detectIntent(question);
+  // 换了问题类型（比如从“怎么启动”切到“怎么测”）就先放掉上一轮的焦点文件，否则会被上文带偏
+  const prevIntent = history.length > 0 ? detectIntent(history[history.length - 1].question) : null;
+  if (prevIntent && prevIntent !== intent) focusPaths.length = 0;
+  let hits = search(db, question, { limit, maxPerFile: 2, focusPaths, intent });
   // 追问里常有「它 / 这个 / 那这里」这类指代，单独检索为空时把上一问一并带上再试一次
   if (hits.length === 0 && history.length > 0) {
-    hits = search(db, `${history[history.length - 1].question} ${question}`, { limit, maxPerFile: 2, focusPaths });
+    hits = search(db, `${history[history.length - 1].question} ${question}`, { limit, maxPerFile: 2, focusPaths, intent });
   }
   const base = {
     question,
@@ -128,11 +133,21 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   ];
   // 接地检查：结论必须带上被引片段里的标识符或明确位置，否则视为模型的自说自话
   const groundedClaims = auditedClaims.filter((c) => isGrounded(c, good));
+  // 代码碎片冒充结论：以 import/export/括号或省略号开头的行，读起来不是结论
+  const JUNK_CLAIM = /^[\s{(\[<]|^(import|export|const|let|var|function|class|return|if|for|while)\b|\.\.\./;
   const WEAK_CLAIM = /与问题相关|首行内容|相关内容[:：]|见下方/;
-  let finalClaims = groundedClaims.filter((c) => !WEAK_CLAIM.test(c.text));
+  // 英文结论要么是完整一句（≥4 个词），要么带标识符；「file url」这类碎片不算结论
+  const readableEn = (text: string) => /[\u4e00-\u9fa5]/.test(text)
+    || text.trim().split(/\s+/).length >= 4
+    || /[A-Za-z]+[_A-Z][A-Za-z0-9]*/.test(text);
+  let finalClaims = groundedClaims.filter((c) => !WEAK_CLAIM.test(c.text) && !JUNK_CLAIM.test(c.text) && readableEn(c.text));
   const supportedRaw = finalClaims.filter((c) => c.supportStatus !== 'unsupported');
   // 小模型偶尔整条结论都不可用：此时用已校验的命中片段直出，宁少不多，不编造
-  const synthesized = supportedRaw.length === 0 ? synthesizeClaims(good) : [];
+  // 结论里至少要出现标识符或位置；全是“file url”这种散词时，改用已校验命中直出的写法
+  const IDENT = /[A-Za-z_$][A-Za-z0-9_$]{2,}/;
+  const identified = supportedRaw.filter((c) => IDENT.test(c.text) || /[\w.-]+\.[a-z]{2,4}:\d+/.test(c.text)).length;
+  const weakClaims = supportedRaw.length === 0 || identified * 2 < supportedRaw.length;
+  const synthesized = weakClaims ? synthesizeClaims(good, intent) : [];
   if (synthesized.length > 0) finalClaims = synthesized;
   const supported = finalClaims.filter((c) => c.supportStatus !== 'unsupported');
 
@@ -184,6 +199,35 @@ const SIGNATURE = /^(export\s+)?(default\s+)?(async\s+)?(function|class|const|le
 const CHANGELOG_LIKE = /^v?\d+\.\d+|#\d{3,}|due to|bug in|changelog|^\d{4}-\d{2}-\d{2}/i;
 
 /** 从已校验片段里取一句真正描述这一段的文字：紧邻声明的注释首句，否则函数/类签名 */
+/** 签名压缩成「名字()」，避免把参数表塞进说明句 */
+function cleanSignature(line: string): string {
+  let text = line
+    .replace(/^export\s+(default\s+)?/, '')
+    .replace(/^(async|declare)\s+/, '')
+    .replace(/\s*\{$/, '')
+    .trim();
+  const paren = text.indexOf('(');
+  if (paren > 0) text = `${text.slice(0, paren).trim()}()`;
+  return text.length > 60 ? `${text.slice(0, 58)}…` : text;
+}
+
+/** JSDoc 说明文字在第 2 行起：从注释块结束符向上取整块，取第一句 */
+function jsdocLine(lines: string[], endIndex: number): string {
+  for (let i = endIndex; i >= Math.max(0, endIndex - 14); i--) {
+    const raw = lines[i];
+    if (!/\*\/$/.test(raw) && !/^\/\*\*/.test(raw) && !/^\*/.test(raw)) return '';
+    const text = raw
+      .replace(/^(\*+\/?|\/\*\*?)\s*/, '')
+      .replace(/\*\/$/, '')
+      .trim();
+    if (!text || text.startsWith('@') || /^\*+$/.test(raw)) continue;
+    if (text.length < 10) continue;
+    if (CHANGELOG_LIKE.test(text)) return '';
+    return text.length > 90 ? `${text.slice(0, 88)}…` : text;
+  }
+  return '';
+}
+
 function describeHit(hit: VerifiedHit): string {
   const lines = hit.snippet.split('\n').map((line) => line.trim());
   const sigIndex = lines.findIndex((line) => SIGNATURE.test(line));
@@ -191,29 +235,52 @@ function describeHit(hit: VerifiedHit): string {
     for (let i = sigIndex - 1; i >= Math.max(0, sigIndex - 4); i--) {
       const raw = lines[i];
       if (!raw) continue;
-      const isComment = /^(\*|\/\/|#)/.test(raw) || raw === '*/' || raw === '/**';
+      if (raw === '*/') {
+        const doc = jsdocLine(lines, i - 1);
+        if (doc) return doc;
+        break;
+      }
+      const isComment = /^(\*|\/\/|#)/.test(raw);
       if (!isComment) break;
-      const text = raw.replace(/^(\*|\/\/|#)+\s*/, '').replace(/\*\/$/, '').trim();
-      if (text.length < 10 || text.length > 90) continue;
+      const text = raw.replace(/^(\*|\/\/|#)+\s*/, '').trim();
+      if (!text || text.length < 10 || text.length > 90) continue;
       if (text.startsWith('@') || CHANGELOG_LIKE.test(text)) continue;
       return text;
     }
-    const signature = lines[sigIndex].replace(/\s*\{$/, '');
-    return signature.length > 90 ? `${signature.slice(0, 88)}…` : signature;
+    // 只有签名时不写说明：符号名已经表达了同样的信息，写出来只是重复
+    return '';
   }
   return '';
 }
 
 /** 模型给不出可用结论时的兜底：只用已校验命中的首行文字，不生成任何新内容 */
-function synthesizeClaims(hits: VerifiedHit[]): Claim[] {
+const START_CHAIN: RegExp[] = [
+  /(^|\/)bin\/|(^|\/)cli\.[cm]?[jt]s$/,
+  /create(Server|App|ViteServer)|^_?createServer$/i,
+  /^listen$|\.listen$|^serve$|^start$/i,
+  /^main$|bootstrap/i,
+];
+
+/** 启动流程类问题：把命中按“入口 → 创建 → 监听”的调用顺序排，而不是按分数 */
+function startChainRank(hit: Hit): number {
+  for (let i = 0; i < START_CHAIN.length; i++) {
+    if (START_CHAIN[i].test(hit.path) || START_CHAIN[i].test(hit.title)) return i;
+  }
+  return START_CHAIN.length;
+}
+
+function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Claim[] {
   // 跨行太多的块（整份 JSON 之类）不当作结论条目
   const compact = hits.filter((h) => h.endLine - h.startLine <= 120);
-  const pool = (compact.length > 0 ? compact : hits).filter((h) => describeHit(h));
+  let pool = compact.length > 0 ? compact : hits;
+  // 启动类问题按调用链排：入口脚本 → 创建实例 → 监听，读起来才是一条流程
+  if (intent === 'start') pool = [...pool].sort((a, b) => startChainRank(a) - startChainRank(b));
   return pool.slice(0, 3).map((h, index) => {
     const head = describeHit(h);
+    // 没有注释可引用时只给「符号（位置）」，不硬凑一句同义复述
     return {
       claimId: `claim-s${index + 1}`,
-      text: `${h.title}（${h.path}:${h.startLine}–${h.endLine}）：${head}`,
+      text: head ? `${h.title}（${h.path}：${head}）` : `${h.title}（${h.path}:${h.startLine}–${h.endLine}）`,
       evidenceIds: [h.hitId],
       supportStatus: 'supported' as const,
     };
