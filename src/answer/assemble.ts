@@ -13,6 +13,8 @@ export interface AskOptions {
   model: ModelAdapter;
   limit?: number;
   map?: RepoMap;
+  /** 上一两轮的提问与命中文件，用于追问时延续语境 */
+  history?: { question: string; paths: string[] }[];
 }
 
 const DIAG = /重复|冗余|可以合并|优化|风险|问题|建议|瓶颈|该不该|能不能拆|重构/;
@@ -48,7 +50,14 @@ function structureAnswer(map: RepoMap, base: Omit<AnswerCard, 'answerStatus' | '
 export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const started = Date.now();
   const { db, repoRoot, repoId, revision, question, model } = opts;
-  const hits = search(db, question, { limit: opts.limit ?? 6, maxPerFile: 2 });
+  const history = (opts.history ?? []).slice(-2).filter((turn) => turn?.question);
+  const focusPaths = [...new Set(history.flatMap((turn) => turn.paths ?? []))].slice(0, 6);
+  const limit = opts.limit ?? 6;
+  let hits = search(db, question, { limit, maxPerFile: 2, focusPaths });
+  // 追问里常有「它 / 这个 / 那这里」这类指代，单独检索为空时把上一问一并带上再试一次
+  if (hits.length === 0 && history.length > 0) {
+    hits = search(db, `${history[history.length - 1].question} ${question}`, { limit, maxPerFile: 2, focusPaths });
+  }
   const base = {
     question,
     repoId,
@@ -227,7 +236,11 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
     const t = norm(text);
     return t.length === 0 || t === q || (q.length > 8 && (t.includes(q) || q.includes(t))) || similarity(t, q) >= 0.72;
   };
-  const kept = claims.filter((c) => c.text.length >= 6 && !FILLER_CLAIM.test(c.text.trim()) && !isEcho(c.text));
+  const JUNK_SNIPPET = /首行内容[：:]\s*[{\[<(]|首行内容[：:]\s*["'`]|首行内容[：:]\s*$/;
+  const kept = claims.filter((c) => c.text.length >= 6
+    && !FILLER_CLAIM.test(c.text.trim())
+    && !JUNK_SNIPPET.test(c.text)
+    && !isEcho(c.text));
   // 与概述同义（或包含关系）的结论并入概述，避免同一句话在卡里出现两次
   const overviewNorm = norm(overview);
   const distinct = kept.filter((c) => {
@@ -236,6 +249,11 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
     const near = Math.abs(t.length - overviewNorm.length) / Math.max(t.length, overviewNorm.length, 1) < 0.2;
     return !(near && similarity(t, overviewNorm) >= 0.9);
   });
+  // 概述里出现的路径必须真在已校验命中里，避免小模型编出一个不存在的位置
+  const knownPaths = new Set(hits.map((hit) => hit.path));
+  const mentioned = (overview.match(/[\w.@-]+(?:\s*\/\s*[\w.@-]+)+\.\w{1,5}/g) ?? [])
+    .map((path) => path.replace(/\s*\/\s*/g, '/'));
+  const hallucinatedPath = mentioned.some((path) => !knownPaths.has(path) && ![...knownPaths].some((known) => known.endsWith(`/${path}`)));
   const top = hits[0];
   const fallbackOverview = top
     ? `在 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）找到与问题最相关的一段，共命中 ${hits.length} 处。`
@@ -248,7 +266,7 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
     .replace(/[：:，,、\s]+$/, '')
     .trim();
   return {
-    overview: isEcho(tidyOverview) || isMetaTalk(tidyOverview) || !isAnchored(tidyOverview)
+    overview: isEcho(tidyOverview) || isMetaTalk(tidyOverview) || !isAnchored(tidyOverview) || hallucinatedPath
       ? fallbackOverview
       : tidyOverview,
     claims: distinct,

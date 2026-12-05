@@ -8,6 +8,8 @@ export { tokenizeQuery } from './terms.js';
 export interface SearchOptions {
   limit?: number;
   maxPerFile?: number;
+  /** 上一轮的焦点文件；同一文件里继续找时加权 */
+  focusPaths?: string[];
 }
 
 interface Candidate {
@@ -146,9 +148,10 @@ export function search(db: DatabaseSync, question: string, opts: SearchOptions =
     const usage = row.kind === 'code'
       ? sumMatched(lines.filter((line) => COMMAND_LINE.test(line) && line.trim().split(/\s+/).includes(row.path)).join('\n'), units) / total
       : 0;
+    const focus = opts.focusPaths?.some((path) => row.path === path || row.path.startsWith(`${dirname(path)}/`)) ? 1.22 : 1;
     const score = (0.52 * coverage + 0.33 * structureCoverage + 0.05 * relevance / (1 + relevance)
       + (namedCore >= 2 ? 0.16 : 0) + 0.2 * usage
-      + (row.kind === 'code' ? 0.06 * coverage : 0)) * (SECONDARY_PATH.test(row.path) ? 0.72 : 1);
+      + (row.kind === 'code' ? 0.06 * coverage : 0)) * (SECONDARY_PATH.test(row.path) ? 0.72 : 1) * focus;
     if ((!hanOnly || core >= Math.min(2, coreCount)) && (coverage + 0.4 * structureCoverage >= MIN_COVERAGE || namedCore >= 2)) {
       scored.set(row.id, { row, score });
     }

@@ -43,6 +43,7 @@ const state = {
   activeId: localStorage.getItem('codedigger-active') ?? '',
   pollTimer: null,
   mapOpen: false,
+  turns: [],
 };
 
 function el(tag, cls, text) {
@@ -84,6 +85,7 @@ function renderSamples(host) {
 }
 
 function newChat() {
+  state.turns = [];
   inner.innerHTML = '';
   const intro = introTemplate.cloneNode(true);
   inner.append(intro);
@@ -247,7 +249,7 @@ function refLink(repo, ref) {
   return `https://github.com/${repo.owner}/${repo.name}/blob/${repo.sha}/${ref.path}#L${ref.startLine}-L${ref.endLine}`;
 }
 
-function renderCard(card, repo) {
+function renderCard(card, repo, followUp) {
   const source = repo?.source;
   const wrap = el('div', 'qa');
   wrap.append(el('div', 'ask', card.question));
@@ -256,7 +258,7 @@ function renderCard(card, repo) {
   const head = el('div', 'card-head');
   head.append(el('span', `status ${card.answerStatus}`, STATUS_TEXT[card.answerStatus] ?? card.answerStatus));
   const sourceTag = source === 'gitcode' ? ' · 国内镜像' : source === 'gh-proxy' ? ' · 加速代理' : '';
-  head.append(el('span', 'meta', `${card.repoId}@${card.revision}${sourceTag}`));
+  head.append(el('span', 'meta', `${card.repoId}@${card.revision}${followUp ? ' · 结合上文' : ''}${sourceTag}`));
   cardEl.append(head);
 
   if (card.answerStatus === 'miss' || card.answerStatus === 'unavailable') {
@@ -353,14 +355,16 @@ async function ask(question) {
   inner.append(holder);
   holder.scrollIntoView({ block: 'start', behavior: 'smooth' });
 
+  const followUp = state.turns.length > 0;
   try {
     const res = await fetch('api/ask', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question: text, repo: state.activeId }),
+      body: JSON.stringify({ question: text, repo: state.activeId, context: state.turns.slice(-2) }),
     });
     const card = await res.json();
-    holder.replaceWith(renderCard(card, state.repos.find((r) => r.id === state.activeId)));
+    state.turns.push({ question: text, paths: (card.references ?? []).map((ref) => ref.path) });
+    holder.replaceWith(renderCard(card, state.repos.find((r) => r.id === state.activeId), followUp));
     highlightModules(card.relatedModules);
     const humanReason = REASON_TEXT[String(card.degradedReason).split(':')[0]];
     setFoot(humanReason ?? '只读 · 不生成修改');

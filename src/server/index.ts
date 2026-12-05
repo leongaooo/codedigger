@@ -297,9 +297,15 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         if (question.length > 500) return send(res, 400, JSON.stringify({ error: '问题过长（上限 500 字）' }));
         const repo = loadRepo(id);
         if (!repo) return send(res, 409, JSON.stringify({ error: '仓库还在准备中，稍等几秒' }));
+        const context = Array.isArray(body.context)
+          ? body.context.slice(-2).map((turn: { question?: unknown; paths?: unknown }) => ({
+            question: String(turn?.question ?? '').slice(0, 300),
+            paths: Array.isArray(turn?.paths) ? turn.paths.slice(0, 6).map((p: unknown) => String(p).slice(0, 200)) : [],
+          }))
+          : [];
         const card = await answerQuestion({
           db: repo.db, repoRoot: repo.repoRoot, repoId: repo.repoId, revision: repo.revision,
-          question, model: opts.model, map: repo.map,
+          question, model: opts.model, map: repo.map, history: context,
         });
         if (access) touchAccess(registry, id, sid);
         send(res, 200, JSON.stringify(card));
