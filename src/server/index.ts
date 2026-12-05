@@ -9,7 +9,7 @@ import type { ModelAdapter } from '../model/adapter.js';
 import type { RepoMap } from '../schema/types.js';
 import {
   getRepo, grantAccess, hasAccess, listForSid, removeAccess, renewAccess, touchAccess,
-  usageForSid, totalUsage, openRegistry,
+  usageForSid, totalUsage, openRegistry, listFeatured,
 } from '../store/registry.js';
 import { RepoManager, parseRepoInput, repoIdOf } from '../repo/manage.js';
 
@@ -184,7 +184,13 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
       }
 
       if (url.pathname === '/api/repos' && req.method === 'GET') {
-        const rows = listForSid(registry, sid);
+        const own = listForSid(registry, sid);
+        const ownIds = new Set(own.map((r) => r.id));
+        const featured = listFeatured(registry).filter((r) => !ownIds.has(r.id));
+        const rows = [
+          ...own,
+          ...featured.map((r) => ({ ...r, accessCreated: r.createdAt, accessLast: r.createdAt })),
+        ];
         const now = Date.now();
         send(res, 200, JSON.stringify({
           repos: rows.map((r) => {
@@ -192,7 +198,8 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
             return {
               id: r.id, owner: r.owner, name: r.name, status: r.status, error: r.error,
               sizeKb: r.sizeKb, files: r.files, chunks: r.chunks, sha: r.sha, expiresAt,
-              daysLeft: Math.max(0, Math.ceil((expiresAt - now) / 86400000)),
+              featured: r.featured === 1,
+              daysLeft: r.featured === 1 ? null : Math.max(0, Math.ceil((expiresAt - now) / 86400000)),
             };
           }),
           quota: { maxRepos, maxBytes, used: usageForSid(registry, sid) },
@@ -249,7 +256,8 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
 
       if (url.pathname === '/api/map' && req.method === 'GET') {
         const id = url.searchParams.get('repo') ?? '';
-        if (!hasAccess(registry, id, sid)) return send(res, 404, JSON.stringify({ error: '仓库不存在' }));
+        const repoRow = getRepo(registry, id);
+        if (!hasAccess(registry, id, sid) && repoRow?.featured !== 1) return send(res, 404, JSON.stringify({ error: '仓库不存在' }));
         const repo = loadRepo(id);
         if (!repo) return send(res, 409, JSON.stringify({ error: '仓库还在准备中' }));
         send(res, 200, JSON.stringify(repo.map));
@@ -260,8 +268,9 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         const body = await readJson(req);
         const id = String(body.repo ?? url.searchParams.get('repo') ?? '');
         const access = hasAccess(registry, id, sid);
-        if (!access) return send(res, 404, JSON.stringify({ error: '仓库不存在或不属于你' }));
-        if (Date.now() - access.lastAccess > ttlMs) {
+        const featuredRepo = getRepo(registry, id)?.featured === 1;
+        if (!access && !featuredRepo) return send(res, 404, JSON.stringify({ error: '仓库不存在或不属于你' }));
+        if (access && Date.now() - access.lastAccess > ttlMs) {
           return send(res, 410, JSON.stringify({ error: '这个仓库已过期，重新添加即可继续' }));
         }
         const question = String(body.question ?? '').trim();
@@ -273,7 +282,7 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
           db: repo.db, repoRoot: repo.repoRoot, repoId: repo.repoId, revision: repo.revision,
           question, model: opts.model,
         });
-        touchAccess(registry, id, sid);
+        if (access) touchAccess(registry, id, sid);
         send(res, 200, JSON.stringify(card));
         return;
       }

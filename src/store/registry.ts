@@ -15,6 +15,7 @@ export interface RepoRow {
   dir: string;
   createdAt: number;
   clonedAt: number | null;
+  featured: number;
 }
 
 export interface AccessRow {
@@ -41,7 +42,8 @@ export function openRegistry(path: string): DatabaseSync {
       sha TEXT,
       dir TEXT NOT NULL,
       created_at INTEGER NOT NULL,
-      cloned_at INTEGER
+      cloned_at INTEGER,
+      featured INTEGER NOT NULL DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS access (
       repo_id TEXT NOT NULL,
@@ -52,6 +54,7 @@ export function openRegistry(path: string): DatabaseSync {
     );
     CREATE INDEX IF NOT EXISTS idx_access_sid ON access(sid);
   `);
+  try { db.exec('ALTER TABLE repos ADD COLUMN featured INTEGER NOT NULL DEFAULT 0'); } catch { /* 已有列 */ }
   return db;
 }
 
@@ -68,6 +71,7 @@ const mapRepo = (r: Record<string, unknown>): RepoRow => ({
   dir: String(r.dir),
   createdAt: Number(r.created_at ?? 0),
   clonedAt: r.cloned_at ? Number(r.cloned_at) : null,
+  featured: Number(r.featured ?? 0),
 });
 
 export function getRepo(db: DatabaseSync, id: string): RepoRow | undefined {
@@ -82,7 +86,7 @@ export function upsertRepo(db: DatabaseSync, repo: Partial<RepoRow> & { id: stri
     ON CONFLICT(id) DO UPDATE SET
       owner = excluded.owner, name = excluded.name, status = excluded.status, error = excluded.error,
       size_kb = excluded.size_kb, files = excluded.files, chunks = excluded.chunks,
-      sha = excluded.sha, dir = excluded.dir,
+      sha = excluded.sha, dir = excluded.dir, featured = repos.featured,
       cloned_at = COALESCE(excluded.cloned_at, repos.cloned_at)
   `).run(
     repo.id, repo.owner, repo.name, repo.status ?? 'queued', repo.error ?? null,
@@ -149,6 +153,15 @@ export function usageForSid(db: DatabaseSync, sid: string): { repos: number; byt
 
 export function listAccesses(db: DatabaseSync) {
   return db.prepare('SELECT * FROM access').all() as { repo_id: string; sid: string; created_at: number; last_access: number }[];
+}
+
+export function listFeatured(db: DatabaseSync): RepoRow[] {
+  const rows = db.prepare('SELECT * FROM repos WHERE featured = 1 ORDER BY created_at ASC').all() as Record<string, unknown>[];
+  return rows.map(mapRepo);
+}
+
+export function setFeatured(db: DatabaseSync, id: string, featured: boolean) {
+  db.prepare('UPDATE repos SET featured = ? WHERE id = ?').run(featured ? 1 : 0, id);
 }
 
 export function listOrphanRepos(db: DatabaseSync): RepoRow[] {
