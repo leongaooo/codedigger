@@ -299,7 +299,7 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         if (!repo) return send(res, 409, JSON.stringify({ error: '仓库还在准备中，稍等几秒' }));
         const card = await answerQuestion({
           db: repo.db, repoRoot: repo.repoRoot, repoId: repo.repoId, revision: repo.revision,
-          question, model: opts.model,
+          question, model: opts.model, map: repo.map,
         });
         if (access) touchAccess(registry, id, sid);
         send(res, 200, JSON.stringify(card));

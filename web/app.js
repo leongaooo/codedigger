@@ -36,6 +36,7 @@ const SOURCE_TEXT = {
   'github-git': 'GitHub 直连',
 };
 const SOURCE_SHORT = { gitcode: '镜像', codeload: '直连', 'gh-proxy': '代理', 'github-git': '直连' };
+const LAYER_TEXT = { app: '应用', core: '核心', base: '基础', docs: '文档', asset: '资源', other: '其他' };
 
 const state = {
   repos: [],
@@ -454,7 +455,8 @@ async function loadMap() {
       node.dataset.name = mod.name;
       const top = el('div', 'mod-top');
       top.append(el('span', 'mod-name', mod.name));
-      top.append(el('span', 'mod-layer', mod.layer));
+      const layerText = LAYER_TEXT[mod.layer];
+      if (layerText && layerText !== '其他') top.append(el('span', 'mod-layer', layerText));
       top.append(el('span', 'mod-count', `${mod.fileCount} 文件`));
       node.append(top);
       const summary = cleanSummary(mod.summary);

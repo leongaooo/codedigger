@@ -76,7 +76,11 @@ export function walkRepo(root: string): SourceFile[] {
 }
 
 /** 顶层目录即模块；根目录零散文件归入 root */
+const MONO_CONTAINERS = new Set(['packages', 'apps', 'crates', 'modules', 'libs', 'services', 'internal', 'plugins']);
+
+/** 模块名：普通仓取一级目录；monorepo 容器目录（packages/…）再下沉一级 */
 export function moduleOf(path: string): string {
   const parts = path.split('/');
+  if (parts.length > 2 && MONO_CONTAINERS.has(parts[0])) return `${parts[0]}/${parts[1]}`;
   return parts.length > 1 ? parts[0] : 'root';
 }

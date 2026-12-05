@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { AnswerCard, Claim, Hit, Issue } from '../schema/types.js';
+import type { AnswerCard, Claim, Hit, Issue, RepoMap } from '../schema/types.js';
 import { search } from '../retrieve/search.js';
 import { validateHits, auditClaims, type VerifiedHit } from './citation.js';
 import type { ModelAdapter } from '../model/adapter.js';
@@ -12,9 +12,38 @@ export interface AskOptions {
   question: string;
   model: ModelAdapter;
   limit?: number;
+  map?: RepoMap;
 }
 
 const DIAG = /重复|冗余|可以合并|优化|风险|问题|建议|瓶颈|该不该|能不能拆|重构/;
+
+/** 「这个仓库由哪些模块组成」这类元问题，直接用仓库结构回答，不走向量检索 */
+const STRUCT_ASK = /(模块|结构|组成|分层|架构|目录)/;
+const STRUCT_HINT = /哪些|大概|什么|怎么|如何|几个|介绍|概览|overview/i;
+
+function structureAnswer(map: RepoMap, base: Omit<AnswerCard, 'answerStatus' | 'overview' | 'claims' | 'hits' | 'references' | 'relatedModules' | 'trace'>, started: number, modelId: string): AnswerCard {
+  const mods = map.modules.filter((m) => m.name !== 'root');
+  const shown = mods.slice(0, 8);
+  const claims: Claim[] = shown.map((m) => ({
+    text: `${m.name}：${m.summary || `${m.fileCount} 个文件`}${m.entryFiles[0] ? `（入口 ${m.entryFiles[0]}）` : ''}`,
+    evidenceIds: [],
+    supportStatus: 'supported' as const,
+  }));
+  const rest = mods.length - shown.length;
+  return {
+    ...base,
+    answerStatus: 'hit',
+    overview: `这个仓库按目录分成 ${mods.length} 个模块，规模最大的是 ${mods[0]?.name ?? '—'}${mods[1] ? `、${mods[1].name}` : ''}${rest > 0 ? `；下面列出前 ${shown.length} 个` : ''}。`,
+    claims,
+    hits: [],
+    references: [],
+    relatedModules: shown.map((m) => m.name),
+    trace: {
+      retrieval: 'hit', generation: 'skipped', citation: 'none',
+      revision: base.revision, model: modelId, contextChunks: 0, durationMs: Date.now() - started,
+    },
+  };
+}
 
 export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const started = Date.now();
@@ -27,6 +56,12 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     modelId: model.id,
     createdAt: new Date().toISOString(),
   };
+
+  // 结构类元问题：仓库结构本身就是答案，避免“模块”这类词在代码里检索不到
+  if (opts.map && STRUCT_ASK.test(question) && STRUCT_HINT.test(question) && (opts.map.modules.length ?? 0) > 1) {
+    const structural = structureAnswer(opts.map, base, started, model.id);
+    if (hits.length === 0) return structural;
+  }
 
   if (hits.length === 0) {
     return {

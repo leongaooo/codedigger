@@ -4,9 +4,9 @@ import type { RepoMap, RepoModule } from '../schema/types.js';
 import { moduleOf, type SourceFile } from './walk.js';
 
 const LAYER_OF: Record<string, RepoModule['layer']> = {
-  tools: 'core', src: 'core', lib: 'base', runtime: 'core', schema: 'core',
+  root: 'other', tools: 'core', src: 'core', lib: 'base', runtime: 'core', schema: 'core',
   eval: 'app', docs: 'docs', art: 'asset', assets: 'asset', examples: 'asset',
-  demos: 'asset', showcase: 'asset', templates: 'asset', root: 'other',
+  demos: 'asset', showcase: 'asset', templates: 'asset',
 };
 
 /** 从 package.json scripts 与常见命名推断入口文件 */
@@ -30,29 +30,63 @@ function detectEntries(root: string, files: SourceFile[]): Map<string, string[]>
       /* package.json 非法则跳过 */
     }
   }
+  const PRIORITY = ['cli', 'main', 'server', 'mcp-server', 'index'];
+  const SAMPLE_DIR = /(^|\/)(template|templates|example|examples|demo|demos|playground|fixture|fixtures|test|tests|__tests__|e2e)([-_/]|$)/;
   for (const f of files) {
     if (!f.path.endsWith('.mjs') && !f.path.endsWith('.ts') && !f.path.endsWith('.js')) continue;
-    const base = f.path.split('/').pop() ?? '';
-    if (/^(cli\.mjs|cli\.ts|index\.mjs|index\.ts|main\.mjs|server\.mjs|mcp-server\.mjs)$/.test(base)) {
-      add(moduleOf(f.path), f.path);
-    }
+    if (SAMPLE_DIR.test(f.path)) continue;
+    const base = (f.path.split('/').pop() ?? '').replace(/\.(mjs|ts|js)$/, '');
+    if (PRIORITY.includes(base)) add(moduleOf(f.path), f.path);
+  }
+  // 同一模块多个候选时：先看文件名优先级，再看路径深浅，避免选中 playground 里的示例 index
+  for (const [mod, list] of entries) {
+    list.sort((a, b) => {
+      const pa = PRIORITY.indexOf((a.split('/').pop() ?? '').replace(/\.(mjs|ts|js)$/, ''));
+      const pb = PRIORITY.indexOf((b.split('/').pop() ?? '').replace(/\.(mjs|ts|js)$/, ''));
+      if (pa !== pb) return pa - pb;
+      return a.split('/').length - b.split('/').length;
+    });
+    entries.set(mod, list);
   }
   return entries;
 }
 
-/** 模块摘要：优先取该模块 README 首个非标题段落，其次取模块内首条文档 */
-function summarize(root: string, mod: string, files: SourceFile[]): string {
-  const readme = files.find((f) => f.path === `${mod}/README.md`) ?? files.find((f) => f.path.toLowerCase() === `${mod.toLowerCase()}/readme.md`);
-  const source = readme ?? files.find((f) => f.path.startsWith(`${mod}/`) && f.kind === 'doc');
-  if (source) {
-    for (const line of source.text.split('\n')) {
-      const t = line.trim();
-      if (!t || t.startsWith('#') || t.startsWith('```') || t.startsWith('|') || t.startsWith('>')) continue;
-      return t.replace(/[*`]/g, '').slice(0, 90);
-    }
+/** README 里第一段像说明文字的句子；跳过标题、代码块、表格、徽章、链接列表 */
+function firstParagraph(text: string): string | undefined {
+  for (const raw of text.split('\n')) {
+    const t = raw.trim();
+    if (!t || t.length < 12) continue;
+    if (/^(#|```|\||>|!\[|<)/.test(t)) continue;
+    if (/^[-*+]\s/.test(t)) continue;
+    if (t.includes('http')) continue;
+    if (/^[-=_\s]+$/.test(t)) continue;
+    const clean = t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').replace(/[：:。.]$/, '');
+    return clean.length > 80 ? `${clean.slice(0, 78)}…` : clean;
   }
-  if (mod === 'root') return '仓库根目录零散文件';
-  return `${mod} 模块`;
+  return undefined;
+}
+
+/** 模块摘要：只认模块根目录的 README；没有就按文件与子目录给一句结构描述 */
+function summarize(root: string, mod: string, files: SourceFile[]): string {
+  const prefix = mod === 'root' ? '' : `${mod}/`;
+  const inMod = files.filter((f) => (mod === 'root' ? !f.path.includes('/') : f.path.startsWith(prefix)));
+  const readme = inMod.find((f) => /^readme\.(md|markdown)$/i.test(f.path.slice(prefix.length)) && !f.path.slice(prefix.length).includes('/'));
+  if (readme) {
+    const para = firstParagraph(readme.text);
+    if (para) return para;
+  }
+  if (mod === 'root') return `仓库根目录 ${inMod.length} 个文件`;
+  const subdirs = new Map<string, number>();
+  for (const f of inMod) {
+    const rest = f.path.slice(prefix.length);
+    if (!rest.includes('/')) continue;
+    const seg = rest.split('/')[0];
+    subdirs.set(seg, (subdirs.get(seg) ?? 0) + 1);
+  }
+  const top = [...subdirs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name);
+  return top.length > 0
+    ? `${inMod.length} 个文件，主要集中在 ${top.join('、')}`
+    : `${inMod.length} 个文件，平铺在模块根目录`;
 }
 
 /** 提取相对 import 并解析到仓库内路径 */
@@ -114,8 +148,30 @@ export function buildRepoMap(repoId: string, revision: string, root: string, fil
     }
   }
   const edges = [...edgeMap.values()];
+  const incoming = new Map<string, number>();
+  const outgoing = new Map<string, number>();
+  for (const e of edges) {
+    outgoing.set(e.from, (outgoing.get(e.from) ?? 0) + 1);
+    incoming.set(e.to, (incoming.get(e.to) ?? 0) + 1);
+  }
   for (const mod of modules) {
     mod.dependsOn = [...new Set(edges.filter((e) => e.from === mod.name).map((e) => e.to))];
+  }
+
+  // 层：先看固定命名，再按「有没有入口 / 被依赖程度」推断，避免一片 other
+  for (const mod of modules) {
+    const fixed = LAYER_OF[mod.name];
+    if (fixed) { mod.layer = fixed; continue; }
+    const modFiles = byModule.get(mod.name) ?? [];
+    const hasCode = modFiles.some((f) => f.kind === 'code');
+    if (!hasCode) {
+      mod.layer = modFiles.some((f) => f.kind === 'doc') ? 'docs' : 'asset';
+      continue;
+    }
+    if (mod.entryFiles.length > 0) { mod.layer = 'app'; continue; }
+    const inc = incoming.get(mod.name) ?? 0;
+    const out = outgoing.get(mod.name) ?? 0;
+    mod.layer = inc >= 3 && inc > out ? 'core' : out === 0 ? 'base' : 'app';
   }
 
   return {
