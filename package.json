@@ -1,10 +1,12 @@
 {
   "name": "codedigger",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
-  "description": "码探 CodeDigger — 只读代码仓库理解 Agent：索引、检索、带出处的问答",
-  "engines": { "node": ">=22.5" },
+  "description": "码探 CodeDigger — 只读的代码仓库理解 Agent：中文提问，结论逐条回到文件与行号，答不出就拒答",
+  "engines": {
+    "node": ">=22.5"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "index": "node --experimental-sqlite dist/cli/index.js index",
@@ -12,5 +14,28 @@
     "map": "node --experimental-sqlite dist/cli/index.js map",
     "eval": "node --experimental-sqlite dist/cli/index.js eval"
   },
-  "devDependencies": { "typescript": "^5.6.0", "@types/node": "^22.0.0" }
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:leongaooo/codedigger.git"
+  },
+  "homepage": "http://154.8.178.202/codedigger/",
+  "bugs": {
+    "url": "https://github.com/leongaooo/codedigger/issues"
+  },
+  "keywords": [
+    "code-search",
+    "codebase-qa",
+    "rag",
+    "agent",
+    "sse",
+    "sqlite-fts5",
+    "llama.cpp",
+    "typescript"
+  ],
+  "author": "Leon Gao"
 }

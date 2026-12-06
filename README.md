@@ -1,34 +1,85 @@
 # 码探 CodeDigger
 
-只读的**代码仓库理解 Agent**。对指定本地仓库提问，检索代码与文档，返回**带文件行号出处、可核对**的结构化结论；检索不到就明确说找不到，不编造出处。
+**对着任意 GitHub 仓库提问，答案必须回到文件和行号；找不到就说找不到。**
 
-> 首期定位：链路与模型解耦的工程证据项目。检索 / 编排 / 出处校验 / 评估四段自持，模型可替换（本地小模型或外部 API）。
+[在线 Demo](http://154.8.178.202/codedigger/) · [评估 14/14](eval/questions.json) · [架构说明](docs/architecture.md)
 
-## 能力
+![首屏](docs/screenshots/home.jpg)
 
-| 能力 | 现在 | 说明 |
-|---|---|---|
-| 仓库索引 | ✅ | 遍历文件、符号级切分、SQLite + FTS5 落库，绑定 git revision |
-| 结构报告（repo map） | ✅ | 模块清单、层级、入口、跨模块依赖，输出 JSON + Markdown |
-| 检索 | ✅ | FTS5 bm25 + 结构加权 + 相关性闸门（不足则弃答） |
-| 出处校验 | ✅ | 确定性回读真实文件核对路径/行号/片段，不信任生成结果 |
-| 问答卡片 | ✅ | AnswerCard 结构化输出，结论与出处分列 |
-| 诊断建议 | ⚠️ | 仅在存在已校验出处时给出文字方向，不生成补丁 |
-| 模型接入 | ✅ | 本机 llama.cpp + Qwen2.5-0.5B，无外部服务 |
-| Web 前端 | ✅ | 流式 Agent 轨迹、结论可展开代码、结构抽屉联动、只读快照分享、内置演示导览与自动演示 |
-| 多仓 | ✅ | 任意公开 GitHub 仓库，限仓 + 7 天过期 + 每日 GC |
+---
 
-## 快速开始
+## 它解决什么问题
+
+读一个陌生仓库，最耗时的不是读代码，而是"这段逻辑在哪""它是怎么跑起来的""这几块谁依赖谁"。通用聊天模型能给你一段像样的解释，但你没法确认它说的是不是这个仓库里真的发生的事。
+
+CodeDigger 把这件事反过来做：**先定位，再措辞**。
+
+- 检索层在本地索引里找到候选代码块（SQLite + FTS5，符号级切分）
+- 生成层只负责把找到的东西讲成人话，**不允许自己编文件名和行号**
+- 校验层回到真实文件逐行核对，对不上的结论降级或丢弃
+
+所以每条结论都能点开看到那段代码。
+
+## 三条设计约束
+
+**1. 出处必须是真的**
+
+模型不产出路径与行号，位置全部来自检索命中，再由 `citation.ts` 回读文件、比对内容与行号区间。校验不过的结论不会出现在卡片里。
+
+**2. 答不出就说答不出**
+
+三类情况会明确拒答，而不是硬凑一段：
+
+| 情况 | 表现 |
+|---|---|
+| 中文实词在索引里一个都对不上 | 「仓库内未找到相关内容」 |
+| 命中只在 `assets/`、`demos/`、`*.scene.json` 这类示例素材里 | 「无法确认」+ 说明只在素材里出现过 |
+| 只有说明性文字、没有实现代码 | 「这块实现可能由依赖包承担，不在此仓库内」 |
+
+下面这张图就是第二类：问「这个仓库支持哪些支付方式」，索引里确实有个 `finance-payment.scene.json` 演示素材，但它不是仓库能力，于是直接说不知道。
+
+![无法确认](docs/screenshots/refuse.jpg)
+
+**3. 推理过程是可见的**
+
+答案上方那条轨迹不是装饰：理解问题 → 检索代码 → 核对出处 → 归纳答案 → 整理结论，每一步按真实时刻推进并显示毫秒数，没走的阶段标「跳过」。这让"它为什么这么答"变成可检查的，而不是只能相信。
+
+![带轨迹的答案卡](docs/screenshots/answer.jpg)
+
+## 在线体验
+
+<http://154.8.178.202/codedigger/>
+
+不需要注册。已内置 `leongaooo/ai-graph` 作为示例仓，也可以贴任意公开 GitHub 仓库（限仓、7 天过期、每日清理）。
+
+想快速看一遍：进页面点「看一遍演示」，或直接打开 `/?demo=1`，它会自己依次问三个问题。
+
+可以问：
+
+- 这个仓库大概由哪些模块组成？
+- 入口文件在哪、启动流程是什么？
+- 测试怎么跑？
+- 它会监听哪些端口？
+- MCP 工具是怎么注册的？
+
+回答卡片底部可以「分享这个回答」（只读快照，30 天）、「复制为 Markdown」「复制本问链接」。
+
+> Demo 跑在一台 2 核 4G 的小机器上，模型是本地 Qwen2.5-0.5B，高峰期会慢几秒，也会限流。
+
+## 本地跑
+
+需要 Node 22.5+（用到 `node:sqlite`），零运行时依赖。
 
 ```bash
+git clone https://github.com/leongaooo/codedigger.git
+cd codedigger
 npm install
 npx tsc -p tsconfig.json
 
-# 建索引（示例语料：ai-graph）
+# 建索引
 node --experimental-sqlite dist/cli/index.js index --repo ~/GitHub/ai-graph
 
 # 看结构报告
-node --experimental-sqlite dist/cli/index.js map
 node --experimental-sqlite dist/cli/index.js map --format=md
 
 # 提问
@@ -38,81 +89,87 @@ node --experimental-sqlite dist/cli/index.js ask "MCP 服务暴露了哪些工�
 node --experimental-sqlite dist/cli/index.js eval --repo ~/GitHub/ai-graph
 ```
 
-产物落在 `out/`：`index.db`、`repomap.json`、`repomap.md`、`eval-report.md`。
-升级到使用文件路径词元和中文二字词元的版本后，请重新运行 `index`；旧索引没有这些词元。
+不接模型也能用：`--model=extractive` 走确定性桩，只报位置不组织措辞，用于回归评估。
 
-## 设计约束
+接本地模型（llama.cpp，仓库内容不出机器）：
 
-1. **只读**：不写回仓库、不提 PR、不生成补丁。
-2. **出处确定性**：模型不产出文件路径与行号；位置全部来自检索命中，再由 `citation.ts` 回读真实文件校验，校验不过则该结论降级或丢弃。
-3. **负例优先**：检索不到时输出 `miss`，宁可少答不可编造。
-4. **零运行时依赖**：只用 Node 22 内置能力（`node:sqlite`、`node:test`）。
-5. **模型可替换**：`ModelAdapter` 接口隔离，换模型不改检索、出处、评估。
+```bash
+brew install llama.cpp
+mkdir -p models
+curl -L -o models/qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  https://hf-mirror.com/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+
+# 默认读 models/qwen2.5-1.5b-instruct-q4_k_m.gguf，用环境变量指到自己的模型
+CODEDIGGER_MODEL_PATH=models/qwen2.5-0.5b-instruct-q4_k_m.gguf sh scripts/serve-model.sh
+```
+
+内存够的话换 1.5B（`qwen2.5-1.5b-instruct-q4_k_m`）措辞会好一截，线上 Demo 用的是 0.5B。
+
+Web 界面：
+
+```bash
+node --experimental-sqlite dist/cli/index.js serve --repo ~/GitHub/ai-graph --port 4173
+# http://127.0.0.1:4173
+```
+
+## 架构
+
+```
+文件遍历 → 符号级切分 → SQLite + FTS5 索引
+                              ↓
+提问 → 意图识别 → 检索（bm25 + 结构加权 + 相关性闸门）
+                              ↓
+                    出处回源校验（回读文件核对行号与内容）
+                              ↓
+                措辞（本地小模型，可替换）→ AnswerCard
+                              ↓
+                 SSE 流式推给前端：阶段事件 + 最终卡片
+```
+
+几个关键取舍：
+
+- **位置由检索决定，不交给模型**。模型只填 `overview` 与结论措辞，降低幻觉面。
+- **相关性闸门**。中文实词全缺、命中只在示例素材、top 分数过低，都直接降级，宁缺不编。
+- **零运行时依赖**。只用 Node 22 内置能力（`node:sqlite`、`node:http`、`node:test`），部署就是一个 `node` 进程加一个 llama.cpp。
+- **模型可替换**。`ModelAdapter` 接口隔离，换模型不影响检索、校验、评估。
+
+更细的模块划分与线上部署方式见 [docs/architecture.md](docs/architecture.md)。
+
+## 评估
+
+`eval/questions.json` 14 条（10 正例 + 4 负例，负例必须判 miss）：
+
+| 模型 | 通过 | 召回均值 |
+|---|---|---|
+| 确定性桩（不联网） | 14/14 | 91.7% |
+| 本地 Qwen2.5-0.5B（llama.cpp） | 14/14 | 91.7% |
+
+基线是 6/14。0.5B 的措辞明显更薄，但位置与拒答判断稳定——因为这两件事本来就不靠模型。
+
+## 已知限制
+
+- **只读**。不改代码、不提 PR、不生成补丁，这是产品边界也是安全边界。
+- **小模型**。0.5B 能组织句子，但写不出漂亮的解释，复杂推理题会答得平。
+- **指代型追问较弱**。「其中最大的那个呢」这类问题仍可能跑偏。
+- **索引是全量重建**。还没做增量索引，大仓库首次建索引要等。
+- **中文提问效果最好**。英文提问能用，但检索词扩展是按中文设计的。
 
 ## 目录
 
 ```
 src/
-  schema/types.ts    产物 schema（AnswerCard / RepoMap / Issue）
-  index/             遍历、切分、repo map
-  store/db.ts        SQLite + FTS5
-  retrieve/search.ts 检索与相关性闸门
-  answer/            编排与确定性出处校验
-  model/adapter.ts   模型适配层
-  cli/index.ts       命令行
-eval/questions.json  评估集（含负例）
-out/                 产物
+  index/       遍历、符号级切分、repo map
+  store/       SQLite + FTS5
+  retrieve/    检索、意图识别、相关性闸门
+  answer/      编排、出处校验、叙事句
+  model/       模型适配层（本地 / 桩）
+  server/      HTTP、SSE、多仓、快照
+  cli/         命令行
+web/           前端（无框架，原生 JS + SSE）
+eval/          评估集
+docs/          架构与截图
 ```
 
-## 本地模型
+## License
 
-模型跑在本机，不经过任何外部服务：llama.cpp 起一个只监听 `127.0.0.1` 的服务，仓库内容不出机器。
-
-```bash
-brew install llama.cpp                                  # 一次性
-# 模型放 models/（已进 .gitignore，不进仓库）
-curl -L -o models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-  https://hf-mirror.com/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
-
-sh scripts/serve-model.sh                               # 起服务，默认 8080
-node --experimental-sqlite dist/cli/index.js ask "<问题>" --repo <仓库>
-```
-
-不传 `--model` 时会自动探测本机 8080 是否在跑模型：在跑就用本地模型，没在跑就回退到确定性桩（`--model=extractive` 强制桩）。
-模型只负责组织措辞，文件名与行号仍由检索给出，再由 `citation.ts` 回读真实文件校验；小模型答不出时降级为「只报位置、不给结论」，不硬编。
-
-## 评估结果
-
-`eval/questions.json` 14 条（10 正例 + 4 负例，负例必须判 miss）：
-
-| 模型 | 通过 | 召回均值 | 报告 |
-|---|---|---|---|
-| 确定性桩（不联网） | 14/14 | 91.7% | `out/eval-report-extractive.md` |
-| 本地 Qwen2.5-1.5B（默认，llama.cpp） | 14/14 | 91.7% | `out/eval-report-local.md` |
-| 本地 Qwen2.5-0.5B（轻量档） | 14/14 | 91.7% | 同上口径，措辞更薄 |
-
-基线为 6/14。1.5B 能稳定给出 2–3 条带出处的结论；0.5B 常只能给位置。换模型只换 `models/` 里的文件，链路不变。
-
-## 本地 Web
-
-```bash
-node --experimental-sqlite dist/cli/index.js serve --repo ~/GitHub/ai-graph --port 4173
-# 浏览器打开 http://127.0.0.1:4173
-```
-
-只监听 `127.0.0.1`，只读。页面：仓库标识 + 提问框 + 结论卡（状态/概述/结论/出处/技术详情）+ 右侧仓库结构；暗色为默认，可切亮色。
-
-几个入口：
-
-- `/?demo=1` 自动演示：依次问结构、机制、测试三个问题，适合录屏或展台脱手播放（右下角可随时停）。
-- `/?repo=<repoId>&q=<问题>` 直接问好一个问题，链接可以贴给同事。
-- `/?s=<id>` 只读快照，30 天有效；快照里有「再问一遍这个问题」回到实时问答。
-
-回答卡底部三个动作：分享只读快照、复制为 Markdown（贴 issue 或周报）、复制本问链接。
-键盘：`⌘/Ctrl+K` 或 `/` 聚焦提问，`Esc` 收起抽屉与浮层。
-
-## 状态
-
-M0–M4 已完成：索引、repo map、检索闸门、出处校验、评估集、本机模型、Web 界面，并已在服务器上跑通公网访问（nginx 子路径 + systemd 双服务）。详见 `docs/architecture.md`。
-
-现在的判断口径：**说得出就是真的，说不出就说不知道**。检索会挡掉「中文实词一个都对不上」和「只在示例素材里出现」的问题，后者直接回「无法确认」，而不是把演示数据讲成功能。
+[MIT](LICENSE)

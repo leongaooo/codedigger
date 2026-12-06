@@ -1,7 +1,7 @@
-# 任意 GitHub 仓库接入方案（多仓库 + 配额 + 过期）
+# 多仓接入：拉取、配额、过期
 
 Last updated: 2026-12-05
-状态：设计稿，待本人拍板三个数字后实施
+状态：已实施。限额以线上配置为准，下面保留设计时的取舍记录。
 
 ## 目标
 
@@ -126,15 +126,15 @@ systemd-run --scope --uid=codedigger \
 - **P2**：GitHub OAuth、引用计数共享、SSE 进度。
 - **P3**：多实例（若真有流量），把克隆/索引搬去独立机器。
 
-## 十一、待拍板
+## 十一、当时的开放问题
 
-1. 单仓上限 40MB / 3,000 文件够不够（够覆盖 95% 的中小开源项目）。
-2. TTL 7 天 + 硬上限 30 天是否可接受。
-3. 是否现在就接 GitHub OAuth，还是先纯匿名跑一段看真实使用。
+1. 单仓上限多少够用（40MB / 3,000 文件可覆盖 95% 的中小开源项目，实测后按带宽收紧到 8MB）。
+2. TTL 7 天 + 硬上限 30 天是否可接受 —— 采用。
+3. 先匿名跑一段还是立刻接 GitHub OAuth —— 先匿名。
 
 ## 上线实况（2026-12-05）
 
-- 已切到多仓模式对外：`serve --data /home/ubuntu/apps/codedigger-data`，示例仓 `leongaooo/ai-graph` 置 featured。
+- 已切到多仓模式对外：`serve --data <data-dir>`，示例仓 `leongaooo/ai-graph` 置 featured。
 - 拉取改为 tarball 优先（codeload）+ git 克隆兜底：服务器到 GitHub 常有 IP 段连不通（SYN 无响应），单走 git 会卡死。
 - 预检前移到 `POST /api/repo`：仓库不存在 / 私有 / 超限当场回绝，不写 access 记录、不占配额。
 - 单仓上限由 40MB 收紧到 **8MB**（实测带宽 15–130KB/s，8MB 已是可接受等待上限），文件上限 3000→4000；`CODEDIGGER_MAX_REPO_MB` 可临时放宽。
