@@ -24,10 +24,10 @@
     <path d="M173 161V154H241V161" fill="none" stroke="#F7F6F1" stroke-width="2.6" stroke-linejoin="miter"/>
     <line x1="173" y1="154" x2="173" y2="520" stroke="#141A1F" stroke-width="0.6" opacity="0.26"/>
     <line x1="241" y1="154" x2="241" y2="520" stroke="#141A1F" stroke-width="0.6" opacity="0.26"/>
-    <rect x="255" y="287.24" width="68" height="232.76" fill="#141A1F" opacity="0.4" data-ref="node-tools" data-status="supported" data-role="node"/>
-    <path d="M255 294.24V287.24H323V294.24" fill="none" stroke="#141A1F" stroke-width="2.6" stroke-linejoin="miter"/>
-    <line x1="255" y1="287.24" x2="255" y2="520" stroke="#141A1F" stroke-width="0.6" opacity="0.26"/>
-    <line x1="323" y1="287.24" x2="323" y2="520" stroke="#141A1F" stroke-width="0.6" opacity="0.26"/>
+    <rect x="255" y="286.6" width="68" height="233.4" fill="#141A1F" opacity="0.4" data-ref="node-tools" data-status="supported" data-role="node"/>
+    <path d="M255 293.6V286.6H323V293.6" fill="none" stroke="#141A1F" stroke-width="2.6" stroke-linejoin="miter"/>
+    <line x1="255" y1="286.6" x2="255" y2="520" stroke="#141A1F" stroke-width="0.6" opacity="0.26"/>
+    <line x1="323" y1="286.6" x2="323" y2="520" stroke="#141A1F" stroke-width="0.6" opacity="0.26"/>
     <rect x="345" y="493.2" width="68" height="26.8" fill="#141A1F" opacity="0.09" data-ref="node-schema" data-status="supported" data-role="node"/>
     <path d="M345 500.2V493.2H413V500.2" fill="none" stroke="#141A1F" stroke-width="2.6" stroke-linejoin="miter"/>
     <rect x="404" y="511" width="5" height="5" fill="none" stroke="#B4761F" stroke-width="1.1"/>
@@ -97,12 +97,12 @@
     <line x1="1051" y1="520" x2="1051" y2="526" stroke="#141A1F" stroke-width="0.8" opacity="0.4"/>
     <line x1="1041" y1="566" x2="1109" y2="566" stroke="#141A1F" stroke-width="2" opacity="0.34"/>
     <line x1="1041" y1="566" x2="1041" y2="573" stroke="#141A1F" stroke-width="2" opacity="0.34"/>
-    <path d="M461 361.08Q375 247.24 289 285.24" fill="none" stroke="#0F6B5E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="miter" data-ref="edge-demos-tools-0" data-status="supported" data-role="edge"/>
+    <path d="M461 361.08Q375 246.6 289 284.6" fill="none" stroke="#0F6B5E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="miter" data-ref="edge-demos-tools-0" data-status="supported" data-role="edge"/>
     <circle cx="461" cy="361.08" r="2.6" fill="#0F6B5E"/>
-    <path d="M289 285.24L294.03 279.3L296.78 285.52Z" fill="#0F6B5E" data-ref="edge-demos-tools-0" data-status="supported" data-role="arrowhead"/>
-    <path d="M207 152Q248 96 289 285.24" fill="none" stroke="#0F6B5E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="miter" data-ref="edge-eval-tools-1" data-status="supported" data-role="edge"/>
+    <path d="M289 284.6L294.03 278.66L296.78 284.88Z" fill="#0F6B5E" data-ref="edge-demos-tools-0" data-status="supported" data-role="arrowhead"/>
+    <path d="M207 152Q248 96 289 284.6" fill="none" stroke="#0F6B5E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="miter" data-ref="edge-eval-tools-1" data-status="supported" data-role="edge"/>
     <circle cx="207" cy="152" r="2.6" fill="#0F6B5E"/>
-    <path d="M289 285.24L284.19 279.12L290.84 277.68Z" fill="#0F6B5E" data-ref="edge-eval-tools-1" data-status="supported" data-role="arrowhead"/>
+    <path d="M289 284.6L284.19 278.48L290.84 277.04Z" fill="#0F6B5E" data-ref="edge-eval-tools-1" data-status="supported" data-role="arrowhead"/>
     <line x1="40" y1="623" x2="1160" y2="623" stroke="#8A948E" stroke-width="0.6"/>
   </g>
   <g id="type">
@@ -113,15 +113,15 @@
     <text x="40" y="142" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">行数 √</text>
     <text x="40" y="38" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9" font-weight="400" letter-spacing="1.6">REPO STRUCTURE · leongaooo/ai-graph</text>
     <text x="40" y="74" fill="#141A1F" font-family="Songti SC, Source Han Serif SC, serif" font-size="27" font-weight="600" letter-spacing="0">53% 的代码堆在 eval 一个模块里</text>
-    <text x="40" y="100" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="400" letter-spacing="0">f9b6873 · 208 文件 · 55.2k 行 · 11 模块 · 2 条依赖 · 2026-12-06</text>
+    <text x="40" y="100" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="400" letter-spacing="0">ba47c08 · 208 文件 · 55.3k 行 · 11 模块 · 2 条依赖 · 2026-12-06</text>
     <text x="40" y="124" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0">柱高 = 代码行数（√ 压缩）· 弧线 = import 依赖 · 柱下小字 = 文件数 / 占全仓</text>
     <text x="180" y="168" fill="#F7F6F1" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">29.3k</text>
     <text x="173" y="539" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="400" letter-spacing="0">eval</text>
     <text x="173" y="550" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">68 文件 · 53%</text>
     <text x="173" y="584" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0.8">应用</text>
-    <text x="262" y="301.24" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">11.8k</text>
+    <text x="262" y="300.6" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">11.9k</text>
     <text x="255" y="539" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="400" letter-spacing="0">tools</text>
-    <text x="255" y="550" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">46 文件 · 21%</text>
+    <text x="255" y="550" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">46 文件 · 22%</text>
     <text x="346" y="488.2" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">157</text>
     <text x="345" y="539" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="400" letter-spacing="0">schema</text>
     <text x="345" y="550" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">1 文件</text>
