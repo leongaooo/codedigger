@@ -113,7 +113,7 @@
     <text x="40" y="142" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">行数 √</text>
     <text x="40" y="38" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9" font-weight="400" letter-spacing="1.6">REPO STRUCTURE · leongaooo/ai-graph</text>
     <text x="40" y="74" fill="#141A1F" font-family="Songti SC, Source Han Serif SC, serif" font-size="27" font-weight="600" letter-spacing="0">53% 的代码堆在 eval 一个模块里</text>
-    <text x="40" y="100" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="400" letter-spacing="0">03f9707 · 208 文件 · 55.1k 行 · 11 模块 · 2 条依赖 · 2026-12-06</text>
+    <text x="40" y="100" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="400" letter-spacing="0">31587cb · 208 文件 · 55.1k 行 · 11 模块 · 2 条依赖 · 2026-12-06</text>
     <text x="40" y="124" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0">柱高 = 代码行数（√ 压缩）· 弧线 = import 依赖 · 柱下小字 = 文件数 / 占全仓</text>
     <text x="180" y="168" fill="#F7F6F1" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">29.3k</text>
     <text x="173" y="539" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="400" letter-spacing="0">eval</text>
