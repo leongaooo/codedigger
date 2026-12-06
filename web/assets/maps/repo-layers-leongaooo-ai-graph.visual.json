@@ -4,7 +4,7 @@
   "id": "repo-layers-leongaooo-ai-graph",
   "seed": 20261206,
   "intent": {
-    "text": "把 leongaooo/ai-graph@d16b13b 的模块分层、体量占比和依赖方向画成一张能回指证据的图。",
+    "text": "把 leongaooo/ai-graph@b7706c6 的模块分层、体量占比和依赖方向画成一张能回指证据的图。",
     "question": "这个仓库由哪些模块组成，谁依赖谁，哪里最重？",
     "audience": "接手这个仓库的工程师 / 面试官 / 代码审查者",
     "constraints": [
@@ -21,9 +21,9 @@
     {
       "id": "src-map",
       "uri": "file:///Users/gaolimin/GitHub/codedigger/web/assets/maps/repomap.json",
-      "title": "RepoMap · leongaooo/ai-graph@d16b13b",
+      "title": "RepoMap · leongaooo/ai-graph@b7706c6",
       "date": "2026-12-06",
-      "sha256": "676e9360d9561b11306eeb017274c1d0f4c72fdf91ef9bbc5c8eef6bc6294e10",
+      "sha256": "8dafc4cfc75024550b035efcae78e4911ceec70aca0d8a8b3534911331d68bd5",
       "locators": [
         {
           "id": "loc-eval",
@@ -147,7 +147,7 @@
         "kind": "module",
         "layer": "core",
         "fileCount": 44,
-        "lineCount": 10501,
+        "lineCount": 10544,
         "summary": "44 个文件，主要集中在 lib、runtime、motif-builders",
         "status": "supported",
         "sourceRefs": [
@@ -321,7 +321,7 @@
       {
         "id": "m-tools-lines",
         "label": "tools 行数",
-        "value": 10501,
+        "value": 10544,
         "unit": "行",
         "sourceRefs": [
           "loc-tools"
@@ -420,7 +420,7 @@
       {
         "id": "m-total-lines",
         "label": "代码行总数",
-        "value": 53903,
+        "value": 53946,
         "unit": "行",
         "sourceRefs": [
           "loc-stats"
@@ -645,7 +645,7 @@
   },
   "copy": {
     "title": "leongaooo/ai-graph",
-    "subtitle": "d16b13b · 206 文件 · 53.9k 行 · 11 模块 · 2 条依赖 · 2026-12-06"
+    "subtitle": "b7706c6 · 206 文件 · 53.9k 行 · 11 模块 · 2 条依赖 · 2026-12-06"
   },
   "acceptance": [
     {
