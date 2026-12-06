@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>码探 CodeDigger</title>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <header class="top">
@@ -51,6 +51,11 @@
     <div class="intro" id="intro">
       <h1>问任意一个 GitHub 仓库</h1>
       <p>回答只来自仓库里的真实代码，每条结论都带可核对的文件与行号；找不到就说没找到。</p>
+      <ul class="cap">
+        <li><b>真实出处</b><span>结论逐条回到文件与行号</span></li>
+        <li><b>过程可见</b><span>检索、校验、归纳逐步展开</span></li>
+        <li><b>只读</b><span>不改代码、不生成补丁</span></li>
+      </ul>
       <div class="samples" id="samples"></div>
     </div>
   </section>
@@ -72,6 +77,6 @@
 
 <footer class="foot"><span id="foot-note">只读 · 不生成修改</span></footer>
 
-<script type="module" src="app.js?v=16"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>

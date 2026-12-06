@@ -23,12 +23,13 @@ const TRACE_LABEL = {
   generation: { ok: '已生成', skipped: '跳过', degraded: '降级' },
   citation: { verified: '出处已校验', unverified: '出处未通过', none: '无出处' },
 };
-const SAMPLES = [
-  '这个仓库大概由哪些模块组成？',
-  '入口文件在哪、启动流程是什么？',
-  '错误和异常是怎么处理的？',
-  '有测试吗，怎么跑？',
+// 示例问题按「先看懂 → 再跑起来 → 再看机制」分组，避免一次堆八个按钮
+const SAMPLE_GROUPS = [
+  { label: '看懂结构', items: ['这个仓库大概由哪些模块组成？', '入口文件在哪、启动流程是什么？'] },
+  { label: '跑起来', items: ['dev server 是怎么启动的？', '测试怎么跑？', '配置在哪、怎么改？'] },
+  { label: '关键机制', items: ['它会监听哪些端口？', '错误和异常是怎么处理的？'] },
 ];
+const RECENT_KEY = 'codedigger-recent';
 const SOURCE_TEXT = {
   gitcode: '国内镜像 GitCode',
   codeload: 'GitHub 直连',
@@ -74,14 +75,73 @@ function setFoot(text) { footNote.textContent = text; }
 
 const introTemplate = $('intro').cloneNode(true);
 
+function recentQuestions() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(raw) ? raw.filter((q) => typeof q === 'string').slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
+
+function remember(question) {
+  const next = [question, ...recentQuestions().filter((q) => q !== question)].slice(0, 6);
+  localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+}
+
+function sampleChip(text) {
+  const chip = el('button', 'sample', text);
+  chip.type = 'button';
+  chip.onclick = () => ask(text);
+  return chip;
+}
+
 function renderSamples(host) {
   host.innerHTML = '';
-  for (const text of SAMPLES) {
-    const chip = el('button', 'sample', text);
-    chip.type = 'button';
-    chip.onclick = () => ask(text);
-    host.append(chip);
+  for (const group of SAMPLE_GROUPS) {
+    const row = el('div', 'sample-group');
+    row.append(el('span', 'sample-label', group.label));
+    const chips = el('div', 'sample-chips');
+    for (const text of group.items) chips.append(sampleChip(text));
+    row.append(chips);
+    host.append(row);
   }
+  const shown = new Set(SAMPLE_GROUPS.flatMap((g) => g.items));
+  const recent = recentQuestions().filter((q) => !shown.has(q));
+  if (recent.length > 0) {
+    const row = el('div', 'sample-group recent');
+    row.append(el('span', 'sample-label', '上次问过'));
+    const chips = el('div', 'sample-chips');
+    for (const text of recent) chips.append(sampleChip(text));
+    row.append(chips);
+    host.append(row);
+  }
+}
+
+function renderGuide() {
+  const intro = inner.querySelector('.intro');
+  if (!intro) return;
+  intro.querySelector('.guide')?.remove();
+  const repo = state.repos.find((r) => r.id === state.activeId);
+  let text = '';
+  let action = '';
+  if (!repo) text = '还没选仓库 · 选一个现有仓库，或粘贴任意公开 GitHub 链接';
+  action = '打开仓库列表';
+  if (repo && repo.status !== 'ready') {
+    text = `${repoLabel(repo)} 正在准备索引，好了就能提问`;
+    action = '';
+  }
+  if (!text) return;
+  const box = el('div', 'guide');
+  box.append(el('span', 'guide-text', text));
+  if (action) {
+    const btn = el('button', 'guide-btn', action);
+    btn.type = 'button';
+    btn.onclick = () => setPop(true);
+    box.append(btn);
+  }
+  const samples = intro.querySelector('.samples');
+  intro.insertBefore(box, samples);
 }
 
 function newChat() {
@@ -90,6 +150,7 @@ function newChat() {
   const intro = introTemplate.cloneNode(true);
   inner.append(intro);
   renderSamples($('samples'));
+  renderGuide();
   setFoot('只读 · 不生成修改');
   stream.scrollTop = 0;
 }
@@ -471,6 +532,7 @@ async function ask(question) {
       row.classList.add('skip');
       row.querySelector('.agent-detail').textContent = '跳过';
     }
+    remember(text);
     state.turns.push({ question: text, paths: (card.references ?? []).map((ref) => ref.path) });
     const rendered = renderCard(card, state.repos.find((r) => r.id === state.activeId), followUp, agent);
     holder.replaceWith(rendered);
@@ -524,6 +586,7 @@ async function refreshRepos() {
   }
   renderPicker();
   renderPop();
+  renderGuide();
 
   const busy = state.repos.some((r) => ['queued', 'cloning', 'indexing'].includes(r.status));
   if (busy && !state.pollTimer) {
