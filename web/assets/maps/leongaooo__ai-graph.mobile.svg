@@ -2,16 +2,7 @@
   <title id="mobile-scene-title">leongaooo/ai-graph · eval 占全仓 55% 的行数</title>
   <desc id="mobile-scene-desc"></desc>
   <defs><filter id="paper-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.73" numOctaves="2" seed="173"/></filter></defs>
-  <style>
-.grow{transform-box:fill-box;transform-origin:0% 50%;animation:grow .62s cubic-bezier(.22,.9,.24,1) both}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:trace var(--dur,.9s) cubic-bezier(.3,.85,.35,1) var(--delay,0s) both}
-@keyframes trace{to{stroke-dashoffset:0}}
-.fade{opacity:0;animation:fade .26s ease-out var(--delay,0s) both}
-@keyframes fade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.grow,.draw,.fade{animation:none;opacity:1;stroke-dashoffset:0}}
-</style>
-  <g id="paper">
+    <g id="paper">
     <rect width="390" height="2200" fill="#F7F6F1"/>
     <rect width="390" height="1332" fill="#F7F6F1"/>
   </g>
@@ -22,23 +13,23 @@
 
   </g>
   <g id="subject">
-    <rect class="grow" style="animation-delay:0s" x="30" y="254" width="179.64" height="30" fill="#141A1F" opacity="0.88" data-ref="node-eval" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.05s" x="211.04" y="254" width="60.23" height="30" fill="#141A1F" opacity="0.22" data-ref="node-tools" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.1s" x="272.67" y="254" width="31.88" height="30" fill="#141A1F" opacity="0.22" data-ref="node-demos" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.15s" x="305.95" y="254" width="21.01" height="30" fill="#141A1F" opacity="0.22" data-ref="node-assets" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.2s" x="328.36" y="254" width="10.31" height="30" fill="#141A1F" opacity="0.22" data-ref="node-art" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.25s" x="340.06" y="254" width="18.54" height="30" fill="#141A1F" opacity="0.1" data-ref="band-rest" data-status="inferred" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.28s" x="30" y="430" width="330" height="9" fill="#141A1F" opacity="0.32" data-ref="node-eval" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.34s" x="30" y="550" width="192.55" height="7" fill="#141A1F" opacity="0.32" data-ref="node-tools" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.39s" x="30" y="615.5" width="24.17" height="3.4" fill="#141A1F" opacity="0.32" data-ref="node-schema" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.45s" x="30" y="699.5" width="141.49" height="5" fill="#141A1F" opacity="0.32" data-ref="node-demos" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.5s" x="30" y="755.5" width="116.1" height="5" fill="#141A1F" opacity="0.32" data-ref="node-assets" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.56s" x="30" y="809.5" width="83.91" height="3.4" fill="#141A1F" opacity="0.32" data-ref="node-art" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.61s" x="30" y="855.5" width="41.5" height="3.4" fill="#141A1F" opacity="0.32" data-ref="node-showcase" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.67s" x="30" y="901.5" width="31.04" height="3.4" fill="#141A1F" opacity="0.32" data-ref="node-examples" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.72s" x="30" y="947.5" width="9.64" height="3.4" fill="#141A1F" opacity="0.32" data-ref="node-templates" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.78s" x="30" y="1029.5" width="60.56" height="3.4" fill="#141A1F" opacity="0.32" data-ref="node-docs" data-status="supported" data-role="node"/>
-    <rect class="grow" style="animation-delay:0.83s" x="30" y="1111.5" width="70.44" height="3.4" fill="#141A1F" opacity="0.32" data-ref="node-root" data-status="supported" data-role="node"/>
+    <rect x="30" y="254" width="179.6" height="30" fill="#141A1F" opacity="0.88" data-ref="node-eval" data-status="supported" data-role="node"/>
+    <rect x="211" y="254" width="60.27" height="30" fill="#141A1F" opacity="0.22" data-ref="node-tools" data-status="supported" data-role="node"/>
+    <rect x="272.67" y="254" width="31.87" height="30" fill="#141A1F" opacity="0.22" data-ref="node-demos" data-status="supported" data-role="node"/>
+    <rect x="305.95" y="254" width="21" height="30" fill="#141A1F" opacity="0.22" data-ref="node-assets" data-status="supported" data-role="node"/>
+    <rect x="328.35" y="254" width="10.3" height="30" fill="#141A1F" opacity="0.22" data-ref="node-art" data-status="supported" data-role="node"/>
+    <rect x="340.06" y="254" width="18.54" height="30" fill="#141A1F" opacity="0.1" data-ref="band-rest" data-status="inferred" data-role="node"/>
+    <rect x="30" y="430" width="330" height="9" fill="#141A1F" opacity="0.78" data-ref="node-eval" data-status="supported" data-role="node"/>
+    <rect x="30" y="550" width="192.63" height="7" fill="#141A1F" opacity="0.38" data-ref="node-tools" data-status="supported" data-role="node"/>
+    <rect x="30" y="615.5" width="24.17" height="3.4" fill="#141A1F" opacity="0.1" data-ref="node-schema" data-status="supported" data-role="node"/>
+    <rect x="30" y="699.5" width="141.49" height="5" fill="#141A1F" opacity="0.24" data-ref="node-demos" data-status="supported" data-role="node"/>
+    <rect x="30" y="755.5" width="116.1" height="5" fill="#141A1F" opacity="0.24" data-ref="node-assets" data-status="supported" data-role="node"/>
+    <rect x="30" y="809.5" width="83.91" height="3.4" fill="#141A1F" opacity="0.15" data-ref="node-art" data-status="supported" data-role="node"/>
+    <rect x="30" y="855.5" width="41.5" height="3.4" fill="#141A1F" opacity="0.1" data-ref="node-showcase" data-status="supported" data-role="node"/>
+    <rect x="30" y="901.5" width="31.04" height="3.4" fill="#141A1F" opacity="0.1" data-ref="node-examples" data-status="supported" data-role="node"/>
+    <rect x="30" y="947.5" width="9.64" height="3.4" fill="#141A1F" opacity="0.1" data-ref="node-templates" data-status="supported" data-role="node"/>
+    <rect x="30" y="1029.5" width="60.62" height="3.4" fill="#141A1F" opacity="0.15" data-ref="node-docs" data-status="supported" data-role="node"/>
+    <rect x="30" y="1111.5" width="70.44" height="3.4" fill="#141A1F" opacity="0.15" data-ref="node-root" data-status="supported" data-role="node"/>
   </g>
   <g id="prop">
     <line x1="30" y1="100" x2="360" y2="100" stroke="#8A948E" stroke-width="0.6"/>
@@ -71,7 +62,7 @@
     <text x="30" y="206" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" font-weight="400" letter-spacing="0">的代码都在 eval 里</text>
     <text x="30" y="220" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0">29.3k 行 / 68 个文件，第二名 tools 只有 19%</text>
     <text x="35" y="271" fill="#F7F6F1" font-family="ui-monospace, Menlo, monospace" font-size="7.5" font-weight="400" letter-spacing="0">eval</text>
-    <text x="216.04" y="271" fill="#3D4A47" font-family="ui-monospace, Menlo, monospace" font-size="7.5" font-weight="400" letter-spacing="0">tools</text>
+    <text x="216" y="271" fill="#3D4A47" font-family="ui-monospace, Menlo, monospace" font-size="7.5" font-weight="400" letter-spacing="0">tools</text>
     <text x="30" y="302" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">每一段的宽度 = 该模块占全仓行数的比例</text>
     <text x="30" y="342" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9.5" font-weight="400" letter-spacing="1.2">按层看</text>
     <text x="46" y="388" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="1.4">应用</text>
@@ -80,7 +71,7 @@
     <text x="30" y="452" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10.64" font-weight="400" letter-spacing="0">68 文件 · 55%</text>
     <text x="46" y="512" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="1.4">核心</text>
     <text x="30" y="543" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="400" letter-spacing="0">tools</text>
-    <text x="318.522" y="543" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9.3" font-weight="400" letter-spacing="0">9967 行</text>
+    <text x="318.522" y="543" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9.3" font-weight="400" letter-spacing="0">9976 行</text>
     <text x="30" y="570" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.4" font-weight="400" letter-spacing="0">43 文件 · 19%</text>
     <text x="30" y="608.5" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="400" letter-spacing="0">schema</text>
     <text x="327.87" y="608.5" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0">157 行</text>
@@ -106,7 +97,7 @@
     <text x="30" y="963.9" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">1 文件 · &lt;1%</text>
     <text x="46" y="996" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="1.4">文档</text>
     <text x="30" y="1022.5" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="400" letter-spacing="0">docs</text>
-    <text x="327.87" y="1022.5" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0">986 行</text>
+    <text x="327.87" y="1022.5" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0">988 行</text>
     <text x="30" y="1045.9" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.5" font-weight="400" letter-spacing="0">8 文件 · 2%</text>
     <text x="46" y="1078" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="1.4">其他</text>
     <text x="30" y="1104.5" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="400" letter-spacing="0">root</text>
