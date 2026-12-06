@@ -91,7 +91,7 @@ export function startServer(opts: ServeOptions): Promise<string> {
         send(res, 200, JSON.stringify(map ?? { repoId: opts.repoId, revision: opts.revision, modules: [] }));
         return;
       }
-      if (url.pathname === '/api/ask' && req.method === 'POST') {
+      if ((url.pathname === '/api/ask' || url.pathname === '/api/ask/stream') && req.method === 'POST') {
         const body = await readJson(req);
         const question = String(body.question ?? '').trim();
         if (!question) return send(res, 400, JSON.stringify({ error: 'question 不能为空' }));
@@ -99,6 +99,18 @@ export function startServer(opts: ServeOptions): Promise<string> {
         const card = await answerQuestion({
           db: opts.db, repoRoot: opts.repoRoot, repoId: opts.repoId, revision: opts.revision, question, model: opts.model,
         });
+        // 单仓模式没有分段推进，但前端只认 /stream 的 SSE 格式，
+        // 这里发一条完整事件收尾即可，别让本地服务在提问这一步直接 405
+        if (url.pathname.endsWith('/stream')) {
+          res.writeHead(200, {
+            'content-type': 'text/event-stream; charset=utf-8',
+            'cache-control': 'no-cache',
+            connection: 'keep-alive',
+          });
+          res.write('data: ' + JSON.stringify({ type: 'card', card }) + '\n\n');
+          res.end();
+          return;
+        }
         send(res, 200, JSON.stringify(card));
         return;
       }

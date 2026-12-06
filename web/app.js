@@ -1038,10 +1038,20 @@ function renderLightbox() {
 }
 
 const lbState = { slug: '', map: {}, modules: [] };
+// 展台里的光靠 WebGL2。机器关了硬件加速、显卡太老、跑在虚拟机里，
+// 就别把人丢进一个"光没点着"的黑框——直接给静态图。
+let webgl2OK = null;
+function canWebgl2() {
+  if (webgl2OK !== null) return webgl2OK;
+  try { webgl2OK = !!document.createElement('canvas').getContext('webgl2'); }
+  catch { webgl2OK = false; }
+  return webgl2OK;
+}
+
 async function openLightbox(slug, map, modules) {
   lbState.slug = slug; lbState.map = map; lbState.modules = modules;
   // 剖面优先；没有就退回地景；都没有才用静态图
-  let stage = await hasStage(slug, lbView);
+  let stage = canWebgl2() ? await hasStage(slug, lbView) : false;
   if (!stage && !isNarrow() && lbView === 'section') {
     lbView = 'flat-view';
     stage = await hasStage(slug, 'flat-view');
