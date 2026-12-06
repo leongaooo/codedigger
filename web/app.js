@@ -984,13 +984,17 @@ function mapUrlOf(slug) {
 // 手指拨开光带才看得到模块名。触屏没有 hover，但"按住"本身就是交互。
 const stageProbe = {};
 const isNarrow = () => window.innerWidth <= 760;
-const stageFile = () => (isNarrow() ? '.stage.mobile.html' : '.stage.html');
+// 宽屏有两种读法：地景看"哪个模块最重"，剖面看"分几层、每层谁占大头"。
+// 手机上只有一种——竖屏比不了横向的层，硬塞只会两边都不清楚。
+let lbView = 'section';
+const stageFile = (view = lbView) =>
+  (isNarrow() ? '.stage.mobile.html' : view === 'section' ? '.stage.section.html' : '.stage.html');
 
-async function hasStage(slug) {
-  const key = slug + stageFile();
+async function hasStage(slug, view = lbView) {
+  const key = slug + stageFile(view);
   if (key in stageProbe) return stageProbe[key];
   try {
-    const res = await fetch(`assets/maps/${slug}${stageFile()}`, { method: 'HEAD' });
+    const res = await fetch(`assets/maps/${slug}${stageFile(view)}`, { method: 'HEAD' });
     stageProbe[key] = res.ok;
   } catch { stageProbe[key] = false; }
   return stageProbe[key];
@@ -1020,6 +1024,10 @@ function renderLightbox() {
       if (img.naturalHeight / img.naturalWidth > 1.15) stage.classList.add('lb-tall');
     };
   }
+  // 只有宽屏、且剖面与地景两份都在时，才给"换一种读法"
+  const canSwitch = !isNarrow();
+  $('lb-view').hidden = !canSwitch || lbMode !== 'stage';
+  $('lb-view').textContent = lbView === 'section' ? '地景' : '剖面';
   $('lb-flat').hidden = !(lbMode === 'stage');
   $('lb-flat').textContent = '静态图';
   $('lb-title').textContent = `${map.repoId ?? '仓库'} · 结构图`;
@@ -1032,12 +1040,23 @@ function renderLightbox() {
 const lbState = { slug: '', map: {}, modules: [] };
 async function openLightbox(slug, map, modules) {
   lbState.slug = slug; lbState.map = map; lbState.modules = modules;
-  const stage = await hasStage(slug);
+  // 剖面优先；没有就退回地景；都没有才用静态图
+  let stage = await hasStage(slug, lbView);
+  if (!stage && !isNarrow() && lbView === 'section') {
+    lbView = 'flat-view';
+    stage = await hasStage(slug, 'flat-view');
+  }
   lbMode = stage ? 'stage' : 'flat';
   renderLightbox();
   $('lightbox').hidden = false;
 }
 $('lb-flat').onclick = () => { lbMode = lbMode === 'stage' ? 'flat' : 'stage'; renderLightbox(); };
+$('lb-view').onclick = async () => {
+  const next = lbView === 'section' ? 'flat-view' : 'section';
+  if (!(await hasStage(lbState.slug, next))) return;
+  lbView = next;
+  renderLightbox();
+};
 function closeLightbox() {
   $('lightbox').hidden = true;
   $('lb-img').removeAttribute('src');

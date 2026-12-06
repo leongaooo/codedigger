@@ -146,7 +146,9 @@ function cmdVisual() {
   // 两者内容等价，只是后者有光、有呼吸、能被鼠标挑起来。
   // 两套展台：桌面与移动各出一版。手机不是把桌面图缩一缩——编码维度不同，
   // 桌面用高度，手机用宽度（铺满屏，56% 就是屏幕一半），所以必须各生成一份。
-  for (const [profile, suffix] of [['desktop', '.stage.html'], ['mobile', '.stage.mobile.html']]) {
+  // 第三份：剖面。地景说"哪个模块最重"，剖面说"分几层、每层里谁占大头"，
+  // 两个问题不一样，所以不是同一张图换个皮肤，是两种产物并存。
+  for (const [profile, suffix] of [['desktop', '.stage.html'], ['mobile', '.stage.mobile.html'], ['section', '.stage.section.html']]) {
     const r = spawnSync('node', ['tools/runtime/cli.mjs', 'stage', specFile, join(assetDir, `${slug}${suffix}`), profile], {
       cwd: graphRoot, encoding: 'utf8',
     });
