@@ -94,11 +94,16 @@ function unitExists(db: DatabaseSync, unit: QueryUnit): boolean {
 }
 
 export function search(db: DatabaseSync, question: string, opts: SearchOptions = {}): Hit[] {
-  let units: QueryUnit[] = tokenizeQuery(question).map((term) => ({
-    primary: term,
-    weight: queryWeight(term),
-    variants: expandTerm(term).filter((variant) => variant !== term),
-  }));
+  let units: QueryUnit[] = tokenizeQuery(question).map((term) => {
+    const unit: QueryUnit = {
+      primary: term,
+      weight: queryWeight(term),
+      variants: expandTerm(term).filter((variant) => variant !== term),
+    };
+    // 中文词在英文代码里常常一个都对不上（「开发服务器」），按弱词处理，别让整句覆盖率归零
+    if (unit.weight === 1 && /^\p{Script=Han}/u.test(term) && !unitExists(db, unit)) unit.weight = 0.2;
+    return unit;
+  });
   if (opts.relax) units = units.filter((unit) => unitExists(db, unit));
   if (units.length === 0) return [];
   const coreUnits = units.filter((unit) => unit.weight === 1);
@@ -186,12 +191,15 @@ export function search(db: DatabaseSync, question: string, opts: SearchOptions =
       : /(__tests?[a-z_]*__|__mocks?__|\/fixtures?\/)/.test(row.path) ? 0.7
       : 1;
     // monorepo 里的脚手架/模板/演练场（packages/create-*、templates、playground）不是产品实现
+    // 没问文档时，说明性文字不该压过实现代码；但「仓库分哪几个模块」这类问题，README 就是答案
+    const structureAsk = /模块|结构|架构|整体|组成|分几|负责什么|仓库/.test(question);
+    const docPenalty = !docAsk && !structureAsk && row.kind === 'doc' ? 0.7 : 1;
     const scaffoldPenalty = /\/(create-[\w-]+|templates?|playground|examples?|demos?|fixtures?)\//.test(row.path) ? 0.65 : 1;
     const focus = opts.focusPaths?.some((path) => row.path === path || row.path.startsWith(`${dirname(path)}/`)) ? 1.22 : 1;
     const score = (0.52 * coverage + 0.33 * structureCoverage + 0.05 * relevance / (1 + relevance)
       + (namedCore >= 2 ? 0.16 : 0) + 0.2 * usage
       + (row.kind === 'code' ? 0.06 * coverage : 0)) * (SECONDARY_PATH.test(row.path) ? (testIntent ? 0.95 : 0.72) : 1)
-      * focus * startBoost * configBoost * errorBoost * testBoost * portBoost * declPenalty * scaffoldPenalty * (docAsk && row.kind === 'doc' ? 1.5 : 1);
+      * focus * startBoost * configBoost * errorBoost * testBoost * portBoost * declPenalty * scaffoldPenalty * docPenalty * (docAsk && row.kind === 'doc' ? 1.5 : 1);
     const docPass = docAsk && row.kind === 'doc' && core >= 1 && coverage >= 0.3;
     if (docPass || ((!hanOnly || core >= Math.min(2, coreCount)) && (coverage + 0.4 * structureCoverage >= MIN_COVERAGE || namedCore >= 2))) {
       scored.set(row.id, { row, score });

@@ -287,19 +287,23 @@ function describeHit(hit: VerifiedHit): string {
 }
 
 /** 模型给不出可用结论时的兜底：只用已校验命中的首行文字，不生成任何新内容 */
-const START_CHAIN: RegExp[] = [
-  /(^|\/)bin\/|(^|\/)cli\.[cm]?[jt]s$/,
-  /create(Server|App|ViteServer)|^_?createServer$/i,
-  /^listen$|\.listen$|^serve$|^start$/i,
-  /^main$|bootstrap/i,
-];
+/**
+ * 启动链路的分档：入口脚本里的入口函数 → 创建实例 → 监听/启动。
+ * 只看文件名不够（cli.ts 里的 convertBase 也是 cli 文件），要同时看符号。
+ */
+const ENTRY_SYMBOL = /^(start|serve|run|main|cli|bootstrap)$/i;
+const CREATOR_SYMBOL = /create(Server|App|ViteServer)|^_?createServer$/i;
+const RUNTIME_SYMBOL = /listen$|^(serve|start)$/i;
+const BOOT_SYMBOL = /^(main|bootstrap)$/i;
 
-/** 启动流程类问题：把命中按“入口 → 创建 → 监听”的调用顺序排，而不是按分数 */
 function startChainRank(hit: Hit): number {
-  for (let i = 0; i < START_CHAIN.length; i++) {
-    if (START_CHAIN[i].test(hit.path) || START_CHAIN[i].test(hit.title)) return i;
-  }
-  return START_CHAIN.length;
+  const isEntryFile = /(^|\/)bin\//.test(hit.path) || /(^|\/)cli\.[cm]?[jt]s$/.test(hit.path);
+  if (isEntryFile && ENTRY_SYMBOL.test(hit.title)) return 0;
+  if (/(^|\/)bin\//.test(hit.path)) return 1;
+  if (CREATOR_SYMBOL.test(hit.title)) return 2;
+  if (RUNTIME_SYMBOL.test(hit.title)) return 3;
+  if (BOOT_SYMBOL.test(hit.title)) return 4;
+  return 5;
 }
 
 /** 主链路优先：文档和演练场不该排在真正干活的产品代码前面 */
@@ -327,6 +331,8 @@ function preferMainChain(hits: Hit[], map: RepoMap | undefined, question: string
 /** 流程类问题：按调用顺序排，同一文件里的同名函数只保留第一次出现（一个函数常被切成多块） */
 /** 端口类：真的在绑端口（resolveHostname / httpServer.listen）比热更新里顺手 listen 的更该在前 */
 function portBindRank(hit: Hit): number {
+  // tryListen 是失败后的兜底重试，排在真正绑定端口的位置之后
+  if (/tryListen/i.test(hit.title)) return 4;
   return /resolveHostname|httpServer\.listen|server\.listen\(|listen\(\s*port|\.listen\(\s*this\./i.test(
     `${hit.title}\n${hit.snippet}`,
   )
@@ -335,7 +341,8 @@ function portBindRank(hit: Hit): number {
 }
 
 function flowChain<T extends Hit>(hits: T[], size = 3, keep: (hit: T) => boolean = () => true, rank?: (hit: T) => number): T[] {
-  return hits.filter(keep)
+  // 只有真正落在「入口/创建/监听」三档的命中才算链上的一步，其余不硬塞进流程
+  return hits.filter((hit) => keep(hit) && startChainRank(hit) <= 3)
     .sort((a, b) => startChainRank(a) - startChainRank(b) || (rank ? rank(a) - rank(b) : 0))
     .filter((hit, index, list) => list.findIndex((other) => other.title === hit.title && other.path === hit.path) === index)
     .slice(0, size);
@@ -379,9 +386,15 @@ function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Clai
     if (/\.port\.(postMessage|addEventListener|close|onmessage)/.test(text)) return false;
     return /listen\s*\(|serverPort|\bport\s*[:=]/.test(text);
   };
+  let chainified = false;
   if (flow) {
     const isPort = intent === 'port';
-    pool = flowChain(pool, 3, isPort ? portCode : undefined, isPort ? portBindRank : undefined);
+    const chain = flowChain(pool, 3, isPort ? portCode : undefined, isPort ? portBindRank : undefined);
+    // 少于两步就不算流程，别把互不相关的命中硬编成 ①②③
+    if (chain.length >= 2) {
+      pool = chain;
+      chainified = true;
+    }
   }
   const top = pool.slice(0, 3);
   const titleCount = new Map<string, number>();
@@ -395,7 +408,7 @@ function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Clai
     return {
       claimId: `claim-s${index + 1}`,
       // 流程类问题按步骤编号：①②③ 让三条命中读起来是一条链，而不是三个孤立位置
-      text: flow
+      text: chainified
         ? `${'①②③④⑤'[index] ?? `${index + 1}.`} ${fileRole(h.path)}${(titleCount.get(h.title) ?? 0) > 1 ? `·${h.path.split('/').pop()}` : ''}·${body}`
         : body,
       evidenceIds: [h.hitId],
