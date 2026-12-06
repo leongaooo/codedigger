@@ -249,7 +249,7 @@ function refLink(repo, ref) {
   return `https://github.com/${repo.owner}/${repo.name}/blob/${repo.sha}/${ref.path}#L${ref.startLine}-L${ref.endLine}`;
 }
 
-function renderCard(card, repo, followUp) {
+function renderCard(card, repo, followUp, agent) {
   const source = repo?.source;
   const wrap = el('div', 'qa');
   wrap.append(el('div', 'ask', card.question));
@@ -260,6 +260,8 @@ function renderCard(card, repo, followUp) {
   const sourceTag = source === 'gitcode' ? ' · 国内镜像' : source === 'gh-proxy' ? ' · 加速代理' : '';
   head.append(el('span', 'meta', `${card.repoId}@${card.revision}${followUp ? ' · 结合上文' : ''}${sourceTag}`));
   cardEl.append(head);
+  // 跑完的轨迹留在卡里：这是 agent 真实做过的事，也是排查答案可信度的线索
+  if (agent) cardEl.append(agent);
 
   if (card.answerStatus === 'miss' || card.answerStatus === 'unavailable') {
     const panel = el('div', 'miss-panel');
@@ -342,6 +344,97 @@ function highlightModules(modules) {
   }
 }
 
+const STAGES = [
+  ['intent', '理解问题'],
+  ['retrieve', '检索代码'],
+  ['verify', '核对出处'],
+  ['draft', '归纳答案'],
+  ['compose', '整理结论'],
+];
+
+function traceLive() {
+  const box = el('div', 'agent');
+  box.append(el('div', 'agent-title', 'Agent 运行轨迹'));
+  const list = el('ul', 'agent-steps');
+  for (const [key, label] of STAGES) {
+    const row = el('li', 'agent-step');
+    row.dataset.stage = key;
+    row.append(el('span', 'agent-dot'));
+    row.append(el('span', 'agent-label', label));
+    const detail = el('span', 'agent-detail', '');
+    row.append(detail);
+    list.append(row);
+  }
+  box.append(list);
+  return box;
+}
+
+function stageUpdate(box, event) {
+  const row = box.querySelector(`.agent-step[data-stage="${event.stage}"]`);
+  if (!row) return;
+  row.classList.add('done');
+  const detail = row.querySelector('.agent-detail');
+  detail.textContent = `${event.detail ?? ''}${event.detail ? ' · ' : ''}${event.ms} ms`;
+}
+
+/** 逐字显示概述：先给结论，再给句子，避免整块文字突然砸下来 */
+function typeOverview(node) {
+  const text = node.textContent ?? '';
+  if (!text) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  node.textContent = '';
+  node.classList.add('typing-text');
+  let i = 0;
+  const step = () => {
+    i = Math.min(text.length, i + 2);
+    node.textContent = text.slice(0, i);
+    if (i < text.length) setTimeout(step, 14);
+    else node.classList.remove('typing-text');
+  };
+  setTimeout(step, 60);
+}
+
+function revealClaims(root) {
+  const items = root.querySelectorAll('.claim');
+  items.forEach((item, index) => {
+    item.style.animationDelay = `${index * 70}ms`;
+    item.classList.add('rise');
+  });
+}
+
+async function askSse(payload, onStage) {
+  const res = await fetch('api/ask/stream', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok || !res.body) {
+    const detail = await res.json().catch(() => ({}));
+    throw new Error(detail.error ?? `请求失败（${res.status}）`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let card = null;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut = buffer.indexOf('\n\n');
+    while (cut >= 0) {
+      const raw = buffer.slice(0, cut).trim();
+      buffer = buffer.slice(cut + 2);
+      cut = buffer.indexOf('\n\n');
+      if (!raw.startsWith('data:')) continue;
+      const event = JSON.parse(raw.slice(5).trim());
+      if (event.type === 'stage') onStage?.(event);
+      if (event.type === 'card') card = event.card;
+    }
+  }
+  if (!card) throw new Error('连接中断，没有拿到答案');
+  return card;
+}
+
 async function ask(question) {
   const text = question.trim();
   if (!text) return;
@@ -355,15 +448,12 @@ async function ask(question) {
   input.disabled = true;
   sendBtn.disabled = true;
 
-  const pending = el('div', 'card');
+  const pending = el('div', 'card live');
   const head = el('div', 'card-head');
-  head.append(el('span', 'status hit', '正在检索'));
+  head.append(el('span', 'status hit', '正在思考'));
   pending.append(head);
-  const loading = el('div', 'loading', '在仓库里找相关代码 ');
-  const dots = el('span', 'typing');
-  dots.append(el('i'), el('i'), el('i'));
-  loading.append(dots);
-  pending.append(loading);
+  const agent = traceLive();
+  pending.append(agent);
   const holder = el('div', 'qa');
   holder.append(el('div', 'ask', text));
   holder.append(pending);
@@ -372,18 +462,25 @@ async function ask(question) {
 
   const followUp = state.turns.length > 0;
   try {
-    const res = await fetch('api/ask', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question: text, repo: state.activeId, context: state.turns.slice(-2) }),
-    });
-    const card = await res.json();
+    const card = await askSse(
+      { question: text, repo: state.activeId, context: state.turns.slice(-2) },
+      (event) => stageUpdate(agent, event),
+    );
+    // 没走到的阶段（例如结构类问题直接按目录作答）标「跳过」，别留一排灰点让人猜
+    for (const row of agent.querySelectorAll('.agent-step:not(.done)')) {
+      row.classList.add('skip');
+      row.querySelector('.agent-detail').textContent = '跳过';
+    }
     state.turns.push({ question: text, paths: (card.references ?? []).map((ref) => ref.path) });
-    holder.replaceWith(renderCard(card, state.repos.find((r) => r.id === state.activeId), followUp));
+    const rendered = renderCard(card, state.repos.find((r) => r.id === state.activeId), followUp, agent);
+    holder.replaceWith(rendered);
+    const overview = rendered.querySelector('.overview');
+    if (overview) typeOverview(overview);
+    revealClaims(rendered);
     highlightModules(card.relatedModules);
     const humanReason = REASON_TEXT[String(card.degradedReason).split(':')[0]];
     setFoot(humanReason ?? '只读 · 不生成修改');
-    holder.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    rendered.scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (error) {
     pending.remove();
     const fail = el('div', 'card');
@@ -395,7 +492,6 @@ async function ask(question) {
     input.focus();
   }
 }
-
 $('composer').onsubmit = (event) => {
   event.preventDefault();
   ask(input.value);

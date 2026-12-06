@@ -283,7 +283,9 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         return;
       }
 
-      if (url.pathname === '/api/ask' && req.method === 'POST') {
+      // 问答：普通 JSON 与 SSE 流式共用同一套准入与执行逻辑
+      if ((url.pathname === '/api/ask' || url.pathname === '/api/ask/stream') && req.method === 'POST') {
+        const streaming = url.pathname.endsWith('/stream');
         const body = await readJson(req);
         const id = String(body.repo ?? url.searchParams.get('repo') ?? '');
         const access = hasAccess(registry, id, sid);
@@ -303,6 +305,25 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
             paths: Array.isArray(turn?.paths) ? turn.paths.slice(0, 6).map((p: unknown) => String(p).slice(0, 200)) : [],
           }))
           : [];
+        if (streaming) {
+          res.writeHead(200, {
+            'content-type': 'text/event-stream; charset=utf-8',
+            'cache-control': 'no-cache, no-transform',
+            connection: 'keep-alive',
+            'x-accel-buffering': 'no',
+          });
+          const push = (payload: unknown) => res.write(`data: ${JSON.stringify(payload)}\n\n`);
+          push({ type: 'open', at: Date.now() });
+          const card = await answerQuestion({
+            db: repo.db, repoRoot: repo.repoRoot, repoId: repo.repoId, revision: repo.revision,
+            question, model: opts.model, map: repo.map, history: context,
+            onStage: (event) => push({ type: 'stage', ...event }),
+          });
+          if (access) touchAccess(registry, id, sid);
+          push({ type: 'card', card });
+          res.end();
+          return;
+        }
         const card = await answerQuestion({
           db: repo.db, repoRoot: repo.repoRoot, repoId: repo.repoId, revision: repo.revision,
           question, model: opts.model, map: repo.map, history: context,

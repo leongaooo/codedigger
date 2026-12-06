@@ -52,7 +52,7 @@ export class ChatModel implements ModelAdapter {
       { role: 'user', content: `仓库：${input.repoId}\n问题：${input.question}\n\n上下文块：\n${context}` },
     ];
     const body = (format: unknown) => JSON.stringify({
-      model: this.config.model, temperature: 0, max_tokens: 700, response_format: format, messages,
+      model: this.config.model, temperature: 0, max_tokens: 320, response_format: format, messages,
     });
     const post = async (payload: string) => fetch(`${this.config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST', signal: controller.signal,

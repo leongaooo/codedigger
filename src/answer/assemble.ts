@@ -5,6 +5,13 @@ import { detectIntent, type Intent } from '../retrieve/terms.js';
 import { validateHits, auditClaims, type VerifiedHit } from './citation.js';
 import type { ModelAdapter } from '../model/adapter.js';
 
+/** agent 执行阶段：意图识别 → 检索 → 出处校验 → 模型归纳 → 结论整理 */
+export interface StageEvent {
+  stage: 'intent' | 'retrieve' | 'verify' | 'draft' | 'compose';
+  detail?: string;
+  ms: number;
+}
+
 export interface AskOptions {
   db: DatabaseSync;
   repoRoot: string;
@@ -16,7 +23,18 @@ export interface AskOptions {
   map?: RepoMap;
   /** 上一两轮的提问与命中文件，用于追问时延续语境 */
   history?: { question: string; paths: string[] }[];
+  /** 供前端实时展示 agent 每一步做了什么（真实耗时，不是假动画） */
+  onStage?: (stage: StageEvent) => void;
 }
+
+const INTENT_I18N: Record<Intent, string> = {
+  start: '启动流程',
+  test: '测试相关',
+  config: '配置相关',
+  error: '错误处理',
+  port: '端口监听',
+  default: '通用提问',
+};
 
 const DIAG = /重复|冗余|可以合并|优化|风险|问题|建议|瓶颈|该不该|能不能拆|重构/;
 
@@ -55,11 +73,14 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const focusPaths = [...new Set(history.flatMap((turn) => turn.paths ?? []))].slice(0, 6);
   const limit = opts.limit ?? 6;
   const intent = detectIntent(question);
+  const stage = (name: StageEvent['stage'], detail?: string) => opts.onStage?.({ stage: name, detail, ms: Date.now() - started });
   // 换了问题类型（比如从“怎么启动”切到“怎么测”）就先放掉上一轮的焦点文件，否则会被上文带偏
   const prevIntent = history.length > 0 ? detectIntent(history[history.length - 1].question) : null;
   if (prevIntent && prevIntent !== intent) focusPaths.length = 0;
+  stage('intent', `${INTENT_I18N[intent]} · ${question.length} 字`);
   let hits = search(db, question, { limit, maxPerFile: 2, focusPaths, intent });
   hits = preferMainChain(hits, opts.map, question);
+  stage('retrieve', `${hits.length} 处候选 · ${new Set(hits.map((h) => h.path)).size} 个文件`);
 
   // 启动类问题常把不同子包的同名入口混在一起（vite 的 bin 和 create-vite 的 start）；
   // 只保留最相关那个子包内的命中，避免读者被无关包带走
@@ -93,8 +114,10 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
 
   // 结构类元问题：仓库结构本身就是答案，避免“模块”这类词在代码里检索不到
   if (opts.map && STRUCT_ASK.test(question) && STRUCT_HINT.test(question) && (opts.map.modules.length ?? 0) > 1) {
+    // 问的是「仓库由哪些模块组成」，结构本身就是答案，别让零散命中把话题带走
     const structural = structureAnswer(opts.map, base, started, model.id);
-    if (hits.length === 0) return structural;
+    stage('compose', `按目录读出 ${structural.claims.length} 个模块 · 直接答结构，不走向量检索`);
+    return structural;
   }
 
   if (hits.length === 0) {
@@ -116,6 +139,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
 
   const verified = validateHits(db, repoRoot, hits);
   const good = verified.filter((h) => h.verified);
+  stage('verify', `通过 ${good.length}/${verified.length} · 逐条回源核对行号`);
   const dropped = verified.filter((h) => !h.verified);
   if (good.length === 0) {
     return {
@@ -159,6 +183,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     };
   }
 
+  stage('draft', `${model.id} · 上下文 ${good.length} 段`);
   const draft = await model.draft({
     question,
     repoId,
@@ -206,6 +231,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
 
   const issues = buildIssues(question, draft.suggestion, good);
 
+  stage('compose', `结论 ${finalClaims.length} 条 · 出处 ${new Set(good.map((h) => h.path)).size} 个文件`);
   const answerStatus: AnswerCard['answerStatus'] =
     relaxed || supported.length === 0 ? 'partial'
       : dropped.length > 0 || auditedClaims.some((c) => c.supportStatus === 'partial') ? 'partial'

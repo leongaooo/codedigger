@@ -11,7 +11,9 @@ const DEFAULT_URL = 'http://127.0.0.1:8080/v1';
 export class LocalModel extends ChatModel {
   constructor(modelName: string, baseUrl = DEFAULT_URL) {
     const clean = modelName.split('/').pop()!.replace(/\.gguf$/i, '').replace(/-q\d+_k_m$/i, '');
-    super({ baseUrl, model: modelName, timeoutMs: 120_000 });
+    // 2 核机器上 0.5B 跑满 700 token 要 20s+，超过 4.5 秒就别等了，直接降级到确定性结论
+    const timeoutMs = Number(process.env.CODEDIGGER_MODEL_TIMEOUT ?? 4500);
+    super({ baseUrl, model: modelName, timeoutMs });
     (this as { id: string }).id = `local:${clean}`;
   }
 }
