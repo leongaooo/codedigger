@@ -170,6 +170,16 @@ function renderGuide() {
   intro.insertBefore(box, samples);
 }
 
+function renderTourEntry(intro) {
+  if (intro.querySelector('.tour-entry')) return;
+  const row = el('div', 'tour-entry');
+  const btn = el('button', 'tour-start', '看一遍演示 ▸');
+  btn.type = 'button';
+  btn.onclick = () => startTour();
+  row.append(el('span', 'tour-entry-text', '第一次来？'), btn);
+  intro.append(row);
+}
+
 function newChat() {
   state.turns = [];
   inner.innerHTML = '';
@@ -177,6 +187,7 @@ function newChat() {
   inner.append(intro);
   renderSamples($('samples'));
   renderGuide();
+  renderTourEntry(intro);
   setFoot('只读 · 不生成修改');
   stream.scrollTop = 0;
 }
@@ -514,6 +525,94 @@ async function openSnapshot(id) {
   inner.append(renderCard(data.card, repo, false, null));
 }
 
+
+/* ── 演示导览：一条不冷场的串场路径 ── */
+const waitFor = (sel, ms = 8000) => new Promise((resolve) => {
+  const found = document.querySelector(sel);
+  if (found) return resolve(found);
+  const timer = setTimeout(() => { observer.disconnect(); resolve(null); }, ms);
+  const observer = new MutationObserver(() => {
+    const node = document.querySelector(sel);
+    if (node) { clearTimeout(timer); observer.disconnect(); resolve(node); }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+});
+
+let tourState = null;
+
+function tourClear() {
+  document.querySelectorAll('.tour-spot, .tour-tip').forEach((n) => n.remove());
+  document.removeEventListener('keydown', tourState?.onKey ?? (() => {}));
+  tourState = null;
+}
+
+function tourNext() { tourState?.resolve?.('next'); }
+
+function tourPlace(spot, tip, node, text, last) {
+  const pad = 8;
+  const r = node.getBoundingClientRect();
+  spot.style.top = `${r.top - pad}px`;
+  spot.style.left = `${r.left - pad}px`;
+  spot.style.width = `${r.width + pad * 2}px`;
+  spot.style.height = `${r.height + pad * 2}px`;
+  tip.innerHTML = '';
+  tip.append(el('p', null, text));
+  const actions = el('div', 'tour-actions');
+  const skip = el('button', 'tour-skip', '结束');
+  skip.type = 'button';
+  skip.onclick = () => { tourClear(); };
+  const next = el('button', 'tour-next', last ? '知道了' : '下一步');
+  next.type = 'button';
+  next.onclick = last ? () => { tourClear(); } : () => tourNext();
+  actions.append(skip, next);
+  tip.append(actions);
+
+  const below = r.bottom + pad + 12;
+  const tipH = 118;
+  const top = below + tipH < window.innerHeight ? below : Math.max(12, r.top - pad - tipH - 12);
+  const tipW = Math.min(328, window.innerWidth - 24);
+  tip.style.width = `${tipW}px`;
+  tip.style.top = `${top}px`;
+  tip.style.left = `${Math.min(Math.max(12, r.left - pad), window.innerWidth - tipW - 12)}px`;
+}
+
+async function startTour() {
+  tourClear();
+  const spot = el('div', 'tour-spot');
+  const tip = el('div', 'tour-tip');
+  document.body.append(spot, tip);
+  tourState = { resolve: null };
+  const step = (target) => new Promise((resolve) => { tourState.resolve = resolve; tourState.target = target; });
+
+  const steps = [
+    ['.cap', '我们只读代码：结论必须回到文件与行号，检索和校验过程全程可见。'],
+    ['.repopick', '当前仓库在这里显示；换仓库、加任意公开 GitHub 仓库也都从这儿进。'],
+    ['.samples', '示例问题会跟着这个仓库的结构走，不是写死的文案。', 'ask'],
+    ['.agent', '提问后 agent 会逐步推进：理解问题 → 检索 → 核对出处 → 归纳 → 整理结论，每步都显示真实耗时。'],
+    ['.claims', '每条结论都能展开看命中的真实代码；下面还能一键跳到结构图里的对应模块。'],
+    ['.share-btn', '满意就生成一个只读快照链接，直接发出去演示。', null, true],
+  ];
+
+  for (const [sel, text, action, last] of steps) {
+    const node = await waitFor(sel, 10000);
+    if (!node) break;
+    tourPlace(spot, tip, node, text, last);
+    const result = await step(sel);
+    if (result === 'exit') break;
+    if (action === 'ask') {
+      const chip = document.querySelector('.samples .sample') ?? document.querySelector('.sample');
+      const q = chip?.textContent?.trim();
+      spot.style.opacity = '0';
+      tip.style.opacity = '0';
+      if (q) await ask(q);
+      await new Promise((r) => setTimeout(r, 300));
+      spot.style.opacity = '1';
+      tip.style.opacity = '1';
+    }
+  }
+  tourClear();
+}
+
 function focusModule(name) {
   if (!state.mapOpen) openDrawer();
   const scroll = () => {
@@ -590,6 +689,8 @@ function revealClaims(root) {
     item.style.animationDelay = `${index * 70}ms`;
     item.classList.add('rise');
   });
+  // 动画只是入场修饰，跑完就摘掉，避免在低性能环境里停在透明态
+  setTimeout(() => items.forEach((item) => item.classList.remove('rise')), items.length * 70 + 600);
 }
 
 async function askSse(payload, onStage) {
@@ -831,6 +932,7 @@ async function boot() {
   const shareId = new URLSearchParams(location.search).get('s');
   if (shareId) { await openSnapshot(shareId); return; }
   renderSamples($('samples'));
+  renderTourEntry($('intro'));
   try {
     await refreshRepos();
   } catch {

@@ -405,3 +405,33 @@ body.snapshot .stream { justify-content:flex-start; padding-top:28px; }
 .composer[hidden] { display:none; }
 body.snapshot .repopick { cursor:default; }
 body.snapshot .repopick:hover { background:transparent; border-color:var(--line-soft); }
+
+/* ── 演示导览 ── */
+.tour-entry { display:flex; align-items:center; gap:8px; margin-top:14px; }
+.tour-entry-text { font-size:11.5px; color:var(--faint); }
+.tour-start {
+  height:26px; padding:0 11px; border-radius:999px; cursor:pointer; font:inherit; font-size:11.5px;
+  border:1px solid var(--line); background:var(--panel); color:var(--muted);
+  transition:background-color var(--t1) var(--ease), color var(--t1) var(--ease), border-color var(--t1) var(--ease);
+}
+.tour-start:hover { background:var(--panel2); color:var(--text); border-color:var(--line-soft); }
+.tour-spot {
+  position:fixed; z-index:60; border-radius:10px; pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(0,0,0,.45);
+  transition:all .28s var(--ease, ease);
+}
+.tour-tip {
+  position:fixed; z-index:61; width:min(328px, calc(100vw - 24px));
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:12px 14px; box-shadow:0 14px 34px rgba(0,0,0,.3);
+  transition:opacity .2s ease;
+}
+.tour-tip p { margin:0; font-size:12.5px; line-height:1.6; color:var(--text); }
+.tour-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+.tour-skip, .tour-next {
+  height:26px; padding:0 11px; border-radius:8px; cursor:pointer; font:inherit; font-size:11.5px;
+  border:1px solid var(--line); background:transparent; color:var(--faint);
+}
+.tour-next { border-color:transparent; background:color-mix(in srgb, var(--green) 16%, transparent); color:var(--green); }
+.tour-next:hover { background:color-mix(in srgb, var(--green) 26%, transparent); }
+.tour-skip:hover { color:var(--text); }
