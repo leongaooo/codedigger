@@ -3,6 +3,8 @@ import { join, dirname, normalize } from 'node:path';
 import type { RepoMap, RepoModule } from '../schema/types.js';
 import { moduleOf, type SourceFile } from './walk.js';
 
+const SIDE_MODULE = /^(test|tests|__tests__|e2e|benchmarks?|playground|examples?|fixtures?|demos?)$/i;
+
 const LAYER_OF: Record<string, RepoModule['layer']> = {
   root: 'other', tools: 'core', src: 'core', lib: 'base', runtime: 'core', schema: 'core',
   eval: 'app', docs: 'docs', art: 'asset', assets: 'asset', examples: 'asset',
@@ -52,21 +54,52 @@ function detectEntries(root: string, files: SourceFile[]): Map<string, string[]>
 }
 
 /** README 里第一段像说明文字的句子；跳过标题、代码块、表格、徽章、链接列表 */
+const SHELL_LINE = /^(\$\s*)?(npm|npx|pnpm|yarn|bun|node|deno|git|docker|curl|wget|cd|cp|mv|make|bundle|composer|go|python3?|pip)\b/;
+const BADGE = /^\[!\[/;
+
+/** README 里第一段真正的说明文字：跳过徽章、命令、代码、表格、链接列表，按句子截断 */
 function firstParagraph(text: string): string | undefined {
-  for (const raw of text.split('\n')) {
-    const t = raw.trim();
-    if (!t || t.length < 12) continue;
-    if (/^(#|```|\||>|!\[|<)/.test(t)) continue;
-    if (/^[-*+]\s/.test(t)) continue;
-    if (t.includes('http')) continue;
-    if (/^[-=_\s]+$/.test(t)) continue;
-    const clean = t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').replace(/[：:。.]$/, '');
-    return clean.length > 80 ? `${clean.slice(0, 78)}…` : clean;
+  const blocks = text.replace(/\r/g, '').split(/\n\s*\n/);
+  for (const block of blocks) {
+    const lines = block.split('\n').map((line) => line.trim()).filter(Boolean);
+    if (lines.length === 0) continue;
+    // 整体像代码块 / 表格 / 引用 / HTML
+    if (/^```|^~~~|^\||^>|^<|^!\[|^#/.test(lines[0])) continue;
+    if (lines.every((line) => /^[-*+]\s/.test(line))) continue;
+    if (lines.every((line) => SHELL_LINE.test(line) || /^https?:\/\//.test(line))) continue;
+    if (lines.every((line) => /^\[[^\]]+\]\([^)]+\)$/.test(line))) continue;
+    const joined = lines
+      .filter((line) => !/^[-*+]\s/.test(line) && !BADGE.test(line))
+      .join(' ')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]+>/g, '')
+      .replace(/[*`_]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (joined.length < 12) continue;
+    // 以命令或路径开头的段落不是说明句
+    if (SHELL_LINE.test(joined) || /^https?:\/\//.test(joined)) continue;
+    // 按句号断句；第一句太短（比如「Install.」）就并上第二句
+    const sentences = joined.split(/(?<=[。．.！!？?]\s*)/).map((part) => part.trim()).filter(Boolean);
+    let out = sentences[0] ?? joined;
+    if (out.length < 24 && sentences.length > 1) out = `${out} ${sentences[1]}`;
+    out = out
+      // 「pronounced /viːt/」这类读音注记对了解职责没有帮助
+      .replace(/\s*\([^)]*\/[^)]*\)/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/[：:，,；;]$/, '')
+      .trim();
+    // 太短的多半是「Then follow the prompts!」这种操作提示，不是职责说明
+    if (out.length < 30) continue;
+    if (out.length <= 90) return out;
+    // 截断优先落在空格处，别把单词劈成 "addi…"
+    const cut = out.slice(0, 88);
+    const space = cut.lastIndexOf(' ');
+    return `${(space > 60 ? cut.slice(0, space) : cut).replace(/[，,、\s]+$/, '')}…`;
   }
   return undefined;
 }
 
-/** 模块摘要：只认模块根目录的 README；没有就按文件与子目录给一句结构描述 */
 function summarize(root: string, mod: string, files: SourceFile[]): string {
   const prefix = mod === 'root' ? '' : `${mod}/`;
   const inMod = files.filter((f) => (mod === 'root' ? !f.path.includes('/') : f.path.startsWith(prefix)));
@@ -162,6 +195,8 @@ export function buildRepoMap(repoId: string, revision: string, root: string, fil
   for (const mod of modules) {
     const fixed = LAYER_OF[mod.name];
     if (fixed) { mod.layer = fixed; continue; }
+    // 测试、示例、演练场不是产品模块，别标成应用层
+    if (SIDE_MODULE.test(mod.name.split('/').pop() ?? mod.name)) { mod.layer = 'other'; continue; }
     const modFiles = byModule.get(mod.name) ?? [];
     const hasCode = modFiles.some((f) => f.kind === 'code');
     if (!hasCode) {
