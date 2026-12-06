@@ -363,7 +363,12 @@ function renderCard(card, repo, followUp, agent) {
 
   if (card.answerStatus === 'miss' || card.answerStatus === 'unavailable') {
     const panel = el('div', 'miss-panel');
-    panel.append(el('div', 'big', card.answerStatus === 'miss' ? '仓库内未找到相关内容' : '检索到的片段未通过校验'));
+    const bigText = card.answerStatus === 'miss'
+      ? '仓库内未找到相关内容'
+      : card.degradedReason === 'material-only'
+        ? '仓库里没找到对应实现'
+        : '检索到的片段未通过校验';
+    panel.append(el('div', 'big', bigText));
     panel.append(el('div', null, card.overview));
     cardEl.append(panel);
     const tryRow = el('div', 'try');
@@ -438,7 +443,9 @@ function renderCard(card, repo, followUp, agent) {
         item.append(el('span', 'ref-path', ref.path));
       }
       item.append(el('span', 'ref-lines', `${ref.startLine}–${ref.endLine}`));
-      item.append(el('span', 'ref-sym', ref.title));
+      // 符号名和文件名一样时不再重复显示，免得出现「package.json package.json」
+      const base = ref.path.split('/').pop() ?? '';
+      item.append(el('span', 'ref-sym', ref.title === ref.path || ref.title === base ? '' : ref.title));
       refs.append(item);
     }
     cardEl.append(refs);
@@ -464,10 +471,69 @@ function renderCard(card, repo, followUp, agent) {
     share.type = 'button';
     share.onclick = () => shareCard(card, share);
     actions.append(share);
+
+    // 贴到 issue / 周报里时，纯文本比截图好用
+    const md = el('button', 'share-btn ghost-btn', '复制为 Markdown');
+    md.type = 'button';
+    md.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(shareMarkdown(card, repo));
+        md.textContent = '已复制';
+        setTimeout(() => { md.textContent = '复制为 Markdown'; }, 1800);
+      } catch {
+        md.textContent = '复制失败';
+        setTimeout(() => { md.textContent = '复制为 Markdown'; }, 1800);
+      }
+    };
+    actions.append(md);
+
+    const link = el('button', 'share-btn ghost-btn', '复制本问链接');
+    link.type = 'button';
+    link.onclick = async () => {
+      const url = `${location.origin}${location.pathname}?repo=${encodeURIComponent(card.repoId)}&q=${encodeURIComponent(card.question)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        link.textContent = '已复制';
+        setTimeout(() => { link.textContent = '复制本问链接'; }, 1800);
+      } catch {
+        link.textContent = '复制失败';
+        setTimeout(() => { link.textContent = '复制本问链接'; }, 1800);
+      }
+    };
+    actions.append(link);
     cardEl.append(actions);
   }
   wrap.append(cardEl);
   return wrap;
+}
+
+function shareMarkdown(card, repo) {
+  const sha = String(repo?.sha ?? card.revision ?? '').slice(0, 7);
+  const lines = [
+    `# ${card.question}`,
+    '',
+    `> ${repo?.owner ?? ''}/${repo?.name ?? ''}@${sha} · 码探 CodeDigger`,
+    '',
+    card.overview ?? '',
+    '',
+  ];
+  if ((card.claims ?? []).length > 0) {
+    lines.push('## 结论', '');
+    card.claims.forEach((claim, index) => {
+      const mark = claim.supportStatus === 'supported' ? '' : '（未通过校验）';
+      lines.push(`${index + 1}. ${claim.text}${mark}`);
+    });
+    lines.push('');
+  }
+  if ((card.references ?? []).length > 0) {
+    lines.push('## 出处', '');
+    for (const ref of card.references) {
+      lines.push(`- \`${ref.path}:${ref.startLine}-${ref.endLine}\` ${ref.title ?? ''}`.trimEnd());
+    }
+    lines.push('');
+  }
+  lines.push('—— 结论只来自仓库里的真实代码，每条都可回源核对。');
+  return lines.join('\n');
 }
 
 function shareLinkBox(url) {
@@ -529,6 +595,14 @@ async function openSnapshot(id) {
   const banner = el('div', 'snap-banner');
   const when = new Date(data.createdAt ?? Date.now()).toLocaleDateString('zh-CN');
   banner.append(el('span', null, `分享的快照 · ${repo.owner}/${repo.name}@${String(repo.sha ?? '').slice(0, 7)} · ${when}`));
+  const again = el('button', 'guide-btn', '再问一遍这个问题');
+  again.type = 'button';
+  again.onclick = () => {
+    const q = encodeURIComponent(data.card?.question ?? '');
+    const r = encodeURIComponent(repo.id ?? '');
+    location.href = `${location.pathname}?repo=${r}&q=${q}`;
+  };
+  banner.append(again);
   const back = el('button', 'guide-btn', '去问自己的仓库');
   back.type = 'button';
   back.onclick = () => { location.href = location.pathname; };
@@ -998,8 +1072,26 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+// ?repo=<id>&q=<问题> 能直接打开一个已经问好的结果，方便贴给同事
+async function openDeepLink(params) {
+  const wantQ = (params.get('q') ?? '').trim();
+  if (!wantQ) return;
+  const wantRepo = params.get('repo') ?? '';
+  const target = state.repos.find((r) => r.id === wantRepo);
+  if (target?.status === 'ready') {
+    selectRepo(target.id);
+  } else if (wantRepo) {
+    setPop(true);
+    $('repo-error').textContent = '这条链接里的仓库不在你的列表里，先添加它，或换一个仓库再问';
+  }
+  input.value = wantQ;
+  history.replaceState(null, '', location.pathname + (state.activeId ? `?repo=${state.activeId}` : ''));
+  await ask(wantQ);
+}
+
 async function boot() {
-  const shareId = new URLSearchParams(location.search).get('s');
+  const params = new URLSearchParams(location.search);
+  const shareId = params.get('s');
   if (shareId) { await openSnapshot(shareId); return; }
   renderSamples($('samples'));
   renderTourEntry($('intro'));
@@ -1008,6 +1100,7 @@ async function boot() {
   } catch {
     $('repo-name').textContent = '服务未就绪';
   }
+  await openDeepLink(params);
 }
 
 boot();

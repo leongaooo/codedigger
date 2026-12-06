@@ -94,16 +94,39 @@ function unitExists(db: DatabaseSync, unit: QueryUnit): boolean {
 }
 
 export function search(db: DatabaseSync, question: string, opts: SearchOptions = {}): Hit[] {
+  // 这些词在哪个仓库里都能对上，命中它们不构成「答上了」，按弱词处理
+  const GENERIC_HAN = new Set([
+    '方式', '方法', '情况', '内容', '东西', '问题', '地方', '时候', '部分', '功能',
+    '支持', '作用', '相关', '具体', '一般', '大概', '代码', '文件', '项目', '仓库',
+    '里面', '内部', '之间', '哪些', '什么', '怎么',
+  ]);
+  let hanCore = 0;
+  let hanMissing = 0;
+  let latinHit = 0;
   let units: QueryUnit[] = tokenizeQuery(question).map((term) => {
     const unit: QueryUnit = {
       primary: term,
       weight: queryWeight(term),
       variants: expandTerm(term).filter((variant) => variant !== term),
     };
+    if (GENERIC_HAN.has(term)) unit.weight = 0.2;
     // 中文词在英文代码里常常一个都对不上（「开发服务器」），按弱词处理，别让整句覆盖率归零
-    if (unit.weight === 1 && /^\p{Script=Han}/u.test(term) && !unitExists(db, unit)) unit.weight = 0.2;
+    if (unit.weight === 1 && /^\p{Script=Han}/u.test(term)) {
+      hanCore += 1;
+      if (!unitExists(db, unit)) {
+        hanMissing += 1;
+        unit.weight = 0.2;
+      }
+    }
     return unit;
   });
+  for (const unit of units) {
+    if (unit.weight === 1 && !/^\p{Script=Han}/u.test(unit.primary) && unitExists(db, unit)) latinHit += 1;
+  }
+  // 中文实词全都不在索引里（「支持哪些支付方式」），剩下的只是「仓库/支持」这类泛词，
+  // 命中它们是巧合而不是答案：直接当没找到，宁缺不编。
+  // 但只要还有英文/标识符核心词真实命中（「MCP runtime 和 Agent 怎么通信」），就照常检索。
+  if (hanCore > 0 && hanMissing === hanCore && latinHit === 0) return [];
   if (opts.relax) units = units.filter((unit) => unitExists(db, unit));
   if (units.length === 0) return [];
   const coreUnits = units.filter((unit) => unit.weight === 1);

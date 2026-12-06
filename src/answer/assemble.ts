@@ -186,6 +186,31 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     };
   }
 
+  // 问「支持哪些 X」时，如果命中的主要是示例素材（assets/、demos/、*.scene.json），
+  // 说明这个词只出现在演示数据里，不是仓库能力：宁可说无法确认，也别把素材讲成功能
+  const capAsk = /支持哪些|支持什么|有哪些功能|是否支持|能不能|有没有|有无/.test(question);
+  const materialish = (path: string) => /^assets\//.test(path) || /^demos\//.test(path) || /\.(scene|spec|plate)\.json$/i.test(path);
+  const materialCount = good.filter((h) => materialish(h.path)).length;
+  const topScore = Number(good[0].score?.value ?? 0);
+  if (capAsk && (materialCount * 2 >= good.length || topScore < 0.55)) {
+    const sample = good.filter((h) => materialish(h.path)).slice(0, 2).map((h) => h.path);
+    stage('verify', `通过 ${good.length}/${verified.length} · 命中都落在示例素材`);
+    return {
+      ...base,
+      answerStatus: 'unavailable',
+      overview: `只在示例素材里出现了相关内容（${sample.join('、')}），代码里没找到对应实现，无法确认仓库是否支持这件事。`,
+      claims: [],
+      hits: good,
+      references: [],
+      relatedModules: [...new Set(good.map((h) => h.moduleId))],
+      trace: {
+        retrieval: 'hit', generation: 'skipped', citation: 'none',
+        revision, model: model.id, contextChunks: good.length, durationMs: Date.now() - started,
+      },
+      degradedReason: 'material-only',
+    };
+  }
+
   stage('draft', `${model.id} · 上下文 ${good.length} 段`);
   const draft = await model.draft({
     question,
@@ -246,11 +271,13 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     : narrateOverview(cleaned.overview, intent, question, repoId, finalClaims, good);
   if (scripted) {
     finalClaims = scripted.claims;
-    const scriptIds = new Set(scripted.claims.flatMap((c) => c.evidenceIds));
-    const cited = good.filter((h) => scriptIds.has(h.hitId));
-    if (cited.length > 0) {
-      references = [...cited, ...good.slice(0, 2).filter((h) => !scriptIds.has(h.hitId))].slice(0, 4);
-    }
+    const byId = new Map(good.map((h) => [h.hitId, h]));
+    const cited = scripted.claims.flatMap((c) => c.evidenceIds)
+      .map((id) => byId.get(id))
+      .filter((hit): hit is VerifiedHit => Boolean(hit));
+    if (cited.length > 0) references = cited.slice(0, 3);
+    // 覆盖掉前面按模型结论算的计数，别让轨迹说「结论 3 条」而卡里只有 1 条
+    stage('compose', `结论 ${finalClaims.length} 条 · 出处 ${new Set(references.map((r) => r.path)).size} 个文件`);
   }
   const overviewText = scripted?.overview
     ?? narrated
@@ -459,9 +486,15 @@ function testScriptAnswer(repoRoot: string, question: string, hits: VerifiedHit[
   }
   const lines = entries.slice(0, 3).map(([name, cmd]) => `npm run ${name} → ${cmd}`);
   const text = lines.length === 1 ? `测试命令：${lines[0]}` : `测试命令：${lines.join('；')}`;
+  // 脚本本身（如 tools/runtime/test.mjs）也列进出处，比只给 package.json 有用
+  const scriptPaths = entries.flatMap(([, cmd]) => String(cmd).match(/[\w./-]+\.(?:mjs|cjs|js|ts)/g) ?? []);
+  const scriptHit = hits.find((hit) => scriptPaths.some((p) => hit.path.endsWith(p.replace(/^\.\//, ''))));
   return {
     overview: `测试入口写在 package.json 的 scripts 里，直接执行即可：${lines[0]}。`,
-    claims: [{ text, supportStatus: 'supported' as const, evidenceIds: [pkgHit.hitId] }],
+    claims: [{
+      text, supportStatus: 'supported' as const,
+      evidenceIds: [pkgHit.hitId, ...(scriptHit ? [scriptHit.hitId] : [])],
+    }],
   };
 }
 
