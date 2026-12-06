@@ -2,7 +2,7 @@
 
 **对着任意 GitHub 仓库提问，答案必须回到文件和行号；找不到就说找不到。**
 
-[在线 Demo](https://www.leongao.me/codedigger/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
+[在线 Demo](https://codedigger.leongao.me/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
 
 ![首屏](docs/screenshots/home.jpg)
 
@@ -48,9 +48,9 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 ## 在线体验
 
-<https://www.leongao.me/codedigger/>
+<https://codedigger.leongao.me/>
 
-不需要注册。入口走 leongao.me 的同源反代（域名未备案，不能直连服务器 80 端口）；也可以直连 <http://154.8.178.202/codedigger/>。
+不需要注册。域名入口经 Vercel 同源反代到自建服务器（`.me` 不能备案，所以不直连 80 端口）；备用入口 <https://www.leongao.me/codedigger/>，也可直连 <http://154.8.178.202/codedigger/>。
 
 已内置 `leongaooo/ai-graph` 作为示例仓，也可以贴任意公开 GitHub 仓库（限仓、7 天过期、每日清理）。
 
