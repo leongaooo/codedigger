@@ -502,8 +502,11 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   border-radius:var(--r-lg); border:1px solid var(--line);
   box-shadow:0 24px 60px rgba(0,0,0,.42);
 }
-.lb-foot { flex:none; padding:0 20px 14px; color:var(--faint); font-size:11px; text-align:center; line-height:1.5; }
+.lb-foot { flex:none; padding:10px 20px 14px; color:var(--faint); font-size:11px; text-align:center; line-height:1.5; border-top:1px solid color-mix(in srgb, var(--line) 60%, transparent); background:color-mix(in srgb, var(--page) 92%, transparent); }
+.lb-stage.lb-tall { align-items:flex-start; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.lb-stage.lb-tall img { max-height:none; width:100%; max-width:520px; }
 @media (max-width:640px) {
   .lb-stage { padding:0 10px 4px; }
   .lb-foot { font-size:10.5px; }
+  .lb-stage.lb-tall img { border-radius:10px; }
 }

@@ -989,6 +989,14 @@ function openLightbox(slug, map, modules) {
   dl.href = url;
   dl.download = `${slug}-structure.svg`;
   $('lb-foot').textContent = `${modules.length} 个模块 · 每个模块与每条依赖都可回指 repomap.json`;
+  // 移动版是竖长图（390×1300 上下）。硬塞进一屏会被压成 240px 宽，字全糊，
+  // 所以竖图改成按宽度铺满、在浮层里纵向滚动；横图仍然整屏 contain。
+  const stage = document.querySelector('.lb-stage');
+  stage.classList.remove('lb-tall');
+  stage.scrollTop = 0;
+  img.onload = () => {
+    if (img.naturalHeight / img.naturalWidth > 1.15) stage.classList.add('lb-tall');
+  };
   $('lightbox').hidden = false;
 }
 function closeLightbox() {
