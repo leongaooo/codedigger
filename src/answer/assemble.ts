@@ -134,6 +134,31 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     };
   }
 
+  // 只有说明性文字、没有实现代码：老实说「实现不在这里」，不要拿 README/CHANGELOG 硬答
+  const docAskHere = /文档|说明|readme|\bdocs?\b/i.test(question);
+  const structureHere = /模块|结构|架构|整体|组成|分几|负责什么|仓库/.test(question);
+  const codeHits = good.filter((h) => h.kind !== 'doc');
+  if (codeHits.length === 0 && !docAskHere && !structureHere) {
+    const doc = good[0];
+    const changelogOnly = /(^|\/)(change|changes|changelog|history|releases?)[^/]*\.mdx?$/i.test(doc.path);
+    return {
+      ...base,
+      answerStatus: 'partial',
+      overview: changelogOnly
+        ? '仓内只有变更记录，没有对应的实现代码；这块实现可能由依赖包承担，不在此仓库内。'
+        : `仓内只找到说明性文字（${doc.path}:${doc.startLine}），没有对应的实现代码；这块实现可能由依赖包承担，不在此仓库内。`,
+      claims: [],
+      hits: good,
+      references: changelogOnly ? [] : good.slice(0, 2),
+      relatedModules: [...new Set(good.map((h) => h.moduleId))],
+      trace: {
+        retrieval: 'hit', generation: 'skipped', citation: 'verified',
+        revision, model: model.id, contextChunks: good.length, durationMs: Date.now() - started,
+      },
+      degradedReason: 'doc-only',
+    };
+  }
+
   const draft = await model.draft({
     question,
     repoId,
