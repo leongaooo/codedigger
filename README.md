@@ -50,7 +50,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 <https://codedigger.leongao.me/>
 
-不需要注册。域名入口经 Vercel 同源反代到自建服务器（`.me` 不能备案，所以不直连 80 端口）；备用入口 <https://www.leongao.me/codedigger/>，也可直连 <http://154.8.178.202/codedigger/>。
+不需要注册。模型和索引都跑在自建服务器上，域名经 Vercel 同源反代过去（`.me` 不能备案，所以不直连 80 端口）；备用入口 <https://www.leongao.me/codedigger/>。
 
 已内置 `leongaooo/ai-graph` 作为示例仓，也可以贴任意公开 GitHub 仓库（限仓、7 天过期、每日清理）。
 
