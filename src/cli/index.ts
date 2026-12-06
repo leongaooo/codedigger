@@ -11,6 +11,7 @@ import { openRegistry, listAccesses, removeAccess, listOrphanRepos, totalUsage }
 import { RepoManager, DEFAULT_LIMITS } from '../repo/manage.js';
 import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
+import { repoMapToVisualSpec } from '../visual/spec.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
 const argv = process.argv.slice(2);
@@ -89,6 +90,29 @@ function cmdMap() {
   for (const m of map.modules) {
     console.log(`- ${m.name.padEnd(12)} ${m.layer.padEnd(6)} ${String(m.fileCount).padStart(3)} 文件  ${m.summary.slice(0, 40)}`);
   }
+}
+
+function cmdVisual() {
+  // 输出 AI Graph 的 VisualSpec：让仓库结构图变成可校验、可复现的产物，
+  // 而不是前端临时拼的一堆 div。图由 ai-graph 仓库编译，这里只负责把事实写成 spec。
+  const root = requireRepo();
+  const repoId = flags.get('name') ?? basename(root);
+  const revision = flags.get('revision') ?? repoRevision(root);
+  const files = walkRepo(root);
+  const map = buildRepoMap(repoId, revision, root, files);
+  const mapText = `${JSON.stringify(map, null, 2)}\n`;
+  const outDir = resolve(flags.get('out-dir') ?? 'out');
+  mkdirSync(outDir, { recursive: true });
+  const mapFile = join(outDir, 'repomap.json');
+  writeFileSync(mapFile, mapText);
+  const spec = repoMapToVisualSpec(map, mapText, {
+    // demo 里希望 spec 自带相对路径（sources/repomap.json），不绑死某台机器的绝对路径
+    mapUri: flags.get('map-uri') ?? `file://${mapFile}`,
+    date: new Date().toISOString().slice(0, 10),
+  });
+  const specFile = join(outDir, `${String(spec.id)}.visual.json`);
+  writeFileSync(specFile, `${JSON.stringify(spec, null, 2)}\n`);
+  console.log(`${specFile}\n${map.modules.length} 模块 / ${map.edges.length} 依赖 / ${(spec.view as { elements: unknown[] }).elements.length} 可见元素`);
 }
 
 async function cmdAsk() {
@@ -271,11 +295,12 @@ async function main() {
     case 'serve': return cmdServe();
     case 'index': return cmdIndex();
     case 'map': return cmdMap();
+    case 'visual': return cmdVisual();
     case 'ask': return cmdAsk();
     case 'eval': return cmdEval();
     case 'gc': return cmdGc();
     default:
-      console.log('用法: codedigger <index|map|ask|eval> [--repo 路径] [--db 路径]');
+      console.log('用法: codedigger <index|map|visual|ask|eval> [--repo 路径] [--db 路径]');
   }
 }
 

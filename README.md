@@ -89,6 +89,9 @@ node --experimental-sqlite dist/cli/index.js ask "MCP 服务暴露了哪些工�
 
 # 跑评估
 node --experimental-sqlite dist/cli/index.js eval --repo ~/GitHub/ai-graph
+
+# 生成仓库结构图的 spec（交给 AI Graph 渲染）
+node --experimental-sqlite dist/cli/index.js visual --repo ~/GitHub/ai-graph --out-dir /tmp/vis
 ```
 
 不接模型也能用：`--model=extractive` 走确定性桩，只报位置不组织措辞，用于回归评估。
@@ -148,6 +151,20 @@ node --experimental-sqlite dist/cli/index.js serve --repo ~/GitHub/ai-graph --po
 
 基线是 6/14。0.5B 的措辞明显更薄，但位置与拒答判断稳定——因为这两件事本来就不靠模型。
 
+## 结构图 spec
+
+`visual` 命令把 `RepoMap` 转成 [AI Graph](https://github.com/leongaooo/ai-graph) 的 VisualSpec v0.2，`view.grammar` 用 `layers`。为什么是这一对：CodeDigger 的每条结论必须回到 `path + 行号` 并经 `citation.ts` 校验，AI Graph 的每个 `supported` 项必须回到 `source + locator(textHash) + excerpt`——同一种“不许编造”的约束，中间缺的只是格式转换器。
+
+做法是把 `repomap.json` 自己当证据源：先序列化成稳定文本，再按行定位每个模块条目和每条依赖，算出 `textHash`。所以图上“eval 有 68 个文件”这句话能回指到 `repomap.json` 的具体行，而索引本身没算错什么。
+
+```bash
+node --experimental-sqlite dist/cli/index.js visual --repo <路径> --out-dir <目录> [--map-uri sources/repomap.json]
+```
+
+写出 `repomap.json` 与 `<id>.visual.json`，不碰数据库。`--map-uri` 用来在 spec 里写相对路径，方便把 spec 和快照一起提交到别的仓库。
+
+门禁、编译、证据查询都在 AI Graph 侧：`node tools/runtime/cli.mjs validate|compile|query`。示例产物见 ai-graph 仓库的 `demos/codebase-layers/`。
+
 ## 已知限制
 
 - **只读**。不改代码、不提 PR、不生成补丁，这是产品边界也是安全边界。
@@ -166,6 +183,7 @@ src/
   answer/      编排、出处校验、叙事句
   model/       模型适配层（本地 / 桩）
   server/      HTTP、SSE、多仓、快照
+  visual/      RepoMap → VisualSpec（交给 AI Graph 渲染）
   cli/         命令行
 web/           前端（无框架，原生 JS + SSE）
 eval/          评估集

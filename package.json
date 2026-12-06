@@ -12,7 +12,8 @@
     "index": "node --experimental-sqlite dist/cli/index.js index",
     "ask": "node --experimental-sqlite dist/cli/index.js ask",
     "map": "node --experimental-sqlite dist/cli/index.js map",
-    "eval": "node --experimental-sqlite dist/cli/index.js eval"
+    "eval": "node --experimental-sqlite dist/cli/index.js eval",
+    "visual": "node --experimental-sqlite dist/cli/index.js visual"
   },
   "devDependencies": {
     "typescript": "^5.6.0",
