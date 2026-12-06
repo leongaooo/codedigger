@@ -104,6 +104,8 @@ export function search(db: DatabaseSync, question: string, opts: SearchOptions =
   const coreUnits = units.filter((unit) => unit.weight === 1);
   if (coreUnits.length === 0) return [];
   const hanOnly = units.every(({ primary }) => /^\p{Script=Han}/u.test(primary));
+  // 明确问文档时，文档块单独一条放行标准，否则会被代码覆盖率门槛挡掉
+  const docAsk = /文档|说明|readme|\bdocs?\b/i.test(question);
   const coreCount = coreUnits.length;
   const total = units.reduce((sum, unit) => sum + unit.weight, 0);
 
@@ -178,8 +180,9 @@ export function search(db: DatabaseSync, question: string, opts: SearchOptions =
     const score = (0.52 * coverage + 0.33 * structureCoverage + 0.05 * relevance / (1 + relevance)
       + (namedCore >= 2 ? 0.16 : 0) + 0.2 * usage
       + (row.kind === 'code' ? 0.06 * coverage : 0)) * (SECONDARY_PATH.test(row.path) ? (testIntent ? 0.95 : 0.72) : 1)
-      * focus * startBoost * configBoost * errorBoost * testBoost * portBoost;
-    if ((!hanOnly || core >= Math.min(2, coreCount)) && (coverage + 0.4 * structureCoverage >= MIN_COVERAGE || namedCore >= 2)) {
+      * focus * startBoost * configBoost * errorBoost * testBoost * portBoost * (docAsk && row.kind === 'doc' ? 1.5 : 1);
+    const docPass = docAsk && row.kind === 'doc' && core >= 1 && coverage >= 0.3;
+    if (docPass || ((!hanOnly || core >= Math.min(2, coreCount)) && (coverage + 0.4 * structureCoverage >= MIN_COVERAGE || namedCore >= 2))) {
       scored.set(row.id, { row, score });
     }
 

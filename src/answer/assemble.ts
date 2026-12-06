@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { AnswerCard, Claim, Hit, Issue, RepoMap } from '../schema/types.js';
+import type { AnswerCard, Claim, Hit, Issue, RepoMap, RepoModule } from '../schema/types.js';
 import { search } from '../retrieve/search.js';
 import { detectIntent, type Intent } from '../retrieve/terms.js';
 import { validateHits, auditClaims, type VerifiedHit } from './citation.js';
@@ -59,6 +59,8 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const prevIntent = history.length > 0 ? detectIntent(history[history.length - 1].question) : null;
   if (prevIntent && prevIntent !== intent) focusPaths.length = 0;
   let hits = search(db, question, { limit, maxPerFile: 2, focusPaths, intent });
+  hits = preferMainChain(hits, opts.map, question);
+
   // 启动类问题常把不同子包的同名入口混在一起（vite 的 bin 和 create-vite 的 start）；
   // 只保留最相关那个子包内的命中，避免读者被无关包带走
   if (intent === 'start' && hits.length > 2) {
@@ -295,6 +297,28 @@ function startChainRank(hit: Hit): number {
     if (START_CHAIN[i].test(hit.path) || START_CHAIN[i].test(hit.title)) return i;
   }
   return START_CHAIN.length;
+}
+
+/** 主链路优先：文档和演练场不该排在真正干活的产品代码前面 */
+function preferMainChain(hits: Hit[], map: RepoMap | undefined, question: string): Hit[] {
+  if (!map || hits.length < 2) return hits;
+  const layerOf = new Map<string, RepoModule['layer']>();
+  for (const mod of map.modules) {
+    layerOf.set(mod.name, mod.layer);
+    layerOf.set(mod.dir, mod.layer);
+  }
+  const docAsk = /文档|说明|readme|\bdocs?\b/i.test(question);
+  const factor = (layer: RepoModule['layer'] | undefined): number => {
+    if (!layer) return 1;
+    if (layer === 'docs') return docAsk ? 1.1 : 0.62;
+    if (layer === 'other') return 0.8;
+    if (layer === 'core' || layer === 'app') return 1.12;
+    return 1;
+  };
+  return [...hits]
+    .map((hit) => ({ hit, score: (hit.score?.value ?? 0) * factor(layerOf.get(hit.moduleId)) }))
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.hit);
 }
 
 /** 启动类：把命中串成一条链，读者先看到流程再看到文件 */
