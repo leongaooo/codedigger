@@ -370,6 +370,23 @@ function similarity(a: string, b: string): number {
 }
 
 const META_TALK = /如何在(代码库|仓库|代码|项目)(中|里)/;
+/** 桩模型/模型的通用套话：「在 X 中检索到 3 处相关代码」，没有信息量，不如用确定性描述 */
+const STUB_OVERVIEW = /检索到\s*\d+\s*处相关代码|最相关的一处在/;
+
+/** 文件在仓库里扮演的角色，用来说明「答案在哪种地方」 */
+function fileRole(path: string): string {
+  if (/__tests__|(^|\/)(test|tests)\/|\.(test|spec)\.[cm]?[jt]sx?$/.test(path)) return '测试用例';
+  if (/\/middlewares?\//.test(path)) return '中间件';
+  if (/\/plugins?\//.test(path)) return '插件';
+  if (/\/optimizer\//.test(path)) return '依赖预构建';
+  if (/(^|\/)bin\/|(^|\/)cli\.[cm]?[jt]s$/.test(path)) return '命令行入口';
+  if (/\/server\//.test(path)) return '开发服务器';
+  if (/\/client\//.test(path)) return '浏览器客户端';
+  if (/\.md$/i.test(path)) return '文档';
+  if (/\/types?\//.test(path)) return '类型定义';
+  if (/config/.test(path)) return '配置';
+  return '代码';
+}
 
 /** 概述必须锚定到具体位置或符号，否则就是空话或跑题，退回确定性描述 */
 function isAnchored(text: string): boolean {
@@ -413,7 +430,7 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
   const top = hits[0];
   const fileCount = new Set(hits.map((hit) => hit.path)).size;
   const fallbackOverview = top
-    ? `最相关的位置是 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）${describeHit(top) ? `，${describeHit(top)}` : ''}；同主题共命中 ${hits.length} 处，分布在 ${fileCount} 个文件。`
+    ? `${fileRole(top.path)}里最关键的是 ${top.title}（${top.path}:${top.startLine}）${describeHit(top) ? `，${describeHit(top)}` : ''}；同主题共 ${hits.length} 处，分布在 ${fileCount} 个文件。`
     : '模型未给出可用概述。';
   const tidyOverview = overview
     .replace(/```[\w-]*\s*```/g, '')
@@ -423,7 +440,7 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
     .replace(/[：:，,、\s]+$/, '')
     .trim();
   return {
-    overview: isEcho(tidyOverview) || isMetaTalk(tidyOverview) || !isAnchored(tidyOverview) || hallucinatedPath
+    overview: isEcho(tidyOverview) || isMetaTalk(tidyOverview) || STUB_OVERVIEW.test(tidyOverview) || !isAnchored(tidyOverview) || hallucinatedPath
       ? fallbackOverview
       : tidyOverview,
     claims: distinct,
