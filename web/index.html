@@ -70,6 +70,16 @@
 </aside>
 <div class="scrim" id="scrim" hidden></div>
 
+<figure class="lightbox" id="lightbox" hidden>
+  <div class="lb-bar">
+    <span class="lb-title" id="lb-title">仓库结构图</span>
+    <a class="lb-dl" id="lb-dl" download>下载 SVG</a>
+    <button class="icon small" id="lb-close" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="lb-stage"><img id="lb-img" alt="仓库结构图"></div>
+  <div class="lb-foot" id="lb-foot"></div>
+</figure>
+
 <form class="composer" id="composer">
   <input id="question" placeholder="问这个仓库…（例如：MCP 工具是怎么注册的）" autocomplete="off">
   <button class="send" id="send" type="submit" disabled>提问</button>

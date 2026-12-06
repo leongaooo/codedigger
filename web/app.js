@@ -302,7 +302,7 @@ $('repo-line').onclick = (event) => {
 pop.addEventListener('click', (event) => event.stopPropagation());
 document.addEventListener('click', () => setPop(false));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') { setPop(false); closeDrawer(); }
+  if (event.key === 'Escape') { setPop(false); closeDrawer(); closeLightbox(); }
 });
 
 /* ── 结构抽屉 ── */
@@ -970,6 +970,51 @@ function cleanSummary(text) {
   return t;
 }
 
+/* ── 结构图：入口按钮 + 全屏浮层 ── */
+function mapSlugOf(id) {
+  return String(id ?? '').replace(/[^\w.-]+/g, '__').replace(/^_+|_+$/g, '');
+}
+
+function mapUrlOf(slug) {
+  return `assets/maps/${slug}${window.innerWidth <= 640 ? '.mobile' : ''}.svg`;
+}
+
+function openLightbox(slug, map, modules) {
+  const url = mapUrlOf(slug);
+  const img = $('lb-img');
+  img.src = url;
+  img.alt = `${map.repoId ?? '仓库'} 的仓库结构图`;
+  $('lb-title').textContent = `${map.repoId ?? '仓库'} · 结构图`;
+  const dl = $('lb-dl');
+  dl.href = url;
+  dl.download = `${slug}-structure.svg`;
+  $('lb-foot').textContent = `${modules.length} 个模块 · 每个模块与每条依赖都可回指 repomap.json`;
+  $('lightbox').hidden = false;
+}
+function closeLightbox() {
+  $('lightbox').hidden = true;
+  $('lb-img').removeAttribute('src');
+}
+$('lb-close').onclick = closeLightbox;
+$('lightbox').onclick = (event) => { if (event.target === $('lightbox')) closeLightbox(); };
+
+// 只在静态图真的存在时才显示入口，避免 404 破图。
+function mapEntry(map, modules) {
+  const slug = mapSlugOf(map.repoId);
+  if (!slug || modules.length === 0) return null;
+  const btn = el('button', 'map-open');
+  btn.type = 'button';
+  btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  btn.append(el('span', null, '看结构图'));
+  btn.append(el('span', 'mo-hint', '分层 · 依赖'));
+  btn.onclick = () => openLightbox(slug, map, modules);
+  const probe = new Image();
+  probe.onload = () => { btn.dataset.ready = '1'; };
+  probe.onerror = () => { btn.remove(); };
+  probe.src = mapUrlOf(slug);
+  return btn;
+}
+
 async function loadMap() {
   const body = $('map-body');
   body.innerHTML = '';
@@ -983,6 +1028,8 @@ async function loadMap() {
     state.mapCache[repo.id] = modules;
     if (modules.length === 0) body.append(el('div', 'map-empty', '这个仓库还没生成结构'));
     if (modules.length > 0) {
+      const entry = mapEntry(map, modules);
+      if (entry) body.append(entry);
       const meta = el('div', 'map-meta');
       meta.append(el('span', null, `${repo.files ?? '—'} 文件`));
       meta.append(el('span', null, `${modules.length} 个模块`));

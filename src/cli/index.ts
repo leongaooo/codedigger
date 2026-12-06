@@ -1,6 +1,7 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve, join, basename } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve, join, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { walkRepo, moduleOf } from '../index/walk.js';
 import { chunkFile } from '../index/chunk.js';
 import { buildRepoMap, repoMapToMarkdown } from '../index/repoMap.js';
@@ -113,6 +114,33 @@ function cmdVisual() {
   const specFile = join(outDir, `${String(spec.id)}.visual.json`);
   writeFileSync(specFile, `${JSON.stringify(spec, null, 2)}\n`);
   console.log(`${specFile}\n${map.modules.length} 模块 / ${map.edges.length} 依赖 / ${(spec.view as { elements: unknown[] }).elements.length} 可见元素`);
+
+  // --render <ai-graph 仓库路径>：构建期调对方的编译器出 SVG。
+  // 运行时仍然零依赖——这里只在生成静态资源时用一次 ai-graph。
+  const aiGraph = flags.get('render');
+  if (!aiGraph) return;
+  const graphRoot = resolve(aiGraph);
+  const compileDir = join(outDir, 'out');
+  const result = spawnSync('node', ['tools/runtime/cli.mjs', 'compile', specFile, compileDir, 'both'], {
+    cwd: graphRoot, encoding: 'utf8',
+  });
+  if (result.status !== 0) {
+    console.error(`编译失败（${graphRoot}）：\n${result.stdout ?? ''}${result.stderr ?? ''}`);
+    process.exit(1);
+  }
+  // 静态资源按 repoId 命名，前端 fetch(api/map) 拿到 repoId 后直接拼。
+  const slug = String(map.repoId).replace(/[^\w.-]+/g, '__').replace(/^_+|_+$/g, '');
+  const here = dirname(fileURLToPath(import.meta.url));
+  const assetDir = resolve(here, '..', '..', 'web', 'assets', 'maps');
+  mkdirSync(assetDir, { recursive: true });
+  let copied = 0;
+  for (const [variant, suffix] of [['desktop', ''], ['mobile', '.mobile']] as const) {
+    const from = join(compileDir, `${String(spec.id)}${suffix}.svg`);
+    if (!existsSync(from)) continue;
+    copyFileSync(from, join(assetDir, `${slug}${suffix}.svg`));
+    copied += 1;
+  }
+  console.log(`渲染 ${copied} 个 SVG → ${assetDir}/${slug}{,.mobile}.svg`);
 }
 
 async function cmdAsk() {
