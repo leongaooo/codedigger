@@ -811,8 +811,25 @@ async function ask(question) {
     rendered.scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (error) {
     pending.remove();
+    const message = String(error?.message ?? '');
+    const human = /429|too many|频率/.test(message)
+      ? '问得太快了，等十几秒再试一次'
+      : /409|准备中/.test(message)
+        ? '这个仓库还在建索引，几十秒后再问'
+        : /410|过期/.test(message)
+          ? '这个仓库已过期，重新添加一次就能继续'
+          : `这次没跑通（${message.slice(0, 60)}），稍后重试`;
     const fail = el('div', 'card');
-    fail.append(el('div', 'miss-panel', `请求失败：${error.message}`));
+    const panel = el('div', 'miss-panel');
+    panel.append(el('div', 'big', '这次没有拿到结果'));
+    panel.append(el('div', null, human));
+    fail.append(panel);
+    const row = el('div', 'try');
+    const retry = el('button', 'sample small', '再试一次');
+    retry.type = 'button';
+    retry.onclick = () => { fail.remove(); ask(text); };
+    row.append(retry);
+    fail.append(row);
     holder.append(fail);
   } finally {
     input.disabled = false;
@@ -960,6 +977,26 @@ $('repo-form').onsubmit = async (event) => {
   setPop(false);
   if (state.mapOpen) loadMap();
 };
+
+// 键盘：⌘/Ctrl+K 或 / 聚焦提问，Esc 收起浮层
+document.addEventListener('keydown', (event) => {
+  const typing = /^(input|textarea)$/i.test(document.activeElement?.tagName ?? '');
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    input.focus();
+    input.select();
+    return;
+  }
+  if (event.key === '/' && !typing) {
+    event.preventDefault();
+    input.focus();
+    return;
+  }
+  if (event.key === 'Escape') {
+    if (state.mapOpen) closeDrawer();
+    if (!$('repopop').hidden) setPop(false);
+  }
+});
 
 async function boot() {
   const shareId = new URLSearchParams(location.search).get('s');

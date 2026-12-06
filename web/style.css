@@ -172,7 +172,12 @@ body {
 details.trace { margin-top:10px; }
 details.trace summary { cursor:pointer; color:var(--faint); font-size:11.5px; list-style:none; }
 details.trace summary::-webkit-details-marker { display:none; }
-details.trace summary::before { content:"▸ "; }
+details.trace summary::before {
+  content:""; display:inline-block; width:0; height:0; margin-right:6px; vertical-align:1px;
+  border-left:4px solid currentColor; border-top:3px solid transparent; border-bottom:3px solid transparent;
+  transition:transform .15s ease;
+}
+details.trace[open] summary::before { transform:rotate(90deg); }
 details.trace[open] summary::before { content:"▾ "; }
 .trace-body { margin-top:8px; font-family:var(--mono); font-size:11px; color:var(--muted); display:grid; gap:2px; }
 .loading { color:var(--muted); display:flex; align-items:center; gap:8px; }
@@ -238,6 +243,7 @@ details.trace[open] summary::before { content:"▾ "; }
   .intro { padding-top:3vh; }
   .intro h1 { font-size:17px; }
   .composer { padding:8px 12px; }
+  .agent-detail { font-size:10.5px; }
   .foot { padding:0 12px 7px; }
   .drawer { width:100%; max-width:100%; }
 }
@@ -297,7 +303,8 @@ pre.code {
 .agent-step.done { color:var(--muted); }
 .agent-step.done .agent-dot { background:var(--green); border-color:var(--green); box-shadow:0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent); animation:none; }
 .agent-step.done .agent-label { color:var(--text); }
-.agent-detail { margin-left:auto; color:var(--faint); font-family:var(--mono); font-size:11px; white-space:nowrap; }
+.agent-label { flex:none; white-space:nowrap; }
+.agent-detail { margin-left:auto; min-width:0; color:var(--faint); font-family:var(--mono); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .agent-step.done .agent-detail { animation:fade-in .3s var(--ease) both; }
 
 /* 文字逐字出现时给一个细光标，读完自动消失 */
@@ -317,7 +324,7 @@ pre.code {
 /* ── 首屏：能力说明 + 分组示例 ── */
 .cap { list-style:none; margin:0 0 16px; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
 .cap li {
-  flex:1 1 180px; min-width:0; padding:9px 11px; border:1px solid var(--line-soft);
+  flex:1 1 0; min-width:0; padding:9px 11px; border:1px solid var(--line-soft);
   border-radius:var(--r-md); background:var(--panel); display:flex; flex-direction:column; gap:1px;
 }
 .cap b { font-size:12px; font-weight:600; color:var(--text); }

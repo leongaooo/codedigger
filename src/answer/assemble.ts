@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import type { AnswerCard, Claim, Hit, Issue, RepoMap, RepoModule } from '../schema/types.js';
 import { search } from '../retrieve/search.js';
@@ -116,7 +118,8 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   if (opts.map && STRUCT_ASK.test(question) && STRUCT_HINT.test(question) && (opts.map.modules.length ?? 0) > 1) {
     // 问的是「仓库由哪些模块组成」，结构本身就是答案，别让零散命中把话题带走
     const structural = structureAnswer(opts.map, base, started, model.id);
-    stage('compose', `按目录读出 ${structural.claims.length} 个模块 · 直接答结构，不走向量检索`);
+    stage('retrieve', '按仓库结构直读，不走检索');
+    stage('compose', `整理出 ${structural.claims.length} 个模块 · 按目录直答，不走模型`);
     return structural;
   }
 
@@ -197,7 +200,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const auditedClaims = auditClaims(cleaned.claims, good);
   const citedIds = new Set(auditedClaims.flatMap((c) => c.evidenceIds));
   // 出处区 = 结论引用到的位置 + 检索最相关的前两处（都是已校验的真实位置，不虚构）
-  const references = [
+  let references = [
     ...good.filter((h) => citedIds.has(h.hitId)),
     ...good.slice(0, 2).filter((h) => !citedIds.has(h.hitId)),
   ];
@@ -237,9 +240,23 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
       : dropped.length > 0 || auditedClaims.some((c) => c.supportStatus === 'partial') ? 'partial'
         : 'hit';
 
-  const overviewText = (intent === 'start' || intent === 'port') && synthesized.length > 0 && good.length >= 2
-    ? startChainOverview(good, intent === 'port' ? '监听位置' : '启动链路') ?? cleaned.overview
-    : cleaned.overview;
+  const scripted = testScriptAnswer(repoRoot, question, good);
+  const narrated = scripted
+    ? undefined
+    : narrateOverview(cleaned.overview, intent, question, repoId, finalClaims, good);
+  if (scripted) {
+    finalClaims = scripted.claims;
+    const scriptIds = new Set(scripted.claims.flatMap((c) => c.evidenceIds));
+    const cited = good.filter((h) => scriptIds.has(h.hitId));
+    if (cited.length > 0) {
+      references = [...cited, ...good.slice(0, 2).filter((h) => !scriptIds.has(h.hitId))].slice(0, 4);
+    }
+  }
+  const overviewText = scripted?.overview
+    ?? narrated
+    ?? ((intent === 'start' || intent === 'port') && synthesized.length > 0 && good.length >= 2
+      ? startChainOverview(good, intent === 'port' ? '监听位置' : '启动链路') ?? cleaned.overview
+      : cleaned.overview);
 
   return {
     ...base,
@@ -405,6 +422,79 @@ function flowChain<T extends Hit>(hits: T[], size = 3, keep: (hit: T) => boolean
 }
 
 /** 启动/监听类：把命中串成一条链，读者先看到流程再看到文件 */
+
+// 概述第一句是读者最先读到的东西。小模型常给「代码里最关键的是 fixtureDir…」这类机械句，
+// 这里只在识别到机械句式时，用已校验的结构信息改写成自然叙述；有把握的模型输出不动。
+const MECH_OVERVIEW = /^(代码里)?最关键的?是|^最核心的是|^关键(的)?(实现|代码)?是|^最重要的是/;
+
+function topicOf(question: string): string {
+  let text = question.replace(/[？?！!。.,，]/g, '').replace(/^(请问|想问下|我想知道|帮我看看)/, '').trim();
+  // 先在最靠前的疑问成分处截断，留下真正被问的名词短语
+  text = text.split(/怎么|如何|是什么|是啥|干什么|做什么|有哪些|哪些|在哪|哪里|为啥|为什么|是不是|有没有|是|由|有/)[0] ?? text;
+  // 再清掉残留的口语尾巴（可能叠两层，比如「里面都」）
+  for (let i = 0; i < 2; i += 1) {
+    text = text.replace(/(里面|内部|之中|中|大概|都|这个|那个|一下|具体|主要|的|了)\s*$/, '').trim();
+  }
+  text = text.replace(/\s+/g, ' ').trim();
+  return text.length > 14 ? `${text.slice(0, 14)}…` : text;
+}
+
+
+// 「测试怎么跑」这类问题，答案就在 package.json 的 scripts 里。
+// 与其让模型从一堆用例文件里猜，不如直接读脚本、把命令原样给出来。
+function testScriptAnswer(repoRoot: string, question: string, hits: VerifiedHit[]) {
+  if (!/测试|用例|test/i.test(question)) return undefined;
+  if (!/怎么跑|如何跑|怎么执行|如何执行|怎么测|如何测|命令|跑测试|运行测试/.test(question)) return undefined;
+  const pkgHit = hits.find((hit) => hit.path === 'package.json');
+  if (!pkgHit) return undefined;
+  let scripts: Record<string, string> = {};
+  try {
+    scripts = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')).scripts ?? {};
+  } catch {
+    return undefined;
+  }
+  const entries = Object.entries(scripts).filter(([name, cmd]) => /test/i.test(name) || /test/i.test(String(cmd)));
+  if (entries.length === 0) {
+    return { overview: '这个仓库的 package.json 里没有 test 类脚本，测试可能由外部流程或依赖承担，仓内没有可直接执行的测试命令。', claims: [] as Claim[] };
+  }
+  const lines = entries.slice(0, 3).map(([name, cmd]) => `npm run ${name} → ${cmd}`);
+  const text = lines.length === 1 ? `测试命令：${lines[0]}` : `测试命令：${lines.join('；')}`;
+  return {
+    overview: `测试入口写在 package.json 的 scripts 里，直接执行即可：${lines[0]}。`,
+    claims: [{ text, supportStatus: 'supported' as const, evidenceIds: [pkgHit.hitId] }],
+  };
+}
+
+function narrateOverview(
+  cleaned: string, intent: string, question: string, repoId: string,
+  claims: Claim[], hits: VerifiedHit[],
+): string | undefined {
+  // 只重写「通用提问 / 错误处理」这两类；启动、端口、测试、配置各有专门的句式
+  if (intent !== 'default' && intent !== 'error') return undefined;
+  if (!MECH_OVERVIEW.test(cleaned.trim())) return undefined;
+  const topic = topicOf(question) || '这个问题';
+  const paths = [...new Set(hits.map((h) => h.path))];
+  if (claims.length <= 1) {
+    const top = hits[0];
+    if (!top) return undefined;
+    return `「${topic}」对应的实现在 ${top.path}:${top.startLine}–${top.endLine}，下面这条结论也出自这段代码。`;
+  }
+  const dirs = [...new Set(paths.map((p) => (p.includes('/') ? p.split('/')[0] : p)))].slice(0, 3);
+  const where = dirs.length > 1 ? `${dirs.slice(0, -1).join('、')} 和 ${dirs[dirs.length - 1]}` : dirs[0];
+  // 句式按命中形态轮换，避免每张卡都是同一句话
+  const sameAsTopic = dirs.length === 1 && dirs[0] === topic;
+  if (sameAsTopic) {
+    return `「${topic}」本身就是这个仓库里的一个目录，下面 ${claims.length} 条结论都取自其中的文件，位置可以逐条打开核对。`;
+  }
+  if (dirs.length === 1) {
+    return `和「${topic}」有关的代码集中在 ${where} 目录，没有散到别处；下面 ${claims.length} 条结论都来自这里的 ${paths.length} 个文件。`;
+  }
+  if (claims.length <= 2) {
+    return `这个问题在 ${repoId} 里能对上 ${paths.length} 个文件，主要落在 ${where}，下面把最直接的一处放在最前面。`;
+  }
+  return `围绕「${topic}」的实现分布在 ${where}；下面 ${claims.length} 条结论对应 ${paths.length} 个已经被校验过的位置。`;
+}
+
 function startChainOverview(hits: VerifiedHit[], label = '启动链路'): string | undefined {
   const portCode = (hit: Hit) => {
     const text = `${hit.title}\n${hit.snippet}`;
