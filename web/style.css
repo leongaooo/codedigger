@@ -355,7 +355,7 @@ pre.code {
 @media (min-width: 901px) {
   body:has(.drawer.open) .stream { padding-right: 322px; }
 }
-.modchips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.modchips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; }
 .modchips-label { font-size:11px; color:var(--faint); margin-right:2px; }
 .modchip {
   border:1px solid var(--line); background:transparent; color:var(--muted);
@@ -435,3 +435,10 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
 .tour-next { border-color:transparent; background:color-mix(in srgb, var(--green) 16%, transparent); color:var(--green); }
 .tour-next:hover { background:color-mix(in srgb, var(--green) 26%, transparent); }
 .tour-skip:hover { color:var(--text); }
+.tour-skip.on { color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, transparent); }
+.claims.folded .claim-fold { display:none; }
+.claims-more {
+  margin-top:8px; height:26px; padding:0 11px; border-radius:999px; cursor:pointer;
+  font:inherit; font-size:11.5px; border:1px dashed var(--line); background:transparent; color:var(--muted);
+}
+.claims-more:hover { color:var(--text); border-color:var(--line-soft); }

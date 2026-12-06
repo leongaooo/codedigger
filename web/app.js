@@ -385,8 +385,13 @@ function renderCard(card, repo, followUp, agent) {
   const hitById = new Map((card.hits ?? []).map((hit) => [hit.hitId, hit]));
   if (card.claims.length > 0) {
     const list = el('ul', 'claims');
+    const folded = card.claims.length > 4;
+    if (folded) list.classList.add('folded');
+    let index = -1;
     for (const claim of card.claims) {
-      const item = el('li', `claim ${claim.supportStatus === 'supported' ? '' : 'unsupported'}`);
+      index += 1;
+      const hide = folded && index >= 4;
+      const item = el('li', `claim ${claim.supportStatus === 'supported' ? '' : 'unsupported'}${hide ? ' claim-fold' : ''}`);
       item.append(el('span', 'dot'));
       const hit = (claim.evidenceIds ?? []).map((id) => hitById.get(id)).find(Boolean);
       if (!hit) {
@@ -406,6 +411,15 @@ function renderCard(card, repo, followUp, agent) {
       list.append(item);
     }
     cardEl.append(list);
+    if (folded) {
+      const more = el('button', 'claims-more', `展开其余 ${card.claims.length - 4} 条`);
+      more.type = 'button';
+      more.onclick = () => {
+        const open = list.classList.toggle('folded');
+        more.textContent = open ? `展开其余 ${card.claims.length - 4} 条` : '收起';
+      };
+      cardEl.append(more);
+    }
   }
 
   if (card.references.length > 0) {
@@ -539,6 +553,7 @@ const waitFor = (sel, ms = 8000) => new Promise((resolve) => {
 });
 
 let tourState = null;
+let tourAuto = false;
 
 function tourClear() {
   document.querySelectorAll('.tour-spot, .tour-tip').forEach((n) => n.remove());
@@ -546,7 +561,14 @@ function tourClear() {
   tourState = null;
 }
 
-function tourNext() { tourState?.resolve?.('next'); }
+function tourNext() { clearTimeout(tourState?.timer); tourState?.resolve?.('next'); }
+
+// 自动播：每步停留一会儿自己走，适合展台/录屏时脱手
+function tourArm(ms) {
+  if (!tourState) return;
+  clearTimeout(tourState.timer);
+  if (tourAuto && ms > 0) tourState.timer = setTimeout(() => tourState?.resolve?.('next'), ms);
+}
 
 function tourPlace(spot, tip, node, text, last) {
   const pad = 8;
@@ -561,10 +583,18 @@ function tourPlace(spot, tip, node, text, last) {
   const skip = el('button', 'tour-skip', '结束');
   skip.type = 'button';
   skip.onclick = () => { tourClear(); };
+  const auto = el('button', `tour-skip${tourAuto ? ' on' : ''}`, tourAuto ? '暂停' : '自动播');
+  auto.type = 'button';
+  auto.onclick = () => {
+    tourAuto = !tourAuto;
+    auto.textContent = tourAuto ? '暂停' : '自动播';
+    auto.classList.toggle('on', tourAuto);
+    tourArm(tourAuto ? 1600 : 0);
+  };
   const next = el('button', 'tour-next', last ? '知道了' : '下一步');
   next.type = 'button';
   next.onclick = last ? () => { tourClear(); } : () => tourNext();
-  actions.append(skip, next);
+  actions.append(skip, auto, next);
   tip.append(actions);
 
   const below = r.bottom + pad + 12;
@@ -597,7 +627,10 @@ async function startTour() {
     const node = await waitFor(sel, 10000);
     if (!node) break;
     tourPlace(spot, tip, node, text, last);
-    const result = await step(sel);
+    const pending = step(sel);
+    tourArm(last ? 6000 : 3000);
+    const result = await pending;
+    clearTimeout(tourState?.timer);
     if (result === 'exit') break;
     if (action === 'ask') {
       const chip = document.querySelector('.samples .sample') ?? document.querySelector('.sample');
