@@ -2,7 +2,7 @@
 
 **对着任意 GitHub 仓库提问，答案必须回到文件和行号；找不到就说找不到。**
 
-[在线 Demo](http://154.8.178.202/codedigger/) · [评估 14/14](eval/questions.json) · [架构说明](docs/architecture.md)
+[在线 Demo](http://154.8.178.202/codedigger/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
 
 ![首屏](docs/screenshots/home.jpg)
 
