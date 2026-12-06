@@ -144,11 +144,15 @@ function cmdVisual() {
 
   // 同时产出一个"展台"：静态 SVG 是印刷品，这份 HTML 是产品里第一眼看到的东西。
   // 两者内容等价，只是后者有光、有呼吸、能被鼠标挑起来。
-  const stage = spawnSync('node', ['tools/runtime/cli.mjs', 'stage', specFile, join(assetDir, `${slug}.stage.html`)], {
-    cwd: graphRoot, encoding: 'utf8',
-  });
-  if (stage.status === 0) console.log(`展台 → ${assetDir}/${slug}.stage.html`);
-  else console.warn(`展台生成跳过：${stage.stderr?.trim() ?? ''}`);
+  // 两套展台：桌面与移动各出一版。手机不是把桌面图缩一缩——编码维度不同，
+  // 桌面用高度，手机用宽度（铺满屏，56% 就是屏幕一半），所以必须各生成一份。
+  for (const [profile, suffix] of [['desktop', '.stage.html'], ['mobile', '.stage.mobile.html']]) {
+    const r = spawnSync('node', ['tools/runtime/cli.mjs', 'stage', specFile, join(assetDir, `${slug}${suffix}`), profile], {
+      cwd: graphRoot, encoding: 'utf8',
+    });
+    if (r.status === 0) console.log(`展台 → ${assetDir}/${slug}${suffix}`);
+    else console.warn(`展台（${profile}）生成跳过：${r.stderr?.trim() ?? ''}`);
+  }
 }
 
 async function cmdAsk() {

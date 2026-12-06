@@ -980,30 +980,36 @@ function mapUrlOf(slug) {
 }
 
 // 展台（stage）是一份带光的 HTML；静态 SVG 是它的印刷版。
-// 宽屏先用展台，手机上直接给静态竖长图——触屏没有 hover，光反而费电。
+// 手机不再退化成静态竖长图——移动端有独立展台：宽度=行数占比，横屏刚好铺满，
+// 手指拨开光带才看得到模块名。触屏没有 hover，但"按住"本身就是交互。
 const stageProbe = {};
+const isNarrow = () => window.innerWidth <= 760;
+const stageFile = () => (isNarrow() ? '.stage.mobile.html' : '.stage.html');
+
 async function hasStage(slug) {
-  if (slug in stageProbe) return stageProbe[slug];
+  const key = slug + stageFile();
+  if (key in stageProbe) return stageProbe[key];
   try {
-    const res = await fetch(`assets/maps/${slug}.stage.html`, { method: 'HEAD' });
-    stageProbe[slug] = res.ok;
-  } catch { stageProbe[slug] = false; }
-  return stageProbe[slug];
+    const res = await fetch(`assets/maps/${slug}${stageFile()}`, { method: 'HEAD' });
+    stageProbe[key] = res.ok;
+  } catch { stageProbe[key] = false; }
+  return stageProbe[key];
 }
 
 let lbMode = 'stage';
 function renderLightbox() {
   const { slug, map, modules } = lbState;
   const img = $('lb-img'), frame = $('lb-frame'), stage = document.querySelector('.lb-stage');
-  const svg = `assets/maps/${slug}.svg`;
+  const svg = `assets/maps/${slug}${isNarrow() ? '.mobile' : ''}.svg`;
   const useStage = lbMode === 'stage';
+  const src = `assets/maps/${slug}${stageFile()}`;
+
   img.hidden = useStage;
   frame.hidden = !useStage;
   if (useStage) {
-    if (frame.getAttribute('src') !== `assets/maps/${slug}.stage.html`) {
-      frame.src = `assets/maps/${slug}.stage.html`;
-    }
+    if (frame.getAttribute('src') !== src) frame.src = src;
     stage.classList.remove('lb-tall');
+    stage.scrollTop = 0;
   } else {
     frame.removeAttribute('src');
     img.src = svg;
@@ -1027,7 +1033,7 @@ const lbState = { slug: '', map: {}, modules: [] };
 async function openLightbox(slug, map, modules) {
   lbState.slug = slug; lbState.map = map; lbState.modules = modules;
   const stage = await hasStage(slug);
-  lbMode = (stage && window.innerWidth > 640) ? 'stage' : 'flat';
+  lbMode = stage ? 'stage' : 'flat';
   renderLightbox();
   $('lightbox').hidden = false;
 }
