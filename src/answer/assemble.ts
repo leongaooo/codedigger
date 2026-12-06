@@ -59,7 +59,14 @@ function structureAnswer(map: RepoMap, base: Omit<AnswerCard, 'answerStatus' | '
     overview: `这个仓库按目录分成 ${mods.length} 个模块，规模最大的是 ${mods[0]?.name ?? '—'}${mods[1] ? `、${mods[1].name}` : ''}${rest > 0 ? `；下面列出前 ${shown.length} 个` : ''}。`,
     claims,
     hits: [],
-    references: [],
+    // 结构题的「出处」就是各模块入口：追问「其中最大的那个」时，上一轮的焦点才落得下来
+    references: shown
+      .filter((m) => m.entryFiles[0])
+      .slice(0, 3)
+      .map((m) => ({
+        hitId: `struct-${m.name}`, path: m.entryFiles[0], startLine: 1, endLine: 1,
+        title: m.name, snippet: '', moduleId: m.name, kind: 'code' as const,
+      })),
     relatedModules: shown.map((m) => m.name),
     trace: {
       retrieval: 'hit', generation: 'skipped', citation: 'none',
@@ -80,7 +87,10 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const prevIntent = history.length > 0 ? detectIntent(history[history.length - 1].question) : null;
   if (prevIntent && prevIntent !== intent) focusPaths.length = 0;
   stage('intent', `${INTENT_I18N[intent]} · ${question.length} 字`);
-  let hits = search(db, question, { limit, maxPerFile: 2, focusPaths, intent });
+  // 「其中最大的那个呢」这种短指代，单看本句检索不到东西，把上一问一起带上
+  const anaphora = question.length <= 16 && /其中|那个|这个|它|它们|上面|刚才|第一|最大/.test(question) && !/[\w./-]{3,}/.test(question);
+  const searchText = anaphora && history.length > 0 ? `${history[history.length - 1].question} ${question}` : question;
+  let hits = search(db, searchText, { limit, maxPerFile: 2, focusPaths, intent });
   hits = preferMainChain(hits, opts.map, question);
   stage('retrieve', `${hits.length} 处候选 · ${new Set(hits.map((h) => h.path)).size} 个文件`);
 
@@ -505,7 +515,9 @@ function narrateOverview(
   // 只重写「通用提问 / 错误处理」这两类；启动、端口、测试、配置各有专门的句式
   if (intent !== 'default' && intent !== 'error') return undefined;
   if (!MECH_OVERVIEW.test(cleaned.trim())) return undefined;
-  const topic = topicOf(question) || '这个问题';
+  const topic = topicOf(question);
+  // 抽不出主题词（「其中最大的那个呢」）就别硬套句式，保留原来的话更自然
+  if (!topic) return undefined;
   const paths = [...new Set(hits.map((h) => h.path))];
   if (claims.length <= 1) {
     const top = hits[0];

@@ -442,7 +442,8 @@ function renderCard(card, repo, followUp, agent) {
       } else {
         item.append(el('span', 'ref-path', ref.path));
       }
-      item.append(el('span', 'ref-lines', `${ref.startLine}–${ref.endLine}`));
+      const lineText = ref.startLine === ref.endLine ? `${ref.startLine}` : `${ref.startLine}–${ref.endLine}`;
+      item.append(el('span', 'ref-lines', lineText));
       // 符号名和文件名一样时不再重复显示，免得出现「package.json package.json」
       const base = ref.path.split('/').pop() ?? '';
       item.append(el('span', 'ref-sym', ref.title === ref.path || ref.title === base ? '' : ref.title));
