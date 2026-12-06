@@ -155,6 +155,7 @@ body {
   display:flex; gap:8px; padding:6px 9px; border-radius:var(--r-sm);
   background:var(--panel2); border:1px solid var(--line-soft);
 }
+:root:not([data-theme="light"]) .claim { background:#192125; }
 .claim .dot { flex:none; width:5px; height:5px; margin-top:7px; border-radius:50%; background:var(--green); }
 .claim.unsupported .dot { background:var(--amber); }
 .claim p { margin:0; }
@@ -327,6 +328,7 @@ pre.code {
   flex:1 1 0; min-width:0; padding:9px 11px; border:1px solid var(--line-soft);
   border-radius:var(--r-md); background:var(--panel); display:flex; flex-direction:column; gap:1px;
 }
+:root:not([data-theme="light"]) .cap li { border-color:var(--line); background:#141b1f; }
 .cap b { font-size:12px; font-weight:600; color:var(--text); }
 .cap span { font-size:11.5px; color:var(--faint); line-height:1.45; }
 
