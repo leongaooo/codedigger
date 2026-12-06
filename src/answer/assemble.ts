@@ -351,18 +351,25 @@ function startChainOverview(hits: VerifiedHit[], label = '启动链路'): string
   };
   const chain = flowChain(hits, 3, label === '监听位置' ? portCode : undefined, label === '监听位置' ? portBindRank : undefined);
   if (chain.length < 2) return undefined;
-  const steps = chain.map((hit) => {
-    const name = hit.path.split('/').pop() ?? hit.path;
-    return `${name} ${hit.title}()`;
-  });
-  const top = hits[0];
-  return `${label}：${steps.join(' → ')}。最相关的一处是 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）。`;
+  const seen = new Set<string>();
+  const steps = chain.map((hit) => `${hit.path.split('/').pop() ?? hit.path} ${hit.title}()`)
+    .filter((step) => (seen.has(step) ? false : (seen.add(step), true)));
+  // 概述必须跟链首说同一件事，否则会出现「链从 vite.js 开始，却说最相关的是别的文件」
+  const top = chain[0];
+  return `${label}：${steps.join(' → ')}。起点在 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）。`;
 }
 
 function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Claim[] {
   // 跨行太多的块（整份 JSON 之类）不当作结论条目
   const compact = hits.filter((h) => h.endLine - h.startLine <= 120);
   let pool = compact.length > 0 ? compact : hits;
+  // 结论条挂在这种名字上看不出任何信息（preamble / index / default），有别的候选就让位
+  // 三条结论都叫 preamble 时读者看不出差别；listen 这类有意义的重复要保留（不同文件各有一处）
+  const distinct = pool.filter((h, i, list) => !LOW_INFO_SYMBOL.test(h.title)
+    || list.findIndex((o) => o.title === h.title) === i);
+  if (distinct.length >= 2) pool = distinct;
+  const informative = pool.filter((h) => !LOW_INFO_SYMBOL.test(h.title));
+  if (informative.length >= 2) pool = informative;
   // 启动类问题按调用链排：入口脚本 → 创建实例 → 监听，读起来才是一条流程
   const flow = intent === 'start' || intent === 'port';
   // 端口类只留真的碰端口的片段，避免 onVisibilityChange 这种沾到 .port 的行混进链路
@@ -382,7 +389,9 @@ function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Clai
   return top.map((h, index) => {
     const head = describeHit(h);
     // 没有注释可引用时只给「符号（位置）」，不硬凑一句同义复述
-    const body = head ? `${h.title}（${h.path}：${head}）` : `${h.title}（${h.path}:${h.startLine}–${h.endLine}）`;
+    // package.json 这种配置命中：给脚本内容比给「package.json:1–95」有用
+    const script = /(^|\/)package\.json$/.test(h.path) ? scriptLine(h.snippet) : undefined;
+    const body = script ?? (head ? `${h.title}（${h.path}：${head}）` : `${h.title}（${h.path}:${h.startLine}–${h.endLine}）`);
     return {
       claimId: `claim-s${index + 1}`,
       // 流程类问题按步骤编号：①②③ 让三条命中读起来是一条链，而不是三个孤立位置
@@ -393,6 +402,16 @@ function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Clai
       supportStatus: 'supported' as const,
     };
   });
+}
+
+const LOW_INFO_SYMBOL = /^(preamble|index|default|module|init|setup|main|test|tests|utils?|constants?|types?|hooks?)$/i;
+
+/** 从 package.json 片段里取出一条可执行的测试/启动脚本 */
+function scriptLine(snippet: string): string | undefined {
+  const m = /"(test|dev|start|build)"\s*:\s*"([^"]{1,80})"/.exec(snippet);
+  if (!m) return undefined;
+  const name = m[1] === 'test' ? 'npm test' : m[1] === 'start' ? 'npm start' : `npm run ${m[1]}`;
+  return `${name} → ${m[2]}（package.json scripts.${m[1]}）`;
 }
 
 /** 字符二元组重合度：抓"换了个说法把问题复述一遍"这类现象 */
@@ -471,8 +490,17 @@ function sanitizeDraft(question: string, overview: string, claims: Claim[], hits
   const hallucinatedPath = mentioned.some((path) => !knownPaths.has(path) && ![...knownPaths].some((known) => known.endsWith(`/${path}`)));
   const top = hits[0];
   const fileCount = new Set(hits.map((hit) => hit.path)).size;
+  // 命中 package.json 时，答的就是里面那条命令，别再讲「最关键的是 package.json」
+  const topScript = top && /(^|\/)package\.json$/.test(top.path) ? scriptLine(top.snippet) : undefined;
+  const topScriptLabel = topScript?.startsWith('npm test')
+    ? '测试命令'
+    : topScript?.startsWith('npm start') || topScript?.startsWith('npm run dev')
+      ? '启动命令'
+      : '构建命令';
   const fallbackOverview = top
-    ? `${fileRole(top.path)}里最关键的是 ${top.title}（${top.path}:${top.startLine}）${describeHit(top) ? `，${describeHit(top)}` : ''}；同主题共 ${hits.length} 处，分布在 ${fileCount} 个文件。`
+    ? topScript
+      ? `${topScriptLabel}：${topScript}；同主题共 ${hits.length} 处，分布在 ${fileCount} 个文件。`
+      : `${fileRole(top.path)}里最关键的是 ${top.title}（${top.path}:${top.startLine}）${describeHit(top) ? `，${describeHit(top)}` : ''}；同主题共 ${hits.length} 处，分布在 ${fileCount} 个文件。`
     : '模型未给出可用概述。';
   const tidyOverview = overview
     .replace(/```[\w-]*\s*```/g, '')

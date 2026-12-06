@@ -171,16 +171,27 @@ export function search(db: DatabaseSync, question: string, opts: SearchOptions =
     const portBoost = intent === 'port' && /listen\s*\(|\.listen\b|\.port\b|\bport\s*[:=]|serverPort/.test(`${row.symbol}\n${row.text}`) ? 1.55 : 1;
     const errorBoost = intent === 'error' && /throw|catch|Error|retry|fail/i.test(`${row.symbol} ${row.text.slice(0, 400)}`) ? 1.12 : 1;
     const testIntent = intent === 'test';
+    // 问的是「怎么跑/命令」时，package.json 的 scripts 才是答案，用例正文只是证据
+    const runCmdAsk = /怎么跑|如何跑|怎么执行|如何执行|命令|运行|启动/.test(question);
     // 问测试时优先真正的用例文件，其次仓库脚本；测试脚手架（setup/config）不该排在最前
     const testBoost = !testIntent ? 1
-      : /(__tests__|(^|\/)(test|tests)\/|\.(test|spec)\.[cm]?[jt]sx?$)/.test(row.path) ? 2.2
-      : /^package\.json$/.test(row.path) ? 1.2
-      : /(vitest|jest|setup)\.?[\w-]*\.(config|setup)?[cm]?[jt]s$/.test(row.path) ? 0.6 : 1;
+      : runCmdAsk && /^package\.json$/.test(row.path) ? 1.8
+      : /(__tests|(^|\/)(test|tests)\/|\.(test|spec)\.[cm]?[jt]sx?$)/.test(row.path) ? (runCmdAsk ? 1.1 : 2.2)
+      : /^package\.json$/.test(row.path) ? 1.3
+      : /(vitest|jest|setup)\.?[\w-]*\.(config|setup)?[cm]?[jt]s$/.test(row.path) ? (runCmdAsk ? 0.9 : 0.6) : 1;
+    // 类型声明和测试夹具里没有实现，正文命中它们基本等于答偏：除非用户就是在问类型/接口
+    const typeAsk = /类型|接口|声明|d\.ts|typings?/i.test(question);
+    const declPenalty = testIntent || typeAsk ? 1
+      : /\.d\.ts$/.test(row.path) ? 0.6
+      : /(__tests?[a-z_]*__|__mocks?__|\/fixtures?\/)/.test(row.path) ? 0.7
+      : 1;
+    // monorepo 里的脚手架/模板/演练场（packages/create-*、templates、playground）不是产品实现
+    const scaffoldPenalty = /\/(create-[\w-]+|templates?|playground|examples?|demos?|fixtures?)\//.test(row.path) ? 0.65 : 1;
     const focus = opts.focusPaths?.some((path) => row.path === path || row.path.startsWith(`${dirname(path)}/`)) ? 1.22 : 1;
     const score = (0.52 * coverage + 0.33 * structureCoverage + 0.05 * relevance / (1 + relevance)
       + (namedCore >= 2 ? 0.16 : 0) + 0.2 * usage
       + (row.kind === 'code' ? 0.06 * coverage : 0)) * (SECONDARY_PATH.test(row.path) ? (testIntent ? 0.95 : 0.72) : 1)
-      * focus * startBoost * configBoost * errorBoost * testBoost * portBoost * (docAsk && row.kind === 'doc' ? 1.5 : 1);
+      * focus * startBoost * configBoost * errorBoost * testBoost * portBoost * declPenalty * scaffoldPenalty * (docAsk && row.kind === 'doc' ? 1.5 : 1);
     const docPass = docAsk && row.kind === 'doc' && core >= 1 && coverage >= 0.3;
     if (docPass || ((!hanOnly || core >= Math.min(2, coreCount)) && (coverage + 0.4 * structureCoverage >= MIN_COVERAGE || namedCore >= 2))) {
       scored.set(row.id, { row, score });
