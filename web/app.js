@@ -44,6 +44,9 @@ const state = {
   activeId: localStorage.getItem('codedigger-active') ?? '',
   pollTimer: null,
   mapOpen: false,
+  lastModules: [],
+  onlyHits: false,
+  mapCache: {},
   turns: [],
 };
 
@@ -96,9 +99,32 @@ function sampleChip(text) {
   return chip;
 }
 
+// 当前仓库自己的模块名，示例问题就能贴着这个仓库问，而不是通用套话
+function repoGroups() {
+  const modules = state.mapCache[state.activeId];
+  if (!Array.isArray(modules) || modules.length === 0) return [];
+  const top = modules.filter((m) => m.name !== 'root').slice(0, 2).map((m) => m.name);
+  if (top.length === 0) return [];
+  const items = top.map((name) => `${name} 里面都是什么？`);
+  items.push('这些模块之间是怎么串起来的？');
+  return [{ label: '这个仓库', items }];
+}
+
+async function loadSamplesMap() {
+  const repo = state.repos.find((r) => r.id === state.activeId);
+  if (!repo || repo.status !== 'ready' || state.mapCache[repo.id]) return;
+  try {
+    const map = await fetch(`api/map?repo=${repo.id}`).then((r) => r.json());
+    state.mapCache[repo.id] = map.modules ?? [];
+    if (!inner.querySelector('.intro')?.isConnected) return;
+    const host = $('samples');
+    if (host) renderSamples(host);
+  } catch { /* 拉不到就用通用示例 */ }
+}
+
 function renderSamples(host) {
   host.innerHTML = '';
-  for (const group of SAMPLE_GROUPS) {
+  for (const group of [...repoGroups(), ...SAMPLE_GROUPS]) {
     const row = el('div', 'sample-group');
     row.append(el('span', 'sample-label', group.label));
     const chips = el('div', 'sample-chips');
@@ -393,9 +419,112 @@ function renderCard(card, repo, followUp, agent) {
     cardEl.append(refs);
   }
 
+  if ((card.relatedModules ?? []).length > 0) {
+    const row = el('div', 'modchips');
+    row.append(el('span', 'modchips-label', '涉及模块'));
+    for (const name of card.relatedModules.slice(0, 6)) {
+      const chip = el('button', 'modchip', name);
+      chip.type = 'button';
+      chip.title = '在结构图里定位这个模块';
+      chip.onclick = () => focusModule(name);
+      row.append(chip);
+    }
+    cardEl.append(row);
+  }
+
   cardEl.append(traceBlock(card.trace));
+  if (!document.body.classList.contains('snapshot')) {
+    const actions = el('div', 'card-actions');
+    const share = el('button', 'share-btn', '分享这个回答');
+    share.type = 'button';
+    share.onclick = () => shareCard(card, share);
+    actions.append(share);
+    cardEl.append(actions);
+  }
   wrap.append(cardEl);
   return wrap;
+}
+
+function shareLinkBox(url) {
+  const box = el('div', 'share-link');
+  box.append(el('span', 'share-link-label', '快照链接（30 天有效）'));
+  const input = el('input');
+  input.readOnly = true;
+  input.value = url;
+  input.onfocus = () => input.select();
+  box.append(input);
+  return box;
+}
+
+async function shareCard(card, btn) {
+  btn.disabled = true;
+  btn.textContent = '生成中…';
+  try {
+    const res = await fetch('api/share', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ repo: state.activeId, card }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { btn.textContent = data.error ?? '生成失败'; return; }
+    const url = new URL(data.path, location.href).href;
+    btn.disabled = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      btn.textContent = '链接已复制';
+      btn.classList.add('done');
+    } catch {
+      btn.replaceWith(shareLinkBox(url));
+    }
+  } catch {
+    btn.disabled = false;
+    btn.textContent = '网络错误，再试一次';
+  }
+}
+
+async function openSnapshot(id) {
+  document.body.classList.add('snapshot');
+  $('composer').hidden = true;
+  $('repo-line').disabled = true;
+  $('foot-note').textContent = '只读快照 · 30 天有效';
+  inner.innerHTML = '';
+  const res = await fetch(`api/share?id=${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const box = el('div', 'snap-banner');
+    box.append(el('span', null, '这个快照不存在或已过期'));
+    const back = el('button', 'guide-btn', '去问自己的仓库');
+    back.type = 'button';
+    back.onclick = () => { location.href = location.pathname; };
+    box.append(back);
+    inner.append(box);
+    return;
+  }
+  const data = await res.json();
+  const repo = data.repo ?? {};
+  const banner = el('div', 'snap-banner');
+  const when = new Date(data.createdAt ?? Date.now()).toLocaleDateString('zh-CN');
+  banner.append(el('span', null, `分享的快照 · ${repo.owner}/${repo.name}@${String(repo.sha ?? '').slice(0, 7)} · ${when}`));
+  const back = el('button', 'guide-btn', '去问自己的仓库');
+  back.type = 'button';
+  back.onclick = () => { location.href = location.pathname; };
+  banner.append(back);
+  $('repo-name').textContent = `${repo.owner}/${repo.name}`;
+  $('repo-rev').textContent = String(repo.sha ?? '').slice(0, 7);
+  inner.append(banner);
+  inner.append(renderCard(data.card, repo, false, null));
+}
+
+function focusModule(name) {
+  if (!state.mapOpen) openDrawer();
+  const scroll = () => {
+    const node = [...document.querySelectorAll('.mod')].find((n) => n.dataset.name === name);
+    if (!node) return;
+    node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    node.classList.add('flash');
+    setTimeout(() => node.classList.remove('flash'), 1600);
+  };
+  if (state.mapOpen) requestAnimationFrame(scroll);
+  else setTimeout(scroll, 260);
 }
 
 function highlightModules(modules) {
@@ -499,6 +628,7 @@ async function askSse(payload, onStage) {
 async function ask(question) {
   const text = question.trim();
   if (!text) return;
+  if (document.body.classList.contains('snapshot')) return;
   if (!state.activeId) {
     setPop(true);
     $('repo-error').textContent = '先加一个 GitHub 仓库，再提问';
@@ -540,6 +670,8 @@ async function ask(question) {
     if (overview) typeOverview(overview);
     revealClaims(rendered);
     highlightModules(card.relatedModules);
+    state.lastModules = card.relatedModules ?? [];
+    if (state.mapOpen) loadMap();
     const humanReason = REASON_TEXT[String(card.degradedReason).split(':')[0]];
     setFoot(humanReason ?? '只读 · 不生成修改');
     rendered.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -587,6 +719,7 @@ async function refreshRepos() {
   renderPicker();
   renderPop();
   renderGuide();
+  loadSamplesMap();
 
   const busy = state.repos.some((r) => ['queued', 'cloning', 'indexing'].includes(r.status));
   if (busy && !state.pollTimer) {
@@ -620,13 +753,26 @@ async function loadMap() {
   try {
     const map = await (await fetch(`api/map?repo=${repo.id}`)).json();
     const modules = map.modules ?? [];
+    state.mapCache[repo.id] = modules;
     if (modules.length === 0) body.append(el('div', 'map-empty', '这个仓库还没生成结构'));
     if (modules.length > 0) {
       const meta = el('div', 'map-meta');
       meta.append(el('span', null, `${repo.files ?? '—'} 文件`));
       meta.append(el('span', null, `${modules.length} 个模块`));
+      const hits = new Set(state.lastModules ?? []);
+      if (hits.size > 0) {
+        const filter = el('button', `map-filter${state.onlyHits ? ' on' : ''}`, `只看命中 ${hits.size}`);
+        filter.type = 'button';
+        filter.onclick = () => {
+          state.onlyHits = !state.onlyHits;
+          body.classList.toggle('only-hit', state.onlyHits);
+          filter.classList.toggle('on', state.onlyHits);
+        };
+        meta.append(filter);
+      }
       meta.append(el('span', 'map-tip', '点模块可带入提问'));
       body.append(meta);
+      body.classList.toggle('only-hit', state.onlyHits);
     }
     for (const mod of modules) {
       const node = el('div', 'mod');
@@ -639,6 +785,10 @@ async function loadMap() {
       node.append(top);
       const summary = cleanSummary(mod.summary);
       if (summary) node.append(el('div', 'mod-sum', summary));
+      if ((state.lastModules ?? []).includes(mod.name)) {
+        node.classList.add('hot');
+        top.append(el('span', 'mod-hit', '本次答案命中'));
+      }
       node.title = `点击把问题填进输入框`;
       node.onclick = () => {
         closeDrawer();
@@ -678,6 +828,8 @@ $('repo-form').onsubmit = async (event) => {
 };
 
 async function boot() {
+  const shareId = new URLSearchParams(location.search).get('s');
+  if (shareId) { await openSnapshot(shareId); return; }
   renderSamples($('samples'));
   try {
     await refreshRepos();

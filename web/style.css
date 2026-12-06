@@ -166,7 +166,7 @@ body {
 .refs li:last-child { border-bottom:0; }
 .ref-path { font-family:var(--mono); font-size:11.5px; color:var(--cyan); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ref-lines { font-family:var(--mono); font-size:11px; color:var(--faint); white-space:nowrap; }
-.ref-sym { color:var(--muted); font-size:12px; max-width:42%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ref-sym { color:var(--muted); font-size:12px; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; justify-self:end; }
 .miss-panel { padding:6px 0 2px; color:var(--muted); }
 .miss-panel .big { color:var(--text); font-weight:500; margin-bottom:4px; }
 details.trace { margin-top:10px; }
@@ -350,3 +350,58 @@ pre.code {
 }
 .guide-btn:hover { background:var(--panel2); border-color:var(--line-soft); }
 @media (max-width: 560px) { .guide-btn { margin-left:0; } }
+
+/* ── 答案 ↔ 结构联动 ── */
+@media (min-width: 901px) {
+  body:has(.drawer.open) .stream { padding-right: 322px; }
+}
+.modchips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.modchips-label { font-size:11px; color:var(--faint); margin-right:2px; }
+.modchip {
+  border:1px solid var(--line); background:transparent; color:var(--muted);
+  border-radius:999px; padding:2px 9px; font:inherit; font-size:11.5px; font-family:var(--mono); cursor:pointer;
+  transition:background-color var(--t1) var(--ease), color var(--t1) var(--ease), border-color var(--t1) var(--ease);
+}
+.modchip:hover { color:var(--green); border-color:color-mix(in srgb, var(--green) 55%, transparent); background:color-mix(in srgb, var(--green) 8%, transparent); }
+.mod-hit { font-size:10px; color:var(--green); margin-left:2px; }
+.map-filter {
+  height:22px; padding:0 9px; border-radius:999px; cursor:pointer; font:inherit; font-size:11px;
+  border:1px solid var(--line); background:transparent; color:var(--muted);
+}
+.map-filter:hover { border-color:var(--line-soft); color:var(--text); }
+.map-filter.on { color:var(--green); border-color:color-mix(in srgb, var(--green) 55%, transparent); background:color-mix(in srgb, var(--green) 10%, transparent); }
+.drawer-body.only-hit .mod:not(.hot) { display:none; }
+.drawer-body.only-hit .map-meta [data-dim] { display:none; }
+.mod.flash { animation:modflash 1.6s ease; }
+@keyframes modflash {
+  0%, 100% { background:transparent; box-shadow:none; }
+  15%, 55% { background:color-mix(in srgb, var(--green) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--green) 45%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .mod.flash { animation:none; background:color-mix(in srgb, var(--green) 12%, transparent); } }
+
+/* ── 分享快照 ── */
+.card-actions { display:flex; justify-content:flex-end; margin-top:10px; }
+.share-btn {
+  height:26px; padding:0 11px; border-radius:999px; cursor:pointer; font:inherit; font-size:11.5px;
+  border:1px solid var(--line); background:transparent; color:var(--muted);
+  transition:background-color var(--t1) var(--ease), color var(--t1) var(--ease), border-color var(--t1) var(--ease);
+}
+.share-btn:hover { background:var(--panel2); color:var(--text); border-color:var(--line-soft); }
+.share-btn.done { color:var(--green); border-color:color-mix(in srgb, var(--green) 55%, transparent); }
+.share-btn:disabled { opacity:.6; cursor:default; }
+.share-link { display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
+.share-link-label { font-size:11px; color:var(--faint); }
+.share-link input {
+  width:min(420px, 60vw); height:28px; padding:0 9px; font-family:var(--mono); font-size:11.5px;
+  border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--text);
+}
+.snap-banner {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:8px 12px; border:1px solid var(--line-soft); border-radius:var(--r-md);
+  background:var(--panel); font-size:11.5px; color:var(--faint);
+}
+.snap-banner .guide-btn { margin-left:auto; }
+body.snapshot .stream { justify-content:flex-start; padding-top:28px; }
+.composer[hidden] { display:none; }
+body.snapshot .repopick { cursor:default; }
+body.snapshot .repopick:hover { background:transparent; border-color:var(--line-soft); }

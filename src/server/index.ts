@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { answerQuestion } from '../answer/assemble.js';
@@ -142,6 +142,21 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
   const maxSingleKb = manager.limits.maxSizeKb;
   const cache = new Map<string, LoadedRepo>();
 
+  // ── 可分享快照：一次问答存成只读快照，链接 30 天内有效 ──
+  const shareDir = join(opts.dataDir, 'shares');
+  const shareTtlMs = 30 * 24 * 3600 * 1000;
+  function sharePath(id: string) { return join(shareDir, `${id}.json`); }
+  function readShare(id: string) {
+    if (!/^[a-f0-9]{10}$/.test(id)) return undefined;
+    const file = sharePath(id);
+    if (!existsSync(file)) return undefined;
+    try {
+      const data = JSON.parse(readFileSync(file, 'utf8'));
+      if (Date.now() - Number(data.createdAt ?? 0) > shareTtlMs) return undefined;
+      return data;
+    } catch { return undefined; }
+  }
+
   function sidOf(req: IncomingMessage, res: ServerResponse): string {
     const cookie = req.headers.cookie ?? '';
     const match = cookie.match(/(?:^|;\s*)cd_sid=([a-f0-9]{32})/);
@@ -271,6 +286,32 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         if (req.method === 'GET') {
           return send(res, 200, JSON.stringify({ repo: getRepo(registry, id) }));
         }
+      }
+
+      if (url.pathname === '/api/share') {
+        if (req.method === 'POST') {
+          const body = await readJson(req);
+          const id = String(body.repo ?? '');
+          const repoRow = getRepo(registry, id);
+          const access = hasAccess(registry, id, sid);
+          if (!repoRow || (!access && repoRow.featured !== 1)) return send(res, 404, JSON.stringify({ error: '仓库不存在或不属于你' }));
+          const card = body.card;
+          if (!card || typeof card !== 'object') return send(res, 400, JSON.stringify({ error: '没有可分享的回答' }));
+          const raw = JSON.stringify(card);
+          if (raw.length > 200_000) return send(res, 413, JSON.stringify({ error: '回答太长，无法生成快照' }));
+          if (!existsSync(shareDir)) mkdirSync(shareDir, { recursive: true });
+          const shareId = randomBytes(5).toString('hex');
+          writeFileSync(sharePath(shareId), JSON.stringify({
+            id: shareId, createdAt: Date.now(),
+            repo: { id, owner: repoRow.owner, name: repoRow.name, sha: repoRow.sha ?? null, source: repoRow.source ?? null },
+            card,
+          }));
+          return send(res, 200, JSON.stringify({ id: shareId, path: `?s=${shareId}` }));
+        }
+        const id = url.searchParams.get('id') ?? '';
+        const data = readShare(id);
+        if (!data) return send(res, 404, JSON.stringify({ error: '快照不存在或已过期' }));
+        return send(res, 200, JSON.stringify(data));
       }
 
       if (url.pathname === '/api/map' && req.method === 'GET') {
