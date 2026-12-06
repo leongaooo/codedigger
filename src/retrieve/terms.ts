@@ -77,7 +77,7 @@ const CONCEPTS: Record<string, string[]> = {
   运行: ['run', 'start', 'exec'],
   命令: ['command', 'cmd', 'script', 'npm', 'pnpm'],
   入口: ['cli', 'index', 'main', 'entry', 'bin', 'bin.js'],
-  启动: ['start', 'serve', 'dev', 'boot', 'init', 'launch', 'main'],
+  启动: ['start', 'serve', 'dev', 'boot', 'init', 'launch', 'main', 'listen'],
   开发: ['dev', 'develop', 'development'],
   服务器: ['server', 'serve'],
   服务: ['service', 'server', 'serve'],

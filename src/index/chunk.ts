@@ -11,12 +11,17 @@ const DECLARATION = /^(?:export\s+)?(?:default\s+)?(?:(?:async\s+)?function\s*\*
 const VARIABLE = /^(?:export\s+)?(?:const|let|var)\s+([\w$]+)\s*(?:[:=]|$)/;
 const ARROW = /^(?:const|let|var)\s+([\w$]+)\s*(?::[^=]+)?=\s*(?:async\s+)?(?:[\w$]+|\(.*\))\s*(?::[^=]+)?=>/;
 const METHOD = /^(?:(?:public|private|protected|static|async|get|set|override)\s+)*\*?([\w$]+)\s*\(.*\)\s*(?::[^{}]+)?\s*\{/;
+// 老式写法：app.listen = function listen() {}、Application.prototype.use = function () {}
+const PROPERTY_FN = /^([\w$]+(?:\.[\w$]+)+)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>)/;
 const CONTROL = new Set(['if', 'else', 'for', 'while', 'switch', 'catch', 'with']);
 const MAX_CODE_LINES = 48;
 const MAX_DOC_LINES = 90;
 
 function codeSymbol(line: string): string | undefined {
   const trimmed = line.trimStart();
+  const prop = PROPERTY_FN.exec(trimmed)?.[1];
+  // 挂在对象/原型上的函数（app.listen、xxx.prototype.use）本身就是这个块的符号
+  if (prop && !prop.startsWith('this.')) return prop;
   const declared = DECLARATION.exec(trimmed)?.[1];
   if (declared) return declared;
   if (line === trimmed) {

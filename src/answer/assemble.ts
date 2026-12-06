@@ -300,7 +300,12 @@ function startChainRank(hit: Hit): number {
   const isEntryFile = /(^|\/)bin\//.test(hit.path) || /(^|\/)cli\.[cm]?[jt]s$/.test(hit.path);
   if (isEntryFile && ENTRY_SYMBOL.test(hit.title)) return 0;
   if (/(^|\/)bin\//.test(hit.path)) return 1;
-  if (CREATOR_SYMBOL.test(hit.title)) return 2;
+  // 包顶层 index 导出里的 createServer 是对外 API 包装，不在内部启动链路上
+  if (CREATOR_SYMBOL.test(hit.title)) {
+    // 下划线的 _createServer 才是内部实现；index 桶文件里的 createServer 是对外包装
+    if (/^_/.test(hit.title)) return 2;
+    return /(^|\/)index\.[cm]?[jt]s$/.test(hit.path) ? 4 : 2;
+  }
   if (RUNTIME_SYMBOL.test(hit.title)) return 3;
   if (BOOT_SYMBOL.test(hit.title)) return 4;
   return 5;

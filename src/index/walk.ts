@@ -48,16 +48,21 @@ export function walkRepo(root: string): SourceFile[] {
         continue;
       }
       const dot = name.lastIndexOf('.');
-      if (dot < 0) continue;
-      const ext = name.slice(dot).toLowerCase();
-      const kind = LANG[ext];
-      if (!kind) continue;
+      const ext = dot < 0 ? '' : name.slice(dot).toLowerCase();
+      let kind = LANG[ext];
+      // 无扩展名的可执行脚本（bin/www、bin/cli）就是很多库的真正启动入口，不能因为没后缀跳过
+      const extensionless = dot < 0;
+      if (!kind && !extensionless) continue;
       if (st.size > MAX_BYTES) continue;
       let text: string;
       try {
         text = readFileSync(abs, 'utf8');
       } catch {
         continue;
+      }
+      if (!kind) {
+        if (!text.startsWith('#!')) continue;
+        kind = 'code';
       }
       if (text.includes('\u0000')) continue; // 跳过二进制
       files.push({
