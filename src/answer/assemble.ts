@@ -177,7 +177,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
       claims: [],
       hits: good,
       references: changelogOnly ? [] : good.slice(0, 2),
-      relatedModules: [...new Set(good.map((h) => h.moduleId))],
+      relatedModules: [...new Set(good.map((h) => h.moduleId))].filter((m) => m && m !== 'root'),
       trace: {
         retrieval: 'hit', generation: 'skipped', citation: 'verified',
         revision, model: model.id, contextChunks: good.length, durationMs: Date.now() - started,
@@ -202,7 +202,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
       claims: [],
       hits: good,
       references: [],
-      relatedModules: [...new Set(good.map((h) => h.moduleId))],
+      relatedModules: [...new Set(good.map((h) => h.moduleId))].filter((m) => m && m !== 'root'),
       trace: {
         retrieval: 'hit', generation: 'skipped', citation: 'none',
         revision, model: model.id, contextChunks: good.length, durationMs: Date.now() - started,
@@ -293,7 +293,7 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
     hits: good,
     issues,
     references: references.length > 0 ? references : good.slice(0, 3),
-    relatedModules: [...new Set(good.map((h) => h.moduleId))],
+    relatedModules: [...new Set(good.map((h) => h.moduleId))].filter((m) => m && m !== 'root'),
     trace: {
       retrieval: 'hit',
       generation: draft.degradedReason === 'no-context' ? 'skipped' : 'ok',

@@ -451,7 +451,8 @@ function renderCard(card, repo, followUp, agent) {
     cardEl.append(refs);
   }
 
-  if ((card.relatedModules ?? []).length > 0) {
+  // 快照页没有结构图数据，chips 点了没反应，不如不显示
+  if ((card.relatedModules ?? []).length > 0 && !document.body.classList.contains('snapshot')) {
     const row = el('div', 'modchips');
     row.append(el('span', 'modchips-label', '涉及模块'));
     for (const name of card.relatedModules.slice(0, 6)) {
@@ -1072,6 +1073,33 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+/* ── 自动演示：?demo=1 依次问三个问题，适合录屏或展台脱手播放 ── */
+const DEMO_SCRIPT = [
+  '这个仓库大概由哪些模块组成？',
+  'MCP 工具是怎么注册的？',
+  '测试怎么跑？',
+];
+
+async function runDemo(step = 2200) {
+  let stopped = false;
+  const pill = el('div', 'demo-pill');
+  pill.append(el('span', 'demo-dot'));
+  pill.append(el('span', null, '自动演示中'));
+  const stop = el('button', 'demo-stop', '停止');
+  stop.type = 'button';
+  stop.onclick = () => { stopped = true; pill.remove(); };
+  pill.append(stop);
+  document.body.append(pill);
+
+  for (const question of DEMO_SCRIPT) {
+    if (stopped) return;
+    input.value = question;
+    await ask(question);
+    await new Promise((resolve) => setTimeout(resolve, step));
+  }
+  pill.remove();
+}
+
 // ?repo=<id>&q=<问题> 能直接打开一个已经问好的结果，方便贴给同事
 async function openDeepLink(params) {
   const wantQ = (params.get('q') ?? '').trim();
@@ -1099,6 +1127,10 @@ async function boot() {
     await refreshRepos();
   } catch {
     $('repo-name').textContent = '服务未就绪';
+  }
+  if (params.get('demo')) {
+    await runDemo();
+    return;
   }
   await openDeepLink(params);
 }

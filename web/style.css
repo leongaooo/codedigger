@@ -248,6 +248,20 @@ details.trace[open] summary::before { content:"▾ "; }
   .foot { padding:0 12px 7px; }
   .drawer { width:100%; max-width:100%; }
 }
+/* 自动演示的状态胶囊 */
+.demo-pill {
+  position:fixed; right:16px; bottom:76px; z-index:60; display:flex; align-items:center; gap:8px;
+  padding:7px 10px 7px 12px; border-radius:999px; font-size:12px; color:var(--text);
+  background:color-mix(in srgb, var(--panel) 92%, transparent); border:1px solid var(--line);
+  box-shadow:0 6px 20px rgba(0,0,0,.18); backdrop-filter:blur(6px);
+}
+.demo-dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation:pulse 1.4s var(--ease) infinite; }
+.demo-stop {
+  border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:999px;
+  padding:2px 9px; font:inherit; font-size:11px; cursor:pointer;
+}
+.demo-stop:hover { color:var(--text); border-color:var(--line-soft); background:var(--panel2); }
+
 /* 浮层里的小按钮 */
 .ghost {
   border:1px solid var(--line); background:transparent; color:var(--muted);
