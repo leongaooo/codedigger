@@ -141,6 +141,14 @@ function cmdVisual() {
     copied += 1;
   }
   console.log(`渲染 ${copied} 个 SVG → ${assetDir}/${slug}{,.mobile}.svg`);
+
+  // 同时产出一个"展台"：静态 SVG 是印刷品，这份 HTML 是产品里第一眼看到的东西。
+  // 两者内容等价，只是后者有光、有呼吸、能被鼠标挑起来。
+  const stage = spawnSync('node', ['tools/runtime/cli.mjs', 'stage', specFile, join(assetDir, `${slug}.stage.html`)], {
+    cwd: graphRoot, encoding: 'utf8',
+  });
+  if (stage.status === 0) console.log(`展台 → ${assetDir}/${slug}.stage.html`);
+  else console.warn(`展台生成跳过：${stage.stderr?.trim() ?? ''}`);
 }
 
 async function cmdAsk() {

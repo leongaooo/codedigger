@@ -979,29 +979,63 @@ function mapUrlOf(slug) {
   return `assets/maps/${slug}${window.innerWidth <= 640 ? '.mobile' : ''}.svg`;
 }
 
-function openLightbox(slug, map, modules) {
-  const url = mapUrlOf(slug);
-  const img = $('lb-img');
-  img.src = url;
-  img.alt = `${map.repoId ?? '仓库'} 的仓库结构图`;
+// 展台（stage）是一份带光的 HTML；静态 SVG 是它的印刷版。
+// 宽屏先用展台，手机上直接给静态竖长图——触屏没有 hover，光反而费电。
+const stageProbe = {};
+async function hasStage(slug) {
+  if (slug in stageProbe) return stageProbe[slug];
+  try {
+    const res = await fetch(`assets/maps/${slug}.stage.html`, { method: 'HEAD' });
+    stageProbe[slug] = res.ok;
+  } catch { stageProbe[slug] = false; }
+  return stageProbe[slug];
+}
+
+let lbMode = 'stage';
+function renderLightbox() {
+  const { slug, map, modules } = lbState;
+  const img = $('lb-img'), frame = $('lb-frame'), stage = document.querySelector('.lb-stage');
+  const svg = `assets/maps/${slug}.svg`;
+  const useStage = lbMode === 'stage';
+  img.hidden = useStage;
+  frame.hidden = !useStage;
+  if (useStage) {
+    if (frame.getAttribute('src') !== `assets/maps/${slug}.stage.html`) {
+      frame.src = `assets/maps/${slug}.stage.html`;
+    }
+    stage.classList.remove('lb-tall');
+  } else {
+    frame.removeAttribute('src');
+    img.src = svg;
+    img.alt = `${map.repoId ?? '仓库'} 的仓库结构图`;
+    stage.classList.remove('lb-tall');
+    stage.scrollTop = 0;
+    img.onload = () => {
+      if (img.naturalHeight / img.naturalWidth > 1.15) stage.classList.add('lb-tall');
+    };
+  }
+  $('lb-flat').hidden = !(lbMode === 'stage');
+  $('lb-flat').textContent = '静态图';
   $('lb-title').textContent = `${map.repoId ?? '仓库'} · 结构图`;
   const dl = $('lb-dl');
-  dl.href = url;
+  dl.href = svg;
   dl.download = `${slug}-structure.svg`;
   $('lb-foot').textContent = `${modules.length} 个模块 · 每个模块与每条依赖都可回指 repomap.json`;
-  // 移动版是竖长图（390×1300 上下）。硬塞进一屏会被压成 240px 宽，字全糊，
-  // 所以竖图改成按宽度铺满、在浮层里纵向滚动；横图仍然整屏 contain。
-  const stage = document.querySelector('.lb-stage');
-  stage.classList.remove('lb-tall');
-  stage.scrollTop = 0;
-  img.onload = () => {
-    if (img.naturalHeight / img.naturalWidth > 1.15) stage.classList.add('lb-tall');
-  };
+}
+
+const lbState = { slug: '', map: {}, modules: [] };
+async function openLightbox(slug, map, modules) {
+  lbState.slug = slug; lbState.map = map; lbState.modules = modules;
+  const stage = await hasStage(slug);
+  lbMode = (stage && window.innerWidth > 640) ? 'stage' : 'flat';
+  renderLightbox();
   $('lightbox').hidden = false;
 }
+$('lb-flat').onclick = () => { lbMode = lbMode === 'stage' ? 'flat' : 'stage'; renderLightbox(); };
 function closeLightbox() {
   $('lightbox').hidden = true;
   $('lb-img').removeAttribute('src');
+  $('lb-frame').removeAttribute('src');
 }
 $('lb-close').onclick = closeLightbox;
 $('lightbox').onclick = (event) => { if (event.target === $('lightbox')) closeLightbox(); };

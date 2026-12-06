@@ -73,10 +73,11 @@
 <figure class="lightbox" id="lightbox" hidden>
   <div class="lb-bar">
     <span class="lb-title" id="lb-title">仓库结构图</span>
+    <button class="lb-dl" id="lb-flat" type="button" hidden>静态图</button>
     <a class="lb-dl" id="lb-dl" download>下载 SVG</a>
     <button class="icon small" id="lb-close" type="button" aria-label="关闭">✕</button>
   </div>
-  <div class="lb-stage"><img id="lb-img" alt="仓库结构图"></div>
+  <div class="lb-stage"><img id="lb-img" alt="仓库结构图"><iframe id="lb-frame" class="lb-frame" title="仓库结构图" hidden></iframe></div>
   <div class="lb-foot" id="lb-foot"></div>
 </figure>
 
@@ -87,6 +88,6 @@
 
 <footer class="foot"><span id="foot-note">只读 · 不生成修改</span></footer>
 
-<script type="module" src="app.js?v=33"></script>
+<script type="module" src="app.js?v=34"></script>
 </body>
 </html>
