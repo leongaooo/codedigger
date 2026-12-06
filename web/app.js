@@ -984,11 +984,13 @@ function mapUrlOf(slug) {
 // 手指拨开光带才看得到模块名。触屏没有 hover，但"按住"本身就是交互。
 const stageProbe = {};
 const isNarrow = () => window.innerWidth <= 760;
-// 宽屏有两种读法：地景看"哪个模块最重"，剖面看"分几层、每层谁占大头"。
-// 手机上只有一种——竖屏比不了横向的层，硬塞只会两边都不清楚。
+// 两种读法：地景看"哪个模块最重"，剖面看"分几层、每层谁占大头"。
+// 剖面已改成 canvas 2D 的切片图（层是实体条、层内切格），不依赖 WebGL2，
+// 竖屏也排得下，所以手机默认就是剖面；想要"光之地层"再切地景。
 let lbView = 'section';
 const stageFile = (view = lbView) =>
-  (isNarrow() ? '.stage.mobile.html' : view === 'section' ? '.stage.section.html' : '.stage.html');
+  (view === 'section' ? '.stage.section.html'
+   : isNarrow() ? '.stage.mobile.html' : '.stage.html');
 
 async function hasStage(slug, view = lbView) {
   const key = slug + stageFile(view);
@@ -1050,8 +1052,10 @@ function canWebgl2() {
 
 async function openLightbox(slug, map, modules) {
   lbState.slug = slug; lbState.map = map; lbState.modules = modules;
-  // 剖面优先；没有就退回地景；都没有才用静态图
-  let stage = canWebgl2() ? await hasStage(slug, lbView) : false;
+  // 剖面优先；没有就退回地景；都没有才用静态图。
+  // 剖面是 2D，只有地景需要 WebGL2，所以不能一刀切地按 WebGL2 拦。
+  const needGL = lbView !== 'section';
+  let stage = (!needGL || canWebgl2()) ? await hasStage(slug, lbView) : false;
   if (!stage && !isNarrow() && lbView === 'section') {
     lbView = 'flat-view';
     stage = await hasStage(slug, 'flat-view');
@@ -1063,6 +1067,7 @@ async function openLightbox(slug, map, modules) {
 $('lb-flat').onclick = () => { lbMode = lbMode === 'stage' ? 'flat' : 'stage'; renderLightbox(); };
 $('lb-view').onclick = async () => {
   const next = lbView === 'section' ? 'flat-view' : 'section';
+  if (next !== 'section' && !canWebgl2()) return;
   if (!(await hasStage(lbState.slug, next))) return;
   lbView = next;
   renderLightbox();
