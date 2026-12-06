@@ -12,17 +12,39 @@
 
   </g>
   <g id="subject">
-    <rect x="24" y="150" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-eval" data-status="supported" data-role="node"/>
-    <rect x="24" y="223" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-tools" data-status="supported" data-role="node"/>
-    <rect x="24" y="272" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-schema" data-status="supported" data-role="node"/>
-    <rect x="24" y="345" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-demos" data-status="supported" data-role="node"/>
-    <rect x="24" y="394" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-assets" data-status="supported" data-role="node"/>
-    <rect x="24" y="443" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-art" data-status="supported" data-role="node"/>
-    <rect x="24" y="492" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-showcase" data-status="supported" data-role="node"/>
-    <rect x="24" y="541" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-examples" data-status="supported" data-role="node"/>
-    <rect x="24" y="590" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-templates" data-status="supported" data-role="node"/>
-    <rect x="24" y="663" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-docs" data-status="supported" data-role="node"/>
-    <rect x="24" y="736" width="342" height="44" rx="3" fill="#FFFFFF" stroke="#8A948E" stroke-width="0.6" data-ref="node-root" data-status="supported" data-role="node"/>
+    <rect x="24" y="150" width="342" height="44" fill="none" data-ref="node-eval" data-status="supported" data-role="node"/>
+    <line x1="24" y1="194" x2="366" y2="194" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="156" x2="24" y2="188" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="223" width="342" height="44" fill="none" data-ref="node-tools" data-status="supported" data-role="node"/>
+    <line x1="24" y1="267" x2="366" y2="267" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="229" x2="24" y2="261" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="272" width="342" height="44" fill="none" data-ref="node-schema" data-status="supported" data-role="node"/>
+    <line x1="24" y1="316" x2="366" y2="316" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="278" x2="24" y2="310" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="345" width="342" height="44" fill="none" data-ref="node-demos" data-status="supported" data-role="node"/>
+    <line x1="24" y1="389" x2="366" y2="389" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="351" x2="24" y2="383" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="394" width="342" height="44" fill="none" data-ref="node-assets" data-status="supported" data-role="node"/>
+    <line x1="24" y1="438" x2="366" y2="438" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="400" x2="24" y2="432" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="443" width="342" height="44" fill="none" data-ref="node-art" data-status="supported" data-role="node"/>
+    <line x1="24" y1="487" x2="366" y2="487" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="449" x2="24" y2="481" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="492" width="342" height="44" fill="none" data-ref="node-showcase" data-status="supported" data-role="node"/>
+    <line x1="24" y1="536" x2="366" y2="536" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="498" x2="24" y2="530" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="541" width="342" height="44" fill="none" data-ref="node-examples" data-status="supported" data-role="node"/>
+    <line x1="24" y1="585" x2="366" y2="585" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="547" x2="24" y2="579" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="590" width="342" height="44" fill="none" data-ref="node-templates" data-status="supported" data-role="node"/>
+    <line x1="24" y1="634" x2="366" y2="634" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="596" x2="24" y2="628" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="663" width="342" height="44" fill="none" data-ref="node-docs" data-status="supported" data-role="node"/>
+    <line x1="24" y1="707" x2="366" y2="707" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="669" x2="24" y2="701" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
+    <rect x="24" y="736" width="342" height="44" fill="none" data-ref="node-root" data-status="supported" data-role="node"/>
+    <line x1="24" y1="780" x2="366" y2="780" stroke="#8A948E" stroke-width="0.5" opacity="0.55"/>
+    <line x1="24" y1="742" x2="24" y2="774" stroke="#141A1F" stroke-width="2.4" opacity="0.35"/>
   </g>
   <g id="prop">
 
@@ -30,7 +52,7 @@
   <g id="type">
     <text x="24" y="34" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8.5" font-weight="400" letter-spacing="1.5">REPO STRUCTURE</text>
     <text x="24" y="66" fill="#141A1F" font-family="Songti SC, Source Han Serif SC, serif" font-size="19" font-weight="600" letter-spacing="0">leongaooo/ai-graph</text>
-    <text x="24" y="88" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="400" letter-spacing="0">bbc4aec · 205 文件 · 53.2k 行 · 11 模块 · 2 条</text>
+    <text x="24" y="88" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="400" letter-spacing="0">57fe501 · 205 文件 · 53.2k 行 · 11 模块 · 2 条</text>
     <text x="24" y="99.8" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="400" letter-spacing="0">依赖 · 2026-12-06</text>
     <line x1="24" y1="124" x2="366" y2="124" stroke="#8A948E" stroke-width="0.6"/>
     <text x="24" y="138" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9.5" font-weight="400" letter-spacing="0">应用</text>
@@ -41,7 +63,7 @@
     <text x="24" y="211" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9.5" font-weight="400" letter-spacing="0">核心</text>
     <text x="34" y="240" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="400" letter-spacing="0">tools</text>
     <text x="34" y="253" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="7.8" font-weight="400" letter-spacing="0">主要集中在 lib、runtime…</text>
-    <text x="34" y="264" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">43 文件 · 9762 行</text>
+    <text x="34" y="264" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">43 文件 · 9811 行</text>
     <text x="34" y="292" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="400" letter-spacing="0">schema</text>
     <text x="34" y="306" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">1 文件 · 157 行</text>
     <line x1="24" y1="319" x2="366" y2="319" stroke="#8A948E" stroke-width="0.6"/>
@@ -65,7 +87,7 @@
     <line x1="24" y1="637" x2="366" y2="637" stroke="#8A948E" stroke-width="0.6"/>
     <text x="24" y="651" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9.5" font-weight="400" letter-spacing="0">文档</text>
     <text x="34" y="683" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="400" letter-spacing="0">docs</text>
-    <text x="34" y="697" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">8 文件 · 985 行</text>
+    <text x="34" y="697" fill="#8A948E" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="8" font-weight="400" letter-spacing="0">8 文件 · 986 行</text>
     <line x1="24" y1="710" x2="366" y2="710" stroke="#8A948E" stroke-width="0.6"/>
     <text x="24" y="724" fill="#3D4A47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="9.5" font-weight="400" letter-spacing="0">其他</text>
     <text x="34" y="753" fill="#141A1F" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="400" letter-spacing="0">root</text>
