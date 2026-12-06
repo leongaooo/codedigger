@@ -166,7 +166,9 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   // 结论里至少要出现标识符或位置；全是“file url”这种散词时，改用已校验命中直出的写法
   const IDENT = /[A-Za-z_$][A-Za-z0-9_$]{2,}/;
   const identified = supportedRaw.filter((c) => IDENT.test(c.text) || /[\w.-]+\.[a-z]{2,4}:\d+/.test(c.text)).length;
-  const weakClaims = supportedRaw.length === 0 || identified * 2 < supportedRaw.length;
+  // 流程类问题由代码结构说话：模型给不出调用顺序，统一用链路式结论
+  const flowAsk = intent === 'start' || intent === 'port';
+  const weakClaims = flowAsk || supportedRaw.length === 0 || identified * 2 < supportedRaw.length;
   let synthesized = weakClaims ? synthesizeClaims(good, intent) : [];
   if (synthesized.length > 0) finalClaims = synthesized;
   // 只有一条结论时补上并列命中，读者才看得到「同主题还有哪些地方」
@@ -184,8 +186,8 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
       : dropped.length > 0 || auditedClaims.some((c) => c.supportStatus === 'partial') ? 'partial'
         : 'hit';
 
-  const overviewText = intent === 'start' && synthesized.length > 0 && good.length >= 2
-    ? startChainOverview(good) ?? cleaned.overview
+  const overviewText = (intent === 'start' || intent === 'port') && synthesized.length > 0 && good.length >= 2
+    ? startChainOverview(good, intent === 'port' ? '监听位置' : '启动链路') ?? cleaned.overview
     : cleaned.overview;
 
   return {
@@ -206,7 +208,8 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
       contextChunks: good.length,
       durationMs: Date.now() - started,
     },
-    degradedReason: synthesized.length > 0 ? 'model-claims-empty:synthesized' : draft.degradedReason,
+    // 结论已由命中补齐时不算降级，否则前端会误提示「模型没给出结论」
+    degradedReason: finalClaims.length > 0 ? undefined : draft.degradedReason,
   };
 }
 
@@ -321,19 +324,39 @@ function preferMainChain(hits: Hit[], map: RepoMap | undefined, question: string
     .map((entry) => entry.hit);
 }
 
-/** 启动类：把命中串成一条链，读者先看到流程再看到文件 */
-function startChainOverview(hits: VerifiedHit[]): string | undefined {
-  const chain = [...hits]
-    .sort((a, b) => startChainRank(a) - startChainRank(b))
-    .filter((hit, index, list) => list.findIndex((other) => other.title === hit.title) === index)
-    .slice(0, 3);
+/** 流程类问题：按调用顺序排，同一文件里的同名函数只保留第一次出现（一个函数常被切成多块） */
+/** 端口类：真的在绑端口（resolveHostname / httpServer.listen）比热更新里顺手 listen 的更该在前 */
+function portBindRank(hit: Hit): number {
+  return /resolveHostname|httpServer\.listen|server\.listen\(|listen\(\s*port|\.listen\(\s*this\./i.test(
+    `${hit.title}\n${hit.snippet}`,
+  )
+    ? 2
+    : 3;
+}
+
+function flowChain<T extends Hit>(hits: T[], size = 3, keep: (hit: T) => boolean = () => true, rank?: (hit: T) => number): T[] {
+  return hits.filter(keep)
+    .sort((a, b) => startChainRank(a) - startChainRank(b) || (rank ? rank(a) - rank(b) : 0))
+    .filter((hit, index, list) => list.findIndex((other) => other.title === hit.title && other.path === hit.path) === index)
+    .slice(0, size);
+}
+
+/** 启动/监听类：把命中串成一条链，读者先看到流程再看到文件 */
+function startChainOverview(hits: VerifiedHit[], label = '启动链路'): string | undefined {
+  const portCode = (hit: Hit) => {
+    const text = `${hit.title}\n${hit.snippet}`;
+    // sharedWorker.port 是 MessagePort，不是网络端口
+    if (/\.port\.(postMessage|addEventListener|close|onmessage)/.test(text)) return false;
+    return /listen\s*\(|serverPort|\bport\s*[:=]/.test(text);
+  };
+  const chain = flowChain(hits, 3, label === '监听位置' ? portCode : undefined, label === '监听位置' ? portBindRank : undefined);
   if (chain.length < 2) return undefined;
   const steps = chain.map((hit) => {
     const name = hit.path.split('/').pop() ?? hit.path;
     return `${name} ${hit.title}()`;
   });
   const top = hits[0];
-  return `启动链路：${steps.join(' → ')}。最相关的一处是 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）。`;
+  return `${label}：${steps.join(' → ')}。最相关的一处是 ${top.path}:${top.startLine}–${top.endLine}（${top.title}）。`;
 }
 
 function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Claim[] {
@@ -341,13 +364,31 @@ function synthesizeClaims(hits: VerifiedHit[], intent: Intent = 'default'): Clai
   const compact = hits.filter((h) => h.endLine - h.startLine <= 120);
   let pool = compact.length > 0 ? compact : hits;
   // 启动类问题按调用链排：入口脚本 → 创建实例 → 监听，读起来才是一条流程
-  if (intent === 'start') pool = [...pool].sort((a, b) => startChainRank(a) - startChainRank(b));
-  return pool.slice(0, 3).map((h, index) => {
+  const flow = intent === 'start' || intent === 'port';
+  // 端口类只留真的碰端口的片段，避免 onVisibilityChange 这种沾到 .port 的行混进链路
+  const portCode = (hit: Hit) => {
+    const text = `${hit.title}\n${hit.snippet}`;
+    // sharedWorker.port 是 MessagePort，不是网络端口
+    if (/\.port\.(postMessage|addEventListener|close|onmessage)/.test(text)) return false;
+    return /listen\s*\(|serverPort|\bport\s*[:=]/.test(text);
+  };
+  if (flow) {
+    const isPort = intent === 'port';
+    pool = flowChain(pool, 3, isPort ? portCode : undefined, isPort ? portBindRank : undefined);
+  }
+  const top = pool.slice(0, 3);
+  const titleCount = new Map<string, number>();
+  for (const h of top) titleCount.set(h.title, (titleCount.get(h.title) ?? 0) + 1);
+  return top.map((h, index) => {
     const head = describeHit(h);
     // 没有注释可引用时只给「符号（位置）」，不硬凑一句同义复述
+    const body = head ? `${h.title}（${h.path}：${head}）` : `${h.title}（${h.path}:${h.startLine}–${h.endLine}）`;
     return {
       claimId: `claim-s${index + 1}`,
-      text: head ? `${h.title}（${h.path}：${head}）` : `${h.title}（${h.path}:${h.startLine}–${h.endLine}）`,
+      // 流程类问题按步骤编号：①②③ 让三条命中读起来是一条链，而不是三个孤立位置
+      text: flow
+        ? `${'①②③④⑤'[index] ?? `${index + 1}.`} ${fileRole(h.path)}${(titleCount.get(h.title) ?? 0) > 1 ? `·${h.path.split('/').pop()}` : ''}·${body}`
+        : body,
       evidenceIds: [h.hitId],
       supportStatus: 'supported' as const,
     };
@@ -381,6 +422,7 @@ function fileRole(path: string): string {
   if (/\/optimizer\//.test(path)) return '依赖预构建';
   if (/(^|\/)bin\/|(^|\/)cli\.[cm]?[jt]s$/.test(path)) return '命令行入口';
   if (/\/server\//.test(path)) return '开发服务器';
+  if (/(^|\/)(http|https|net|socket|tcp)s?\.[cm]?[jt]s$/.test(path)) return '网络服务';
   if (/\/client\//.test(path)) return '浏览器客户端';
   if (/\.md$/i.test(path)) return '文档';
   if (/\/types?\//.test(path)) return '类型定义';
