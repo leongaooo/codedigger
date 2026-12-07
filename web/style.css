@@ -5,7 +5,7 @@
   --green:#3ddc97; --red:#ef6f6f; --amber:#f5b453; --cyan:#6fd3ff;
   --code:#0b1012; --pre-text:#c6d4d9;
   --brand-1:#A2F8D6; --brand-2:#229F81; --brand-3:#3DDC97; --brand-4:#96CDBF;
-  --mark-bg:#0d1512;
+  --mark-bg:#0c1713;
   --r-lg:14px; --r-md:10px; --r-sm:8px;
   --ease:cubic-bezier(.2,.8,.3,1); --t1:.15s; --t2:.25s;
   --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -18,7 +18,7 @@
   --green:#179a68; --red:#cf514c; --amber:#b97f24; --cyan:#1c86b8;
   --code:#eef2f3; --pre-text:#2a3940;
   --brand-1:#7CF0C4; --brand-2:#2AB894; --brand-3:#43E0A2; --brand-4:#164E45;
-  --mark-bg:#050d0b;
+  --mark-bg:#0f1d18;
 }
 * { box-sizing:border-box; }
 html, body { height:100%; }
@@ -244,7 +244,7 @@ details.trace[open] summary::before { content:"▾ "; }
   .top { padding:0 10px; gap:7px; }
   .brand .name { display:inline; font-size:12.5px; letter-spacing:0; }
   .brand { gap:5px; }
-  .brand svg { width:22px; height:22px; }
+  .brand svg { width:30px; height:30px; }
   .repopick { max-width:44vw; }
   .stream { padding:18px 14px 24px; }
   .intro { padding-top:3vh; }
@@ -543,11 +543,46 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   .tour-entry { margin-top:10px; }
 }
 
-/* 品牌标：悬停时下半块向左下滑开，像抽屉被拉出一点 */
+/* 品牌标：一个小矿工一下一下地挖 */
 .brand .mark { filter: drop-shadow(0 1px 0.6px rgba(6,30,24,.22)); }
-.brand .mark .m-bot { transform-box: fill-box; transition: transform .32s cubic-bezier(.2,.8,.2,1); }
-.brand:hover .mark .m-bot { transform: translate(-1.4px, 2px); }
-@media (prefers-reduced-motion: reduce) { .brand .mark .m-bot { transition:none; } }
+.mark .m-block { fill: var(--mark-bg); }
+.mark .m-ground,
+.mark .m-crater { fill: none; stroke: var(--brand-2); stroke-width: 1.25; stroke-linecap: round; }
+.mark .m-body path:first-child, .mark .m-body circle:first-of-type { fill: var(--brand-3); }
+.mark .m-body .m-leg { fill: none; stroke: var(--brand-3); stroke-width: 1.35; stroke-linecap: round; }
+.mark .m-body .m-cap { fill: var(--brand-1); }
+.mark .m-lamp { fill: #F4FFF9; }
+.mark .m-arm line { stroke: var(--brand-1); stroke-width: 1.5; stroke-linecap: round; }
+.mark .m-arm path { fill: var(--brand-3); }
+.mark .m-spark { stroke: var(--brand-3); stroke-width: .85; stroke-linecap: round; }
+.mark .m-arm,
+.mark .m-body,
+.mark .m-spark { transform-box: view-box; }
+.mark .m-arm { animation: markDig 1.5s cubic-bezier(.4,0,.45,1) infinite both; transform-origin: 8.4px 12.8px; }
+.mark .m-body { animation: markLean 1.5s cubic-bezier(.4,0,.45,1) infinite both; transform-origin: 7px 15.9px; }
+.mark .m-spark { animation: markSpark 1.5s linear infinite both; }
+@keyframes markDig {
+  0%, 30% { transform: rotate(-40deg); }
+  44%     { transform: rotate(28deg); }
+  52%     { transform: rotate(25deg); }
+  64%,100%{ transform: rotate(-40deg); }
+}
+@keyframes markLean {
+  0%, 30% { transform: rotate(-3deg); }
+  44%     { transform: rotate(3deg); }
+  52%     { transform: rotate(2deg); }
+  64%,100%{ transform: rotate(-3deg); }
+}
+@keyframes markSpark {
+  0%, 42%  { opacity: 0; }
+  47%      { opacity: 1; }
+  60%,100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark .m-arm { animation: none; transform: rotate(20deg); }
+  .mark .m-body { animation: none; transform: none; }
+  .mark .m-spark { animation: none; opacity: 0; }
+}
 
 /* 暗色下标记块和背景贴得太近，补一圈极淡的边界让它仍是一个「块」 */
-:root:not([data-theme="light"]) .brand .mark rect { stroke:rgba(255,255,255,.10); stroke-width:1; }
+:root:not([data-theme="light"]) .brand .mark .m-block { stroke:rgba(255,255,255,.13); stroke-width:1; }
