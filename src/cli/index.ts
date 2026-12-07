@@ -106,9 +106,15 @@ function cmdVisual() {
   mkdirSync(outDir, { recursive: true });
   const mapFile = join(outDir, 'repomap.json');
   writeFileSync(mapFile, mapText);
+  // spec 里的出处写成相对路径 sources/repomap.json，所以这份文件在输出目录里也要有一份同名副本，
+  // 让 ai-graph 的校验能按 spec 所在目录读到它——否则 spec 搬到别的机器就校验不过。
+  mkdirSync(join(outDir, 'sources'), { recursive: true });
+  writeFileSync(join(outDir, 'sources', 'repomap.json'), mapText);
   const spec = repoMapToVisualSpec(map, mapText, {
-    // demo 里希望 spec 自带相对路径（sources/repomap.json），不绑死某台机器的绝对路径
-    mapUri: flags.get('map-uri') ?? `file://${mapFile}`,
+    // 出参要能给别人看：出处写成仓库内的相对路径（sources/repomap.json）。
+    // 以前默认拼 file://<构建机绝对路径>，部署后页面上会露出 /tmp/gen 这种本机路径，
+    // 读者照着它找不到任何东西——等于把"可回指源码"这条承诺作废。
+    mapUri: flags.get('map-uri') ?? 'sources/repomap.json',
     date: new Date().toISOString().slice(0, 10),
   });
   const specFile = join(outDir, `${String(spec.id)}.visual.json`);

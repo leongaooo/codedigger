@@ -14,13 +14,13 @@
   </g>
   <g id="subject">
     <rect x="30" y="254" width="173.07" height="30" fill="#141A1F" opacity="0.88" data-ref="node-eval" data-status="supported" data-role="node"/>
-    <rect x="204.47" y="254" width="69.95" height="30" fill="#141A1F" opacity="0.22" data-ref="node-tools" data-status="supported" data-role="node"/>
-    <rect x="275.82" y="254" width="30.67" height="30" fill="#141A1F" opacity="0.22" data-ref="node-demos" data-status="supported" data-role="node"/>
+    <rect x="204.47" y="254" width="69.96" height="30" fill="#141A1F" opacity="0.22" data-ref="node-tools" data-status="supported" data-role="node"/>
+    <rect x="275.83" y="254" width="30.67" height="30" fill="#141A1F" opacity="0.22" data-ref="node-demos" data-status="supported" data-role="node"/>
     <rect x="307.9" y="254" width="20.2" height="30" fill="#141A1F" opacity="0.22" data-ref="node-assets" data-status="supported" data-role="node"/>
-    <rect x="329.49" y="254" width="9.88" height="30" fill="#141A1F" opacity="0.22" data-ref="node-art" data-status="supported" data-role="node"/>
+    <rect x="329.5" y="254" width="9.88" height="30" fill="#141A1F" opacity="0.22" data-ref="node-art" data-status="supported" data-role="node"/>
     <rect x="340.78" y="254" width="17.82" height="30" fill="#141A1F" opacity="0.1" data-ref="band-rest" data-status="inferred" data-role="node"/>
     <rect x="30" y="430" width="330" height="9" fill="#141A1F" opacity="0.78" data-ref="node-eval" data-status="supported" data-role="node"/>
-    <rect x="30" y="550" width="211.03" height="7" fill="#141A1F" opacity="0.38" data-ref="node-tools" data-status="supported" data-role="node"/>
+    <rect x="30" y="550" width="211.05" height="7" fill="#141A1F" opacity="0.38" data-ref="node-tools" data-status="supported" data-role="node"/>
     <rect x="30" y="615.5" width="24.17" height="3.4" fill="#141A1F" opacity="0.1" data-ref="node-schema" data-status="supported" data-role="node"/>
     <rect x="30" y="699.5" width="141.49" height="5" fill="#141A1F" opacity="0.24" data-ref="node-demos" data-status="supported" data-role="node"/>
     <rect x="30" y="755.5" width="116.1" height="5" fill="#141A1F" opacity="0.24" data-ref="node-assets" data-status="supported" data-role="node"/>
