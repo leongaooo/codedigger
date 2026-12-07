@@ -96,18 +96,28 @@ export function startServer(opts: ServeOptions): Promise<string> {
         const question = String(body.question ?? '').trim();
         if (!question) return send(res, 400, JSON.stringify({ error: 'question 不能为空' }));
         if (question.length > 500) return send(res, 400, JSON.stringify({ error: '问题过长（上限 500 字）' }));
-        const card = await answerQuestion({
-          db: opts.db, repoRoot: opts.repoRoot, repoId: opts.repoId, revision: opts.revision, question, model: opts.model,
-        });
-        // 单仓模式没有分段推进，但前端只认 /stream 的 SSE 格式，
-        // 这里发一条完整事件收尾即可，别让本地服务在提问这一步直接 405
-        if (url.pathname.endsWith('/stream')) {
+        const streaming = url.pathname.endsWith('/stream');
+        if (streaming) {
           res.writeHead(200, {
             'content-type': 'text/event-stream; charset=utf-8',
-            'cache-control': 'no-cache',
+            'cache-control': 'no-cache, no-transform',
             connection: 'keep-alive',
+            'x-accel-buffering': 'no',
           });
-          res.write('data: ' + JSON.stringify({ type: 'card', card }) + '\n\n');
+          res.write('data: ' + JSON.stringify({ type: 'open', at: Date.now() }) + '\n\n');
+        }
+        const push = (payload: unknown) => {
+          if (streaming) res.write('data: ' + JSON.stringify(payload) + '\n\n');
+        };
+        // 单仓模式同样要把仓库结构与阶段事件交给答案组装：
+        // 少了 map，结构类问题会退化成全文检索；少了 onStage，前端只能把每一步显示成「跳过」
+        const card = await answerQuestion({
+          db: opts.db, repoRoot: opts.repoRoot, repoId: opts.repoId, revision: opts.revision, question,
+          model: opts.model, map,
+          onStage: (event) => push({ type: 'stage', ...event }),
+        });
+        if (streaming) {
+          push({ type: 'card', card });
           res.end();
           return;
         }

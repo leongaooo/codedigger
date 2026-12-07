@@ -200,6 +200,8 @@ async function cmdEval() {
     id: string; question: string; expectAny: string[]; expectNone?: boolean;
   }[];
   const evalModel = await pickModel();
+  const mapPath = resolve('out/repomap.json');
+  const evalMap = existsSync(mapPath) ? (JSON.parse(readFileSync(mapPath, 'utf8')) as RepoMap) : undefined;
   const results: {
     id: string; question: string; status: string; hitRecall: number; citationOk: number;
     pass: boolean; detail: string;
@@ -208,7 +210,7 @@ async function cmdEval() {
   for (const item of suite) {
     const card: AnswerCard = await answerQuestion({
       db, repoRoot: root, repoId: meta.repoId, revision: meta.revision,
-      question: item.question, model: evalModel,
+      question: item.question, model: evalModel, map: evalMap,
     });
     const paths = card.references.map((r) => r.path);
     if (item.expectNone) {

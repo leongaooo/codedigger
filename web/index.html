@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>码探 CodeDigger</title>
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
 <header class="top">
@@ -26,9 +26,9 @@
   </button>
 
   <div class="top-actions">
-    <button class="icon" id="new-chat" type="button" title="新对话" aria-label="新对话">⟲</button>
-    <button class="icon" id="map-btn" type="button" title="仓库结构" aria-label="仓库结构">▤</button>
-    <button class="icon" id="theme" type="button" title="切换主题" aria-label="切换主题">◐</button>
+    <button class="icon" id="new-chat" type="button" title="新对话" aria-label="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.46-5.94"/><path d="M20.4 3.9v5h-5"/></svg></button>
+    <button class="icon" id="map-btn" type="button" title="仓库结构" aria-label="仓库结构"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 20.6 8.1 12 12.6 3.4 8.1 12 3.6Z"/><path d="m3.8 12.5 8.2 4.1 8.2-4.1"/><path d="m3.8 16.7 8.2 4.1 8.2-4.1"/></svg></button>
+    <button class="icon" id="theme" type="button" title="切换主题" aria-label="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2Z" fill="currentColor" stroke="none"/></svg></button>
   </div>
 </header>
 
@@ -49,7 +49,7 @@
 <main class="main" id="main">
   <section class="stream" id="stream">
     <div class="intro" id="intro">
-      <h1>问任意一个 GitHub 仓库</h1>
+      <h1>问这个仓库，答案回到代码</h1>
       <p>回答只来自仓库里的真实代码，每条结论都带可核对的文件与行号；找不到就说没找到。</p>
       <ul class="cap">
         <li><b>真实出处</b><span>结论逐条回到文件与行号</span></li>
@@ -89,6 +89,6 @@
 
 <footer class="foot"><span id="foot-note">只读 · 不生成修改</span></footer>
 
-<script type="module" src="app.js?v=35"></script>
+<script type="module" src="app.js?v=38"></script>
 </body>
 </html>

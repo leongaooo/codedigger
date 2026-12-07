@@ -61,6 +61,7 @@ body {
   transition:background-color var(--t1) var(--ease), color var(--t1) var(--ease);
 }
 .icon:hover { background:var(--panel2); color:var(--text); }
+.icon svg { width:18px; height:18px; display:block; }
 .icon.on { color:var(--green); background:color-mix(in srgb, var(--green) 12%, transparent); }
 .icon.small { width:24px; height:24px; font-size:11px; }
 
@@ -238,8 +239,11 @@ details.trace[open] summary::before { content:"▾ "; }
 .foot { flex:none; padding:0 16px 8px; color:var(--faint); font-size:10.5px; background:var(--bg); }
 
 @media (max-width: 760px) {
-  .top { padding:0 10px; gap:6px; }
-  .brand .name { display:none; }
+  .top { padding:0 10px; gap:7px; }
+  .brand .name { display:inline; font-size:12.5px; letter-spacing:0; }
+  .brand { gap:5px; }
+  .brand svg { width:20px; height:16px; }
+  .repopick { max-width:44vw; }
   .stream { padding:18px 14px 24px; }
   .intro { padding-top:3vh; }
   .intro h1 { font-size:17px; }
@@ -522,4 +526,17 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   .lb-stage { padding:0 10px 4px; }
   .lb-foot { font-size:10.5px; }
   .lb-stage.lb-tall img { border-radius:10px; }
+}
+
+/* ── 移动端首屏：一句主张 + 三个入口 ── */
+@media (max-width: 640px) {
+  .cap { display:none; }
+  .stream:has(.intro) { justify-content:flex-start; }
+  .intro { padding-top:5vh; }
+  .intro h1 { font-size:16px; letter-spacing:-.2px; }
+  .intro p { font-size:12.5px; line-height:1.6; }
+  .samples { gap:8px; margin-top:14px; }
+  .sample-chips { gap:6px; flex-direction:column; align-items:flex-start; }
+  .sample { font-size:12px; padding:7px 12px; text-align:left; }
+  .tour-entry { margin-top:10px; }
 }

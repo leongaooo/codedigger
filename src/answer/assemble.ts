@@ -48,7 +48,7 @@ function structureAnswer(map: RepoMap, base: Omit<AnswerCard, 'answerStatus' | '
   const mods = map.modules.filter((m) => m.name !== 'root');
   const shown = mods.slice(0, 8);
   const claims: Claim[] = shown.map((m) => ({
-    text: `${m.name}：${m.summary || `${m.fileCount} 个文件`}${m.entryFiles[0] ? `（入口 ${m.entryFiles[0]}）` : ''}`,
+    text: `${m.name}：${(m.summary || `${m.fileCount} 个文件`).replace(/^(口径|说明|备注)[:：]\s*/, '')}${m.entryFiles[0] ? `（入口 ${m.entryFiles[0]}）` : ''}`,
     evidenceIds: [],
     supportStatus: 'supported' as const,
   }));
@@ -87,6 +87,21 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
   const prevIntent = history.length > 0 ? detectIntent(history[history.length - 1].question) : null;
   if (prevIntent && prevIntent !== intent) focusPaths.length = 0;
   stage('intent', `${INTENT_I18N[intent]} · ${question.length} 字`);
+  const base = {
+    question,
+    repoId,
+    revision,
+    modelId: model.id,
+    createdAt: new Date().toISOString(),
+  };
+  // 结构类元问题：仓库结构本身就是答案。放在检索之前，省一次全文扫描，
+  // 也让「运行轨迹」只留下真正发生过的事
+  if (opts.map && STRUCT_ASK.test(question) && STRUCT_HINT.test(question) && (opts.map.modules.length ?? 0) > 1) {
+    const structural = structureAnswer(opts.map, base, started, model.id);
+    stage('retrieve', '按仓库结构直读，不走检索');
+    stage('compose', `整理出 ${structural.claims.length} 个模块 · 按目录直答，不走模型`);
+    return structural;
+  }
   // 「其中最大的那个呢」这种短指代，单看本句检索不到东西，把上一问一起带上
   const anaphora = question.length <= 16 && /其中|那个|这个|它|它们|上面|刚才|第一|最大/.test(question) && !/[\w./-]{3,}/.test(question);
   const searchText = anaphora && history.length > 0 ? `${history[history.length - 1].question} ${question}` : question;
@@ -116,23 +131,6 @@ export async function answerQuestion(opts: AskOptions): Promise<AnswerCard> {
       relaxed = hits.length > 0;
     }
   }
-  const base = {
-    question,
-    repoId,
-    revision,
-    modelId: model.id,
-    createdAt: new Date().toISOString(),
-  };
-
-  // 结构类元问题：仓库结构本身就是答案，避免“模块”这类词在代码里检索不到
-  if (opts.map && STRUCT_ASK.test(question) && STRUCT_HINT.test(question) && (opts.map.modules.length ?? 0) > 1) {
-    // 问的是「仓库由哪些模块组成」，结构本身就是答案，别让零散命中把话题带走
-    const structural = structureAnswer(opts.map, base, started, model.id);
-    stage('retrieve', '按仓库结构直读，不走检索');
-    stage('compose', `整理出 ${structural.claims.length} 个模块 · 按目录直答，不走模型`);
-    return structural;
-  }
-
   if (hits.length === 0) {
     return {
       ...base,

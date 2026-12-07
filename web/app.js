@@ -124,6 +124,19 @@ async function loadSamplesMap() {
 
 function renderSamples(host) {
   host.innerHTML = '';
+  // 手机屏只留三个最有用的入口，其余靠打字问
+  if (typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches) {
+    const picks = [];
+    const mine = repoGroups()[0];
+    if (mine) picks.push(mine.items[0]);
+    for (const group of SAMPLE_GROUPS) {
+      for (const text of group.items) if (picks.length < 3) picks.push(text);
+    }
+    const chips = el('div', 'sample-chips');
+    for (const text of picks.slice(0, 3)) chips.append(sampleChip(text));
+    host.append(chips);
+    return;
+  }
   for (const group of [...repoGroups(), ...SAMPLE_GROUPS]) {
     const row = el('div', 'sample-group');
     row.append(el('span', 'sample-label', group.label));
@@ -195,7 +208,7 @@ function newChat() {
 $('new-chat').onclick = newChat;
 
 /* ── 仓库状态描述 ── */
-function repoLabel(repo) { return `${repo.owner}/${repo.name}`; }
+function repoLabel(repo) { return repo.name ? `${repo.owner}/${repo.name}` : repo.owner; }
 function sourceText(repo) {
   if (!repo.source) return repo.status === 'ready' ? '上线前缓存（未记录）' : '拉取中';
   return SOURCE_TEXT[repo.source] ?? repo.source;
@@ -867,11 +880,12 @@ async function ask(question) {
       { question: text, repo: state.activeId, context: state.turns.slice(-2) },
       (event) => stageUpdate(agent, event),
     );
-    // 没走到的阶段（例如结构类问题直接按目录作答）标「跳过」，别留一排灰点让人猜
-    for (const row of agent.querySelectorAll('.agent-step:not(.done)')) {
-      row.classList.add('skip');
-      row.querySelector('.agent-detail').textContent = '跳过';
+    // 只保留真正发生过的阶段：结构类问题按目录直答时，核对出处本来就不需要跑，
+    // 留一行灰字「跳过」只会让人以为链路漏了东西
+    for (const row of [...agent.querySelectorAll('.agent-step')]) {
+      if (!row.classList.contains('done')) row.remove();
     }
+    if (!agent.querySelector('.agent-step')) agent.remove();
     remember(text);
     state.turns.push({ question: text, paths: (card.references ?? []).map((ref) => ref.path) });
     const rendered = renderCard(card, state.repos.find((r) => r.id === state.activeId), followUp, agent);
