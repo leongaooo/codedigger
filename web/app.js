@@ -209,6 +209,8 @@ $('new-chat').onclick = newChat;
 
 /* ── 仓库状态描述 ── */
 function repoLabel(repo) { return repo.name ? `${repo.owner}/${repo.name}` : repo.owner; }
+// 顶栏空间只够一个词，优先给仓库名：owner 在个人仓库里几乎恒定，截断它才是有用信息
+function repoShort(repo) { return repo.name || repo.owner; }
 function sourceText(repo) {
   if (!repo.source) return repo.status === 'ready' ? '上线前缓存（未记录）' : '拉取中';
   return SOURCE_TEXT[repo.source] ?? repo.source;
@@ -234,7 +236,7 @@ function statusLine(repo) {
 function renderPicker() {
   const active = state.repos.find((r) => r.id === state.activeId);
   $('pick-dot').className = `pick-dot ${active ? chipState(active) : ''}`;
-  $('repo-name').textContent = active ? repoLabel(active) : '未选择仓库';
+  $('repo-name').textContent = active ? repoShort(active) : '未选择仓库';
   $('repo-rev').textContent = active && active.sha ? `@${active.sha}` : '';
 }
 
