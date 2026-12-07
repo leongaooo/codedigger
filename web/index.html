@@ -4,32 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>码探 CodeDigger</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect x=".5" y=".5" width="19" height="19" rx="5" fill="#0c1713"/><path d="M2.4 15.9h3.8M15.8 15.9h1.8" stroke="#229F81" stroke-width="1.25" stroke-linecap="round"/><path d="M10.2 15.9q2.8 2.2 5.6 0" stroke="#229F81" stroke-width="1.25" fill="none" stroke-linecap="round"/><path d="M5 11 9 11 8.4 15.9 5.6 15.9Z" fill="#3DDC97"/><circle cx="7" cy="8.35" r="2.6" fill="#3DDC97"/><path d="M4.5 8.2a2.5 2.5 0 0 1 5 0Z" fill="#A2F8D6"/><path d="M3.95 7.95h6.1v1H3.95Z" fill="#A2F8D6"/><g transform="rotate%2825 8.4 12.8%29"><line x1="8.4" y1="12.8" x2="13.2" y2="12.8" stroke="#A2F8D6" stroke-width="1.5" stroke-linecap="round"/><path d="M13 11.85 14.2 11.85 15.05 12.8 14.2 13.75 13 13.75Z" fill="#3DDC97"/></g></svg>">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iLjUiIHk9Ii41IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2LjUiIGZpbGw9IiMwYzE3MTMiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiwxMikgc2NhbGUoMS4xKSB0cmFuc2xhdGUoLTEyLC0xMikiPjxwYXRoIGQ9Ik0yLjIgMTloMTEuNCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjYgMTlxMy42IDIuOSA3LjIgMCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjIgMTlxLjk1LTEuNiAyIDBaIiBmaWxsPSIjM0FBMTg0Ii8+PHBhdGggZD0iTTUuNCAxMy4zIDkuMiAxMy4zIDguNzUgMTkgOCAxNy4xIDcuMiAxOSA1LjkgMTlaIiBmaWxsPSIjM0REQzk3Ii8+PGNpcmNsZSBjeD0iNy4zIiBjeT0iMTEuNCIgcj0iMi4zIiBmaWxsPSIjRkZEOUE4Ii8+PHBhdGggZD0iTTQuMSA5LjI1YTMuMTUgMy4xNSAwIDAgMSA2LjMgMFpNMy44NSA5LjE1aDYuOHYxLjNoLTYuOFoiIGZpbGw9IiNGRkM5M0MiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgyNCA4LjggMTQuOCkiPjxsaW5lIHgxPSI4LjgiIHkxPSIxNC44IiB4Mj0iMTYuMiIgeTI9IjE0LjgiIHN0cm9rZT0iI0RDRThFMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNS45IDEzLjc1IDE5LjggMTIuNTVRMjAuNzUgMTQuOCAxOS44IDE3LjA1TDE1LjkgMTUuODVaIiBmaWxsPSIjQ0RERUQ4Ii8+PHBhdGggZD0iTTE2LjggMTQuMTUgMTkuMTUgMTMuNFExOS43NSAxNC44IDE5LjE1IDE2LjJMMTYuOCAxNS40NVoiIGZpbGw9IiM4RkE4QTAiLz48L2c+PGNpcmNsZSBjeD0iOC44IiBjeT0iMTQuOCIgcj0iMS41IiBmaWxsPSIjRkZEOUE4Ii8+PC9nPjwvc3ZnPg==">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <svg class="mark" viewBox="0 0 20 20" width="30" height="30" aria-hidden="true">
-      <rect class="m-block" x=".5" y=".5" width="19" height="19" rx="5"/>
-      <path class="m-ground" d="M2.4 15.9h3.8"/>
-      <path class="m-ground" d="M15.8 15.9h1.8"/>
-      <path class="m-crater" d="M10.2 15.9q2.8 2.2 5.6 0"/>
+    <svg class="mark" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+      <rect class="m-block" x=".5" y=".5" width="23" height="23" rx="6.5"/>
+      <g class="m-scale">
+      <path class="m-ground" d="M2.2 19h11.4"/>
+      <path class="m-crater" d="M13.6 19q3.6 2.9 7.2 0"/>
+      <path class="m-mound" d="M13.2 19q.95-1.6 2 0Z"/>
       <g class="m-body">
-        <path d="M5 11 9 11 8.4 15.9 5.6 15.9Z"/>
-        <path class="m-leg" d="M5.7 15.9h2"/>
-        <circle cx="7" cy="8.35" r="2.6"/>
-        <path class="m-cap" d="M4.5 8.2a2.5 2.5 0 0 1 5 0Z"/>
-        <path class="m-cap" d="M3.95 8h6.1v1H3.95Z"/>
-        <circle class="m-lamp" cx="7" cy="6.75" r=".55"/>
+        <path class="m-torso" d="M5.4 13.3 9.2 13.3 8.75 19 8.0 17.1 7.2 19 5.9 19Z"/>
+                <circle class="m-face" cx="7.3" cy="11.4" r="2.3"/>
+        <path class="m-hat" d="M4.1 9.25a3.15 3.15 0 0 1 6.3 0Z"/>
+        <path class="m-hat" d="M3.85 9.15h6.8v1.3h-6.8Z"/>
+        <path class="m-hat-hi" d="M4.8 9a2.45 2.45 0 0 1 4.9 0Z"/>
       </g>
       <g class="m-arm">
-        <line x1="8.4" y1="12.8" x2="13.2" y2="12.8"/>
-        <path d="M13 11.85 14.2 11.85 15.05 12.8 14.2 13.75 13 13.75Z"/>
+        <line class="m-shaft-o" x1="8.8" y1="14.8" x2="16.2" y2="14.8"/>
+        <line class="m-shaft" x1="8.8" y1="14.8" x2="16.2" y2="14.8"/>
+        <path class="m-blade" d="M15.9 13.75 19.8 12.55 Q20.75 14.8 19.8 17.05 L15.9 15.85Z"/>
+        <path class="m-blade-in" d="M16.8 14.15 19.15 13.4 Q19.75 14.8 19.15 16.2 L16.8 15.45Z"/>
+        <circle class="m-hand" cx="8.8" cy="14.8" r="1.5"/>
       </g>
       <g class="m-spark">
-        <path d="M13.6 14.4 14.15 13.65"/>
-        <path d="M14.6 15.2 15.6 15.05"/>
+        <circle cx="12.6" cy="16.9" r=".8" style="--dx:-1.6;--dy:-3.2"/>
+        <circle cx="15.2" cy="17.9" r=".95" style="--dx:.4;--dy:-4"/>
+        <circle cx="17.6" cy="17.2" r=".68" style="--dx:2.2;--dy:-2.6"/>
+      </g>
       </g>
     </svg>
     <span class="name">码探</span>

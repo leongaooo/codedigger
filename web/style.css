@@ -6,6 +6,8 @@
   --code:#0b1012; --pre-text:#c6d4d9;
   --brand-1:#A2F8D6; --brand-2:#229F81; --brand-3:#3DDC97; --brand-4:#96CDBF;
   --mark-bg:#0c1713;
+  --mark-soil:#3AA184; --mark-skin:#FFD9A8; --mark-hat:#FFC93C; --mark-hat-hi:#FFE08C;
+  --mark-metal:#DCE8E3; --mark-metal2:#CDDED8; --mark-metal3:#8FA8A0; --mark-ink:#0a1310;
   --r-lg:14px; --r-md:10px; --r-sm:8px;
   --ease:cubic-bezier(.2,.8,.3,1); --t1:.15s; --t2:.25s;
   --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -19,6 +21,8 @@
   --code:#eef2f3; --pre-text:#2a3940;
   --brand-1:#7CF0C4; --brand-2:#2AB894; --brand-3:#43E0A2; --brand-4:#164E45;
   --mark-bg:#0f1d18;
+  --mark-soil:#28917A; --mark-skin:#FFD9A8; --mark-hat:#FFC12E; --mark-hat-hi:#FFD967;
+  --mark-metal:#E6F1EC; --mark-metal2:#D4E4DD; --mark-metal3:#93ADA4; --mark-ink:#08110d;
 }
 * { box-sizing:border-box; }
 html, body { height:100%; }
@@ -244,7 +248,7 @@ details.trace[open] summary::before { content:"▾ "; }
   .top { padding:0 10px; gap:7px; }
   .brand .name { display:inline; font-size:12.5px; letter-spacing:0; }
   .brand { gap:5px; }
-  .brand svg { width:30px; height:30px; }
+  .brand svg { width:34px; height:34px; }
   .repopick { max-width:44vw; }
   .stream { padding:18px 14px 24px; }
   .intro { padding-top:3vh; }
@@ -543,43 +547,50 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   .tour-entry { margin-top:10px; }
 }
 
-/* 品牌标：一个小矿工一下一下地挖 */
-.brand .mark { filter: drop-shadow(0 1px 0.6px rgba(6,30,24,.22)); }
+/* 品牌标：一个戴黄帽的矿工一下一下地挖 */
+.brand .mark { filter: drop-shadow(0 1px 0.7px rgba(6,30,24,.28)); }
 .mark .m-block { fill: var(--mark-bg); }
+.mark .m-scale { transform: translate(12px,12px) scale(1.1) translate(-12px,-12px); transform-box: view-box; }
 .mark .m-ground,
-.mark .m-crater { fill: none; stroke: var(--brand-2); stroke-width: 1.25; stroke-linecap: round; }
-.mark .m-body path:first-child, .mark .m-body circle:first-of-type { fill: var(--brand-3); }
-.mark .m-body .m-leg { fill: none; stroke: var(--brand-3); stroke-width: 1.35; stroke-linecap: round; }
-.mark .m-body .m-cap { fill: var(--brand-1); }
-.mark .m-lamp { fill: #F4FFF9; }
-.mark .m-arm line { stroke: var(--brand-1); stroke-width: 1.5; stroke-linecap: round; }
-.mark .m-arm path { fill: var(--brand-3); }
-.mark .m-spark { stroke: var(--brand-3); stroke-width: .85; stroke-linecap: round; }
+.mark .m-crater,
+.mark .m-mound { fill: none; stroke: var(--mark-soil); stroke-width: 1.3; stroke-linecap: round; }
+.mark .m-mound { fill: var(--mark-soil); stroke: none; }
+.mark .m-torso { fill: var(--brand-3); stroke: var(--mark-ink); stroke-width: .45; }
+.mark .m-leg { stroke: var(--brand-3); stroke-width: 1.4; stroke-linecap: round; }
+.mark .m-face { fill: var(--mark-skin); stroke: var(--mark-ink); stroke-width: .45; }
+.mark .m-hat { fill: var(--mark-hat); stroke: var(--mark-ink); stroke-width: .45; }
+.mark .m-hat-hi { fill: var(--mark-hat-hi); }
+.mark .m-shaft-o { stroke: var(--mark-ink); stroke-width: 1.7; stroke-linecap: round; }
+.mark .m-shaft { stroke: var(--mark-metal); stroke-width: .9; stroke-linecap: round; }
+.mark .m-blade { fill: var(--mark-metal2); stroke: var(--mark-ink); stroke-width: .7; stroke-linejoin: round; }
+.mark .m-blade-in { fill: var(--mark-metal3); }
+.mark .m-hand { fill: var(--mark-skin); stroke: var(--mark-ink); stroke-width: .45; }
+.mark .m-spark { fill: var(--mark-hat); }
 .mark .m-arm,
 .mark .m-body,
 .mark .m-spark { transform-box: view-box; }
-.mark .m-arm { animation: markDig 1.5s cubic-bezier(.4,0,.45,1) infinite both; transform-origin: 8.4px 12.8px; }
-.mark .m-body { animation: markLean 1.5s cubic-bezier(.4,0,.45,1) infinite both; transform-origin: 7px 15.9px; }
-.mark .m-spark { animation: markSpark 1.5s linear infinite both; }
+.mark .m-arm { animation: markDig 2.2s cubic-bezier(.4,0,.45,1) infinite both; transform-origin: 8.8px 14.8px; }
+.mark .m-body { animation: markLean 2.2s cubic-bezier(.4,0,.45,1) infinite both; transform-origin: 7.2px 19px; }
+.mark .m-spark { animation: markSpark 2.2s linear infinite both; }
 @keyframes markDig {
-  0%, 30% { transform: rotate(-40deg); }
-  44%     { transform: rotate(28deg); }
-  52%     { transform: rotate(25deg); }
-  64%,100%{ transform: rotate(-40deg); }
+  0%, 26% { transform: rotate(-50deg); }
+  40%     { transform: rotate(30deg); }
+  46%     { transform: rotate(26deg); }
+  62%,100%{ transform: rotate(-50deg); }
 }
 @keyframes markLean {
-  0%, 30% { transform: rotate(-3deg); }
-  44%     { transform: rotate(3deg); }
-  52%     { transform: rotate(2deg); }
-  64%,100%{ transform: rotate(-3deg); }
+  0%, 26% { transform: translateY(0) rotate(-2deg); }
+  40%     { transform: translateY(1.2px) rotate(5deg); }
+  46%     { transform: translateY(.9px) rotate(3deg); }
+  62%,100%{ transform: translateY(0) rotate(-2deg); }
 }
 @keyframes markSpark {
-  0%, 42%  { opacity: 0; }
-  47%      { opacity: 1; }
-  60%,100% { opacity: 0; }
+  0%, 40%  { opacity: 0; transform: translate(0,0); }
+  45%      { opacity: 1; }
+  64%,100% { opacity: 0; transform: translate(calc(var(--dx,1px) * 1.6), calc(var(--dy,-2px) * 1.6)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mark .m-arm { animation: none; transform: rotate(20deg); }
+  .mark .m-arm { animation: none; transform: rotate(26deg); }
   .mark .m-body { animation: none; transform: none; }
   .mark .m-spark { animation: none; opacity: 0; }
 }
