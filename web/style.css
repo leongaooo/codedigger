@@ -5,6 +5,7 @@
   --green:#3ddc97; --red:#ef6f6f; --amber:#f5b453; --cyan:#6fd3ff;
   --code:#0b1012; --pre-text:#c6d4d9;
   --brand-1:#A2F8D6; --brand-2:#229F81; --brand-3:#3DDC97; --brand-4:#96CDBF;
+  --mark-bg:#0d1512;
   --r-lg:14px; --r-md:10px; --r-sm:8px;
   --ease:cubic-bezier(.2,.8,.3,1); --t1:.15s; --t2:.25s;
   --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -16,7 +17,8 @@
   --text:#182226; --muted:#4f6168; --faint:#687980;
   --green:#179a68; --red:#cf514c; --amber:#b97f24; --cyan:#1c86b8;
   --code:#eef2f3; --pre-text:#2a3940;
-  --brand-1:#51AF93; --brand-2:#0B6758; --brand-3:#0A8266; --brand-4:#164E45;
+  --brand-1:#7CF0C4; --brand-2:#2AB894; --brand-3:#43E0A2; --brand-4:#164E45;
+  --mark-bg:#050d0b;
 }
 * { box-sizing:border-box; }
 html, body { height:100%; }
@@ -242,7 +244,7 @@ details.trace[open] summary::before { content:"▾ "; }
   .top { padding:0 10px; gap:7px; }
   .brand .name { display:inline; font-size:12.5px; letter-spacing:0; }
   .brand { gap:5px; }
-  .brand svg { width:20px; height:16px; }
+  .brand svg { width:22px; height:22px; }
   .repopick { max-width:44vw; }
   .stream { padding:18px 14px 24px; }
   .intro { padding-top:3vh; }
@@ -540,3 +542,12 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   .sample { font-size:12px; padding:7px 12px; text-align:left; }
   .tour-entry { margin-top:10px; }
 }
+
+/* 品牌标：悬停时下半块向左下滑开，像抽屉被拉出一点 */
+.brand .mark { filter: drop-shadow(0 1px 0.6px rgba(6,30,24,.22)); }
+.brand .mark .m-bot { transform-box: fill-box; transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+.brand:hover .mark .m-bot { transform: translate(-1.4px, 2px); }
+@media (prefers-reduced-motion: reduce) { .brand .mark .m-bot { transition:none; } }
+
+/* 暗色下标记块和背景贴得太近，补一圈极淡的边界让它仍是一个「块」 */
+:root:not([data-theme="light"]) .brand .mark rect { stroke:rgba(255,255,255,.10); stroke-width:1; }
