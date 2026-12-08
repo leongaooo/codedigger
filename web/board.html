@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#08090b;--line:rgba(255,255,255,.055);--text:#e8eaed;--dim:#878d96;
-  --live:#39d98a;--steady:#e8b64c;--quiet:#5b6270;--stopped:#8a5560;--unknown:#3d424b;
+  --live:#3ee08f;--steady:#d7a54a;--quiet:#4d545f;--stopped:#5f5566;--unknown:#3a3f48;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
@@ -130,16 +130,24 @@ body.compact .stamp{margin-top:5px}
 .map-t{font-size:11.5px;color:#787e88}
 .map-t b{color:#c3c9d2;font-weight:600}
 .map-hint{font-size:10.5px;color:#4f555e}
-#map{display:block;width:100%;height:172px;overflow:visible}
-#map .grid{stroke:rgba(255,255,255,.04);stroke-width:1}
-#map .med{stroke:rgba(255,255,255,.08);stroke-width:1;stroke-dasharray:2 4}
-#map .quad{font-size:8.5px;fill:#3d434c;letter-spacing:.1em}
-#map .ax{font-size:8.5px;fill:#4f555e;letter-spacing:.04em}
-#map .pt{cursor:pointer;transition:opacity .2s}
-#map .pt.off{opacity:.16}
-#map .halo{fill:none;stroke-width:1;opacity:.45}
-#map text{fill:#6d737d;font-size:9.5px;letter-spacing:.01em}
-#map text.key{fill:#a9b0ba}
+#map{display:block;width:100%;height:244px;overflow:visible}
+#map .dust{fill:#fff;opacity:.1}
+#map .sweep{animation:sw 11s cubic-bezier(.45,0,.55,1) infinite;animation-delay:-4s}
+@keyframes sw{0%{transform:translateX(-90px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(300px);opacity:0}}
+#map .med{stroke:rgba(255,255,255,.07);stroke-width:1;stroke-dasharray:2 5}
+#map .drop{stroke-width:1;opacity:.16;stroke-dasharray:1 3}
+#map .warm{fill:url(#warm)}
+#map .pt{cursor:pointer;transform-box:fill-box;transform-origin:center;
+  animation:pop .62s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+#map .halo{transform-box:fill-box;transform-origin:center;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.16);opacity:.85}}
+#map .pt.sel{filter:none}
+#map .ring{fill:none;stroke-width:1;stroke-dasharray:2 6;opacity:.3;transform-box:fill-box;
+  transform-origin:center;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#map .lbl{fill:#9aa1ac;font-size:9.5px;letter-spacing:.01em;pointer-events:none;transition:fill .2s}
+#map .lbl.hi{fill:#e6eaef}
 .map-ax{display:flex;justify-content:space-between;font-size:9.5px;color:#4f555e;margin-top:2px}
 .map-note{font-size:9.5px;color:#4a5058;margin-top:4px;letter-spacing:.02em}
 .map-note b{color:#7f8791;font-weight:400}
@@ -180,12 +188,11 @@ body.compact .stamp{margin-top:5px}
 
   <div class="maprow" id="maprow">
     <div class="map-h">
-      <span class="map-t">这 <b id="mapn">15</b> 个谁在动、谁大</span>
-      <span class="map-hint">点一个点，跳到它</span>
+      <span class="map-t">一眼看出谁还在动</span>
+      <span class="map-hint">点一下，跳过去</span>
     </div>
-    <svg id="map" viewBox="0 0 354 198" preserveAspectRatio="none" role="img" aria-label="仓库定位图"></svg>
-    <div class="map-ax"><span>← 90 天提交少</span><span>提交多 →</span></div>
-    <div class="map-note">横＝90 天提交 · 纵＝star · 点越大贡献者越多 · <b>右下角是「星少但还在猛改」</b></div>
+    <svg id="map" viewBox="0 0 354 244" preserveAspectRatio="none" role="img" aria-label="仓库定位图"></svg>
+    <div class="map-note">右边发亮的，现在就能抄 · <b>右下角那几颗，star 不高但改得最勤</b></div>
   </div>
 
   <div id="body">
@@ -320,8 +327,8 @@ body.compact .stamp{margin-top:5px}
   }
 
 
-  /* 定位图：横轴是"还在不在动"，纵轴是"有多少人认"，点的大小是贡献者数量。
-     全部取自 GitHub 公开数字，没有一分是我们自己打的分。 */
+  /* 定位图：每个仓库是一颗星。横轴是"还在不在动"，纵轴是"有多少人认"，
+     大小是贡献者。全部取自 GitHub 公开数字，没有一分是我们自己打的分。 */
   function renderMap(list) {
     var svg = el('map');
     if (!svg) return;
@@ -329,17 +336,23 @@ body.compact .stamp{margin-top:5px}
     if (n) n.textContent = list ? list.length : 0;
     if (!list || list.length < 2) { svg.innerHTML = ''; return; }
 
-    var W = 354, H = 172, L = 20, R = 38, T = 12, B = 10;
-    var ex = [], ey = [];
-    list.forEach(function (it) {
-      ex.push(Math.log10((it.e.commits90d || 0) + 1));
-      ey.push(Math.log10(it.e.stars || 1));
-    });
-    var x0 = Math.min.apply(null, ex), x1 = Math.max.apply(null, ex);
+    var W = 354, H = 244, L = 14, R = 16, T = 24, B = 30;
+    var ey = [];
+    list.forEach(function (it) { ey.push(Math.log10(it.e.stars || 1)); });
     var y0 = Math.min.apply(null, ey), y1 = Math.max.apply(null, ey);
-    if (x1 - x0 < 0.01) { x0 -= 0.5; x1 += 0.5; }
     if (y1 - y0 < 0.01) { y0 -= 0.3; y1 += 0.3; }
-    var px = function (v) { return L + (v - x0) / (x1 - x0) * (W - L - R); };
+    // 横轴用排位而不是对数：15 个样本里"第几勤"比绝对值更好读，
+    // 也不会让 4 个 0 提交的仓库全叠在最左边一条线上
+    var xrank = {};
+    list.map(function (it, i) { return i; })
+      .sort(function (a, b) {
+        return ((list[a].e.commits90d || 0) - (list[b].e.commits90d || 0)) || (a - b);
+      })
+      .forEach(function (i, k) { xrank[i] = list.length > 1 ? k / (list.length - 1) : 0.5; });
+    var px = function (i) {
+      var v = xrank[i];
+      return L + v * (W - L - R);
+    };
     var py = function (v) { return H - B - (v - y0) / (y1 - y0) * (H - T - B); };
 
     var bestBy = function (f) {
@@ -359,46 +372,134 @@ body.compact .stamp{margin-top:5px}
     var maxC = 1;
     list.forEach(function (it) { maxC = Math.max(maxC, it.e.contributors || 0); });
 
-    var med = function (arr) {
-      var a = arr.slice().sort(function (p, q) { return p - q; });
-      return a[Math.floor(a.length / 2)];
-    };
-    var mx = med(ex), my = med(ey);
-
-    var h = '';
-    // 中位数十字线：把图切成"大而猛 / 大而静 / 小而猛 / 小而静"四块
-    h += '<line class="med" x1="' + px(mx).toFixed(1) + '" y1="' + T + '" x2="' + px(mx).toFixed(1) + '" y2="' + (H - B) + '"/>';
-    h += '<line class="med" x1="' + L + '" y1="' + py(my).toFixed(1) + '" x2="' + (W - R) + '" y2="' + py(my).toFixed(1) + '"/>';
-
-
-
+    // 先把位置算好，再决定谁有资格带名字
+    var placed = [];
     var used = [];
-    list.forEach(function (it) {
+    list.forEach(function (it, idx) {
       var e = it.e;
-      var x = px(Math.log10((e.commits90d || 0) + 1));
+      var x = px(idx);
       var y = py(Math.log10(e.stars || 1));
-      var r = 3.6 + 3.4 * Math.sqrt((e.contributors || 0) / maxC);
-      // 位置撞上了就沿一个斜向错开，保证每个点都点得到
-      for (var g = 0; g < 12; g++) {
+      var r = 3.4 + 4.4 * Math.sqrt((e.contributors || 0) / maxC);
+      var y0 = y, x0 = x;
+      for (var g = 0; g < 16; g++) {
+        var step = Math.ceil(g / 2) * (r * 1.5 + 2.6);
+        if (g % 2) { x = x0 + (g % 4 === 1 ? -step : step); y = y0; }
+        else { x = x0; y = y0 + (g % 4 === 0 ? step : -step) * 0.55; }
         var hit = false;
         for (var u = 0; u < used.length; u++) {
-          if (Math.abs(used[u][0] - x) < r * 1.7 && Math.abs(used[u][1] - y) < r * 1.7) { hit = true; break; }
+          if (Math.abs(used[u][0] - x) < (r + used[u][2]) * 0.9 &&
+              Math.abs(used[u][1] - y) < (r + used[u][2]) * 0.9) { hit = true; break; }
         }
         if (!hit) break;
-        x += (g % 2 ? -1 : 1) * 2.4;
-        y += (g % 2 ? 1 : -1) * 4.6;
       }
-      used.push([x, y]);
-      h += '<circle class="halo" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r + 3).toFixed(1) +
-        '" style="stroke:var(--' + it.g + ')"/>';
-      h += '<circle class="pt" data-repo="' + esc(e.repo) + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) +
-        '" r="' + r.toFixed(1) + '" style="fill:var(--' + it.g + ')"/>';
-      if (keys.indexOf(it) >= 0) {
-        var right = x < W - R - 46;
-        h += '<text class="key" x="' + (x + (right ? 9 : -9)).toFixed(1) + '" y="' + (y + 3).toFixed(1) +
-          '" text-anchor="' + (right ? 'start' : 'end') + '">' + esc(e.name) + '</text>';
-      }
+      x = Math.max(L + r + 1, Math.min(W - R - r - 1, x));
+      y = Math.max(T + r + 2, Math.min(H - B - r - 2, y));
+      used.push([x, y, r]);
+      placed.push({ it: it, x: x, y: y, r: r, i: idx });
     });
+
+    var h = '<defs><radialGradient id="warm">' +
+      '<stop offset="0%" stop-color="#7c8cf8" stop-opacity=".16"/>' +
+      '<stop offset="100%" stop-color="#7c8cf8" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="hz" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#6b6275" stop-opacity="0"/>' +
+      '<stop offset=".3" stop-color="#6b6275" stop-opacity=".18"/>' +
+      '<stop offset=".62" stop-color="#c9a559" stop-opacity=".22"/>' +
+      '<stop offset="1" stop-color="#3ee08f" stop-opacity=".55"/></linearGradient>' +
+      '<linearGradient id="swp" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#7ff0bd" stop-opacity="0"/>' +
+      '<stop offset=".5" stop-color="#7ff0bd" stop-opacity=".055"/>' +
+      '<stop offset="1" stop-color="#7ff0bd" stop-opacity="0"/></linearGradient></defs>';
+
+    // 背景：一团极淡的暖光加星尘，让图有"空间"而不是一块黑
+    h += '<circle cx="' + (W * 0.62) + '" cy="' + (H * 0.34) + '" r="' + (W * 0.46) + '" class="warm"/>';
+    for (var d = 0; d < 26; d++) {
+      var dx = (d * 97) % W, dy = (d * 61) % H;
+      h += '<circle class="dust" cx="' + dx + '" cy="' + dy + '" r="' + (d % 3 ? 0.8 : 1.3) + '"/>';
+    }
+    // 一道缓慢横掠的扫描光 + 地面发光线，图才有"在运行"的感觉
+    h += '<rect class="sweep" x="0" y="0" width="96" height="' + H + '" fill="url(#swp)"/>';
+    h += '<line class="horizon" x1="0" y1="' + (H - B) + '" x2="' + W + '" y2="' + (H - B) + '"/>';
+
+    // 中位十字线
+    var med = function (arr) {
+      var a = arr.slice().sort(function (p2, q) { return p2 - q; });
+      return a[Math.floor(a.length / 2)];
+    };
+    var mx = px(Math.floor((list.length - 1) / 2)), my = py(med(ey));
+    h += '<line class="med" x1="' + mx.toFixed(1) + '" y1="' + T + '" x2="' + mx.toFixed(1) + '" y2="' + (H - B) + '"/>';
+    h += '<line class="med" x1="' + L + '" y1="' + my.toFixed(1) + '" x2="' + (W - R) + '" y2="' + my.toFixed(1) + '"/>';
+
+    // 每个点垂直落到横轴的细虚线，读得出"横向位置就是提交量"
+    placed.forEach(function (p2) {
+      h += '<line x1="' + p2.x.toFixed(1) + '" y1="' + (p2.y + p2.r + 3).toFixed(1) +
+        '" x2="' + p2.x.toFixed(1) + '" y2="' + (H - B) + '" stroke="var(--' + p2.it.g + ')" stroke-opacity=".18" stroke-width=".7"/>';
+      h += '<circle cx="' + p2.x.toFixed(1) + '" cy="' + (H - B) + '" r="1.5" fill="var(--' + p2.it.g + ')" opacity=".45"/>';
+    });
+
+    // 星：外光晕 + 内核 + 高光
+    placed.forEach(function (p2) {
+      var c = 'var(--' + p2.it.g + ')';
+      if (p2.it.g === 'live') {
+        h += '<circle class="ring" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (p2.r + 5).toFixed(1) +
+          '" style="stroke:' + c + ';animation-delay:-' + (p2.i * 1.7).toFixed(1) + 's"/>';
+      }
+      h += '<circle class="halo" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (p2.r * 2.1).toFixed(1) +
+        '" style="fill:' + c + ';opacity:.11;animation-delay:' + (p2.i * .11) + 's"/>';
+      // 四道斜向星芒：这颗"星"才有体积，不是一枚圆点
+      var ray = p2.r * 3.1;
+      var rop = ({ live: .5, steady: .32, quiet: .2, stopped: .12 })[p2.it.g] || .2;
+      [45, 135].forEach(function (deg) {
+        h += '<line x1="' + (p2.x - ray).toFixed(1) + '" y1="' + p2.y.toFixed(1) + '" x2="' + (p2.x + ray).toFixed(1) +
+          '" y2="' + p2.y.toFixed(1) + '" stroke="' + c + '" stroke-width=".9" stroke-opacity="' + rop +
+          '" stroke-linecap="round" transform="rotate(' + deg + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1) + ')"/>';
+      });
+      h += '<circle class="pt" data-repo="' + esc(p2.it.e.repo) + '" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) +
+        '" r="' + p2.r.toFixed(1) + '" style="fill:' + c + ';animation-delay:' + (p2.i * .055) + 's"/>';
+      h += '<circle cx="' + (p2.x - p2.r * 0.28).toFixed(1) + '" cy="' + (p2.y - p2.r * 0.3).toFixed(1) +
+        '" r="' + (p2.r * 0.34).toFixed(1) + '" fill="#fff" opacity=".34" pointer-events="none"/>';
+    });
+
+    // 标签：先给三个重点，再尽量给其余的点找空位，放不下就不放
+    var boxes = [];
+    // 只标重点：图上字一多就脏，其余的点点一下就到
+    var order = placed.filter(function (p3) { return keys.indexOf(p3.it) >= 0; })
+      .sort(function (a, b) { return b.r - a.r; });
+    order.forEach(function (p2) {
+      var txt = p2.it.e.name;
+      var w = txt.length * 5.1 + 2, ht = 9;
+      var cands = [
+        [p2.x + p2.r + 5, p2.y + 3.2],
+        [p2.x - p2.r - 5 - w, p2.y + 3.2],
+        [p2.x - w / 2, p2.y - p2.r - 6],
+        [p2.x - w / 2, p2.y + p2.r + 11]
+      ];
+      var isKey = keys.indexOf(p2.it) >= 0;
+      var pick = null;
+      for (var k = 0; k < cands.length; k++) {
+        var bx = cands[k][0], by = cands[k][1] - 7;
+        if (bx < 1 || bx + w > W - 1 || by < 1 || by + ht > H - 1) continue;
+        var bad = false;
+        for (var b2 = 0; b2 < boxes.length; b2++) {
+          var o = boxes[b2];
+          if (bx < o[0] + o[2] + 2 && bx + w + 2 > o[0] && by < o[1] + o[3] + 1 && by + ht + 1 > o[1]) { bad = true; break; }
+        }
+        if (!bad) { pick = [bx, by, w, ht, cands[k][1]]; break; }
+      }
+      if (!pick) pick = [p2.x - w / 2, p2.y - p2.r - 14, w, ht, p2.y - p2.r - 7];
+      pick[0] = Math.max(2, Math.min(W - w - 2, pick[0]));
+      pick[1] = Math.max(9, Math.min(H - B - ht, pick[1]));
+      pick[4] = Math.max(16, Math.min(H - B - 2, pick[4]));
+      boxes.push([pick[0], pick[1], pick[2], pick[3]]);
+      h += '<text class="lbl' + (isKey ? ' hi' : '') + '" x="' + pick[0].toFixed(1) + '" y="' + pick[4].toFixed(1) + '">' + esc(txt) + '</text>';
+    });
+
+    h += '<text x="' + L + '" y="10" fill="#454b55" font-size="8.5" letter-spacing=".08em">star 多</text>';
+    h += '<text x="0" y="' + (H - 6) + '" fill="#3f454e" font-size="8.5" letter-spacing=".08em">← 90 天提交少</text>';
+    h += '<text x="' + W + '" y="' + (H - 6) + '" fill="#3f454e" font-size="8.5" letter-spacing=".08em" text-anchor="end">提交多 →</text>';
+
+
     svg.innerHTML = h;
   }
 
