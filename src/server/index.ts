@@ -13,6 +13,7 @@ import {
 } from '../store/registry.js';
 import { RepoManager, fetchGitHubMeta, parseRepoInput, repoIdOf } from '../repo/manage.js';
 import { collectFacts } from '../judge/facts.js';
+import { collectConsensus } from '../judge/consensus.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { JudgeCard } from '../judge/card.js';
 
@@ -103,7 +104,8 @@ export function startServer(opts: ServeOptions): Promise<string> {
         const cached = judgeCache.get(`${root}@${map.revision}`);
         if (cached) return send(res, 200, JSON.stringify(cached));
         try {
-          const facts = collectFacts(root, map);
+          const consensus = await collectConsensus(root);
+          const facts = collectFacts(root, map, consensus);
           const card = buildCard(facts);
           const payload = { card, markdown: cardToMarkdown(card) };
           judgeCache.set(`${root}@${map.revision}`, payload);
@@ -379,7 +381,8 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         const cached = judgeCache.get(key);
         if (cached) return send(res, 200, JSON.stringify(cached));
         try {
-          const facts = collectFacts(repo.repoRoot, repo.map);
+          const consensus = await collectConsensus(repo.repoRoot, repoRow ? `${repoRow.owner}/${repoRow.name}` : undefined);
+          const facts = collectFacts(repo.repoRoot, repo.map, consensus);
           const card = buildCard(facts);
           const payload = { card, markdown: cardToMarkdown(card) };
           judgeCache.set(key, payload);

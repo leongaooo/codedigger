@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RepoMap } from '../schema/types.js';
+import type { ConsensusFacts } from './consensus.js';
 import { walkRepo, moduleOf } from '../index/walk.js';
 import { importsOf, resolveToFile } from '../index/repoMap.js';
 
@@ -109,6 +110,8 @@ export interface JudgeFacts {
   pkg: PkgFacts | null;
   health: HealthFacts | null;
   readme: ReadmeFact | null;
+  /** 外部共识（star/fork/归档状态），拿不到时为 null，不做补偿性推测 */
+  consensus: ConsensusFacts | null;
   /** 对外导出名：用户一眼就能看出这个包提供什么能力 */
   exportsTop: string[];
   warnings: string[];
@@ -525,7 +528,7 @@ function fileTopology(
   return { key, largest, code, allPaths: all };
 }
 
-export function collectFacts(root: string, map: RepoMap): JudgeFacts {
+export function collectFacts(root: string, map: RepoMap, consensus: ConsensusFacts | null = null): JudgeFacts {
   const warnings: string[] = [];
   const pkg = readPkg(root);
   const health = readHealth(root);
@@ -556,6 +559,7 @@ export function collectFacts(root: string, map: RepoMap): JudgeFacts {
     pkg,
     health,
     readme,
+    consensus,
     warnings,
   };
 }

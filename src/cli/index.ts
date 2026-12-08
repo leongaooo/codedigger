@@ -14,6 +14,7 @@ import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
 import { repoMapToVisualSpec } from '../visual/spec.js';
 import { collectFacts } from '../judge/facts.js';
+import { collectConsensus } from '../judge/consensus.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
@@ -95,11 +96,12 @@ function cmdMap() {
   }
 }
 
-function cmdJudge() {
+async function cmdJudge() {
   const root = requireRepo();
   const mapFile = resolve(flags.get('map') ?? 'out/repomap.json');
   const map = JSON.parse(readFileSync(mapFile, 'utf8')) as RepoMap;
-  const facts = collectFacts(root, map);
+  const consensus = await collectConsensus(root);
+  const facts = collectFacts(root, map, consensus);
   const outFile = resolve(flags.get('out') ?? 'out/judge.json');
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, JSON.stringify(facts, null, 2));

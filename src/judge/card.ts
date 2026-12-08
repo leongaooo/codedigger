@@ -19,7 +19,7 @@ export interface CardLine {
 }
 
 export interface CardSection {
-  key: 'problem' | 'core' | 'cost' | 'health' | 'verdict';
+  key: 'problem' | 'core' | 'cost' | 'health' | 'consensus' | 'verdict';
   title: string;
   lines: CardLine[];
 }
@@ -273,6 +273,74 @@ function sectionHealth(facts: JudgeFacts): CardSection {
   return { key: 'health', title: '它明年还活着吗', lines };
 }
 
+/**
+ * 外部共识。数字全部来自 GitHub 公开数据，不自造评分。
+ * 这一段的真正价值是"共识与代码事实是否一致"——不一致时，用户该信代码。
+ */
+function sectionConsensus(facts: JudgeFacts): CardSection {
+  const c = facts.consensus;
+  const lines: CardLine[] = [];
+  const title = '别人怎么看它';
+
+  if (!c) {
+    lines.push({ text: '没有取外部数据，这一段跳过', basis: 'code' });
+    return { key: 'consensus', title, lines };
+  }
+  if (!c.available) {
+    lines.push({ text: `拿不到 GitHub 数据：${c.reason}`, basis: 'code' });
+    if (c.repo) lines.push({ text: `仓库地址是 ${c.repo}，可以手动核一眼 star 与归档状态`, basis: 'code' });
+    return { key: 'consensus', title, lines };
+  }
+
+  const fmt = (n: number | null) => (n === null ? '—' : n.toLocaleString('en-US'));
+  lines.push({
+    text: `${fmt(c.stars)} star · ${fmt(c.forks)} fork · ${fmt(c.watchers)} watch · ${fmt(c.openIssues)} 个未关闭 issue`,
+    basis: 'code',
+    evidence: `GitHub API · ${c.repo} · 抓取于 ${c.fetchedAt.slice(0, 10)}`,
+  });
+
+  if (c.createdAt) {
+    const years = c.ageDays !== null ? (c.ageDays / 365).toFixed(1) : null;
+    lines.push({
+      text: `创建于 ${c.createdAt.slice(0, 10)}${years ? `，已累计 ${years} 年` : ''}${c.pushedDays !== null ? `，最近推送在 ${c.pushedDays} 天前` : ''}`,
+      basis: 'code',
+    });
+  }
+
+  if (c.license) lines.push({ text: `许可证 ${c.license}`, basis: 'code' });
+  if (c.archived) lines.push({ text: '仓库已被作者归档：只读，不会再有任何维护', basis: 'code' });
+
+  // 以下是共识与事实的对照，属于推断
+  const stars = c.stars ?? 0;
+  const idle = facts.health?.lastCommitDays ?? null;
+
+  if (c.archived) {
+    lines.push({ text: '归档仓库可以读、可以抄，但不要指望修 bug 或跟进新版本', basis: 'infer' });
+  } else if (stars >= 10000 && idle !== null && idle > 365) {
+    lines.push({
+      text: `star 很高但已 ${idle} 天没有提交——star 是历史积累，代表曾经的信任，不代表现在有人维护`,
+      basis: 'infer',
+    });
+  } else if (stars >= 10000 && idle !== null && idle <= 90) {
+    lines.push({ text: '外部共识与代码事实一致：关注度高，且确实还在维护', basis: 'infer' });
+  } else if (stars < 100) {
+    lines.push({
+      text: `star 只有 ${fmt(c.stars)}，说明被验证的次数有限——不是质量差，而是踩坑的人少，出问题时能搜到的答案也少`,
+      basis: 'infer',
+    });
+  }
+
+  const contributors = facts.health?.contributors ?? null;
+  if (stars >= 5000 && contributors !== null && contributors <= 5) {
+    lines.push({
+      text: `${fmt(c.stars)} star 但只有 ${contributors} 位贡献者：关注度来自少数人，单点风险高`,
+      basis: 'infer',
+    });
+  }
+
+  return { key: 'consensus', title, lines };
+}
+
 function sectionVerdict(facts: JudgeFacts): CardSection {
   const lines: CardLine[] = [];
   const h = facts.health;
@@ -328,6 +396,7 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
       sectionCore(facts),
       sectionCost(facts),
       sectionHealth(facts),
+      sectionConsensus(facts),
       sectionVerdict(facts),
     ],
   };
