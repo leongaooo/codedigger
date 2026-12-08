@@ -125,6 +125,24 @@ body.compact .stamp{margin-top:5px}
   font-variant-numeric:tabular-nums;flex-wrap:wrap}
 .meta .up{color:var(--live)}
 
+.maprow{margin:16px 0 2px;animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+.map-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+.map-t{font-size:11.5px;color:#787e88}
+.map-t b{color:#c3c9d2;font-weight:600}
+.map-hint{font-size:10.5px;color:#4f555e}
+#map{display:block;width:100%;height:172px;overflow:visible}
+#map .grid{stroke:rgba(255,255,255,.04);stroke-width:1}
+#map .med{stroke:rgba(255,255,255,.08);stroke-width:1;stroke-dasharray:2 4}
+#map .quad{font-size:8.5px;fill:#3d434c;letter-spacing:.1em}
+#map .ax{font-size:8.5px;fill:#4f555e;letter-spacing:.04em}
+#map .pt{cursor:pointer;transition:opacity .2s}
+#map .pt.off{opacity:.16}
+#map .halo{fill:none;stroke-width:1;opacity:.45}
+#map text{fill:#6d737d;font-size:9.5px;letter-spacing:.01em}
+#map text.key{fill:#a9b0ba}
+.map-ax{display:flex;justify-content:space-between;font-size:9.5px;color:#4f555e;margin-top:2px}
+.map-note{font-size:9.5px;color:#4a5058;margin-top:4px;letter-spacing:.02em}
+.map-note b{color:#7f8791;font-weight:400}
 .sk{background:linear-gradient(90deg,#101215 25%,#16191d 50%,#101215 75%);
   background-size:200% 100%;animation:sh 1.4s infinite;border-radius:4px}
 @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -146,7 +164,7 @@ body.compact .stamp{margin-top:5px}
 <div class="glow"></div>
 <div class="wrap">
   <div class="head">
-    <div class="kicker" id="kicker">码探 · 垂直榜</div>
+    <div class="kicker" id="kicker">码探 · 垂直榜 01</div>
     <h1 id="title">加载中</h1>
   </div>
   <div class="stamp" id="stamp"><span class="dot-live"></span>正在取数据…</div>
@@ -158,6 +176,16 @@ body.compact .stamp{margin-top:5px}
       <input id="q" type="search" placeholder="搜仓库、搜用途，比如「滚动」" autocomplete="off" enterkeyhint="search">
     </div>
     <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="maprow" id="maprow">
+    <div class="map-h">
+      <span class="map-t">这 <b id="mapn">15</b> 个谁在动、谁大</span>
+      <span class="map-hint">点一个点，跳到它</span>
+    </div>
+    <svg id="map" viewBox="0 0 354 198" preserveAspectRatio="none" role="img" aria-label="仓库定位图"></svg>
+    <div class="map-ax"><span>← 90 天提交少</span><span>提交多 →</span></div>
+    <div class="map-note">横＝90 天提交 · 纵＝star · 点越大贡献者越多 · <b>右下角是「星少但还在猛改」</b></div>
   </div>
 
   <div id="body">
@@ -291,6 +319,89 @@ body.compact .stamp{margin-top:5px}
     return h;
   }
 
+
+  /* 定位图：横轴是"还在不在动"，纵轴是"有多少人认"，点的大小是贡献者数量。
+     全部取自 GitHub 公开数字，没有一分是我们自己打的分。 */
+  function renderMap(list) {
+    var svg = el('map');
+    if (!svg) return;
+    var n = el('mapn');
+    if (n) n.textContent = list ? list.length : 0;
+    if (!list || list.length < 2) { svg.innerHTML = ''; return; }
+
+    var W = 354, H = 172, L = 20, R = 38, T = 12, B = 10;
+    var ex = [], ey = [];
+    list.forEach(function (it) {
+      ex.push(Math.log10((it.e.commits90d || 0) + 1));
+      ey.push(Math.log10(it.e.stars || 1));
+    });
+    var x0 = Math.min.apply(null, ex), x1 = Math.max.apply(null, ex);
+    var y0 = Math.min.apply(null, ey), y1 = Math.max.apply(null, ey);
+    if (x1 - x0 < 0.01) { x0 -= 0.5; x1 += 0.5; }
+    if (y1 - y0 < 0.01) { y0 -= 0.3; y1 += 0.3; }
+    var px = function (v) { return L + (v - x0) / (x1 - x0) * (W - L - R); };
+    var py = function (v) { return H - B - (v - y0) / (y1 - y0) * (H - T - B); };
+
+    var bestBy = function (f) {
+      var b = null;
+      list.forEach(function (it) { if (!b || f(it) > f(b)) b = it; });
+      return b;
+    };
+    var kStar = bestBy(function (it) { return it.e.stars || 0; });
+    var kCom = bestBy(function (it) { return it.e.commits90d || 0; });
+    var maxStar = (kStar && kStar.e.stars) || 1, maxCom = (kCom && kCom.e.commits90d) || 1;
+    var kOdd = bestBy(function (it) {
+      return ((it.e.commits90d || 0) / maxCom) - ((it.e.stars || 0) / maxStar);
+    });
+    var keys = [];
+    [kStar, kCom, kOdd].forEach(function (it) { if (it && keys.indexOf(it) < 0) keys.push(it); });
+
+    var maxC = 1;
+    list.forEach(function (it) { maxC = Math.max(maxC, it.e.contributors || 0); });
+
+    var med = function (arr) {
+      var a = arr.slice().sort(function (p, q) { return p - q; });
+      return a[Math.floor(a.length / 2)];
+    };
+    var mx = med(ex), my = med(ey);
+
+    var h = '';
+    // 中位数十字线：把图切成"大而猛 / 大而静 / 小而猛 / 小而静"四块
+    h += '<line class="med" x1="' + px(mx).toFixed(1) + '" y1="' + T + '" x2="' + px(mx).toFixed(1) + '" y2="' + (H - B) + '"/>';
+    h += '<line class="med" x1="' + L + '" y1="' + py(my).toFixed(1) + '" x2="' + (W - R) + '" y2="' + py(my).toFixed(1) + '"/>';
+
+
+
+    var used = [];
+    list.forEach(function (it) {
+      var e = it.e;
+      var x = px(Math.log10((e.commits90d || 0) + 1));
+      var y = py(Math.log10(e.stars || 1));
+      var r = 3.6 + 3.4 * Math.sqrt((e.contributors || 0) / maxC);
+      // 位置撞上了就沿一个斜向错开，保证每个点都点得到
+      for (var g = 0; g < 12; g++) {
+        var hit = false;
+        for (var u = 0; u < used.length; u++) {
+          if (Math.abs(used[u][0] - x) < r * 1.7 && Math.abs(used[u][1] - y) < r * 1.7) { hit = true; break; }
+        }
+        if (!hit) break;
+        x += (g % 2 ? -1 : 1) * 2.4;
+        y += (g % 2 ? 1 : -1) * 4.6;
+      }
+      used.push([x, y]);
+      h += '<circle class="halo" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r + 3).toFixed(1) +
+        '" style="stroke:var(--' + it.g + ')"/>';
+      h += '<circle class="pt" data-repo="' + esc(e.repo) + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) +
+        '" r="' + r.toFixed(1) + '" style="fill:var(--' + it.g + ')"/>';
+      if (keys.indexOf(it) >= 0) {
+        var right = x < W - R - 46;
+        h += '<text class="key" x="' + (x + (right ? 9 : -9)).toFixed(1) + '" y="' + (y + 3).toFixed(1) +
+          '" text-anchor="' + (right ? 'start' : 'end') + '">' + esc(e.name) + '</text>';
+      }
+    });
+    svg.innerHTML = h;
+  }
+
   function apply(swap) {
     if (!S.data) return;
     var run = function () {
@@ -298,11 +409,12 @@ body.compact .stamp{margin-top:5px}
       flat().forEach(function (it) { max = Math.max(max, it.e.commits90d || 0); });
       S.denom = Math.log10(max + 1);
 
-      var html = '', shown = 0;
+      var html = '', shown = 0, vis = [];
       S.data.groups.forEach(function (g, gi) {
         var items = g.entries.filter(match);
         if (!items.length) return;
         shown += items.length;
+        items.forEach(function (e) { vis.push({ g: g.key, e: e }); });
         html += '<div class="grp" style="animation-delay:' + (gi * 50) + 'ms">';
         html += '<div class="grp-h"><span class="dot" style="background:var(--' + g.key + ');animation-delay:' + (gi * .3) + 's"></span>' +
           '<span class="grp-t">' + LABEL[g.key] + '</span><span class="grp-n">' + items.length + '</span></div>';
@@ -315,6 +427,7 @@ body.compact .stamp{margin-top:5px}
       b.innerHTML = html;
       b.classList.remove('swap');
       el('count').textContent = shown + ' / ' + S.data.total;
+      renderMap(vis);
       wire();
     };
 
@@ -399,7 +512,7 @@ body.compact .stamp{margin-top:5px}
   function render(d) {
     S.data = d;
     el('kicker').textContent = d.kicker || '码探 · 垂直榜';
-    el('title').textContent = d.title || '';
+    el('title').textContent = (d.title || '') + '榜单';
     el('stamp').innerHTML = '<span class="dot-live"></span>' + ago(d.refreshedAt) + '更新 · 点开看怎么用' +
       (d.stale ? ' · 抓取失败，显示上次结果' : '') +
       ' <button id="btn-refresh">重新抓取</button>';
@@ -414,6 +527,19 @@ body.compact .stamp{margin-top:5px}
     var btn = el('btn-refresh');
     if (btn) btn.addEventListener('click', function () { load(true); });
   }
+
+  el('map').addEventListener('click', function (ev) {
+    var t2 = ev.target;
+    while (t2 && t2 !== this && !(t2.getAttribute && t2.getAttribute('data-repo'))) t2 = t2.parentNode;
+    if (!t2 || !t2.getAttribute) return;
+    var repo = t2.getAttribute('data-repo');
+    if (!repo) return;
+    var card = document.querySelector('.card[data-repo="' + repo + '"]');
+    if (!card) return;
+    S.open[repo] = true;
+    card.classList.add('open');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 
   var qi = el('q'), t = null;
   qi.addEventListener('input', function () {
