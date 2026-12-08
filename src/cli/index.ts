@@ -14,7 +14,7 @@ import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
 import { repoMapToVisualSpec } from '../visual/spec.js';
 import { collectFacts } from '../judge/facts.js';
-import { buildBoard, readCachedBoard, writeCachedBoard } from '../board/build.js';
+import { buildBoard, loadIndexed, readCachedBoard, writeCachedBoard } from '../board/build.js';
 import { collectConsensus } from '../judge/consensus.js';
 import { recordSnapshot, readSnapshots, starGrowth, listTracked } from '../judge/snapshots.js';
 import type { JudgeFacts } from '../judge/facts.js';
@@ -428,43 +428,10 @@ async function cmdBoard() {
   const localRoot = flags.get('local-root');
   const judgeDir = flags.get('judge-dir');
 
-  const pool = JSON.parse(readFileSync(join(poolDir, `${tag}.json`), 'utf8')) as {
-    repos: { repo: string; name: string }[];
-  };
-  const byName = new Map(pool.repos.map((r) => [r.name, r.repo]));
-
-  const indexed = new Map<string, { coreFile: string | null; coreLines: number | null; shape: string | null; localPath?: string }>();
-  if (localRoot) {
-    for (const name of byName.keys()) {
-      const p = join(resolve(localRoot), name);
-      if (existsSync(p)) indexed.set(byName.get(name)!, { coreFile: null, coreLines: null, shape: null, localPath: p });
-    }
-  }
-  // 有跑过 judge 的，把"先读哪一段"也带上
-  if (judgeDir) {
-    for (const f of readdirSync(resolve(judgeDir)).filter((x) => x.endsWith('.json'))) {
-      try {
-        const facts = JSON.parse(readFileSync(join(resolve(judgeDir), f), 'utf8')) as {
-          root?: string; repoId?: string; shape?: string;
-          files?: { key?: { path: string; lines: number; inDegree?: number }[] };
-        };
-        const name = facts.repoId ?? (facts.root ? basename(facts.root) : '');
-        const repo = byName.get(name);
-        if (!repo) continue;
-        // 引用数不到 3 的不算地基，跟判定卡保持一致
-        const k = facts.files?.key?.find((x) => (x.inDegree ?? 0) >= 3) ?? undefined;
-        const cur = indexed.get(repo) ?? { coreFile: null, coreLines: null, shape: null };
-        indexed.set(repo, {
-          ...cur,
-          shape: facts.shape ?? cur.shape,
-          coreFile: k && k.path ? k.path : cur.coreFile,
-          coreLines: k ? k.lines : cur.coreLines,
-        });
-      } catch { /* 坏文件跳过 */ }
-    }
-  }
-
+  const indexed = loadIndexed(poolDir, tag, { judgeDir, localRoot });
+  // 上次结果兜底：抓不到就沿用旧值
   const prev = readCachedBoard(outDir, tag);
+
   const board = await buildBoard(poolDir, tag, snapDir, indexed, prev);
   writeCachedBoard(outDir, board);
   console.log(`${board.title} · ${board.total} 个仓库 · 刷新于 ${board.refreshedAt}`);

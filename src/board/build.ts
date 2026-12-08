@@ -8,8 +8,8 @@
  *    一个 15 仓的榜单要 45 次，所以必须按天缓存，不能每次打开页面都抓。
  */
 import { get as httpsGet } from 'node:https';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { existsSync as fsExists } from 'node:fs';
 import { collectConsensus } from '../judge/consensus.js';
 import { readHealth } from '../judge/facts.js';
@@ -130,6 +130,54 @@ export function readPool(poolDir: string, tag: string): BoardPool {
  * 生成榜单。indexed 是本地已索引仓库的映射：仓库 id → 核心文件信息。
  * 没索引的仓库照样能上榜，只是没有"先读哪一段"这条。
  */
+
+/**
+ * 组装"已拆过的仓库"映射：本地目录（算健康度）+ 已跑出的判定卡（提供先读文件）。
+ * CLI 与服务器共用，避免线上榜单丢掉"先读哪一段"这一列。
+ */
+export function loadIndexed(
+  poolDir: string,
+  tag: string,
+  opts: { judgeDir?: string; localRoot?: string } = {},
+): Map<string, { coreFile: string | null; coreLines: number | null; shape: string | null; localPath?: string }> {
+  const indexed = new Map<string, { coreFile: string | null; coreLines: number | null; shape: string | null; localPath?: string }>();
+  const pool = readPool(poolDir, tag);
+  const byName = new Map(pool.repos.map((r) => [r.name, r.repo]));
+
+  if (opts.localRoot) {
+    for (const [name, repo] of byName) {
+      const p = join(resolve(opts.localRoot), name);
+      if (existsSync(p)) indexed.set(repo, { coreFile: null, coreLines: null, shape: null, localPath: p });
+    }
+  }
+
+  if (opts.judgeDir && existsSync(resolve(opts.judgeDir))) {
+    for (const f of readdirSync(resolve(opts.judgeDir)).filter((x) => x.endsWith('.json'))) {
+      try {
+        const facts = JSON.parse(readFileSync(join(resolve(opts.judgeDir), f), 'utf8')) as {
+          root?: string;
+          repoId?: string;
+          shape?: string;
+          files?: { key?: { path: string; lines: number; inDegree?: number }[] };
+        };
+        const name = facts.repoId ?? (facts.root ? basename(facts.root) : '');
+        const repo = byName.get(name);
+        if (!repo) continue;
+        // 引用数不到 3 的不算地基，跟判定卡口径一致
+        const k = facts.files?.key?.find((x) => (x.inDegree ?? 0) >= 3) ?? undefined;
+        const cur = indexed.get(repo) ?? { coreFile: null, coreLines: null, shape: null };
+        indexed.set(repo, {
+          ...cur,
+          shape: facts.shape ?? cur.shape,
+          coreFile: k && k.path ? k.path : cur.coreFile,
+          coreLines: k ? k.lines : cur.coreLines,
+        });
+      } catch { /* 坏文件跳过 */ }
+    }
+  }
+  return indexed;
+}
+
 export async function buildBoard(
   poolDir: string,
   tag: string,

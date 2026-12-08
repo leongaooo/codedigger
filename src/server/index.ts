@@ -15,7 +15,7 @@ import { RepoManager, fetchGitHubMeta, parseRepoInput, repoIdOf } from '../repo/
 import { collectFacts } from '../judge/facts.js';
 import { collectConsensus } from '../judge/consensus.js';
 import { recordSnapshot, readSnapshots, starGrowth } from '../judge/snapshots.js';
-import { BOARD_TTL, buildBoard, readCachedBoard, writeCachedBoard } from '../board/build.js';
+import { BOARD_TTL, buildBoard, loadIndexed, readCachedBoard, writeCachedBoard } from '../board/build.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { JudgeCard } from '../judge/card.js';
 
@@ -107,7 +107,7 @@ export function startServer(opts: ServeOptions): Promise<string> {
           const cached = readCachedBoard(resolve('out'), tag);
           const fresh = cached && Date.now() - Date.parse(cached.refreshedAt) < BOARD_TTL;
           if (fresh && !force) return send(res, 200, JSON.stringify(cached));
-          const board = await buildBoard(resolve('boards'), tag, resolve('out/snapshots'), new Map(), cached);
+          const board = await buildBoard(resolve('boards'), tag, resolve('out/snapshots'), loadIndexed(resolve('boards'), tag, { judgeDir: resolve('out/board') }), cached);
           writeCachedBoard(resolve('out'), board);
           send(res, 200, JSON.stringify(board));
         } catch (e) {
@@ -406,7 +406,13 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
           const cached = readCachedBoard(dataDir, tag);
           const fresh = cached && Date.now() - Date.parse(cached.refreshedAt) < BOARD_TTL;
           if (fresh && !force) return send(res, 200, JSON.stringify(cached));
-          const board = await buildBoard(join(process.cwd(), 'boards'), tag, join(dataDir, 'snapshots'), new Map(), cached);
+          const board = await buildBoard(
+            join(process.cwd(), 'boards'),
+            tag,
+            join(dataDir, 'snapshots'),
+            loadIndexed(join(process.cwd(), 'boards'), tag, { judgeDir: join(process.cwd(), 'out/board') }),
+            cached,
+          );
           writeCachedBoard(dataDir, board);
           send(res, 200, JSON.stringify(board));
         } catch (e) {
