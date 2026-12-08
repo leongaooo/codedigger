@@ -2,22 +2,180 @@
   "tag": "animation",
   "kicker": "码探 · 垂直榜 01",
   "title": "移动端动画",
-  "note": "按“现在还在不在动”分组，不排名次。所有数字来自 GitHub 公开接口。",
+  "note": "按“现在还在不在动”分组，不排名次。所有数字来自 GitHub 公开接口。点标签按用途筛。",
   "repos": [
-    { "repo": "motiondivision/motion", "name": "motion", "label": "Framer Motion 现名", "desc": "React 动画的事实标准，命令式与声明式两套 API" },
-    { "repo": "software-mansion/react-native-reanimated", "name": "react-native-reanimated", "label": "RN 动画引擎", "desc": "跑在 UI 线程的动画库，RN 生态最底层的动画基建" },
-    { "repo": "rive-app/rive-wasm", "name": "rive-wasm", "label": "Rive 运行时", "desc": "wasm 驱动的交互动画运行时，动画师直接产出可交互素材" },
-    { "repo": "locomotivemtl/locomotive-scroll", "name": "locomotive-scroll", "label": "滚动动画", "desc": "基于滚动进度的视差与滚动驱动动画" },
-    { "repo": "magicuidesign/magicui", "name": "magicui", "label": "动画组件集合", "desc": "可直接复制的 React 动效组件，面向落地页与产品站" },
-    { "repo": "formkit/auto-animate", "name": "auto-animate", "label": "零配置过渡", "desc": "一行代码给列表和表单自动加过渡" },
-    { "repo": "greensock/GSAP", "name": "gsap", "label": "动画工业标准", "desc": "时间轴模型的原点，商业授权但源码公开" },
-    { "repo": "juliangarnier/anime", "name": "anime", "label": "轻量动画引擎", "desc": "v4 重写后体积更小，API 简洁" },
-    { "repo": "airbnb/lottie-web", "name": "lottie-web", "label": "AE 播放器 Web 版", "desc": "设计师 AE 动画在 Web 端的标准播放方案" },
-    { "repo": "airbnb/lottie-ios", "name": "lottie-ios", "label": "AE 播放器 iOS 版", "desc": "原生 Swift 实现，码探只读到它的 JS 封装层" },
-    { "repo": "airbnb/lottie-android", "name": "lottie-android", "label": "AE 播放器安卓版", "desc": "原生 Kotlin 实现，码探只读到周边 JS" },
-    { "repo": "mojs/mojs", "name": "mojs", "label": "动效原型工具", "desc": "偏创意演示的动效语言" },
-    { "repo": "barbajs/barba", "name": "barba", "label": "页面转场", "desc": "多页应用里的页面切换动画" },
-    { "repo": "Popmotion/popmotion", "name": "popmotion", "label": "动画原语", "desc": "framer-motion 的前身，函数式动画原语" },
-    { "repo": "theatre-js/theatre", "name": "theatre", "label": "动画编辑器", "desc": "浏览器内的动效序列编辑器" }
+    {
+      "repo": "motiondivision/motion",
+      "name": "motion",
+      "label": "Framer Motion 现名",
+      "desc": "React 动画的事实标准，命令式与声明式两套 API",
+      "tags": [
+        "手势",
+        "转场",
+        "列表"
+      ],
+      "install": "npm i motion",
+      "hook": "要拖拽、要布局自动过渡、要“弹一下”的手感，先试它，别自己写 transition。"
+    },
+    {
+      "repo": "software-mansion/react-native-reanimated",
+      "name": "react-native-reanimated",
+      "label": "RN 动画引擎",
+      "desc": "跑在 UI 线程的动画库，RN 生态最底层的动画基建",
+      "tags": [
+        "手势",
+        "原生"
+      ],
+      "install": "npm i react-native-reanimated",
+      "hook": "RN 里动画掉帧是因为跑在 JS 线程，换它到 UI 线程。"
+    },
+    {
+      "repo": "rive-app/rive-wasm",
+      "name": "rive-wasm",
+      "label": "Rive 运行时",
+      "desc": "wasm 驱动的交互动画运行时，动画师直接产出可交互素材",
+      "tags": [
+        "手势",
+        "转场"
+      ],
+      "install": "npm i @rive-app/canvas",
+      "hook": "设计师用 Rive 做了会响应点击的角色动画，用它才跑得起来。"
+    },
+    {
+      "repo": "locomotivemtl/locomotive-scroll",
+      "name": "locomotive-scroll",
+      "label": "滚动动画",
+      "desc": "基于滚动进度的视差与滚动驱动动画",
+      "tags": [
+        "滚动"
+      ],
+      "install": "npm i locomotive-scroll",
+      "hook": "落地页要“滚到哪动到哪”，比堆一堆 IntersectionObserver 省事。"
+    },
+    {
+      "repo": "magicuidesign/magicui",
+      "name": "magicui",
+      "label": "动画组件集合",
+      "desc": "可直接复制的 React 动效组件，面向落地页与产品站",
+      "tags": [
+        "组件",
+        "转场"
+      ],
+      "install": "复制 TSX，无 npm 包",
+      "hook": "不想从零写动效组件，直接抄 TSX 再改样式。"
+    },
+    {
+      "repo": "formkit/auto-animate",
+      "name": "auto-animate",
+      "label": "零配置过渡",
+      "desc": "一行代码给列表和表单自动加过渡",
+      "tags": [
+        "列表"
+      ],
+      "install": "npm i @formkit/auto-animate",
+      "hook": "列表增删太生硬，一行代码补上过渡。"
+    },
+    {
+      "repo": "greensock/GSAP",
+      "name": "gsap",
+      "label": "动画工业标准",
+      "desc": "时间轴模型的原点，商业授权但源码公开",
+      "tags": [
+        "时间轴",
+        "滚动"
+      ],
+      "install": "npm i gsap",
+      "hook": "多段编排、滚动联动，它的时间轴仍然最好用。"
+    },
+    {
+      "repo": "juliangarnier/anime",
+      "name": "anime",
+      "label": "轻量动画引擎",
+      "desc": "v4 重写后体积更小，API 简洁",
+      "tags": [
+        "时间轴"
+      ],
+      "install": "npm i animejs",
+      "hook": "只要纯 JS 补间和 SVG 路径动画，不用 React 也不必上 GSAP。"
+    },
+    {
+      "repo": "airbnb/lottie-web",
+      "name": "lottie-web",
+      "label": "AE 播放器 Web 版",
+      "desc": "设计师 AE 动画在 Web 端的标准播放方案",
+      "tags": [
+        "AE"
+      ],
+      "install": "npm i lottie-web",
+      "hook": "设计交付是 AE 导出的 JSON，用它播。"
+    },
+    {
+      "repo": "airbnb/lottie-ios",
+      "name": "lottie-ios",
+      "label": "AE 播放器 iOS 版",
+      "desc": "原生 Swift 实现，码探只读到它的 JS 封装层",
+      "tags": [
+        "AE",
+        "原生"
+      ],
+      "install": "pod 'lottie-ios'",
+      "hook": "iOS 端播 AE 动画。Swift 仓库，码探拆不了源码。"
+    },
+    {
+      "repo": "airbnb/lottie-android",
+      "name": "lottie-android",
+      "label": "AE 播放器安卓版",
+      "desc": "原生 Kotlin 实现，码探只读到周边 JS",
+      "tags": [
+        "AE",
+        "原生"
+      ],
+      "install": "implementation 'com.airbnb.android:lottie:6.4.0'",
+      "hook": "安卓端播 AE 动画。Kotlin 仓库，码探拆不了源码。"
+    },
+    {
+      "repo": "mojs/mojs",
+      "name": "mojs",
+      "label": "动效原型工具",
+      "desc": "偏创意演示的动效语言",
+      "tags": [
+        "时间轴"
+      ],
+      "install": "npm i @mojs/core",
+      "hook": "做爆炸、粒子这类演示动效，适合原型不适合生产。"
+    },
+    {
+      "repo": "barbajs/barba",
+      "name": "barba",
+      "label": "页面转场",
+      "desc": "多页应用里的页面切换动画",
+      "tags": [
+        "转场"
+      ],
+      "install": "npm i @barba/core",
+      "hook": "多页站要页面切换动画，又不想上 SPA。"
+    },
+    {
+      "repo": "Popmotion/popmotion",
+      "name": "popmotion",
+      "label": "动画原语",
+      "desc": "framer-motion 的前身，函数式动画原语",
+      "tags": [
+        "时间轴"
+      ],
+      "install": "npm i popmotion",
+      "hook": "看它的弹簧与衰减怎么实现；已并入 motion，别新装。"
+    },
+    {
+      "repo": "theatre-js/theatre",
+      "name": "theatre",
+      "label": "动画编辑器",
+      "desc": "浏览器内的动效序列编辑器",
+      "tags": [
+        "时间轴"
+      ],
+      "install": "npm i @theatre/core",
+      "hook": "想在浏览器里可视化编排动效序列。"
+    }
   ]
 }

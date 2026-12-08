@@ -20,6 +20,12 @@ export interface PoolRepo {
   name: string;
   label: string;
   desc: string;
+  /** 用途标签，用来筛选，例如 滚动 / 手势 / 转场 */
+  tags?: string[];
+  /** 一行安装命令，给人直接抄 */
+  install?: string;
+  /** 什么时候该用它，一句话 */
+  hook?: string;
 }
 
 export interface BoardPool {
@@ -49,6 +55,9 @@ export interface BoardEntry {
   coreFile: string | null;
   coreLines: number | null;
   shape: string | null;
+  tags: string[];
+  install: string | null;
+  hook: string | null;
 }
 
 export interface Board {
@@ -219,6 +228,9 @@ export async function buildBoard(
       growth: g ? g.delta : old?.growth ?? null,
       growthDays: g ? g.days : old?.growthDays ?? null,
       group: 'unknown',
+      tags: r.tags ?? [],
+      install: r.install ?? null,
+      hook: r.hook ?? null,
       coreFile: idx?.coreFile ?? null,
       coreLines: idx?.coreLines ?? null,
       shape: idx?.shape ?? null,
