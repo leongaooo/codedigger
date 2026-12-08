@@ -160,6 +160,7 @@ function renderSamples(host) {
 function renderGuide() {
   const intro = inner.querySelector('.intro');
   if (!intro) return;
+  syncJudgeCta();
   intro.querySelector('.guide')?.remove();
   const repo = state.repos.find((r) => r.id === state.activeId);
   let text = '';
@@ -1282,3 +1283,125 @@ async function boot() {
 }
 
 boot();
+/* ── 判定卡：把 /api/judge 的五段结论画成可读的证据清单 ──
+   设计取向：先给一句结论，再按证据强度分层。
+   代码事实是实心点，仓库自述是空心环，推断是三角——
+   用户扫一眼就能知道哪句能信到什么程度。 */
+const JUDGE_SHAPE = {
+  library: '可安装的库',
+  cli: '命令行工具',
+  monorepo: '多包仓库',
+  'script-collection': '脚本集合',
+  app: '应用',
+};
+
+const judgeBox = $('judge');
+const judgeBody = $('judge-body');
+let judgeMarkdown = '';
+let judgeLoading = false;
+
+function judgeDot(basis) {
+  const i = el('i', `basis ${basis}`);
+  return i;
+}
+
+function renderJudge(payload) {
+  const card = payload.card;
+  judgeMarkdown = payload.markdown ?? '';
+  $('judge-repo').textContent = card.repoId;
+  $('judge-shape').textContent = JUDGE_SHAPE[card.shape] ?? card.shape;
+  judgeBody.innerHTML = '';
+
+  const head = el('div', 'judge-headline');
+  head.append(el('p', 'judge-line', card.headline));
+  judgeBody.append(head);
+
+  card.sections.forEach((sec, i) => {
+    const block = el('section', 'jblock');
+    block.style.setProperty('--i', String(i));
+    block.append(el('h3', 'jtitle', sec.title));
+    const list = el('ul', 'jlist');
+    sec.lines.forEach((line) => {
+      const li = el('li', 'jitem');
+      li.append(judgeDot(line.basis));
+      const text = el('span', 'jtext', line.text);
+      li.append(text);
+      if (line.evidence) {
+        const ev = el('code', 'jevidence', line.evidence);
+        li.append(ev);
+      }
+      list.append(li);
+    });
+    block.append(list);
+    judgeBody.append(block);
+  });
+}
+
+async function openJudge() {
+  if (judgeLoading) return;
+  const repo = state.repos.find((r) => r.id === state.activeId);
+  if (!repo) {
+    setFoot('先选一个仓库，再出判定卡');
+    setPop(true);
+    return;
+  }
+  judgeBox.hidden = false;
+  requestAnimationFrame(() => judgeBox.classList.add('on'));
+  judgeLoading = true;
+  judgeBody.innerHTML = '';
+  $('judge-repo').textContent = repoLabel(repo);
+  $('judge-shape').textContent = '正在核对代码…';
+  const skeleton = el('div', 'judge-skeleton');
+  for (let i = 0; i < 5; i++) skeleton.append(el('div', 'sk'));
+  judgeBody.append(skeleton);
+
+  try {
+    const q = state.activeId ? `?repo=${encodeURIComponent(state.activeId)}` : '';
+    const res = await fetch(`api/judge${q}`);
+    if (!res.ok) throw new Error(String(res.status));
+    renderJudge(await res.json());
+  } catch (e) {
+    judgeBody.innerHTML = '';
+    const err = el('div', 'judge-err');
+    err.append(el('p', '', '这个仓库还没跑过索引，出不了判定卡。'));
+    err.append(el('p', 'faint', '先把仓库加进来索引一次，再回来点判定。'));
+    judgeBody.append(err);
+    $('judge-shape').textContent = '未就绪';
+  } finally {
+    judgeLoading = false;
+  }
+}
+
+function closeJudge() {
+  judgeBox.classList.remove('on');
+  setTimeout(() => { judgeBox.hidden = true; }, 220);
+}
+
+$('judge-open')?.addEventListener('click', openJudge);
+
+// 首屏 CTA 会被 newChat 重新克隆，用委托最稳
+document.addEventListener('click', (e) => {
+  const t = e.target instanceof Element ? e.target.closest('#jcard-go') : null;
+  if (t) {
+    e.preventDefault();
+    openJudge();
+  }
+});
+
+/** 首屏 CTA 上标出当前仓库，避免用户不知道这张卡是给谁出的 */
+function syncJudgeCta() {
+  const box = $('jcard-repo');
+  if (!box) return;
+  const repo = state.repos.find((r) => r.id === state.activeId);
+  box.textContent = repo ? repoLabel(repo) : '未选仓库';
+}
+$('judge-close')?.addEventListener('click', closeJudge);
+$('judge-copy')?.addEventListener('click', async () => {
+  if (!judgeMarkdown) return;
+  try {
+    await navigator.clipboard.writeText(judgeMarkdown);
+    setFoot('判定卡 Markdown 已复制');
+  } catch {
+    setFoot('复制失败，可长按选择文本');
+  }
+});

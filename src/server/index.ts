@@ -12,6 +12,9 @@ import {
   usageForSid, totalUsage, openRegistry, listFeatured,
 } from '../store/registry.js';
 import { RepoManager, fetchGitHubMeta, parseRepoInput, repoIdOf } from '../repo/manage.js';
+import { collectFacts } from '../judge/facts.js';
+import { buildCard, cardToMarkdown } from '../judge/card.js';
+import type { JudgeCard } from '../judge/card.js';
 
 export interface ServeOptions {
   db: DatabaseSync;
@@ -64,6 +67,8 @@ function serveStatic(res: ServerResponse, webRoot: string, pathname: string) {
   send(res, 200, readFileSync(file).toString('utf8'), MIME[extname(file)] ?? 'application/octet-stream');
 }
 
+const judgeCache = new Map<string, { card: JudgeCard; markdown: string }>();
+
 /** 单仓库模式：本地开发与既有 CLI 用法保持不变 */
 export function startServer(opts: ServeOptions): Promise<string> {
   const port = opts.port ?? 4173;
@@ -89,6 +94,23 @@ export function startServer(opts: ServeOptions): Promise<string> {
       }
       if (url.pathname === '/api/map') {
         send(res, 200, JSON.stringify(map ?? { repoId: opts.repoId, revision: opts.revision, modules: [] }));
+        return;
+      }
+      // 判定卡：同一 revision 只算一次，git 统计不必每次重跑
+      if (url.pathname === '/api/judge') {
+        if (!map) return send(res, 409, JSON.stringify({ error: '没有仓库地图，先跑 index' }));
+        const root = (meta.repoPath as string | undefined) ?? opts.repoRoot;
+        const cached = judgeCache.get(`${root}@${map.revision}`);
+        if (cached) return send(res, 200, JSON.stringify(cached));
+        try {
+          const facts = collectFacts(root, map);
+          const card = buildCard(facts);
+          const payload = { card, markdown: cardToMarkdown(card) };
+          judgeCache.set(`${root}@${map.revision}`, payload);
+          send(res, 200, JSON.stringify(payload));
+        } catch (e) {
+          send(res, 500, JSON.stringify({ error: e instanceof Error ? e.message : 'judge failed' }));
+        }
         return;
       }
       if ((url.pathname === '/api/ask' || url.pathname === '/api/ask/stream') && req.method === 'POST') {
@@ -343,6 +365,28 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         const repo = loadRepo(id);
         if (!repo) return send(res, 409, JSON.stringify({ error: '仓库还在准备中' }));
         send(res, 200, JSON.stringify(repo.map));
+        return;
+      }
+
+      // 判定卡：与 map 同一套准入，按仓库 revision 缓存
+      if (url.pathname === '/api/judge' && req.method === 'GET') {
+        const id = url.searchParams.get('repo') ?? '';
+        const repoRow = getRepo(registry, id);
+        if (!hasAccess(registry, id, sid) && repoRow?.featured !== 1) return send(res, 404, JSON.stringify({ error: '仓库不存在' }));
+        const repo = loadRepo(id);
+        if (!repo) return send(res, 409, JSON.stringify({ error: '仓库还在准备中' }));
+        const key = `${repo.repoRoot}@${repo.map.revision}`;
+        const cached = judgeCache.get(key);
+        if (cached) return send(res, 200, JSON.stringify(cached));
+        try {
+          const facts = collectFacts(repo.repoRoot, repo.map);
+          const card = buildCard(facts);
+          const payload = { card, markdown: cardToMarkdown(card) };
+          judgeCache.set(key, payload);
+          send(res, 200, JSON.stringify(payload));
+        } catch (e) {
+          send(res, 500, JSON.stringify({ error: e instanceof Error ? e.message : 'judge failed' }));
+        }
         return;
       }
 
