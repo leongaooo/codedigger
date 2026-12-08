@@ -138,17 +138,25 @@ body.compact .stamp{margin-top:5px}
 #map .drop{stroke-width:1;opacity:.16;stroke-dasharray:1 3}
 #map .warm{fill:url(#warm)}
 #map .pt{cursor:pointer;transform-box:fill-box;transform-origin:center;
-  animation:pop .62s cubic-bezier(.2,.9,.3,1.25) both}
+  animation:pop .62s cubic-bezier(.2,.9,.3,1.25) both,twinkle 5.6s ease-in-out infinite}
+#map .core{animation:corebeat 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{0%,100%{opacity:.94}50%{opacity:1}}
+@keyframes corebeat{0%,100%{transform:scale(.86);opacity:.72}50%{transform:scale(1.06);opacity:1}}
 @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
 #map .halo{transform-box:fill-box;transform-origin:center;animation:breathe 3.4s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.16);opacity:.85}}
+#map .pt:hover{filter:brightness(1.3) drop-shadow(0 0 6px currentColor)}
 #map .pt.sel{filter:none}
 #map .ring{fill:none;stroke-width:1;stroke-dasharray:2 6;opacity:.3;transform-box:fill-box;
   transform-origin:center;animation:spin 18s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #map .lbl{fill:#9aa1ac;font-size:9.5px;letter-spacing:.01em;pointer-events:none;transition:fill .2s}
 #map .lbl.hi{fill:#e6eaef}
-.map-ax{display:flex;justify-content:space-between;font-size:9.5px;color:#4f555e;margin-top:2px}
+.map-lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+.map-lg span{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:#8b929c;letter-spacing:.02em}
+.map-lg i{width:8px;height:8px;background:var(--c);box-shadow:0 0 7px var(--c);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.map-lg b{color:#b9c0c9;font-weight:600;font-variant-numeric:tabular-nums}
 .map-note{font-size:9.5px;color:#4a5058;margin-top:4px;letter-spacing:.02em}
 .map-note b{color:#7f8791;font-weight:400}
 .sk{background:linear-gradient(90deg,#101215 25%,#16191d 50%,#101215 75%);
@@ -193,6 +201,7 @@ body.compact .stamp{margin-top:5px}
     </div>
     <svg id="map" viewBox="0 0 354 244" preserveAspectRatio="none" role="img" aria-label="仓库定位图"></svg>
     <div class="map-note">右边发亮的，现在就能抄 · <b>右下角那几颗，star 不高但改得最勤</b></div>
+    <div class="map-lg" id="maplg"></div>
   </div>
 
   <div id="body">
@@ -329,6 +338,16 @@ body.compact .stamp{margin-top:5px}
 
   /* 定位图：每个仓库是一颗星。横轴是"还在不在动"，纵轴是"有多少人认"，
      大小是贡献者。全部取自 GitHub 公开数字，没有一分是我们自己打的分。 */
+  // 四芒星：四条向内凹的边收成一个尖，比多边形星更利，也更像"闪"出来的一下
+  function starD(cx, cy, R) {
+    var k = R * 0.19, f = function (n) { return n.toFixed(1); };
+    return 'M' + f(cx) + ',' + f(cy - R) +
+      'Q' + f(cx + k) + ',' + f(cy - k) + ' ' + f(cx + R) + ',' + f(cy) +
+      'Q' + f(cx + k) + ',' + f(cy + k) + ' ' + f(cx) + ',' + f(cy + R) +
+      'Q' + f(cx - k) + ',' + f(cy + k) + ' ' + f(cx - R) + ',' + f(cy) +
+      'Q' + f(cx - k) + ',' + f(cy - k) + ' ' + f(cx) + ',' + f(cy - R) + 'Z';
+  }
+
   function renderMap(list) {
     var svg = el('map');
     if (!svg) return;
@@ -379,7 +398,7 @@ body.compact .stamp{margin-top:5px}
       var e = it.e;
       var x = px(idx);
       var y = py(Math.log10(e.stars || 1));
-      var r = 3.4 + 4.4 * Math.sqrt((e.contributors || 0) / maxC);
+      var r = 3.6 + 3.9 * Math.sqrt((e.contributors || 0) / maxC);
       var y0 = y, x0 = x;
       for (var g = 0; g < 16; g++) {
         var step = Math.ceil(g / 2) * (r * 1.5 + 2.6);
@@ -407,6 +426,17 @@ body.compact .stamp{margin-top:5px}
       '<stop offset=".3" stop-color="#6b6275" stop-opacity=".18"/>' +
       '<stop offset=".62" stop-color="#c9a559" stop-opacity=".22"/>' +
       '<stop offset="1" stop-color="#3ee08f" stop-opacity=".55"/></linearGradient>' +
+      ['live', 'steady', 'quiet', 'stopped'].map(function (g) {
+        var hex = ({ live: '#3ee08f', steady: '#d7a54a', quiet: '#4d545f', stopped: '#5f5566' })[g];
+        return '<radialGradient id="g' + g + '">' +
+            '<stop offset="0%" stop-color="' + hex + '" stop-opacity=".5"/>' +
+            '<stop offset="42%" stop-color="' + hex + '" stop-opacity=".17"/>' +
+            '<stop offset="100%" stop-color="' + hex + '" stop-opacity="0"/></radialGradient>' +
+          '<radialGradient id="s' + g + '">' +
+            '<stop offset="0%" stop-color="#ffffff" stop-opacity=".82"/>' +
+            '<stop offset="34%" stop-color="' + hex + '"/>' +
+            '<stop offset="100%" stop-color="' + hex + '" stop-opacity=".82"/></radialGradient>';
+      }).join('') +
       '<linearGradient id="swp" x1="0" y1="0" x2="1" y2="0">' +
       '<stop offset="0" stop-color="#7ff0bd" stop-opacity="0"/>' +
       '<stop offset=".5" stop-color="#7ff0bd" stop-opacity=".055"/>' +
@@ -438,27 +468,23 @@ body.compact .stamp{margin-top:5px}
       h += '<circle cx="' + p2.x.toFixed(1) + '" cy="' + (H - B) + '" r="1.5" fill="var(--' + p2.it.g + ')" opacity=".45"/>';
     });
 
-    // 星：外光晕 + 内核 + 高光
+    // 星：一层柔光 + 一枚四芒星 + 一颗白到发亮的内核
     placed.forEach(function (p2) {
       var c = 'var(--' + p2.it.g + ')';
+      var R = p2.r * 1.55;
       if (p2.it.g === 'live') {
-        h += '<circle class="ring" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (p2.r + 5).toFixed(1) +
+        h += '<circle class="ring" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (R * 1.22).toFixed(1) +
           '" style="stroke:' + c + ';animation-delay:-' + (p2.i * 1.7).toFixed(1) + 's"/>';
       }
-      h += '<circle class="halo" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (p2.r * 2.1).toFixed(1) +
-        '" style="fill:' + c + ';opacity:.11;animation-delay:' + (p2.i * .11) + 's"/>';
-      // 四道斜向星芒：这颗"星"才有体积，不是一枚圆点
-      var ray = p2.r * 3.1;
-      var rop = ({ live: .5, steady: .32, quiet: .2, stopped: .12 })[p2.it.g] || .2;
-      [45, 135].forEach(function (deg) {
-        h += '<line x1="' + (p2.x - ray).toFixed(1) + '" y1="' + p2.y.toFixed(1) + '" x2="' + (p2.x + ray).toFixed(1) +
-          '" y2="' + p2.y.toFixed(1) + '" stroke="' + c + '" stroke-width=".9" stroke-opacity="' + rop +
-          '" stroke-linecap="round" transform="rotate(' + deg + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1) + ')"/>';
-      });
-      h += '<circle class="pt" data-repo="' + esc(p2.it.e.repo) + '" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) +
-        '" r="' + p2.r.toFixed(1) + '" style="fill:' + c + ';animation-delay:' + (p2.i * .055) + 's"/>';
-      h += '<circle cx="' + (p2.x - p2.r * 0.28).toFixed(1) + '" cy="' + (p2.y - p2.r * 0.3).toFixed(1) +
-        '" r="' + (p2.r * 0.34).toFixed(1) + '" fill="#fff" opacity=".34" pointer-events="none"/>';
+      h += '<circle class="halo" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (R * 2.3).toFixed(1) +
+        '" style="fill:url(#g' + p2.it.g + ');animation-delay:' + (p2.i * .11).toFixed(2) + 's"/>';
+      h += '<path class="pt" data-repo="' + esc(p2.it.e.repo) + '" d="' + starD(p2.x, p2.y, R) +
+        '" style="fill:url(#s' + p2.it.g + ');animation-delay:' + (p2.i * .055).toFixed(2) + 's,' +
+        (p2.i * .37).toFixed(2) + 's"/>';
+      h += '<circle class="core" cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (R * 0.46).toFixed(1) +
+        '" style="fill:' + c + ';animation-delay:' + (p2.i * .13).toFixed(2) + 's"/>';
+      h += '<circle cx="' + p2.x.toFixed(1) + '" cy="' + p2.y.toFixed(1) + '" r="' + (R * 0.19).toFixed(1) +
+        '" fill="#fff" opacity=".9" pointer-events="none"/>';
     });
 
     // 标签：先给三个重点，再尽量给其余的点找空位，放不下就不放
@@ -495,12 +521,23 @@ body.compact .stamp{margin-top:5px}
       h += '<text class="lbl' + (isKey ? ' hi' : '') + '" x="' + pick[0].toFixed(1) + '" y="' + pick[4].toFixed(1) + '">' + esc(txt) + '</text>';
     });
 
-    h += '<text x="' + L + '" y="10" fill="#454b55" font-size="8.5" letter-spacing=".08em">star 多</text>';
-    h += '<text x="0" y="' + (H - 6) + '" fill="#3f454e" font-size="8.5" letter-spacing=".08em">← 90 天提交少</text>';
-    h += '<text x="' + W + '" y="' + (H - 6) + '" fill="#3f454e" font-size="8.5" letter-spacing=".08em" text-anchor="end">提交多 →</text>';
+    h += '<text x="' + L + '" y="10" fill="#707983" font-size="9" letter-spacing=".06em">star 多</text>';
+    h += '<text x="0" y="' + (H - 6) + '" fill="#8b929c" font-size="9.5" letter-spacing=".04em">← 90 天提交少</text>';
+    h += '<text x="' + W + '" y="' + (H - 6) + '" fill="#8b929c" font-size="9.5" letter-spacing=".04em" text-anchor="end">提交多 →</text>';
 
 
     svg.innerHTML = h;
+
+    // 图例：四种颜色各是什么，得写出来，不然没人猜得到
+    var lg2 = el('maplg');
+    if (lg2) {
+      var cnt = {}, names = { live: '还在动', steady: '慢但没停', quiet: '一年没提交', stopped: '已停更' };
+      list.forEach(function (it) { cnt[it.g] = (cnt[it.g] || 0) + 1; });
+      lg2.innerHTML = ['live', 'steady', 'quiet', 'stopped'].filter(function (g) { return cnt[g]; })
+        .map(function (g) {
+          return '<span style="--c:var(--' + g + ')"><i></i>' + names[g] + ' <b>' + cnt[g] + '</b></span>';
+        }).join('');
+    }
   }
 
   function apply(swap) {
