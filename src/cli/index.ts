@@ -13,6 +13,8 @@ import { RepoManager, DEFAULT_LIMITS } from '../repo/manage.js';
 import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
 import { repoMapToVisualSpec } from '../visual/spec.js';
+import { collectFacts } from '../judge/facts.js';
+import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
 const argv = process.argv.slice(2);
@@ -91,6 +93,43 @@ function cmdMap() {
   for (const m of map.modules) {
     console.log(`- ${m.name.padEnd(12)} ${m.layer.padEnd(6)} ${String(m.fileCount).padStart(3)} 文件  ${m.summary.slice(0, 40)}`);
   }
+}
+
+function cmdJudge() {
+  const root = requireRepo();
+  const mapFile = resolve(flags.get('map') ?? 'out/repomap.json');
+  const map = JSON.parse(readFileSync(mapFile, 'utf8')) as RepoMap;
+  const facts = collectFacts(root, map);
+  const outFile = resolve(flags.get('out') ?? 'out/judge.json');
+  mkdirSync(dirname(outFile), { recursive: true });
+  writeFileSync(outFile, JSON.stringify(facts, null, 2));
+
+  const card = buildCard(facts);
+  const mdFile = outFile.replace(/\.json$/, '.md');
+  writeFileSync(mdFile, cardToMarkdown(card));
+  console.log(`${facts.repoId}@${facts.revision}  ${facts.size.files} 文件 / ${facts.size.lines} 行 / ${facts.size.modules} 模块`);
+  console.log(`形态: ${facts.shape}  ← ${facts.shapeEvidence.join('；')}`);
+  const p = facts.pkg;
+  if (p) console.log(`包: ${p.name ?? '-'}@${p.version ?? '-'}  ${p.kind}  运行时依赖 ${p.runtimeDeps.length}  peer ${p.peerDeps.length}`);
+  const h = facts.health;
+  if (h && !h.available) console.log(`健康: 不可评 —— ${h.reason}`);
+  else if (h) console.log(`健康: 最近提交 ${h.lastCommitDays} 天前  90天 ${h.commits90d} 次  贡献者 ${h.contributors}（首位占 ${h.topContributorShare}%）  tag ${h.tagCount} 个 / ${h.majorVersions} 个大版本`);
+  if (facts.core.foundation.length) {
+    console.log('先读（地基）:');
+    for (const m of facts.core.foundation) console.log(`  - ${m.name.padEnd(12)} ${String(m.lineCount).padStart(5)} 行  被 ${m.inDegree} 处引用  ${m.dir}`);
+  }
+  console.log('主体:');
+  for (const m of facts.core.main) console.log(`  - ${m.name.padEnd(12)} ${String(m.lineCount).padStart(5)} 行  ${m.fileCount} 文件  ${m.summary.slice(0, 34)}`);
+  if (facts.core.entries.length) {
+    console.log('入口:');
+    for (const e of facts.core.entries) console.log(`  - ${e.path}  (${e.module})`);
+  }
+  if (facts.files.key.length) {
+    console.log('关键文件（被引用最多）:');
+    for (const f of facts.files.key.slice(0, 5)) console.log(`  - ${f.path.padEnd(34)} ${String(f.lines).padStart(5)} 行  被 ${f.inDegree} 处引用  引用 ${f.outDegree} 处`);
+  }
+  for (const w of facts.warnings) console.log(`! ${w}`);
+  console.log(`→ ${outFile}  |  ${mdFile}`);
 }
 
 function cmdVisual() {
@@ -346,6 +385,7 @@ async function main() {
     case 'index': return cmdIndex();
     case 'map': return cmdMap();
     case 'visual': return cmdVisual();
+    case 'judge': return cmdJudge();
     case 'ask': return cmdAsk();
     case 'eval': return cmdEval();
     case 'gc': return cmdGc();

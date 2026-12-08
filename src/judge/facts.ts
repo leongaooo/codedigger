@@ -1,0 +1,561 @@
+/**
+ * 判定卡的事实层：只产出可核查的硬数据，不做任何解读。
+ * 解读在 judge/index.ts 里由模型完成，且必须受这里的事实约束。
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import type { RepoMap } from '../schema/types.js';
+import { walkRepo, moduleOf } from '../index/walk.js';
+import { importsOf, resolveToFile } from '../index/repoMap.js';
+
+/** 会引入安装期副作用的脚本名 */
+const RISKY_SCRIPTS = ['preinstall', 'install', 'postinstall', 'prepare', 'prepublish'];
+
+/** 这些依赖一律视为运行时依赖（即使写在 devDependencies） */
+const IGNORED_DEPS = new Set(['typescript', '@types/node']);
+
+export interface PkgFacts {
+  name: string | null;
+  version: string | null;
+  license: string | null;
+  kind: 'library' | 'cli' | 'app' | 'unknown';
+  runtimeDeps: string[];
+  peerDeps: string[];
+  devDepCount: number;
+  riskyScripts: string[];
+  engines: string | null;
+  moduleType: string | null;
+  publishedFiles: string[] | null;
+  hasTypes: boolean;
+  hasBuildOutput: boolean;
+}
+
+export interface HealthFacts {
+  /** false 表示 git 历史不完整（浅克隆等），此时任何"活跃度"结论都不成立 */
+  available: boolean;
+  reason: string | null;
+  lastCommitDays: number | null;
+  commits90d: number | null;
+  commits365d: number | null;
+  totalCommits: number | null;
+  contributors: number | null;
+  topContributor: string | null;
+  topContributorShare: number | null;
+  lastTag: { name: string; days: number } | null;
+  tagCount: number;
+  majorVersions: number;
+}
+
+export interface CoreModuleFact {
+  name: string;
+  dir: string;
+  layer: string;
+  fileCount: number;
+  lineCount: number;
+  summary: string;
+  entryFiles: string[];
+  /** 被其它模块引用的次数：核心程度的硬指标 */
+  inDegree: number;
+}
+
+/**
+ * 仓库形态：决定"核心"该怎么定义、判定卡该怎么措辞。
+ * 一个脚本集仓库和一个 npm 库，"该抄哪一段"的答案完全不同。
+ */
+export type RepoShape = 'library' | 'cli' | 'monorepo' | 'script-collection' | 'app';
+
+/** 骨架不是"最大的那几个"，而是"按什么顺序读" */
+export interface CoreFacts {
+  /** 先读：薄但被普遍依赖的数据契约/工具层 */
+  foundation: CoreModuleFact[];
+  /** 主体：真正承担逻辑的模块 */
+  main: CoreModuleFact[];
+  /** 入口文件（从哪开始跑） */
+  entries: { path: string; module: string }[];
+}
+
+/**
+ * 文件级关键节点：模块级图对扁平结构（src/ 下十几个文件）是空的，
+ * 用户真正要问的"核心实现在哪个文件"必须在这一层回答。
+ */
+export interface FileFact {
+  path: string;
+  lines: number;
+  /** 被仓库内其它文件引用的次数 */
+  inDegree: number;
+  /** 它引用了多少个文件 */
+  outDegree: number;
+}
+
+/** README 自述：只是"它说自己是什么"，必须与代码事实分开引用 */
+export interface ReadmeFact {
+  path: string;
+  title: string | null;
+  /** 去掉徽章、图片、HTML 后的正文首段 */
+  lead: string;
+}
+
+export interface JudgeFacts {
+  repoId: string;
+  shape: RepoShape;
+  shapeEvidence: string[];
+  revision: string;
+  root: string;
+  size: { files: number; chunks: number; lines: number; modules: number };
+  core: CoreFacts;
+  /** 文件级关键节点：模块图为空时（扁平 src/）唯一能回答"核心在哪"的证据 */
+  files: { key: FileFact[]; largest: FileFact[] };
+  pkg: PkgFacts | null;
+  health: HealthFacts | null;
+  readme: ReadmeFact | null;
+  /** 对外导出名：用户一眼就能看出这个包提供什么能力 */
+  exportsTop: string[];
+  warnings: string[];
+}
+
+function git(root: string, args: string[], timeout = 20000): string | null {
+  try {
+    return execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      timeout,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function num(s: string | null): number | null {
+  if (s === null || s === '') return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** 判断包形态：库 / CLI / 应用仓 */
+function detectKind(pkg: Record<string, unknown>): PkgFacts['kind'] {
+  const hasBin = pkg.bin !== undefined;
+  const hasExports = pkg.exports !== undefined || pkg.main !== undefined || pkg.module !== undefined;
+  if (hasBin && !hasExports) return 'cli';
+  if (hasExports) return 'library';
+  if (pkg.private === true) return 'app';
+  return 'unknown';
+}
+
+function readPkg(root: string): PkgFacts | null {
+  const p = join(root, 'package.json');
+  if (!existsSync(p)) return null;
+  let raw: Record<string, unknown>;
+  try {
+    raw = JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  const deps = Object.keys((raw.dependencies as Record<string, string>) ?? {});
+  const peer = Object.keys((raw.peerDependencies as Record<string, string>) ?? {});
+  const dev = Object.keys((raw.devDependencies as Record<string, string>) ?? {});
+  const scripts = (raw.scripts as Record<string, string>) ?? {};
+
+  const risky = RISKY_SCRIPTS.filter((s) => typeof scripts[s] === 'string').map((s) => `${s}: ${scripts[s]}`);
+
+  // 已提交构建产物：lib/dist/build 目录里存在 .js/.d.ts
+  const hasBuildOutput = ['lib', 'dist', 'build', 'es', 'esm'].some((d) => {
+    const abs = join(root, d);
+    if (!existsSync(abs)) return false;
+    try {
+      return readdirSync(abs).some((f) => f.endsWith('.js') || f.endsWith('.mjs') || f.endsWith('.d.ts'));
+    } catch {
+      return false;
+    }
+  });
+
+  return {
+    name: typeof raw.name === 'string' ? raw.name : null,
+    version: typeof raw.version === 'string' ? raw.version : null,
+    license: typeof raw.license === 'string' ? raw.license : null,
+    kind: detectKind(raw),
+    runtimeDeps: deps.filter((d) => !IGNORED_DEPS.has(d)),
+    peerDeps: peer,
+    devDepCount: dev.length,
+    riskyScripts: risky,
+    engines: raw.engines ? JSON.stringify(raw.engines) : null,
+    moduleType: typeof raw.type === 'string' ? raw.type : null,
+    publishedFiles: Array.isArray(raw.files) ? (raw.files as string[]) : null,
+    hasTypes: typeof raw.types === 'string' || typeof raw.typings === 'string' || hasBuildOutput,
+    hasBuildOutput,
+  };
+}
+
+/**
+ * 形态判定，每条都有可核查证据。
+ * 关键一次判定：无 exports/bin、模块之间几乎没有引用边的多脚本仓库，
+ * 是"脚本集"而不是"库"——这时让用户去找 API 是误导。
+ */
+function detectShape(map: RepoMap, pkg: PkgFacts | null): { shape: RepoShape; evidence: string[] } {
+  const evidence: string[] = [];
+  const codeModules = map.modules.filter((m) => m.layer !== 'docs' && m.layer !== 'asset').length;
+
+  if (pkg) {
+    if (pkg.kind === 'cli') {
+      evidence.push('package.json 有 bin 字段、无 exports/main，是命令行工具');
+      return { shape: 'cli', evidence };
+    }
+    if (pkg.kind === 'library') {
+      evidence.push('package.json 有 exports/main 字段，是对外发布的库');
+      return { shape: 'library', evidence };
+    }
+  }
+
+  evidence.push(`${map.edges.length} 条跨模块引用边，${codeModules} 个代码模块`);
+  if (map.edges.length <= 5 && codeModules >= 3) {
+    evidence.push('模块之间几乎不互相引用，是彼此独立的脚本集合而非一个整体');
+    return { shape: 'script-collection', evidence };
+  }
+  if (pkg === null) {
+    evidence.push('没有 package.json，按普通应用仓处理');
+  }
+  return { shape: 'app', evidence };
+}
+
+/**
+ * 从入口文件里抽 export 名。这不是"读代码懂逻辑"，只是把门牌号抄下来，
+ * 但足以回答用户第一个问题：这个包到底给我几样东西、都叫什么。
+ * 需要跟进 `export * from './x'` 这种转发，否则像 zustand 这种入口只剩一行转发的仓会抽空。
+ */
+function readExports(
+  root: string,
+  entries: { path: string }[],
+  allPaths: Set<string>,
+  depth = 2,
+): string[] {
+  const names = new Set<string>();
+  const seen = new Set<string>();
+
+  const visit = (rel: string, d: number): void => {
+    // 循环 import 会互相转发，必须记住访问过的文件，否则递归不收敛
+    if (seen.has(rel)) return;
+    seen.add(rel);
+    let text: string;
+    try {
+      text = readFileSync(join(root, rel), 'utf8');
+    } catch {
+      return;
+    }
+    // 正则必须每次新建：递归会打断共享对象的 lastIndex
+    const reStar = /export\s*\*\s*from\s*['"]([^'"]+)['"]/g;
+    const reList = /export\s*\{([^}]+)\}/g;
+    const reDecl = /export\s+(?:declare\s+)?(?:async\s+)?(?:function|const|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/g;
+    let m: RegExpExecArray | null;
+    while ((m = reStar.exec(text))) {
+      if (d <= 0) continue;
+      const base = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
+      const spec = [base, m[1]].filter(Boolean).join('/').replace(/\/\.\//g, '/');
+      const target = resolveToFile(spec, allPaths);
+      if (target) visit(target, d - 1);
+    }
+    while ((m = reList.exec(text))) {
+      for (const part of m[1].split(',')) {
+        const name = part.trim().split(/\s+as\s+/).pop()?.trim();
+        if (name && /^[A-Za-z_$][\w$]*$/.test(name)) names.add(name);
+      }
+    }
+    while ((m = reDecl.exec(text))) names.add(m[1]);
+  };
+
+  for (const e of entries) {
+    if (names.size > 40) break;
+    visit(e.path, depth);
+  }
+  return [...names].slice(0, 12);
+}
+
+/** 取 README 的标题与首段正文；只做清洗，不做概括 */
+function readReadme(root: string): ReadmeFact | null {
+  const names = ['README.md', 'readme.md', 'README.MD', 'Readme.md', 'README.markdown', 'README.rst', 'README'];
+  const hit = names.map((n) => join(root, n)).find((p) => existsSync(p));
+  if (!hit) return null;
+  let text: string;
+  try {
+    text = readFileSync(hit, 'utf8');
+  } catch {
+    return null;
+  }
+  const titleMatch = /^#\s+(.+)$/m.exec(text);
+  const body = text
+    .split('\n')
+    .filter((l) => !/^\s*\[!\[/.test(l))       // 徽章
+    .filter((l) => !/^\s*<[^>]+>\s*$/.test(l))   // 纯 HTML 行
+    .filter((l) => !/^\s*!\[/.test(l))          // 图片
+    .filter((l) => !/^\s*#/.test(l))             // 标题
+    .join('\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, '')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+  return {
+    path: hit.slice(root.length + 1),
+    title: titleMatch ? titleMatch[1].trim() : null,
+    lead: body.slice(0, 900),
+  };
+}
+
+function readHealth(root: string): HealthFacts | null {
+  const last = num(git(root, ['log', '-1', '--format=%at']));
+  if (last === null) return null;
+
+  const empty = {
+    available: false,
+    reason: null as string | null,
+    lastCommitDays: null,
+    commits90d: null,
+    commits365d: null,
+    totalCommits: null,
+    contributors: null,
+    topContributor: null,
+    topContributorShare: null,
+    lastTag: null,
+    tagCount: 0,
+    majorVersions: 0,
+  };
+
+  // 浅克隆 / 无 tag 的历史会直接编造出"1 个贡献者、90 天没动"这种假结论
+  if (existsSync(join(root, '.git', 'shallow'))) {
+    return { ...empty, reason: '浅克隆（--depth），git 历史不完整，活跃度与贡献者不可评' };
+  }
+  const total0 = num(git(root, ['rev-list', '--count', 'HEAD']));
+  if (total0 !== null && total0 <= 1) {
+    return { ...empty, reason: '仓库只有 1 条提交记录，无法评估维护活跃度' };
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const days = (ts: number) => Math.max(0, Math.round((nowSec - ts) / 86400));
+
+  const total = num(git(root, ['rev-list', '--count', 'HEAD']));
+  const c90 = num(git(root, ['rev-list', '--count', '--since=90 days ago', 'HEAD']));
+  const c365 = num(git(root, ['rev-list', '--count', '--since=365 days ago', 'HEAD']));
+
+  // 贡献者统计：shortlog 每行形如 "  123\tName <mail>"
+  const shortlog = git(root, ['shortlog', '-sne', 'HEAD']);
+  let contributors: number | null = null;
+  let topContributor: string | null = null;
+  let topContributorShare: number | null = null;
+  if (shortlog) {
+    const rows = shortlog
+      .split('\n')
+      .map((l) => /^\s*(\d+)\s+(.+)$/.exec(l))
+      .filter((m): m is RegExpExecArray => m !== null)
+      .map((m) => ({ count: Number(m[1]), who: m[2].replace(/\s*<.*$/, '').trim() }));
+    if (rows.length > 0) {
+      contributors = rows.length;
+      const totalRows = rows.reduce((a, r) => a + r.count, 0);
+      topContributor = rows[0].who;
+      topContributorShare = totalRows > 0 ? Math.round((rows[0].count / totalRows) * 100) : null;
+    }
+  }
+
+  // 最新 tag 与 major 版本数
+  const tagRaw = git(root, ['tag', '--sort=-creatordate']);
+  let lastTag: HealthFacts['lastTag'] = null;
+  let tagCount = 0;
+  let majorVersions = 0;
+  if (tagRaw) {
+    const tags = tagRaw.split('\n').filter(Boolean);
+    tagCount = tags.length;
+    if (tags.length > 0) {
+      const t = tags[0];
+      const ts = num(git(root, ['log', '-1', '--format=%at', t]));
+      lastTag = { name: t, days: ts === null ? -1 : days(ts) };
+    }
+    const majors = new Set<string>();
+    for (const t of tags) {
+      const m = /^v?(\d+)\./.exec(t);
+      if (m) majors.add(m[1]);
+    }
+    majorVersions = majors.size;
+  }
+
+  return {
+    available: true,
+    reason: null,
+    lastCommitDays: days(last),
+    commits90d: c90,
+    commits365d: c365,
+    totalCommits: total,
+    contributors,
+    topContributor,
+    topContributorShare,
+    lastTag,
+    tagCount,
+    majorVersions,
+  };
+}
+
+/** 明确的测试/产物类模块：行数再多也不是骨架，必须先排除 */
+const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|art|assets?)$/i;
+
+/**
+ * 从 repo map 里挑"骨架"，输出的是阅读顺序而不是排行榜：
+ *   1. foundation —— 薄但被多个模块引用，通常是数据契约或工具层，先读它才看得懂别人
+ *   2. main —— 排除测试/产物后代码量最大的，真正承担逻辑
+ *   3. entries —— 带入口特征的文件，从这跑起来
+ * 行数一律用"纯代码行"：模块的 lineCount 含锁文件与文档，
+ * pnpm-lock.yaml 五千行会直接冒充最核心的模块。
+ */
+function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number }>): CoreFacts {
+  const inDegree = new Map<string, number>();
+  for (const e of map.edges) {
+    if (e.from === e.to) continue;
+    inDegree.set(e.to, (inDegree.get(e.to) ?? 0) + 1);
+  }
+
+  const pool = map.modules
+    .filter((m) => m.layer !== 'docs' && m.layer !== 'asset')
+    .filter((m) => !NON_CORE_MODULE.test(m.name))
+    .map((m) => {
+      const c = code.get(m.name) ?? { lines: 0, files: 0 };
+      return { mod: m, lines: c.lines, files: c.files };
+    })
+    .filter((x) => x.lines > 0);
+
+  const asFact = (x: { mod: RepoMap['modules'][number]; lines: number; files: number }): CoreModuleFact => ({
+    name: x.mod.name,
+    dir: x.mod.dir,
+    layer: x.mod.layer,
+    fileCount: x.files,
+    lineCount: x.lines,
+    summary: x.mod.summary,
+    entryFiles: x.mod.entryFiles.slice(0, 3),
+    inDegree: inDegree.get(x.mod.name) ?? 0,
+  });
+
+  const foundation = pool
+    .filter((x) => x.lines <= 800 && x.files <= 3 && (inDegree.get(x.mod.name) ?? 0) >= 2)
+    .sort((a, b) => (inDegree.get(b.mod.name) ?? 0) - (inDegree.get(a.mod.name) ?? 0) || b.lines - a.lines)
+    .slice(0, 3)
+    .map(asFact);
+
+  const foundationNames = new Set(foundation.map((m) => m.name));
+  const main = pool
+    .filter((x) => !foundationNames.has(x.mod.name))
+    .sort((a, b) => b.lines - a.lines)
+    .slice(0, 3)
+    .map(asFact);
+
+  // 入口命名放宽：脚本集仓库的入口常叫 pipeline / build，不叫 index
+  const ENTRY_HINT = /(index|main|cli|serve|server|app|entry|pipeline|workflow|generate|build)\.[a-z]+$/i;
+  const entries: { path: string; module: string }[] = [];
+  const seen = new Set<string>();
+  for (const x of pool) {
+    for (const p of x.mod.entryFiles) {
+      if (seen.has(p) || !ENTRY_HINT.test(p)) continue;
+      seen.add(p);
+      entries.push({ path: p, module: x.mod.name });
+      if (entries.length >= 4) break;
+    }
+    if (entries.length >= 4) break;
+  }
+
+  return { foundation, main, entries };
+}
+
+/**
+ * 文件级拓扑。模块级图在扁平结构下是空的，必须补这一层。
+ * key = 被引用最多的文件（真正的核心实现），largest = 行数最多的文件（作对照）。
+ */
+function fileTopology(
+  root: string,
+  limit = 6,
+): {
+  key: FileFact[];
+  largest: FileFact[];
+  code: Map<string, { lines: number; files: number }>;
+  allPaths: Set<string>;
+} {
+  let files;
+  try {
+    files = walkRepo(root);
+  } catch {
+    return { key: [], largest: [], code: new Map(), allPaths: new Set<string>() };
+  }
+  const all = new Set(files.map((f) => f.path));
+  const inD = new Map<string, number>();
+  const outD = new Map<string, number>();
+  for (const f of files) {
+    if (f.kind !== 'code') continue;
+    for (const spec of importsOf(f)) {
+      const t = resolveToFile(spec, all);
+      if (!t || t === f.path) continue;
+      inD.set(t, (inD.get(t) ?? 0) + 1);
+      outD.set(f.path, (outD.get(f.path) ?? 0) + 1);
+    }
+  }
+  const lineOf = new Map(files.map((f) => [f.path, f.lines]));
+  const fact = (path: string): FileFact => ({
+    path,
+    lines: lineOf.get(path) ?? 0,
+    inDegree: inD.get(path) ?? 0,
+    outDegree: outD.get(path) ?? 0,
+  });
+
+  // 测试文件不参与"核心"判断：tests/test-utils.ts 被引用几次也不是地基
+  const isTest = (p: string) => /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?)\//.test(p) || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
+
+  const key = [...inD.entries()]
+    .filter(([p]) => !isTest(p))
+    .sort((a, b) => b[1] - a[1] || (lineOf.get(b[0]) ?? 0) - (lineOf.get(a[0]) ?? 0))
+    .slice(0, limit)
+    .map(([p]) => fact(p));
+
+  const largest = files
+    .filter((f) => f.kind === 'code' && !isTest(f.path))
+    .sort((a, b) => b.lines - a.lines)
+    .slice(0, limit)
+    .map((f) => fact(f.path));
+
+  // 每模块的纯代码行数：锁文件、文档、配置都不算
+  const code = new Map<string, { lines: number; files: number }>();
+  const isBuildConfig = (p: string) => /(^|\/)[\w.-]*\.config\.[cm]?[jt]s$/.test(p);
+  for (const f of files) {
+    if (f.kind !== 'code' || isTest(f.path) || isBuildConfig(f.path)) continue;
+    const mod = f.path.includes('/') ? (moduleOf(f.path) as string) : 'root';
+    const cur = code.get(mod) ?? { lines: 0, files: 0 };
+    code.set(mod, { lines: cur.lines + f.lines, files: cur.files + 1 });
+  }
+
+  return { key, largest, code, allPaths: all };
+}
+
+export function collectFacts(root: string, map: RepoMap): JudgeFacts {
+  const warnings: string[] = [];
+  const pkg = readPkg(root);
+  const health = readHealth(root);
+  if (!pkg) warnings.push('仓库没有 package.json，无法判断依赖与安装成本');
+  if (!health) warnings.push('不是 git 仓库或 git 不可用，健康度无法评估');
+
+  const { shape, evidence: shapeEvidence } = detectShape(map, pkg);
+  const ft = fileTopology(root);
+  const readme = readReadme(root);
+  const core = pickCore(map, ft.code);
+  const exportsTop = readExports(root, core.entries, ft.allPaths);
+
+  return {
+    repoId: map.repoId,
+    revision: map.revision,
+    shape,
+    shapeEvidence,
+    root,
+    size: {
+      files: map.stats.files,
+      chunks: map.stats.chunks,
+      lines: map.stats.lines,
+      modules: map.modules.length,
+    },
+    core,
+    exportsTop,
+    files: { key: ft.key, largest: ft.largest },
+    pkg,
+    health,
+    readme,
+    warnings,
+  };
+}

@@ -123,7 +123,7 @@ function summarize(root: string, mod: string, files: SourceFile[]): string {
 }
 
 /** 提取相对 import 并解析到仓库内路径 */
-function importsOf(file: SourceFile): string[] {
+export function importsOf(file: SourceFile): string[] {
   const out: string[] = [];
   const re = /(?:from\s+|import\s*\(|require\s*\()\s*['"](\.{1,2}\/[^'"]+)['"]/g;
   let m: RegExpExecArray | null;
@@ -137,7 +137,7 @@ function importsOf(file: SourceFile): string[] {
   return out;
 }
 
-function resolveToFile(spec: string, allPaths: Set<string>): string | undefined {
+export function resolveToFile(spec: string, allPaths: Set<string>): string | undefined {
   const candidates = [spec, `${spec}.mjs`, `${spec}.js`, `${spec}.ts`, `${spec}.tsx`, `${spec}/index.mjs`, `${spec}/index.js`, `${spec}/index.ts`];
   return candidates.find((c) => allPaths.has(c));
 }

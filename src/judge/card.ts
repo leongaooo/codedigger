@@ -1,0 +1,358 @@
+/**
+ * 判定卡：把事实层组装成用户能直接做决定的五段结论。
+ *
+ * 一条铁律：每一句都带来源。
+ *   code   —— 代码里数出来的
+ *   readme —— 仓库自己说的，未经证实
+ *   infer  —— 基于上面两者推出来的判断
+ * 混在一起就成了又一个"大模型瞎聊"，分开才有用。
+ */
+import type { JudgeFacts, RepoShape } from './facts.js';
+
+export type Basis = 'code' | 'readme' | 'infer';
+
+export interface CardLine {
+  text: string;
+  basis: Basis;
+  /** 支撑这句的具体数字或路径，供用户回查 */
+  evidence?: string;
+}
+
+export interface CardSection {
+  key: 'problem' | 'core' | 'cost' | 'health' | 'verdict';
+  title: string;
+  lines: CardLine[];
+}
+
+export interface JudgeCard {
+  repoId: string;
+  revision: string;
+  shape: RepoShape;
+  /** 一句话结论，放在最上面 */
+  headline: string;
+  sections: CardSection[];
+}
+
+const SHAPE_LABEL: Record<RepoShape, string> = {
+  library: '可安装的库',
+  cli: '命令行工具',
+  monorepo: '多包仓库',
+  'script-collection': '脚本集合',
+  app: '应用',
+};
+
+/** README 常见主张与其可核查性 */
+const CLAIMS: { id: string; re: RegExp; label: string }[] = [
+  { id: 'small', re: /\b(small|tiny|minimal|lightweight|zero[- ]dependency)\b/i, label: '体积小 / 轻量' },
+  { id: 'fast', re: /\b(fast|fastest|performant|blazing)\b/i, label: '性能好' },
+  { id: 'typed', re: /\b(typescript|type[- ]safe|fully typed)\b/i, label: '类型完整' },
+  { id: 'simple', re: /\b(simple|easy|no boilerplate|boilerplate[- ]free)\b/i, label: '用起来简单' },
+];
+
+function claimCheck(id: string, facts: JudgeFacts): CardLine {
+  const pkg = facts.pkg;
+  if (id === 'small') {
+    const deps = pkg ? pkg.runtimeDeps.length : 0;
+    const lines = facts.size.lines;
+    const ok = deps === 0 && lines < 20000;
+    return {
+      text: ok ? '坐实：运行时依赖 0，全仓约 ${lines} 行'.replace('${lines}', String(lines)) : `可疑：运行时依赖 ${deps} 个，全仓 ${lines} 行`,
+      basis: 'code',
+      evidence: `runtimeDeps=${deps}, lines=${lines}`,
+    };
+  }
+  if (id === 'typed') {
+    return pkg?.hasTypes
+      ? { text: '坐实：包内提供了类型声明', basis: 'code', evidence: 'types/buildOutput 存在' }
+      : { text: '未坐实：包内没找到类型声明入口，TS 项目需自行补类型', basis: 'code' };
+  }
+  if (id === 'fast') {
+    return { text: '未验证：仓库不含基准测试结论，性能主张无法从代码证实', basis: 'infer' };
+  }
+  return { text: '未验证：易用性是使用后的判断，代码层面无法证实', basis: 'infer' };
+}
+
+function sectionProblem(facts: JudgeFacts): CardSection {
+  const lines: CardLine[] = [];
+
+  if (facts.readme?.lead) {
+    const first = facts.readme.lead.split(/\n/).find((l) => l.trim().length > 20) ?? facts.readme.lead;
+    const sentence = /^(.+?[.!?。！？])\s/.exec(first.trim())?.[1] ?? first.trim();
+    lines.push({
+      text: `自述：${sentence.slice(0, 180)}`,
+      basis: 'readme',
+      evidence: facts.readme.path,
+    });
+  } else if (facts.pkg?.name) {
+    lines.push({ text: `无 README 正文可读，只能看到包名 ${facts.pkg.name}`, basis: 'code' });
+  }
+
+  if (facts.exportsTop.length > 0) {
+    lines.push({
+      text: `对外提供 ${facts.exportsTop.length} 个入口：${facts.exportsTop.join('、')}`,
+      basis: 'code',
+      evidence: facts.core.entries[0]?.path,
+    });
+  }
+
+  // 核心对照：它说的和它做的是不是一回事
+  const top = facts.files.key[0];
+  if (top) {
+    lines.push({
+      text: `代码侧的重心在 ${top.path}（${top.lines} 行，被 ${top.inDegree} 个文件引用）—— 这是它真正花力气的地方`,
+      basis: 'code',
+      evidence: top.path,
+    });
+  } else if (facts.core.main[0]) {
+    const m = facts.core.main[0];
+    lines.push({
+      text: `代码重心在 ${m.dir}（${m.lineCount} 行 / ${m.fileCount} 文件），仓库内无文件级引用关系可算`,
+      basis: 'code',
+      evidence: m.dir,
+    });
+  }
+
+  const text = (facts.readme?.lead ?? '') + (facts.readme?.title ?? '');
+  const hits = CLAIMS.filter((c) => c.re.test(text));
+  if (hits.length > 0) {
+    for (const c of hits.slice(0, 2)) {
+      const r = claimCheck(c.id, facts);
+      lines.push({ text: `声称「${c.label}」→ ${r.text}`, basis: r.basis, evidence: r.evidence });
+    }
+  }
+
+  return { key: 'problem', title: '它到底解决什么问题', lines };
+}
+
+function sectionCore(facts: JudgeFacts): CardSection {
+  const lines: CardLine[] = [];
+
+  for (const m of facts.core.foundation) {
+    lines.push({
+      text: `先读 ${m.dir}（${m.lineCount} 行 / ${m.fileCount} 文件）：被 ${m.inDegree} 个模块引用，是别人都依赖的地基`,
+      basis: 'code',
+      evidence: m.dir,
+    });
+  }
+
+  for (const m of facts.core.main.filter((x) => x.lineCount >= 200 || x.fileCount >= 4)) {
+    lines.push({
+      text: `主体 ${m.dir}：${m.lineCount} 行纯代码，${m.fileCount} 个文件${m.inDegree > 0 ? `，被 ${m.inDegree} 个模块引用` : ''}`,
+      basis: 'code',
+      evidence: m.dir,
+    });
+  }
+
+  for (const e of facts.core.entries.slice(0, 2)) {
+    lines.push({ text: `入口 ${e.path}`, basis: 'code', evidence: e.path });
+  }
+
+  const rest = facts.files.key.slice(0, 3);
+  if (rest.length > 0) {
+    lines.push({
+      text: `关键文件：${rest.map((f) => `${f.path}（${f.lines} 行，被 ${f.inDegree} 处引用）`).join('；')}`,
+      basis: 'code',
+    });
+  }
+
+  if (lines.length === 0) {
+    lines.push({ text: '仓库内没有可识别的代码模块，无法定位核心', basis: 'code' });
+  }
+
+  return { key: 'core', title: '核心在哪，从哪读起', lines };
+}
+
+function sectionCost(facts: JudgeFacts): CardSection {
+  const lines: CardLine[] = [];
+  const pkg = facts.pkg;
+
+  if (!pkg) {
+    lines.push({ text: '没有 package.json，不是一个可安装的包，只能整仓参照或复制代码', basis: 'code' });
+    return { key: 'cost', title: '引入要付什么代价', lines };
+  }
+
+  lines.push({
+    text: pkg.runtimeDeps.length === 0
+      ? '运行时依赖 0 个，不会往你的依赖树里塞东西'
+      : `运行时依赖 ${pkg.runtimeDeps.length} 个：${pkg.runtimeDeps.slice(0, 6).join('、')}${pkg.runtimeDeps.length > 6 ? ' 等' : ''}`,
+    basis: 'code',
+    evidence: 'package.json dependencies',
+  });
+
+  if (pkg.peerDeps.length > 0) {
+    lines.push({
+      text: `另有 ${pkg.peerDeps.length} 个 peer 依赖需要你自己装：${pkg.peerDeps.join('、')}`,
+      basis: 'code',
+      evidence: 'package.json peerDependencies',
+    });
+  }
+
+  if (pkg.riskyScripts.length > 0) {
+    lines.push({
+      text: `安装时会执行脚本：${pkg.riskyScripts.join('；')} —— npm i 之前值得看一眼`,
+      basis: 'code',
+      evidence: 'package.json scripts',
+    });
+  } else {
+    lines.push({ text: '没有 preinstall/postinstall 之类安装期脚本，npm i 不会额外跑代码', basis: 'code' });
+  }
+
+  if (pkg.engines) {
+    let eng = pkg.engines;
+    try {
+      const o = JSON.parse(pkg.engines) as Record<string, string>;
+      eng = Object.entries(o).map(([k, v]) => `${k} ${v}`).join('、');
+    } catch {
+      /* 保持原样 */
+    }
+    lines.push({ text: `运行环境要求：${eng}`, basis: 'code', evidence: 'package.json engines' });
+  }
+
+  const label = SHAPE_LABEL[facts.shape];
+  lines.push({ text: `形态是${label}，${facts.shape === 'library' ? '按包引入即可' : facts.shape === 'script-collection' ? '没有被设计成可引入的 API，要抄只能抄流程' : '需要按它的方式跑起来'}`, basis: 'infer' });
+
+  return { key: 'cost', title: '引入要付什么代价', lines };
+}
+
+function sectionHealth(facts: JudgeFacts): CardSection {
+  const h = facts.health;
+  const lines: CardLine[] = [];
+
+  if (!h) {
+    lines.push({ text: '不是 git 仓库或 git 不可用，维护活跃度无从判断', basis: 'code' });
+    return { key: 'health', title: '它明年还活着吗', lines };
+  }
+
+  if (!h.available) {
+    lines.push({ text: `不可评估：${h.reason}`, basis: 'code' });
+    lines.push({ text: '这种情况下不要对"是否活跃"下任何结论，换完整克隆再看', basis: 'infer' });
+    return { key: 'health', title: '它明年还活着吗', lines };
+  }
+
+  const idle = h.lastCommitDays ?? 0;
+  lines.push({
+    text: `最近一次提交在 ${idle} 天前，近 90 天 ${h.commits90d ?? 0} 次提交、近一年 ${h.commits365d ?? 0} 次`,
+    basis: 'code',
+    evidence: 'git log',
+  });
+
+  if (idle > 365) {
+    lines.push({ text: '已经一年没有提交，按停滞项目对待', basis: 'infer' });
+  } else if ((h.commits90d ?? 0) === 0) {
+    lines.push({ text: '近三个月零提交，处于低活跃状态但仍可能有维护', basis: 'infer' });
+  }
+
+  if (h.contributors !== null) {
+    const share = h.topContributorShare ?? 0;
+    lines.push({
+      text: `${h.contributors} 位贡献者，${h.topContributor ?? '首位'} 占 ${share}%`,
+      basis: 'code',
+      evidence: 'git shortlog',
+    });
+    if (share >= 80 && (h.contributors ?? 0) <= 3) {
+      lines.push({ text: '单人主导（或仅少数人），原作者一旦离开，项目会明显变慢', basis: 'infer' });
+    } else if (share <= 40 && (h.contributors ?? 0) >= 20) {
+      lines.push({ text: '贡献者分散，不依赖某一个人，是健康的社区结构', basis: 'infer' });
+    }
+  }
+
+  if (h.tagCount === 0) {
+    lines.push({ text: '没有任何版本 tag，只能按 commit 引入，升级风险高', basis: 'code' });
+  } else {
+    const lt = h.lastTag;
+    lines.push({
+      text: `${h.tagCount} 个版本 tag，跨 ${h.majorVersions} 个大版本${lt ? `，最新 ${lt.name}${lt.days >= 0 ? `（${lt.days} 天前）` : ''}` : ''}`,
+      basis: 'code',
+      evidence: 'git tag',
+    });
+    if (h.majorVersions >= 4) {
+      lines.push({ text: '已经历多次大版本迭代，接口趋于稳定，但也意味着历史 breaking change 不少', basis: 'infer' });
+    }
+  }
+
+  return { key: 'health', title: '它明年还活着吗', lines };
+}
+
+function sectionVerdict(facts: JudgeFacts): CardSection {
+  const lines: CardLine[] = [];
+  const h = facts.health;
+  const pkg = facts.pkg;
+  const reds: string[] = [];
+
+  if (h && !h.available) reds.push('维护活跃度无法核实');
+  if (h?.available && (h.lastCommitDays ?? 0) > 365) reds.push('一年内无提交');
+  if (h?.available && h.tagCount === 0) reds.push('没有版本 tag');
+  if (h?.available && (h.topContributorShare ?? 0) >= 80 && (h.contributors ?? 0) <= 3) reds.push('几乎单人维护');
+  if (pkg?.riskyScripts.length) reds.push('安装期执行脚本');
+  if (pkg && !pkg.hasTypes && facts.shape === 'library') reds.push('无类型声明');
+
+  if (reds.length === 0) {
+    lines.push({ text: '没有发现硬伤，可以作为参考样本引入', basis: 'infer' });
+  } else {
+    lines.push({ text: `需要留意的点：${reds.join('、')}`, basis: 'infer' });
+  }
+
+  const coreFile = facts.files.key[0];
+  if (coreFile) {
+    lines.push({
+      text: `如果只想读一段，读 ${coreFile.path}——${coreFile.lines} 行承担了全仓 ${coreFile.inDegree} 处引用的地基职责`,
+      basis: 'infer',
+      evidence: coreFile.path,
+    });
+  }
+
+  if (facts.shape === 'script-collection') {
+    lines.push({ text: '别指望把它当库引入：它是脚本集合，能借鉴的是流程编排，不是 API 设计', basis: 'infer' });
+  }
+  if (facts.shape === 'app') {
+    lines.push({ text: '应用仓没有对外 API，参考价值在目录划分与工程配置，不在具体实现', basis: 'infer' });
+  }
+
+  return { key: 'verdict', title: '一句话结论', lines };
+}
+
+export function buildCard(facts: JudgeFacts): JudgeCard {
+  const headlineParts = [
+    `${facts.pkg?.name ?? facts.repoId} 是${SHAPE_LABEL[facts.shape]}`,
+    facts.core.main[0] ? `主体在 ${facts.core.main[0].dir}` : null,
+    facts.files.key[0] ? `地基是 ${facts.files.key[0].path}` : null,
+  ].filter(Boolean);
+
+  return {
+    repoId: facts.pkg?.name ?? facts.repoId,
+    revision: facts.revision,
+    shape: facts.shape,
+    headline: headlineParts.join('，'),
+    sections: [
+      sectionProblem(facts),
+      sectionCore(facts),
+      sectionCost(facts),
+      sectionHealth(facts),
+      sectionVerdict(facts),
+    ],
+  };
+}
+
+const BASIS_MARK: Record<Basis, string> = {
+  code: '',
+  readme: ' `自述`',
+  infer: ' `推断`',
+};
+
+export function cardToMarkdown(card: JudgeCard): string {
+  const out: string[] = [];
+  out.push(`# 判定卡 · ${card.repoId}@${card.revision}`);
+  out.push('');
+  out.push(`> ${card.headline}`);
+  out.push('');
+  for (const s of card.sections) {
+    out.push(`## ${s.title}`);
+    out.push('');
+    for (const l of s.lines) {
+      out.push(`- ${l.text}${BASIS_MARK[l.basis]}`);
+    }
+    out.push('');
+  }
+  out.push('来源标记：无标记＝代码里数出来的；`自述`＝仓库自己说的，未证实；`推断`＝基于以上事实的判断。');
+  return out.join('\n');
+}
