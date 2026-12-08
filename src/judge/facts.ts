@@ -318,7 +318,7 @@ function readReadme(root: string): ReadmeFact | null {
   };
 }
 
-function readHealth(root: string): HealthFacts | null {
+export function readHealth(root: string): HealthFacts | null {
   const last = num(git(root, ['log', '-1', '--format=%at']));
   if (last === null) return null;
 

@@ -14,6 +14,7 @@ import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
 import { repoMapToVisualSpec } from '../visual/spec.js';
 import { collectFacts } from '../judge/facts.js';
+import { buildBoard, readCachedBoard, writeCachedBoard } from '../board/build.js';
 import { collectConsensus } from '../judge/consensus.js';
 import { recordSnapshot, readSnapshots, starGrowth, listTracked } from '../judge/snapshots.js';
 import type { JudgeFacts } from '../judge/facts.js';
@@ -419,6 +420,62 @@ function cmdGc() {
  * 记一条 star 快照。每天跑一次即可，同一天重复跑不会重复计数。
  * 支持直接给路径，也支持 --discover 扫一层目录（服务器上按仓库目录批量采）。
  */
+async function cmdBoard() {
+  const poolDir = resolve(flags.get('pool') ?? 'boards');
+  const tag = flags.get('tag') ?? 'animation';
+  const outDir = resolve(flags.get('out') ?? 'out');
+  const snapDir = resolve(flags.get('store') ?? 'out/snapshots');
+  const localRoot = flags.get('local-root');
+  const judgeDir = flags.get('judge-dir');
+
+  const pool = JSON.parse(readFileSync(join(poolDir, `${tag}.json`), 'utf8')) as {
+    repos: { repo: string; name: string }[];
+  };
+  const byName = new Map(pool.repos.map((r) => [r.name, r.repo]));
+
+  const indexed = new Map<string, { coreFile: string | null; coreLines: number | null; shape: string | null; localPath?: string }>();
+  if (localRoot) {
+    for (const name of byName.keys()) {
+      const p = join(resolve(localRoot), name);
+      if (existsSync(p)) indexed.set(byName.get(name)!, { coreFile: null, coreLines: null, shape: null, localPath: p });
+    }
+  }
+  // 有跑过 judge 的，把"先读哪一段"也带上
+  if (judgeDir) {
+    for (const f of readdirSync(resolve(judgeDir)).filter((x) => x.endsWith('.json'))) {
+      try {
+        const facts = JSON.parse(readFileSync(join(resolve(judgeDir), f), 'utf8')) as {
+          root?: string; repoId?: string; shape?: string;
+          files?: { key?: { path: string; lines: number; inDegree?: number }[] };
+        };
+        const name = facts.repoId ?? (facts.root ? basename(facts.root) : '');
+        const repo = byName.get(name);
+        if (!repo) continue;
+        // 引用数不到 3 的不算地基，跟判定卡保持一致
+        const k = facts.files?.key?.find((x) => (x.inDegree ?? 0) >= 3) ?? undefined;
+        const cur = indexed.get(repo) ?? { coreFile: null, coreLines: null, shape: null };
+        indexed.set(repo, {
+          ...cur,
+          shape: facts.shape ?? cur.shape,
+          coreFile: k && k.path ? k.path : cur.coreFile,
+          coreLines: k ? k.lines : cur.coreLines,
+        });
+      } catch { /* 坏文件跳过 */ }
+    }
+  }
+
+  const prev = readCachedBoard(outDir, tag);
+  const board = await buildBoard(poolDir, tag, snapDir, indexed, prev);
+  writeCachedBoard(outDir, board);
+  console.log(`${board.title} · ${board.total} 个仓库 · 刷新于 ${board.refreshedAt}`);
+  for (const g of board.groups) {
+    console.log(`  ${g.key.padEnd(8)} ${String(g.entries.length).padStart(2)} 个`);
+    for (const e of g.entries) {
+      console.log(`    ${e.name.padEnd(24)} ${String(e.stars ?? '-').padStart(7)} star · 90天 ${String(e.commits90d ?? '-').padStart(4)} 提交 · ${String(e.contributors ?? '-').padStart(3)} 贡献者`);
+    }
+  }
+}
+
 async function cmdSnap() {
   const storeDir = resolve(flags.get('store') ?? 'out/snapshots');
   const roots: string[] = positional.map((p) => resolve(p));
@@ -495,6 +552,7 @@ async function main() {
     case 'map': return cmdMap();
     case 'visual': return cmdVisual();
     case 'judge': return cmdJudge();
+    case 'board': return cmdBoard();
     case 'snap': return cmdSnap();
     case 'ask': return cmdAsk();
     case 'eval': return cmdEval();

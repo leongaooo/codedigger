@@ -1,0 +1,23 @@
+{
+  "tag": "animation",
+  "kicker": "码探 · 垂直榜 01",
+  "title": "移动端动画",
+  "note": "按“现在还在不在动”分组，不排名次。所有数字来自 GitHub 公开接口。",
+  "repos": [
+    { "repo": "motiondivision/motion", "name": "motion", "label": "Framer Motion 现名", "desc": "React 动画的事实标准，命令式与声明式两套 API" },
+    { "repo": "software-mansion/react-native-reanimated", "name": "react-native-reanimated", "label": "RN 动画引擎", "desc": "跑在 UI 线程的动画库，RN 生态最底层的动画基建" },
+    { "repo": "rive-app/rive-wasm", "name": "rive-wasm", "label": "Rive 运行时", "desc": "wasm 驱动的交互动画运行时，动画师直接产出可交互素材" },
+    { "repo": "locomotivemtl/locomotive-scroll", "name": "locomotive-scroll", "label": "滚动动画", "desc": "基于滚动进度的视差与滚动驱动动画" },
+    { "repo": "magicuidesign/magicui", "name": "magicui", "label": "动画组件集合", "desc": "可直接复制的 React 动效组件，面向落地页与产品站" },
+    { "repo": "formkit/auto-animate", "name": "auto-animate", "label": "零配置过渡", "desc": "一行代码给列表和表单自动加过渡" },
+    { "repo": "greensock/GSAP", "name": "gsap", "label": "动画工业标准", "desc": "时间轴模型的原点，商业授权但源码公开" },
+    { "repo": "juliangarnier/anime", "name": "anime", "label": "轻量动画引擎", "desc": "v4 重写后体积更小，API 简洁" },
+    { "repo": "airbnb/lottie-web", "name": "lottie-web", "label": "AE 播放器 Web 版", "desc": "设计师 AE 动画在 Web 端的标准播放方案" },
+    { "repo": "airbnb/lottie-ios", "name": "lottie-ios", "label": "AE 播放器 iOS 版", "desc": "原生 Swift 实现，码探只读到它的 JS 封装层" },
+    { "repo": "airbnb/lottie-android", "name": "lottie-android", "label": "AE 播放器安卓版", "desc": "原生 Kotlin 实现，码探只读到周边 JS" },
+    { "repo": "mojs/mojs", "name": "mojs", "label": "动效原型工具", "desc": "偏创意演示的动效语言" },
+    { "repo": "barbajs/barba", "name": "barba", "label": "页面转场", "desc": "多页应用里的页面切换动画" },
+    { "repo": "Popmotion/popmotion", "name": "popmotion", "label": "动画原语", "desc": "framer-motion 的前身，函数式动画原语" },
+    { "repo": "theatre-js/theatre", "name": "theatre", "label": "动画编辑器", "desc": "浏览器内的动效序列编辑器" }
+  ]
+}

@@ -1,31 +1,184 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>移动端动画 · 参考仓库</title>
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>码探 · 垂直榜</title>
 <style>
-:root{--bg:#08090b;--line:rgba(255,255,255,.07);--text:#e8eaed;--dim:#878d96;
---live:#39d98a;--steady:#e8b64c;--quiet:#5b6270;--stopped:#8a5560}
+:root{
+  --bg:#08090b;--line:rgba(255,255,255,.07);--text:#e8eaed;--dim:#878d96;
+  --live:#39d98a;--steady:#e8b64c;--quiet:#5b6270;--stopped:#8a5560;--unknown:#3d424b;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"SF Pro Text","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:28px 18px 60px}
+html,body{background:var(--bg)}
+body{color:var(--text);font:15px/1.5 -apple-system,"SF Pro Text","PingFang SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:28px 18px 64px;min-height:100vh}
 .wrap{max-width:760px;margin:0 auto}
 .kicker{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
 h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
-.sub{color:var(--dim);font-size:13px;margin-bottom:26px}
-.grp{margin:30px 0 0}
+.sub{color:var(--dim);font-size:13px;margin-bottom:8px}
+.stamp{font-size:11.5px;color:#666c76;margin-bottom:26px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot-live{width:5px;height:5px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(57,217,138,.5);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(57,217,138,.35)}70%{box-shadow:0 0 0 5px rgba(57,217,138,0)}100%{box-shadow:0 0 0 0 rgba(57,217,138,0)}}
+.grp{margin:30px 0 0;opacity:0;transform:translateY(8px);animation:rise .5s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
 .grp-h{display:flex;align-items:baseline;gap:9px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .dot{width:7px;height:7px;border-radius:50%;flex:none;margin-bottom:1px}
-.grp-t{font-size:14px;font-weight:600}
-.grp-n{font-size:11px;color:var(--dim)}
+.grp-t{font-size:14px;font-weight:600;letter-spacing:.01em}
+.grp-n{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
 .grp-d{font-size:12px;color:var(--dim);margin:9px 0 12px;line-height:1.55}
 .card{padding:13px 0;border-bottom:1px solid var(--line)}
+.card:last-child{border-bottom:none}
 .row1{display:flex;align-items:baseline;gap:9px;justify-content:space-between}
 .nm{font-size:15.5px;font-weight:600;letter-spacing:-.01em}
-.nm small{font-weight:400;color:var(--dim);font-size:12px;margin-left:7px}
-.st{font-size:12.5px;color:var(--dim);flex:none}
+.nm small{font-weight:400;color:var(--dim);font-size:12px;margin-left:7px;letter-spacing:0}
+.st{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
 .st b{color:var(--text);font-weight:600}
 .tp{font-size:12.5px;color:var(--dim);margin-top:3px}
-.hl{font-size:12.5px;color:#a9b0ba;margin-top:7px;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
-.hl2{font-size:12.5px;color:#8d939c;margin-top:3px}
+.hl{font-size:12.5px;color:#a9b0ba;margin-top:7px;line-height:1.5;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
 .trk{height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:9px;overflow:hidden}
-.fil{height:100%;border-radius:2px}
-.meta{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--dim);flex-wrap:wrap}
-.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.7}
-</style></head><body><div class="wrap"><div class="kicker">码探 · 垂直榜 01</div><h1>移动端动画</h1><div class="sub">15 个仓库，按“现在还在不在动”分组，不排名次。数据取自 GitHub，抓于 2026-12-08。</div><div class="grp"><div class="grp-h"><span class="dot" style="background:var(--live)"></span><span class="grp-t">还在高频迭代</span><span class="grp-n">5 个</span></div><div class="grp-d">三个月内提交 50 次以上，现在抄它不会抄到过时的东西。</div><div class="card"><div class="row1"><div class="nm">motion<small>Framer Motion 现名</small></div><div class="st"><b>36,206</b> star</div></div><div class="tp">React 动画的事实标准，命令式与声明式两套 API</div><div class="hl">先读 packages/motion-dom/src/animation/types.ts：838 行，全仓有 104 处引用指向它，这是它的地基</div><div class="hl2">当工程范本读</div><div class="trk"><div class="fil" style="width:100%;background:var(--live);opacity:.85"></div></div><div class="meta"><span>90 天 1469 次提交</span><span>贡献者 167</span><span>首位占 54%</span><span>217,199 行</span><span>monorepo</span><span>最近提交 0 天前</span></div></div><div class="card"><div class="row1"><div class="nm">magicui<small>动画组件集合</small></div><div class="st"><b>24,088</b> star</div></div><div class="tp">可直接复制的 React 动效组件，面向落地页与产品站</div><div class="hl">全仓没有集中的地基文件（引用最多的一处也只被 1 个文件用到），从入口 apps/www/registry/index.ts 开始读</div><div class="hl2">当应用仓读</div><div class="trk"><div class="fil" style="width:55%;background:var(--live);opacity:.85"></div></div><div class="meta"><span>90 天 54 次提交</span><span>贡献者 178</span><span>首位占 41%</span><span>124,003 行</span><span>app</span><span>最近提交 7 天前</span></div></div><div class="card"><div class="row1"><div class="nm">react-native-reanimated<small>RN 动画引擎</small></div><div class="st"><b>11,128</b> star</div></div><div class="tp">跑在 UI 线程的动画库，RN 生态最底层的动画基建</div><div class="hl">先读 packages/react-native-reanimated/src/commonTypes.ts：536 行，全仓有 158 处引用指向它，这是它的地基</div><div class="hl2">当工程范本读</div><div class="trk"><div class="fil" style="width:89%;background:var(--live);opacity:.85"></div></div><div class="meta"><span>90 天 662 次提交</span><span>贡献者 497</span><span>首位占 14%</span><span>357,401 行</span><span>monorepo</span><span>最近提交 0 天前</span></div></div><div class="card"><div class="row1"><div class="nm">locomotive-scroll<small>滚动动画</small></div><div class="st"><b>8,903</b> star</div></div><div class="tp">基于滚动进度的视差与滚动驱动动画</div><div class="hl">先读 packages/lib/types.ts：209 行，全仓有 7 处引用指向它，这是它的地基</div><div class="hl2">当工程范本读</div><div class="trk"><div class="fil" style="width:63%;background:var(--live);opacity:.85"></div></div><div class="meta"><span>90 天 101 次提交</span><span>贡献者 39</span><span>首位占 23%</span><span>8,710 行</span><span>monorepo</span><span>最近提交 6 天前</span></div></div><div class="card"><div class="row1"><div class="nm">rive-wasm<small>Rive 运行时</small></div><div class="st"><b>1,056</b> star</div></div><div class="tp">wasm 驱动的交互动画运行时，动画师直接产出可交互素材</div><div class="hl">先读 js/src/rive.ts：6893 行，全仓有 37 处引用指向它，这是它的地基</div><div class="hl2">只能当流程读</div><div class="trk"><div class="fil" style="width:94%;background:var(--live);opacity:.85"></div></div><div class="meta"><span>90 天 978 次提交</span><span>贡献者 83</span><span>首位占 19%</span><span>48,007 行</span><span>script-collection</span><span>最近提交 0 天前</span></div></div></div><div class="grp"><div class="grp-h"><span class="dot" style="background:var(--steady)"></span><span class="grp-t">稳定低速维护</span><span class="grp-n">4 个</span></div><div class="grp-d">还在动，但节奏慢，适合抄结构，不要指望它跟进新特性。</div><div class="card"><div class="row1"><div class="nm">anime<small>轻量动画引擎</small></div><div class="st"><b>75,571</b> star</div></div><div class="tp">v4 重写后体积更小，API 简洁</div><div class="hl">先读 src/core/helpers.js：359 行，全仓有 42 处引用指向它，这是它的地基</div><div class="hl2">当库读</div><div class="trk"><div class="fil" style="width:25%;background:var(--steady);opacity:.85"></div></div><div class="meta"><span>90 天 5 次提交</span><span>贡献者 70</span><span>首位占 67%</span><span>60,713 行</span><span>library</span><span>最近提交 7 天前</span></div></div><div class="card"><div class="row1"><div class="nm">gsap<small>动画工业标准</small></div><div class="st"><b>32,018</b> star</div></div><div class="tp">时间轴模型的原点，商业授权但源码公开</div><div class="hl">先读 src/gsap-core.js：3276 行，全仓有 4 处引用指向它，这是它的地基</div><div class="hl2">当库读</div><div class="trk"><div class="fil" style="width:10%;background:var(--steady);opacity:.85"></div></div><div class="meta"><span>90 天 1 次提交</span><span>贡献者 4</span><span>首位占 49%</span><span>54,756 行</span><span>library</span><span>最近提交 35 天前</span></div></div><div class="card"><div class="row1"><div class="nm">lottie-ios<small>AE 播放器 iOS 版</small></div><div class="st"><b>26,964</b> star</div></div><div class="tp">原生 Swift 实现，码探只读到它的 JS 封装层</div><div class="hl">全仓没有集中的地基文件（引用最多的一处也只被 0 个文件用到），从入口 index.js 开始读</div><div class="hl2">当库读</div><div class="trk"><div class="fil" style="width:25%;background:var(--steady);opacity:.85"></div></div><div class="meta"><span>90 天 5 次提交</span><span>贡献者 304</span><span>首位占 31%</span><span>16,730 行</span><span>library</span><span>最近提交 8 天前</span></div></div><div class="card"><div class="row1"><div class="nm">auto-animate<small>零配置过渡</small></div><div class="st"><b>14,006</b> star</div></div><div class="tp">一行代码给列表和表单自动加过渡</div><div class="hl">先读 src/index.ts：1275 行，全仓有 13 处引用指向它，这是它的地基</div><div class="hl2">当库读</div><div class="trk"><div class="fil" style="width:45%;background:var(--steady);opacity:.85"></div></div><div class="meta"><span>90 天 26 次提交</span><span>贡献者 53</span><span>首位占 54%</span><span>10,051 行</span><span>library</span><span>最近提交 14 天前</span></div></div></div><div class="grp"><div class="grp-h"><span class="dot" style="background:var(--quiet)"></span><span class="grp-t">近一年零提交</span><span class="grp-n">2 个</span></div><div class="grp-d">最近一年没有提交，代码可以读，但别指望修 bug 或回应 issue。</div><div class="card"><div class="row1"><div class="nm">lottie-android<small>AE 播放器安卓版</small></div><div class="st"><b>35,798</b> star</div></div><div class="tp">原生 Kotlin 实现，码探只读到周边 JS</div><div class="hl">怎么用它：当应用仓读：抄目录划分和页面组织，具体业务逻辑对你没用</div><div class="trk"><div class="fil" style="width:2%;background:var(--quiet);opacity:.85"></div></div><div class="meta"><span>90 天 0 次提交</span><span>贡献者 179</span><span>首位占 43%</span><span>44,501 行</span><span>app</span><span>最近提交 296 天前</span></div></div><div class="card"><div class="row1"><div class="nm">mojs<small>动效原型工具</small></div><div class="st"><b>18,972</b> star</div></div><div class="tp">偏创意演示的动效语言</div><div class="hl">全仓没有集中的地基文件（引用最多的一处也只被 2 个文件用到），从入口 dev/index.js 开始读</div><div class="hl2">当库读</div><div class="trk"><div class="fil" style="width:2%;background:var(--quiet);opacity:.85"></div></div><div class="meta"><span>90 天 0 次提交</span><span>贡献者 29</span><span>首位占 43%</span><span>7,271 行</span><span>library</span><span>最近提交 238 天前</span></div></div></div><div class="grp"><div class="grp-h"><span class="dot" style="background:var(--stopped)"></span><span class="grp-t">已停止维护</span><span class="grp-n">4 个</span></div><div class="grp-d">一年以上没有提交，只能当历史样本看，不要投产。</div><div class="card"><div class="row1"><div class="nm">lottie-web<small>AE 播放器 Web 版</small></div><div class="st"><b>32,846</b> star</div></div><div class="tp">设计师 AE 动画在 Web 端的标准播放方案</div><div class="hl">先读 player/js/utils/functionExtensions.js：28 行，全仓有 55 处引用指向它，这是它的地基</div><div class="hl2">当库读</div><div class="trk"><div class="fil" style="width:2%;background:var(--stopped);opacity:.85"></div></div><div class="meta"><span>90 天 0 次提交</span><span>贡献者 117</span><span>首位占 60%</span><span>29,786 行</span><span>library</span><span>最近提交 749 天前</span></div></div><div class="card"><div class="row1"><div class="nm">popmotion<small>动画原语</small></div><div class="st"><b>20,169</b> star</div></div><div class="tp">framer-motion 的前身，函数式动画原语</div><div class="hl">先读 packages/popmotion/src/animations/types.ts：120 行，全仓有 10 处引用指向它，这是它的地基</div><div class="hl2">当工程范本读</div><div class="trk"><div class="fil" style="width:2%;background:var(--stopped);opacity:.85"></div></div><div class="meta"><span>90 天 0 次提交</span><span>贡献者 76</span><span>首位占 46%</span><span>44,408 行</span><span>monorepo</span><span>最近提交 1576 天前</span></div></div><div class="card"><div class="row1"><div class="nm">theatre<small>动画编辑器</small></div><div class="st"><b>13,276</b> star</div></div><div class="tp">浏览器内的动效序列编辑器</div><div class="hl">先读 packages/saaz/src/types.ts：293 行，全仓有 21 处引用指向它，这是它的地基</div><div class="hl2">当工程范本读</div><div class="trk"><div class="fil" style="width:2%;background:var(--stopped);opacity:.85"></div></div><div class="meta"><span>90 天 0 次提交</span><span>贡献者 31</span><span>首位占 68%</span><span>82,346 行</span><span>monorepo</span><span>最近提交 971 天前</span></div></div><div class="card"><div class="row1"><div class="nm">barba<small>页面转场</small></div><div class="st"><b>13,023</b> star</div></div><div class="tp">多页应用里的页面切换动画</div><div class="hl">先读 packages/core/src/defs/index.ts：17 行，全仓有 55 处引用指向它，这是它的地基</div><div class="hl2">当工程范本读</div><div class="trk"><div class="fil" style="width:2%;background:var(--stopped);opacity:.85"></div></div><div class="meta"><span>90 天 0 次提交</span><span>贡献者 22</span><span>首位占 39%</span><span>10,685 行</span><span>monorepo</span><span>最近提交 848 天前</span></div></div></div><div class="foot">条形长度表示近 90 天提交量的对数刻度，不是评分。<br>每条结论都来自清单里能核对的数字：star、提交、贡献者、行数。</div></div></body></html>
+.fil{height:100%;border-radius:2px;width:0;transition:width .8s cubic-bezier(.2,.8,.3,1)}
+.meta{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--dim);
+  font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.meta .up{color:var(--live)}
+.sk{background:linear-gradient(90deg,#101215 25%,#16191d 50%,#101215 75%);
+  background-size:200% 100%;animation:sh 1.4s infinite;border-radius:4px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-row{height:64px;margin:14px 0}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--dim);line-height:1.7}
+.foot b{color:#a9b0ba;font-weight:500}
+.err{color:#e8b64c;font-size:13px;line-height:1.7}
+#btn-refresh{background:none;border:1px solid var(--line);color:var(--dim);
+  font-size:11.5px;padding:3px 9px;border-radius:999px;cursor:pointer}
+#btn-refresh:active{background:rgba(255,255,255,.05)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker" id="kicker">码探 · 垂直榜</div>
+  <h1 id="title">加载中</h1>
+  <div class="sub" id="note"></div>
+  <div class="stamp" id="stamp"><span class="dot-live"></span>正在取数据…</div>
+  <div id="body">
+    <div class="sk sk-row"></div>
+    <div class="sk sk-row"></div>
+    <div class="sk sk-row"></div>
+    <div class="sk sk-row"></div>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+(async function () {
+  var LABEL = { live:'还在高频迭代', steady:'稳定低速维护', quiet:'近一年零提交', stopped:'已停止维护', unknown:'数据不全' };
+  var DESC = {
+    live:'三个月内提交 50 次以上，现在抄它不会抄到过时的东西。',
+    steady:'还在动，但节奏慢，适合抄结构，不要指望它跟进新特性。',
+    quiet:'最近一年没有提交，代码可以读，但别指望修 bug 或回应 issue。',
+    stopped:'一年以上没有提交，只能当历史样本看，不要投产。',
+    unknown:'GitHub 数据没取全，这一档不做判断。'
+  };
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  };
+  var nf = function (n) { return n == null ? '—' : Number(n).toLocaleString('en-US'); };
+
+  function ago(iso) {
+    var d = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+    if (d < 1) return '刚刚';
+    if (d < 60) return d + ' 分钟前';
+    if (d < 1440) return Math.floor(d / 60) + ' 小时前';
+    return Math.floor(d / 1440) + ' 天前';
+  }
+
+  async function load(force) {
+    el('stamp').innerHTML = '<span class="dot-live"></span>正在取数据…';
+    el('body').innerHTML = '<div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div>';
+    try {
+      var r = await fetch('api/board?tag=animation' + (force ? '&refresh=1' : ''));
+      var d = await r.json();
+      if (d.error) throw new Error(d.error);
+      render(d);
+    } catch (e) {
+      el('body').innerHTML = '<div class="err">榜单取不到：' + esc(e.message) +
+        '<br>接口在服务端，需要服务跑起来才有数据。</div>';
+      el('stamp').innerHTML = '加载失败';
+    }
+  }
+
+  function render(d) {
+    el('kicker').textContent = d.kicker || '码探 · 垂直榜';
+    el('title').textContent = d.title || '';
+    el('note').textContent = d.note || '';
+    el('stamp').innerHTML =
+      '<span class="dot-live"></span>数据刷新于 ' + ago(d.refreshedAt) +
+      '（' + new Date(d.refreshedAt).toLocaleString('zh-CN', { hour12: false }) + '）' +
+      (d.stale ? ' · 抓取失败，显示上次结果' : '') +
+      ' <button id="btn-refresh">重新抓取</button>';
+
+    var max = 1;
+    d.groups.forEach(function (g) {
+      g.entries.forEach(function (e) { max = Math.max(max, e.commits90d || 0); });
+    });
+    var denom = Math.log10(max + 1);
+
+    var html = '';
+    d.groups.forEach(function (g, gi) {
+      html += '<div class="grp" style="animation-delay:' + (gi * 70) + 'ms">';
+      html += '<div class="grp-h"><span class="dot" style="background:var(--' + g.key + ')"></span>' +
+        '<span class="grp-t">' + LABEL[g.key] + '</span>' +
+        '<span class="grp-n">' + g.entries.length + ' 个</span></div>';
+      html += '<div class="grp-d">' + DESC[g.key] + '</div>';
+
+      g.entries.forEach(function (e) {
+        var w = Math.max(2, Math.round(Math.log10((e.commits90d || 0) + 1) / denom * 100));
+        html += '<div class="card">';
+        html += '<div class="row1"><div class="nm">' + esc(e.name) +
+          '<small>' + esc(e.label) + '</small></div>' +
+          '<div class="st"><b>' + nf(e.stars) + '</b> star</div></div>';
+        if (e.desc) html += '<div class="tp">' + esc(e.desc) + '</div>';
+        if (e.coreFile) {
+          html += '<div class="hl">先读 ' + esc(e.coreFile) +
+            (e.coreLines ? '：' + nf(e.coreLines) + ' 行' : '') + '</div>';
+        }
+        html += '<div class="trk"><div class="fil" data-w="' + w +
+          '" style="background:var(--' + g.key + ');opacity:.85"></div></div>';
+        html += '<div class="meta">';
+        html += '<span>90 天 ' + nf(e.commits90d) + ' 次提交</span>';
+        html += '<span>贡献者 ' + nf(e.contributors) + '</span>';
+        html += '<span>fork ' + nf(e.forks) + '</span>';
+        if (e.growth != null) {
+          html += '<span class="up">' + (e.growth >= 0 ? '+' : '') + nf(e.growth) +
+            ' star / ' + e.growthDays + ' 天</span>';
+        }
+        if (e.pushedDays != null) html += '<span>最近推送 ' + e.pushedDays + ' 天前</span>';
+        if (e.archived) html += '<span style="color:#8a5560">已归档</span>';
+        html += '</div></div>';
+      });
+      html += '</div>';
+    });
+
+    el('body').innerHTML = html || '<div class="err">这个榜还没有仓库。</div>';
+    el('foot').innerHTML = '条形长度表示近 90 天提交量的对数刻度，<b>不是评分</b>。<br>' +
+      'star / fork / 贡献者 / 推送时间全部取自 GitHub 公开接口，每 12 小时刷新一次。<br>' +
+      '仓库清单在服务端 <b>boards/animation.json</b>，改清单不用改代码。';
+
+    requestAnimationFrame(function () {
+      document.querySelectorAll('.fil').forEach(function (f) {
+        f.style.width = f.getAttribute('data-w') + '%';
+      });
+    });
+
+    var btn = el('btn-refresh');
+    if (btn) btn.addEventListener('click', function () { load(true); });
+  }
+
+  load(false);
+})();
+</script>
+</body>
+</html>

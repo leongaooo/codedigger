@@ -15,6 +15,7 @@ import { RepoManager, fetchGitHubMeta, parseRepoInput, repoIdOf } from '../repo/
 import { collectFacts } from '../judge/facts.js';
 import { collectConsensus } from '../judge/consensus.js';
 import { recordSnapshot, readSnapshots, starGrowth } from '../judge/snapshots.js';
+import { BOARD_TTL, buildBoard, readCachedBoard, writeCachedBoard } from '../board/build.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { JudgeCard } from '../judge/card.js';
 
@@ -96,6 +97,24 @@ export function startServer(opts: ServeOptions): Promise<string> {
       }
       if (url.pathname === '/api/map') {
         send(res, 200, JSON.stringify(map ?? { repoId: opts.repoId, revision: opts.revision, modules: [] }));
+        return;
+      }
+      // 垂直榜：数据不写死，缓存过期就重新抓外部指标
+      if (url.pathname === '/api/board') {
+        const tag = url.searchParams.get('tag') ?? 'animation';
+        const force = url.searchParams.get('refresh') === '1';
+        try {
+          const cached = readCachedBoard(resolve('out'), tag);
+          const fresh = cached && Date.now() - Date.parse(cached.refreshedAt) < BOARD_TTL;
+          if (fresh && !force) return send(res, 200, JSON.stringify(cached));
+          const board = await buildBoard(resolve('boards'), tag, resolve('out/snapshots'), new Map(), cached);
+          writeCachedBoard(resolve('out'), board);
+          send(res, 200, JSON.stringify(board));
+        } catch (e) {
+          const cached = readCachedBoard(resolve('out'), tag);
+          if (cached) return send(res, 200, JSON.stringify({ ...cached, stale: true }));
+          send(res, 500, JSON.stringify({ error: e instanceof Error ? e.message : 'board failed' }));
+        }
         return;
       }
       // 判定卡：同一 revision 只算一次，git 统计不必每次重跑
@@ -379,6 +398,24 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
       }
 
       // 判定卡：与 map 同一套准入，按仓库 revision 缓存
+      if (url.pathname === '/api/board') {
+        const tag = url.searchParams.get('tag') ?? 'animation';
+        const force = url.searchParams.get('refresh') === '1';
+        const dataDir = opts.dataDir;
+        try {
+          const cached = readCachedBoard(dataDir, tag);
+          const fresh = cached && Date.now() - Date.parse(cached.refreshedAt) < BOARD_TTL;
+          if (fresh && !force) return send(res, 200, JSON.stringify(cached));
+          const board = await buildBoard(join(process.cwd(), 'boards'), tag, join(dataDir, 'snapshots'), new Map(), cached);
+          writeCachedBoard(dataDir, board);
+          send(res, 200, JSON.stringify(board));
+        } catch (e) {
+          const cached = readCachedBoard(dataDir, tag);
+          if (cached) return send(res, 200, JSON.stringify({ ...cached, stale: true }));
+          send(res, 500, JSON.stringify({ error: e instanceof Error ? e.message : 'board failed' }));
+        }
+        return;
+      }
       if (url.pathname === '/api/judge' && req.method === 'GET') {
         const id = url.searchParams.get('repo') ?? '';
         const repoRow = getRepo(registry, id);
