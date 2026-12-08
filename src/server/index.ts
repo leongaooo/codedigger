@@ -14,6 +14,7 @@ import {
 import { RepoManager, fetchGitHubMeta, parseRepoInput, repoIdOf } from '../repo/manage.js';
 import { collectFacts } from '../judge/facts.js';
 import { collectConsensus } from '../judge/consensus.js';
+import { recordSnapshot, readSnapshots, starGrowth } from '../judge/snapshots.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { JudgeCard } from '../judge/card.js';
 
@@ -105,7 +106,14 @@ export function startServer(opts: ServeOptions): Promise<string> {
         if (cached) return send(res, 200, JSON.stringify(cached));
         try {
           const consensus = await collectConsensus(root);
-          const facts = collectFacts(root, map, consensus);
+          const storeDir = resolve('out/snapshots');
+          if (consensus) recordSnapshot(storeDir, consensus);
+          const base = collectFacts(root, map, consensus);
+          const snaps = consensus?.repo ? readSnapshots(storeDir, consensus.repo) : [];
+          const facts = {
+            ...base,
+            starGrowth: starGrowth(snaps, (base.health?.lastCommitDays ?? 999) <= 90),
+          };
           const card = buildCard(facts);
           const payload = { card, markdown: cardToMarkdown(card) };
           judgeCache.set(`${root}@${map.revision}`, payload);
@@ -382,7 +390,14 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         if (cached) return send(res, 200, JSON.stringify(cached));
         try {
           const consensus = await collectConsensus(repo.repoRoot, repoRow ? `${repoRow.owner}/${repoRow.name}` : undefined);
-          const facts = collectFacts(repo.repoRoot, repo.map, consensus);
+          const storeDir = join(opts.dataDir, 'snapshots');
+          if (consensus) recordSnapshot(storeDir, consensus);
+          const base = collectFacts(repo.repoRoot, repo.map, consensus);
+          const snaps = consensus?.repo ? readSnapshots(storeDir, consensus.repo) : [];
+          const facts = {
+            ...base,
+            starGrowth: starGrowth(snaps, (base.health?.lastCommitDays ?? 999) <= 90),
+          };
           const card = buildCard(facts);
           const payload = { card, markdown: cardToMarkdown(card) };
           judgeCache.set(key, payload);

@@ -218,14 +218,24 @@ function sectionHealth(facts: JudgeFacts): CardSection {
   const h = facts.health;
   const lines: CardLine[] = [];
 
-  if (!h) {
-    lines.push({ text: '不是 git 仓库或 git 不可用，维护活跃度无从判断', basis: 'code' });
-    return { key: 'health', title: '它明年还活着吗', lines };
-  }
-
-  if (!h.available) {
-    lines.push({ text: `不可评估：${h.reason}`, basis: 'code' });
-    lines.push({ text: '这种情况下不要对"是否活跃"下任何结论，换完整克隆再看', basis: 'infer' });
+  // 服务端存的是解压后的源码，没有 .git。这时别放弃——
+  // GitHub 的 pushed_at 同样能回答"最近还在动吗"。
+  const c = facts.consensus;
+  if (!h || !h.available) {
+    if (c?.available && c.pushedDays !== null) {
+      lines.push({
+        text: `本地没有 git 历史，改用 GitHub 元数据：最近推送在 ${c.pushedDays} 天前`,
+        basis: 'code',
+        evidence: 'GitHub API pushed_at',
+      });
+      if (c.pushedDays > 365) lines.push({ text: '一年多没有推送，按停滞项目对待', basis: 'infer' });
+      else if (c.pushedDays > 90) lines.push({ text: '近三个月没有推送，处于低活跃状态', basis: 'infer' });
+      else lines.push({ text: '近三个月仍有推送，至少说明还在维护', basis: 'infer' });
+      lines.push({ text: '提交频率、贡献者集中度、版本 tag 需要完整 git 历史，本仓库没有', basis: 'code' });
+    } else {
+      lines.push({ text: `不可评估：${h?.reason ?? '不是 git 仓库，且外部元数据也不可用'}`, basis: 'code' });
+      lines.push({ text: '这种情况下不要对"是否活跃"下任何结论，换完整克隆再看', basis: 'infer' });
+    }
     return { key: 'health', title: '它明年还活着吗', lines };
   }
 
@@ -328,6 +338,23 @@ function sectionConsensus(facts: JudgeFacts): CardSection {
       text: `star 只有 ${fmt(c.stars)}，说明被验证的次数有限——不是质量差，而是踩坑的人少，出问题时能搜到的答案也少`,
       basis: 'infer',
     });
+  }
+
+  const g = facts.starGrowth;
+  if (g) {
+    const sign = g.delta >= 0 ? '+' : '';
+    lines.push({
+      text: `最近 ${g.days} 天 ${sign}${g.delta} star（日均 ${sign}${g.perDay}），样本 ${g.samples} 条`,
+      basis: 'code',
+      evidence: `${g.from} → ${g.to}`,
+    });
+    if (g.delta <= 0 && g.maintained) {
+      lines.push({ text: '还在提交，但 star 不涨了：说明功能已经稳定，新用户增长停了，不是没人管', basis: 'infer' });
+    } else if (g.delta > 0 && g.perDay >= 5) {
+      lines.push({ text: 'star 仍在明显增长，说明当下还有人在持续采纳它', basis: 'infer' });
+    }
+  } else if (facts.consensus?.available) {
+    lines.push({ text: 'star 只有累计数，没有趋势——趋势要攒够快照才能算', basis: 'infer' });
   }
 
   const contributors = facts.health?.contributors ?? null;

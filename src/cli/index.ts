@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walkRepo, moduleOf } from '../index/walk.js';
@@ -15,6 +15,7 @@ import { LocalModel, modelAuto } from '../model/local.js';
 import { repoMapToVisualSpec } from '../visual/spec.js';
 import { collectFacts } from '../judge/facts.js';
 import { collectConsensus } from '../judge/consensus.js';
+import { recordSnapshot, readSnapshots, starGrowth, listTracked } from '../judge/snapshots.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
@@ -100,8 +101,13 @@ async function cmdJudge() {
   const root = requireRepo();
   const mapFile = resolve(flags.get('map') ?? 'out/repomap.json');
   const map = JSON.parse(readFileSync(mapFile, 'utf8')) as RepoMap;
-  const consensus = await collectConsensus(root);
-  const facts = collectFacts(root, map, consensus);
+  const storeDir = resolve(flags.get('store') ?? 'out/snapshots');
+  const consensus = await collectConsensus(root, flags.get('as'));
+  if (consensus) recordSnapshot(storeDir, consensus);
+  const base = collectFacts(root, map, consensus);
+  const snaps = consensus?.repo ? readSnapshots(storeDir, consensus.repo) : [];
+  const maintained = (base.health?.lastCommitDays ?? 999) <= 90;
+  const facts = { ...base, starGrowth: starGrowth(snaps, maintained) };
   const outFile = resolve(flags.get('out') ?? 'out/judge.json');
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, JSON.stringify(facts, null, 2));
@@ -381,6 +387,79 @@ function cmdGc() {
   console.log(line);
 }
 
+/**
+ * 记一条 star 快照。每天跑一次即可，同一天重复跑不会重复计数。
+ * 支持直接给路径，也支持 --discover 扫一层目录（服务器上按仓库目录批量采）。
+ */
+async function cmdSnap() {
+  const storeDir = resolve(flags.get('store') ?? 'out/snapshots');
+  const roots: string[] = positional.map((p) => resolve(p));
+
+  // 服务端存的是解压后的源码，没有 .git，按路径采不了。
+  // 直接从 registry 读 owner/name，采集不依赖本地仓库。
+  const regPath = flags.get('registry');
+  if (regPath) {
+    const db = openRegistry(resolve(regPath));
+    const rows = db.prepare("select owner, name from repos where status = 'ready'").all() as { owner: string; name: string }[];
+    let n = 0;
+    for (const r of rows) {
+      const c = await collectConsensus(process.cwd(), `${r.owner}/${r.name}`);
+      if (!c.available) {
+        console.log(`跳过 ${r.owner}/${r.name}：${c.reason ?? '取不到数据'}`);
+        continue;
+      }
+      recordSnapshot(storeDir, c);
+      const snaps = readSnapshots(storeDir, `${r.owner}/${r.name}`);
+      const g = starGrowth(snaps, true);
+      console.log(`${r.owner}/${r.name}  ${c.stars} star${g ? ` · 近 ${g.days} 天 ${g.delta >= 0 ? '+' : ''}${g.delta}` : ` · ${snaps.length} 条样本`}`);
+      n++;
+    }
+    console.log(`已记录 ${n}/${rows.length} 个仓库 → ${storeDir}`);
+    return;
+  }
+
+  const discover = flags.get('discover');
+  if (discover) {
+    const base = resolve(discover);
+    if (existsSync(base)) {
+      for (const name of readdirSync(base)) {
+        const dir = join(base, name);
+        try {
+          if (existsSync(join(dir, '.git'))) roots.push(dir);
+        } catch {
+          /* 不是目录就跳过 */
+        }
+      }
+    }
+  }
+
+  if (roots.length === 0) {
+    if (flags.get('list')) {
+      const tracked = listTracked(storeDir);
+      console.log(tracked.length === 0 ? '还没有任何快照' : tracked.join('\n'));
+      return;
+    }
+    console.error('用法: codedigger snap <仓库路径...> [--discover 目录] [--store 快照目录]');
+    process.exit(1);
+  }
+
+  let ok = 0;
+  for (const root of roots) {
+    const c = await collectConsensus(root);
+    if (!c.available) {
+      console.log(`跳过 ${root}：${c.reason ?? '取不到外部数据'}`);
+      continue;
+    }
+    recordSnapshot(storeDir, c);
+    const snaps = readSnapshots(storeDir, c.repo as string);
+    const g = starGrowth(snaps, true);
+    const tail = g ? ` · 近 ${g.days} 天 ${g.delta >= 0 ? '+' : ''}${g.delta}（${snaps.length} 条样本）` : ` · ${snaps.length} 条样本`;
+    console.log(`${c.repo}  ${c.stars} star${tail}`);
+    ok++;
+  }
+  console.log(`已记录 ${ok}/${roots.length} 个仓库 → ${storeDir}`);
+}
+
 async function main() {
   switch (command) {
     case 'serve': return cmdServe();
@@ -388,6 +467,7 @@ async function main() {
     case 'map': return cmdMap();
     case 'visual': return cmdVisual();
     case 'judge': return cmdJudge();
+    case 'snap': return cmdSnap();
     case 'ask': return cmdAsk();
     case 'eval': return cmdEval();
     case 'gc': return cmdGc();
