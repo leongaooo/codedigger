@@ -2,7 +2,7 @@
   "tag": "animation",
   "kicker": "码探 · 垂直榜 01",
   "title": "移动端动画",
-  "note": "按“现在还在不在动”分组，不排名次。所有数字来自 GitHub 公开接口。点标签按用途筛。",
+  "note": "按维护活跃度分组 · 数字全部来自 GitHub · 点开看怎么用",
   "repos": [
     {
       "repo": "motiondivision/motion",
@@ -15,7 +15,7 @@
         "列表"
       ],
       "install": "npm i motion",
-      "hook": "要拖拽、要布局自动过渡、要“弹一下”的手感，先试它，别自己写 transition。"
+      "hook": "要弹一下、要拖一下，先试它"
     },
     {
       "repo": "software-mansion/react-native-reanimated",
@@ -27,7 +27,7 @@
         "原生"
       ],
       "install": "npm i react-native-reanimated",
-      "hook": "RN 里动画掉帧是因为跑在 JS 线程，换它到 UI 线程。"
+      "hook": "RN 掉帧，换它到 UI 线程"
     },
     {
       "repo": "rive-app/rive-wasm",
@@ -39,7 +39,7 @@
         "转场"
       ],
       "install": "npm i @rive-app/canvas",
-      "hook": "设计师用 Rive 做了会响应点击的角色动画，用它才跑得起来。"
+      "hook": "设计师做的可点击动画，靠它跑"
     },
     {
       "repo": "locomotivemtl/locomotive-scroll",
@@ -50,7 +50,7 @@
         "滚动"
       ],
       "install": "npm i locomotive-scroll",
-      "hook": "落地页要“滚到哪动到哪”，比堆一堆 IntersectionObserver 省事。"
+      "hook": "滚到哪，动到哪"
     },
     {
       "repo": "magicuidesign/magicui",
@@ -62,7 +62,7 @@
         "转场"
       ],
       "install": "复制 TSX，无 npm 包",
-      "hook": "不想从零写动效组件，直接抄 TSX 再改样式。"
+      "hook": "动效组件，直接抄 TSX"
     },
     {
       "repo": "formkit/auto-animate",
@@ -73,7 +73,7 @@
         "列表"
       ],
       "install": "npm i @formkit/auto-animate",
-      "hook": "列表增删太生硬，一行代码补上过渡。"
+      "hook": "列表增删，一行代码加过渡"
     },
     {
       "repo": "greensock/GSAP",
@@ -85,7 +85,7 @@
         "滚动"
       ],
       "install": "npm i gsap",
-      "hook": "多段编排、滚动联动，它的时间轴仍然最好用。"
+      "hook": "多段编排，时间轴还是它最好用"
     },
     {
       "repo": "juliangarnier/anime",
@@ -96,7 +96,7 @@
         "时间轴"
       ],
       "install": "npm i animejs",
-      "hook": "只要纯 JS 补间和 SVG 路径动画，不用 React 也不必上 GSAP。"
+      "hook": "纯 JS 补间，不用 React"
     },
     {
       "repo": "airbnb/lottie-web",
@@ -107,7 +107,7 @@
         "AE"
       ],
       "install": "npm i lottie-web",
-      "hook": "设计交付是 AE 导出的 JSON，用它播。"
+      "hook": "AE 导出的 JSON，用它播"
     },
     {
       "repo": "airbnb/lottie-ios",
@@ -119,7 +119,7 @@
         "原生"
       ],
       "install": "pod 'lottie-ios'",
-      "hook": "iOS 端播 AE 动画。Swift 仓库，码探拆不了源码。"
+      "hook": "iOS 播 AE 动画"
     },
     {
       "repo": "airbnb/lottie-android",
@@ -131,7 +131,7 @@
         "原生"
       ],
       "install": "implementation 'com.airbnb.android:lottie:6.4.0'",
-      "hook": "安卓端播 AE 动画。Kotlin 仓库，码探拆不了源码。"
+      "hook": "安卓播 AE 动画"
     },
     {
       "repo": "mojs/mojs",
@@ -142,7 +142,7 @@
         "时间轴"
       ],
       "install": "npm i @mojs/core",
-      "hook": "做爆炸、粒子这类演示动效，适合原型不适合生产。"
+      "hook": "爆炸粒子，适合做原型"
     },
     {
       "repo": "barbajs/barba",
@@ -153,7 +153,7 @@
         "转场"
       ],
       "install": "npm i @barba/core",
-      "hook": "多页站要页面切换动画，又不想上 SPA。"
+      "hook": "多页站换页，也能有动画"
     },
     {
       "repo": "Popmotion/popmotion",
@@ -164,7 +164,7 @@
         "时间轴"
       ],
       "install": "npm i popmotion",
-      "hook": "看它的弹簧与衰减怎么实现；已并入 motion，别新装。"
+      "hook": "看弹簧怎么实现，别新装"
     },
     {
       "repo": "theatre-js/theatre",
@@ -175,7 +175,7 @@
         "时间轴"
       ],
       "install": "npm i @theatre/core",
-      "hook": "想在浏览器里可视化编排动效序列。"
+      "hook": "浏览器里编动画序列"
     }
   ]
 }

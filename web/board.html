@@ -9,29 +9,24 @@
 :root{
   --bg:#08090b;--line:rgba(255,255,255,.07);--text:#e8eaed;--dim:#878d96;
   --live:#39d98a;--steady:#e8b64c;--quiet:#5b6270;--stopped:#8a5560;--unknown:#3d424b;
-  --accent:#7c8cf8;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
 body{color:var(--text);font:15px/1.5 -apple-system,"SF Pro Text","PingFang SC",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+.glow{position:fixed;inset:-30% -20% auto;height:320px;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 60% at 50% 0%,rgba(124,140,248,.09),transparent 70%)}
 
-/* 顶部一层极淡的光，给整页一个"有光源"的感觉 */
-.glow{position:fixed;inset:-30% -20% auto;height:340px;pointer-events:none;z-index:0;
-  background:radial-gradient(60% 60% at 50% 0%,rgba(124,140,248,.10),transparent 70%);
-  filter:blur(6px)}
-
-.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:26px 18px 72px}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:24px 18px 72px}
 .kicker{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
-h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
-.sub{color:var(--dim);font-size:13px;margin-bottom:10px}
+h1{font-size:27px;letter-spacing:-.025em;margin:6px 0 5px;font-weight:600}
+.sub{color:#7e848e;font-size:12.5px;margin-bottom:11px}
 .stamp{font-size:11.5px;color:#666c76;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dot-live{width:5px;height:5px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(57,217,138,.5);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(57,217,138,.35)}70%{box-shadow:0 0 0 5px rgba(57,217,138,0)}100%{box-shadow:0 0 0 0 rgba(57,217,138,0)}}
 
-/* 筛选条：跟着滚，随时能换筛选条件 */
-.bar{position:sticky;top:0;z-index:20;margin:16px -18px 0;padding:10px 18px 9px;
-  background:rgba(8,9,11,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+.bar{position:sticky;top:0;z-index:20;margin:14px -18px 0;padding:10px 18px 9px;
+  background:rgba(8,9,11,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid transparent;transition:border-color .25s}
 .bar.stuck{border-bottom-color:var(--line)}
 .search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.045);
@@ -49,63 +44,76 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
 .chip:active{transform:scale(.96)}
 .chip.on{color:#0a0b0d;background:var(--text);border-color:var(--text);font-weight:500}
 
-.grp{margin:26px 0 0;animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+.grp{margin:24px 0 0;animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.grp-h{display:flex;align-items:baseline;gap:9px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.dot{width:7px;height:7px;border-radius:50%;flex:none;margin-bottom:1px}
-.grp-t{font-size:14px;font-weight:600;letter-spacing:.01em}
+.grp-h{display:flex;align-items:baseline;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.dot{width:6px;height:6px;border-radius:50%;flex:none;margin-bottom:1px}
+.grp-t{font-size:13.5px;font-weight:600;letter-spacing:.01em}
 .grp-n{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
-.grp-d{font-size:12px;color:var(--dim);margin:9px 0 12px;line-height:1.55}
+.grp-d{font-size:11.5px;color:#6d737d;margin:8px 0 2px}
 
-.card{padding:14px 0;border-bottom:1px solid var(--line);animation:rise .4s cubic-bezier(.2,.7,.3,1) both}
+/* 卡片默认只露三行：名字 / 一句话 / 一行极淡的标签，其余点开再看 */
+.card{position:relative;padding:13px 0 13px 12px;border-bottom:1px solid var(--line);cursor:pointer;
+  scroll-margin-top:116px;animation:rise .4s cubic-bezier(.2,.7,.3,1) both}
+/* 左边一条极细的活跃度色条：扫的时候靠它分辨"动的"和"停的" */
+.card::before{content:'';position:absolute;left:0;top:17px;bottom:17px;width:2px;border-radius:2px;
+  background:var(--c,#333);opacity:.25;transition:opacity .25s,top .25s,bottom .25s}
+.card.open::before{opacity:.85;top:12px;bottom:12px}
 .card:last-child{border-bottom:none}
-.row1{display:flex;align-items:baseline;gap:9px;justify-content:space-between}
-.nm{font-size:15.5px;font-weight:600;letter-spacing:-.01em;word-break:break-all}
-.nm small{font-weight:400;color:var(--dim);font-size:12px;margin-left:7px;letter-spacing:0;white-space:nowrap}
-.st{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
-.st b{color:var(--text);font-weight:600}
+.card:active{background:rgba(255,255,255,.015)}
+.top{display:flex;align-items:center;gap:9px}
+.nm{font-size:15.5px;font-weight:600;letter-spacing:-.01em;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{font-weight:400;color:var(--dim);font-size:12px;margin-left:7px;letter-spacing:0}
+.st{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;flex:none;font-weight:600;
+  display:flex;align-items:center;gap:6px}
+.st em{font-style:normal;font-weight:400;font-size:11px;color:#6f7681;margin-left:-2px}
+.chev{flex:none;opacity:.35;transition:transform .28s cubic-bezier(.2,.7,.3,1)}
+.card.open .chev{transform:rotate(180deg);opacity:.7}
+.hook{font-size:13.5px;color:#c3c9d2;margin-top:3px;line-height:1.5}
+.micro{font-size:11.5px;color:#6d737d;margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.micro .sep{opacity:.4}
+.micro .ok{color:#5f9b7c}
 
-/* 一句话：什么时候该用它。这是这条榜单真正的判断，不是指标 */
-.hook{font-size:13px;color:#b6bcc6;margin-top:5px;line-height:1.55}
-.tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.tg{font-size:11px;color:#8f96a1;background:rgba(255,255,255,.045);border-radius:5px;padding:2px 7px}
+.more{max-height:0;overflow:hidden;transition:max-height .3s cubic-bezier(.2,.7,.3,1)}
+.card.open .more{max-height:460px}
+.more .inner{padding-top:11px}
+.desc{font-size:12.5px;color:#959ca6;line-height:1.55;margin-bottom:9px}
 
-/* 一行命令，整行可点复制 */
-.cmd{display:flex;align-items:center;gap:8px;margin-top:9px;padding:8px 10px;border-radius:9px;
+.cmd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;
   background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);cursor:pointer;
   transition:background .18s,border-color .18s}
 .cmd:active{background:rgba(124,140,248,.12);border-color:rgba(124,140,248,.35)}
 .cmd code{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
   color:#9fb0c0;word-break:break-all;line-height:1.45}
-.cmd .cp{flex:none;font-size:11px;color:#6f7681;display:flex;align-items:center;gap:4px;
-  transition:color .2s}
+.cmd .cp{flex:none;font-size:11px;color:#6f7681;display:flex;align-items:center;gap:4px;transition:color .2s}
 .cmd.done{background:rgba(57,217,138,.09);border-color:rgba(57,217,138,.32)}
 .cmd.done .cp{color:var(--live)}
 .cmd.done code{color:#9fe3c2}
 
-.hl{font-size:12.5px;color:#a9b0ba;margin-top:9px;line-height:1.5;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
-.hl span{color:#6f7681}
+.hl{font-size:12px;color:#8f96a1;margin-top:9px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  word-break:break-all;line-height:1.5}
+.hl b{color:#b9c0ca;font-weight:400}
 .trk{height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:10px;overflow:hidden}
 .fil{height:100%;border-radius:2px;width:0;transition:width .8s cubic-bezier(.2,.8,.3,1)}
-.meta{display:flex;gap:13px;margin-top:8px;font-size:11.5px;color:var(--dim);
+.meta{display:flex;gap:13px;margin-top:8px;font-size:11.5px;color:#6d737d;
   font-variant-numeric:tabular-nums;flex-wrap:wrap}
 .meta .up{color:var(--live)}
 
 .sk{background:linear-gradient(90deg,#101215 25%,#16191d 50%,#101215 75%);
   background-size:200% 100%;animation:sh 1.4s infinite;border-radius:4px}
 @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.sk-row{height:70px;margin:14px 0}
-.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
-  font-size:11.5px;color:var(--dim);line-height:1.7}
-.foot b{color:#a9b0ba;font-weight:500}
+.sk-row{height:58px;margin:12px 0}
+.foot{margin-top:30px;padding-top:15px;border-top:1px solid var(--line);
+  font-size:11px;color:#666c76;line-height:1.65}
+.foot b{color:#959ca6;font-weight:500}
 .err,.empty{color:var(--dim);font-size:13px;line-height:1.7;padding:28px 0;text-align:center}
 .err{color:#e8b64c;text-align:left}
 #btn-refresh{background:none;border:1px solid var(--line);color:var(--dim);
   font-size:11.5px;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit}
 #btn-refresh:active{background:rgba(255,255,255,.05)}
 #btn-refresh[disabled]{opacity:.5}
-.count{font-size:11.5px;color:#5d636d;margin-top:14px;text-align:right}
+.count{font-size:11px;color:#5d636d;margin-top:12px;text-align:right}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -137,16 +145,16 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
 (function () {
   var LABEL = { live:'还在高频迭代', steady:'稳定低速维护', quiet:'近一年零提交', stopped:'已停止维护', unknown:'数据不全' };
   var DESC = {
-    live:'三个月内提交 50 次以上，现在抄它不会抄到过时的东西。',
-    steady:'还在动，但节奏慢，适合抄结构，不要指望它跟进新特性。',
-    quiet:'最近一年没有提交，代码可以读，但别指望修 bug 或回应 issue。',
-    stopped:'一年以上没有提交，只能当历史样本看，不要投产。',
-    unknown:'GitHub 数据没取全，这一档不做判断。'
+    live:'更新最勤，现在抄不过时',
+    steady:'还在动，但节奏慢',
+    quiet:'一年没提交了',
+    stopped:'停更了，别投产',
+    unknown:'数据没取全'
   };
   var TAG_ORDER = ['滚动','手势','转场','列表','时间轴','AE','组件','原生'];
   var ALL = '全部';
 
-  var S = { data: null, tag: ALL, q: '' };
+  var S = { data: null, tag: ALL, q: '', open: {} };
   var el = function (id) { return document.getElementById(id); };
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -188,7 +196,7 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
     var html = '<button class="chip' + (S.tag === ALL ? ' on' : '') + '" data-t="' + ALL + '">全部</button>';
     list.forEach(function (t) {
       html += '<button class="chip' + (S.tag === t ? ' on' : '') + '" data-t="' + esc(t) + '">' + esc(t) +
-        '<span style="opacity:.5;margin-left:5px">' + tags[t] + '</span></button>';
+        '<span style="opacity:.45;margin-left:5px">' + tags[t] + '</span></button>';
     });
     el('chips').innerHTML = html;
     el('chips').querySelectorAll('.chip').forEach(function (b) {
@@ -200,43 +208,55 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
     });
   }
 
+  function micro(e) {
+    var bits = (e.tags || []).slice(0, 3).map(function (t) { return '<span>' + esc(t) + '</span>'; });
+    var line = '';
+    if (bits.length) line += bits.join('<span class="sep">·</span>');
+    if (e.pushedDays != null) {
+      if (line) line += '<span class="sep">·</span>';
+      var txt = e.pushedDays === 0 ? '今天有提交' : e.pushedDays + ' 天前有提交';
+      line += '<span class="' + (e.pushedDays <= 30 ? 'ok' : '') + '">' + txt + '</span>';
+    }
+    return line;
+  }
+
   function cardOf(e, gi, i) {
     var w = Math.max(2, Math.round(Math.log10((e.commits90d || 0) + 1) / S.denom * 100));
-    var h = '';
-    h += '<div class="card" style="animation-delay:' + Math.min(i * 28, 240) + 'ms">';
-    h += '<div class="row1"><div class="nm">' + esc(e.name) + '<small>' + esc(e.label) + '</small></div>' +
-      '<div class="st"><b>' + nf(e.stars) + '</b> star</div></div>';
+    var open = S.open[e.repo] ? ' open' : '';
+    var h = '<div class="card' + open + '" data-repo="' + esc(e.repo) +
+      '" style="--c:var(--' + gi + ');animation-delay:' + Math.min(i * 26, 220) + 'ms">';
+
+    h += '<div class="top"><div class="nm">' + esc(e.name) + '<small>' + esc(e.label) + '</small></div>' +
+      '<div class="st">' + nf(e.stars) + '<em>star</em>' +
+      '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</div></div>';
+
     if (e.hook) h += '<div class="hook">' + esc(e.hook) + '</div>';
-    if ((e.tags || []).length) {
-      h += '<div class="tags">' + e.tags.map(function (t) {
-        return '<span class="tg">' + esc(t) + '</span>';
-      }).join('') + '</div>';
-    }
+    var m = micro(e);
+    if (m) h += '<div class="micro">' + m + '</div>';
+
+    h += '<div class="more"><div class="inner">';
+    if (e.desc) h += '<div class="desc">' + esc(e.desc) + '</div>';
     if (e.install) {
-      h += '<div class="cmd" data-cmd="' + esc(e.install) + '" role="button" tabindex="0">' +
-        '<code>' + esc(e.install) + '</code>' +
-        '<span class="cp">' +
+      h += '<div class="cmd" data-cmd="' + esc(e.install) + '">' +
+        '<code>' + esc(e.install) + '</code><span class="cp">' +
         '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
         '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' +
         '<span>复制</span></span></div>';
     }
     if (e.coreFile) {
-      h += '<div class="hl">先读 ' + esc(e.coreFile) +
-        (e.coreLines ? ' <span>· ' + nf(e.coreLines) + ' 行</span>' : '') + '</div>';
+      h += '<div class="hl">先读 <b>' + esc(e.coreFile) + '</b>' +
+        (e.coreLines ? ' · ' + nf(e.coreLines) + ' 行' : '') + '</div>';
     }
     h += '<div class="trk"><div class="fil" data-w="' + w +
-      '" style="background:var(--' + gi + ');opacity:.85"></div></div>';
+      '" style="background:var(--' + gi + ');opacity:.8"></div></div>';
     h += '<div class="meta">';
     h += '<span>90 天 ' + nf(e.commits90d) + ' 次提交</span>';
     h += '<span>贡献者 ' + nf(e.contributors) + '</span>';
     h += '<span>fork ' + nf(e.forks) + '</span>';
-    if (e.growth != null) {
-      h += '<span class="up">' + (e.growth >= 0 ? '+' : '') + nf(e.growth) +
-        ' star / ' + e.growthDays + ' 天</span>';
-    }
-    if (e.pushedDays != null) h += '<span>最近推送 ' + e.pushedDays + ' 天前</span>';
+    if (e.growth != null) h += '<span class="up">' + (e.growth >= 0 ? '+' : '') + nf(e.growth) + ' / ' + e.growthDays + ' 天</span>';
     if (e.archived) h += '<span style="color:#8a5560">已归档</span>';
-    h += '</div></div>';
+    h += '</div></div></div></div>';
     return h;
   }
 
@@ -246,30 +266,40 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
     flat().forEach(function (it) { max = Math.max(max, it.e.commits90d || 0); });
     S.denom = Math.log10(max + 1);
 
-    var html = '';
-    var shown = 0;
+    var html = '', shown = 0;
     S.data.groups.forEach(function (g, gi) {
-      var items = g.entries.map(function (e) { return { g: g.key, e: e }; }).filter(match);
+      var items = g.entries.filter(function (e) {
+        return match({ g: g.key, e: e });
+      });
       if (!items.length) return;
       shown += items.length;
-      html += '<div class="grp" style="animation-delay:' + (gi * 60) + 'ms">';
+      html += '<div class="grp" style="animation-delay:' + (gi * 55) + 'ms">';
       html += '<div class="grp-h"><span class="dot" style="background:var(--' + g.key + ')"></span>' +
-        '<span class="grp-t">' + LABEL[g.key] + '</span>' +
-        '<span class="grp-n">' + items.length + ' 个</span></div>';
+        '<span class="grp-t">' + LABEL[g.key] + '</span><span class="grp-n">' + items.length + '</span></div>';
       html += '<div class="grp-d">' + DESC[g.key] + '</div>';
-      items.forEach(function (it, i) { html += cardOf(it.e, it.g, i); });
+      items.forEach(function (e, i) { html += cardOf(e, g.key, i); });
       html += '</div>';
     });
 
-    if (!shown) {
-      html = '<div class="empty">没有匹配的仓库。<br>换个词，或者点「全部」看看。</div>';
-    }
+    if (!shown) html = '<div class="empty">没有匹配的仓库。<br>换个词，或者点「全部」看看。</div>';
     el('body').innerHTML = html;
-    el('count').textContent = shown + ' / ' + S.data.total + ' 个仓库';
+    el('count').textContent = shown + ' / ' + S.data.total;
+    wire();
+  }
 
+  function wire() {
     requestAnimationFrame(function () {
       document.querySelectorAll('.fil').forEach(function (f) {
         f.style.width = f.getAttribute('data-w') + '%';
+      });
+    });
+
+    document.querySelectorAll('.card').forEach(function (c) {
+      c.addEventListener('click', function (ev) {
+        if (ev.target.closest('.cmd')) return;
+        var r = c.getAttribute('data-repo');
+        S.open[r] = !S.open[r];
+        c.classList.toggle('open', S.open[r]);
       });
     });
 
@@ -284,13 +314,12 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
           if (lab) lab.textContent = '复制';
         }, 1600);
       };
-      var go = function () {
+      box.addEventListener('click', function (ev) {
+        ev.stopPropagation();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done).catch(function () { legacy(text, done); });
         } else legacy(text, done);
-      };
-      box.addEventListener('click', go);
-      box.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+      });
     });
   }
 
@@ -325,9 +354,7 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
     el('kicker').textContent = d.kicker || '码探 · 垂直榜';
     el('title').textContent = d.title || '';
     el('note').textContent = d.note || '';
-    el('stamp').innerHTML =
-      '<span class="dot-live"></span>数据刷新于 ' + ago(d.refreshedAt) +
-      '（' + new Date(d.refreshedAt).toLocaleString('zh-CN', { hour12: false }) + '）' +
+    el('stamp').innerHTML = '<span class="dot-live"></span>' + ago(d.refreshedAt) + '更新' +
       (d.stale ? ' · 抓取失败，显示上次结果' : '') +
       ' <button id="btn-refresh">重新抓取</button>';
 
@@ -335,16 +362,14 @@ h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 4px;font-weight:600}
     apply();
 
     el('foot').innerHTML = '条形长度是近 90 天提交量的对数刻度，<b>不是评分</b>。' +
-      'star / fork / 贡献者 / 推送时间全部取自 GitHub 公开接口，每 12 小时刷新一次。<br>' +
-      '「什么时候用它」和安装命令是编辑判断，写死在 <b>boards/animation.json</b>；' +
-      '仓库增减也只改这个文件，不动代码。';
+      'star / fork / 贡献者取自 GitHub 公开接口，每 12 小时刷新。<br>' +
+      '「什么时候用它」和安装命令是编辑判断，写在 <b>boards/animation.json</b>。';
 
     var btn = el('btn-refresh');
     if (btn) btn.addEventListener('click', function () { load(true); });
   }
 
-  var qi = el('q');
-  var t = null;
+  var qi = el('q'), t = null;
   qi.addEventListener('input', function () {
     clearTimeout(t);
     t = setTimeout(function () { S.q = qi.value.trim(); apply(); }, 90);
