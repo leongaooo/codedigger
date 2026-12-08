@@ -16,6 +16,7 @@ import { repoMapToVisualSpec } from '../visual/spec.js';
 import { collectFacts } from '../judge/facts.js';
 import { collectConsensus } from '../judge/consensus.js';
 import { recordSnapshot, readSnapshots, starGrowth, listTracked } from '../judge/snapshots.js';
+import type { JudgeFacts } from '../judge/facts.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
@@ -98,9 +99,36 @@ function cmdMap() {
 }
 
 async function cmdJudge() {
+  // 只重建卡片，不重新取外部数据：调模板时零 API 消耗。
+  const fromFlag = flags.get('from');
+  if (fromFlag) {
+    const old = JSON.parse(readFileSync(resolve(fromFlag), 'utf8')) as JudgeFacts;
+    const root = old.root;
+    const files = walkRepo(root);
+    const map = buildRepoMap(basename(root), repoRevision(root), root, files);
+    // 外部数据沿用旧的，本地事实按当前规则重算：改判据后不用再打一次 GitHub。
+    const facts = collectFacts(root, map, old.consensus, old.starGrowth);
+    const card = buildCard(facts);
+    const outPath = resolve(fromFlag);
+    writeFileSync(outPath, JSON.stringify(facts, null, 2));
+    writeFileSync(outPath.replace(/\.json$/, '.md'), cardToMarkdown(card));
+    console.log(`重建 ${facts.repoId}@${facts.revision} → ${outPath.replace(/\.json$/, '.md')}`);
+    return;
+  }
   const root = requireRepo();
-  const mapFile = resolve(flags.get('map') ?? 'out/repomap.json');
-  const map = JSON.parse(readFileSync(mapFile, 'utf8')) as RepoMap;
+  // 老实现无条件读 cwd 下的 out/repomap.json，
+  // 换个仓库跑就会把上一个仓库的模块数据套到新仓库头上。
+  let map: RepoMap | null = null;
+  const mapFlag = flags.get('map');
+  if (mapFlag) {
+    const cand = JSON.parse(readFileSync(resolve(mapFlag), 'utf8')) as RepoMap;
+    if (cand.repoId === basename(root)) map = cand;
+    else console.error(`注意：${mapFlag} 属于 ${cand.repoId}，与 --repo 不一致，改为现场重建`);
+  }
+  if (!map) {
+    const files = walkRepo(root);
+    map = buildRepoMap(basename(root), repoRevision(root), root, files);
+  }
   const storeDir = resolve(flags.get('store') ?? 'out/snapshots');
   const consensus = await collectConsensus(root, flags.get('as'));
   if (consensus) recordSnapshot(storeDir, consensus);

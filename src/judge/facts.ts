@@ -30,6 +30,7 @@ export interface PkgFacts {
   moduleType: string | null;
   publishedFiles: string[] | null;
   hasTypes: boolean;
+  workspaces: boolean;
   hasBuildOutput: boolean;
 }
 
@@ -65,7 +66,7 @@ export interface CoreModuleFact {
  * 仓库形态：决定"核心"该怎么定义、判定卡该怎么措辞。
  * 一个脚本集仓库和一个 npm 库，"该抄哪一段"的答案完全不同。
  */
-export type RepoShape = 'library' | 'cli' | 'monorepo' | 'script-collection' | 'app';
+export type RepoShape = 'library' | 'cli' | 'monorepo' | 'script-collection' | 'app' | 'unsupported';
 
 /** 骨架不是"最大的那几个"，而是"按什么顺序读" */
 export interface CoreFacts {
@@ -187,6 +188,7 @@ function readPkg(root: string): PkgFacts | null {
     riskyScripts: risky,
     engines: raw.engines ? JSON.stringify(raw.engines) : null,
     moduleType: typeof raw.type === 'string' ? raw.type : null,
+    workspaces: Boolean(raw.workspaces) || existsSync(join(root, 'lerna.json')),
     publishedFiles: Array.isArray(raw.files) ? (raw.files as string[]) : null,
     hasTypes: typeof raw.types === 'string' || typeof raw.typings === 'string' || hasBuildOutput,
     hasBuildOutput,
@@ -203,6 +205,13 @@ function detectShape(map: RepoMap, pkg: PkgFacts | null): { shape: RepoShape; ev
   const codeModules = map.modules.filter((m) => m.layer !== 'docs' && m.layer !== 'asset').length;
 
   if (pkg) {
+    // barba / popmotion / theatre 的根 package.json 没有 main/exports，
+    // 只声明了 workspaces。老逻辑读不到这个字段，就会把正经多包仓库
+    // 判成"脚本集合"。多包仓库要排在库和 CLI 前面判。
+    if (pkg.workspaces) {
+      evidence.push('根 package.json 声明了 workspaces，是拆成多个包发布的仓库');
+      return { shape: 'monorepo', evidence };
+    }
     if (pkg.kind === 'cli') {
       evidence.push('package.json 有 bin 字段、无 exports/main，是命令行工具');
       return { shape: 'cli', evidence };
@@ -214,7 +223,10 @@ function detectShape(map: RepoMap, pkg: PkgFacts | null): { shape: RepoShape; ev
   }
 
   evidence.push(`${map.edges.length} 条跨模块引用边，${codeModules} 个代码模块`);
-  if (map.edges.length <= 5 && codeModules >= 3) {
+  // 扁平 src/ 下目录级引用边天然很少（zustand 也是 0 条），
+  // 单凭边数会误判。有统一 index 入口就还是单个整体。
+  const hasIndexEntry = map.modules.some((m) => /(^|\/)index\.[a-z]+$/i.test(m.dir));
+  if (map.edges.length <= 5 && codeModules >= 3 && !hasIndexEntry) {
     evidence.push('模块之间几乎不互相引用，是彼此独立的脚本集合而非一个整体');
     return { shape: 'script-collection', evidence };
   }
@@ -397,6 +409,10 @@ function readHealth(root: string): HealthFacts | null {
 }
 
 /** 明确的测试/产物类模块：行数再多也不是骨架，必须先排除 */
+// 构建产物目录：里面的东西是编译出来的，不是人写的主要逻辑。
+// GSAP 这类仓库会把 esm/ 和 types/ 一起提交，26589 行全是编译输出——
+// 不排掉就会把"编译结果"当成"核心代码"，结论整个错。
+const BUILD_OUTPUT_MODULE = /^(dist|build|builds|esm|cjs|umd|iife|bundle|bundles|compiled|generated|output|coverage|types|typings|lib-?esm|lib-?cjs)$/i;
 const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|art|assets?)$/i;
 
 /**
@@ -416,7 +432,7 @@ function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number
 
   const pool = map.modules
     .filter((m) => m.layer !== 'docs' && m.layer !== 'asset')
-    .filter((m) => !NON_CORE_MODULE.test(m.name))
+    .filter((m) => !NON_CORE_MODULE.test(m.name) && !BUILD_OUTPUT_MODULE.test(m.name))
     .map((m) => {
       const c = code.get(m.name) ?? { lines: 0, files: 0 };
       return { mod: m, lines: c.lines, files: c.files };
@@ -476,12 +492,13 @@ function fileTopology(
   largest: FileFact[];
   code: Map<string, { lines: number; files: number }>;
   allPaths: Set<string>;
+  codeCount: number;
 } {
   let files;
   try {
     files = walkRepo(root);
   } catch {
-    return { key: [], largest: [], code: new Map(), allPaths: new Set<string>() };
+    return { key: [], largest: [], code: new Map(), allPaths: new Set<string>(), codeCount: 0 };
   }
   const all = new Set(files.map((f) => f.path));
   const inD = new Map<string, number>();
@@ -504,16 +521,26 @@ function fileTopology(
   });
 
   // 测试文件不参与"核心"判断：tests/test-utils.ts 被引用几次也不是地基
-  const isTest = (p: string) => /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?)\//.test(p) || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
+  // jest.setup.tsx 这种测试脚手架不在 tests/ 目录里，但每个测试都 import 它，
+  // 入度能排到全仓第一。它跟"核心代码"没关系，必须单独排掉。
+  const isTestInfra = (p: string) => /(^|\/)(jest|vitest)[.-](setup|config)[^/]*\.[cm]?[jt]sx?$/i.test(p)
+    || /(^|\/)(setupTests?|setup-tests?|test-setup|testSetup|test-?utils?|test-?helpers?|__mocks__)\.[cm]?[jt]sx?$/i.test(p)
+    || /(^|\/)[^/]*\.stories\.[cm]?[jt]sx?$/i.test(p);
+  const isTest = (p: string) => isTestInfra(p)
+    || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?)\//.test(p)
+    || /(^|\/)[\w.-]*tests?\//i.test(p)
+    || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
+  const codeOnly = new Set(files.filter((f) => f.kind === 'code').map((f) => f.path));
+  const isBuilt = (p: string) => /(^|\/)(dist|build|builds|esm|cjs|umd|iife|bundles?|compiled|generated|output|coverage|types|typings)\//.test(p);
 
   const key = [...inD.entries()]
-    .filter(([p]) => !isTest(p))
+    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p))
     .sort((a, b) => b[1] - a[1] || (lineOf.get(b[0]) ?? 0) - (lineOf.get(a[0]) ?? 0))
     .slice(0, limit)
     .map(([p]) => fact(p));
 
   const largest = files
-    .filter((f) => f.kind === 'code' && !isTest(f.path))
+    .filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path))
     .sort((a, b) => b.lines - a.lines)
     .slice(0, limit)
     .map((f) => fact(f.path));
@@ -522,13 +549,14 @@ function fileTopology(
   const code = new Map<string, { lines: number; files: number }>();
   const isBuildConfig = (p: string) => /(^|\/)[\w.-]*\.config\.[cm]?[jt]s$/.test(p);
   for (const f of files) {
-    if (f.kind !== 'code' || isTest(f.path) || isBuildConfig(f.path)) continue;
+    if (f.kind !== 'code' || isTest(f.path) || isBuilt(f.path) || isBuildConfig(f.path)) continue;
     const mod = f.path.includes('/') ? (moduleOf(f.path) as string) : 'root';
     const cur = code.get(mod) ?? { lines: 0, files: 0 };
     code.set(mod, { lines: cur.lines + f.lines, files: cur.files + 1 });
   }
 
-  return { key, largest, code, allPaths: all };
+  const codeCount = files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path)).length;
+  return { key, largest, code, allPaths: all, codeCount };
 }
 
 export function collectFacts(
@@ -543,9 +571,30 @@ export function collectFacts(
   if (!pkg) warnings.push('仓库没有 package.json，无法判断依赖与安装成本');
   if (!health) warnings.push('不是 git 仓库或 git 不可用，健康度无法评估');
 
-  const { shape, evidence: shapeEvidence } = detectShape(map, pkg);
   const ft = fileTopology(root);
   const readme = readReadme(root);
+  // 唯一无法出卡的情况：仓库里没有我们能读的源码。
+  // lottie-ios 这种纯 Swift 仓库若照常出卡，会给"0 个代码模块"的废结论。
+  if (ft.codeCount === 0) {
+    return {
+      repoId: map.repoId,
+      revision: map.revision,
+      shape: 'unsupported',
+      shapeEvidence: ['没有识别到 TypeScript / JavaScript 源码'],
+      root,
+      size: { files: map.stats.files, chunks: map.stats.chunks, lines: map.stats.lines, modules: map.modules.length },
+      core: { foundation: [], main: [], entries: [] },
+      exportsTop: [],
+      files: { key: [], largest: [] },
+      pkg,
+      health,
+      readme,
+      consensus,
+      starGrowth,
+      warnings: [...warnings, '仓库主体不是 TS/JS，码探暂时读不了'],
+    };
+  }
+  const { shape, evidence: shapeEvidence } = detectShape(map, pkg);
   const core = pickCore(map, ft.code);
   const exportsTop = readExports(root, core.entries, ft.allPaths);
 

@@ -39,6 +39,7 @@ const SHAPE_LABEL: Record<RepoShape, string> = {
   monorepo: '多包仓库',
   'script-collection': '脚本集合',
   app: '应用',
+  unsupported: '暂时读不了的仓库',
 };
 
 /** README 常见主张与其可核查性 */
@@ -381,19 +382,39 @@ function sectionVerdict(facts: JudgeFacts): CardSection {
   if (pkg?.riskyScripts.length) reds.push('安装期执行脚本');
   if (pkg && !pkg.hasTypes && facts.shape === 'library') reds.push('无类型声明');
 
-  if (reds.length === 0) {
-    lines.push({ text: '没有发现硬伤，可以作为参考样本引入', basis: 'infer' });
-  } else {
-    lines.push({ text: `需要留意的点：${reds.join('、')}`, basis: 'infer' });
-  }
-
-  const coreFile = facts.files.key[0];
-  if (coreFile) {
+  // 第一句必须回答"我要拿它干什么"，而不是"它没毛病"。
+  // 上一版 5 个仓库全输出"没有发现硬伤"，是废话，拿不去做决定。
+  const USE: Record<string, string> = {
+    library: '当库读：抄它的 API 设计和入口导出，看它把什么东西暴露给使用者',
+    monorepo: '当工程范本读：抄包怎么切、边界怎么划，而不是单个包里的实现',
+    cli: '当命令行工具读：抄参数设计和错误提示，它没有可引入的 API',
+    'script-collection': '只能当流程读：抄它怎么把几步串起来，它不是库也没有稳定 API',
+    app: '当应用仓读：抄目录划分和页面组织，具体业务逻辑对你没用',
+    unsupported: '读不了：主体不是 TS/JS，只有外部指标可参考',
+  };
+  // 第一条必须带上这个仓库自己的数字，否则 15 张卡的结论会长得一模一样，
+  // 读者看完等于什么都没看到。
+  const k = facts.files.key[0];
+  if (k && k.inDegree >= 3) {
     lines.push({
-      text: `如果只想读一段，读 ${coreFile.path}——${coreFile.lines} 行承担了全仓 ${coreFile.inDegree} 处引用的地基职责`,
-      basis: 'infer',
-      evidence: coreFile.path,
+      text: `先读 ${k.path}：${k.lines} 行，全仓有 ${k.inDegree} 处引用指向它，这是它的地基`,
+      basis: 'code',
+      evidence: k.path,
     });
+  } else if (facts.core.entries[0]) {
+    // 入度只有 1 就不能叫地基，那是巧合。
+    lines.push({
+      text: `全仓没有集中的地基文件（引用最多的一处也只被 ${k?.inDegree ?? 0} 个文件用到），从入口 ${facts.core.entries[0].path} 开始读`,
+      basis: 'code',
+      evidence: facts.core.entries[0].path,
+    });
+  }
+  lines.push({ text: `怎么用它：${USE[facts.shape] ?? '按参考样本对待'}`, basis: 'infer' });
+
+  if (reds.length === 0) {
+    lines.push({ text: '没有发现硬伤，可以直接进参考清单', basis: 'infer' });
+  } else {
+    lines.push({ text: `但有这几处要先知道：${reds.join('、')}`, basis: 'infer' });
   }
 
   if (facts.shape === 'script-collection') {
