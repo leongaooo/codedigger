@@ -860,3 +860,14 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   .pick-rev { display: none; }
   .pick select { max-width: none; }
 }
+
+.rp-about {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted, #6b7280);
+  max-width: 68ch;
+}
+@media (max-width: 640px) {
+  .rp-about { font-size: 12.5px; }
+}

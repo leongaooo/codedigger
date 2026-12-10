@@ -27,6 +27,8 @@ export interface RepoBrief {
   repoId: string;
   revision: string;
   headline: string;
+  /** README 自述的一句话，只描述它自己说自己是干什么的，不做转述 */
+  about: string | null;
   lines: BriefLine[];
   /** 敢说不知道：这些结论本仓库给不出来，点名而不是装作有 */
   unknowns: string[];
@@ -316,6 +318,40 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
   };
 }
 
+
+/** README 首段常混着徽章、链接、安装步骤，先清成一句话再截断 */
+function aboutOf(facts: JudgeFacts): string | null {
+  const lead = facts.readme?.lead;
+  if (!lead) return null;
+  // 星号与下划线是强调标记，删掉而不是换成空格，否则 "(*Tourism" 会变成 "( Tourism"
+  let words = lead
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .replace(/[>#|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean);
+
+  // README 常把标题原样重复一遍当正文开头（trip 就是 "TRIP TRIP (...)"）
+  while (words.length > 2 && words[0].toLowerCase() === words[1].toLowerCase()) words = words.slice(1);
+
+  const clean = words.join(' ');
+  if (!clean) return null;
+  // 只要第一句：README 第二句往后往往是特性列表和安装步骤，塞进首屏会把五条判断挤出去。
+  // 中文句号后面不跟空格，英文句号后面才跟，所以要分开找，否则中文整段会被当成一句。
+  const head = clean.slice(0, 200);
+  const cjk = head.search(/[。！？]/);
+  const latin = head.search(/[.!?](\s|$)/);
+  const cut = cjk >= 0 && (latin < 0 || cjk < latin) ? cjk : latin;
+  const sentence = cut >= 0 ? head.slice(0, cut + 1) : clean;
+  if (sentence.length <= 120) return sentence;
+  // 超长就截到词边界，别把词切成两半
+  const clipped = sentence.slice(0, 118);
+  const at = clipped.lastIndexOf(' ');
+  return `${(at > 60 ? clipped.slice(0, at) : clipped).trimEnd()}…`;
+}
+
 export function buildBrief(facts: JudgeFacts, card: JudgeCard): RepoBrief {
   const lines = [lineScope, lineEntry, lineCost, lineLife, lineRisk]
     .map((fn) => fn(facts))
@@ -331,6 +367,7 @@ export function buildBrief(facts: JudgeFacts, card: JudgeCard): RepoBrief {
     repoId: card.repoId,
     revision: card.revision,
     headline: card.headline,
+    about: aboutOf(facts),
     lines,
     unknowns,
   };

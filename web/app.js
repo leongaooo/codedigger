@@ -224,6 +224,7 @@ function renderBrief(brief, host, intro) {
   head.append(el('span', 'rp-repo', `${brief.repoId}@${brief.revision}`));
   host.append(head);
   host.append(el('p', 'rp-headline', brief.headline));
+  if (brief.about) host.append(el('p', 'rp-about', brief.about));
 
   const list = el('ol', 'rp-list');
   (brief.lines || []).forEach((line, i) => {
