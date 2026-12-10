@@ -47,11 +47,13 @@ function lineScope(facts: JudgeFacts): BriefLine | null {
   const whole = facts.size.lines;
   if (!main || !whole) return null;
   const share = pct(main.lineCount, whole);
+  // 模块级 inDegree 为 0 时别写成"被 0 个模块引用"——那是在陈述抽取能力的缺陷，不是仓库的事实
+  const refs = main.inDegree > 0 ? ` · 被 ${main.inDegree} 个模块引用` : '';
   return {
     key: 'scope',
-    claim: `主体在 ${main.dir}，占全仓 ${share}% 的代码`,
-    detail: `${main.fileCount} 个文件 · ${fmt(main.lineCount)} 行 · 被 ${main.inDegree} 个模块引用（全仓 ${fmt(whole)} 行）`,
-    evidence: main.entryFiles[0] ?? main.dir,
+    claim: `主体在 ${main.dir}，${fmt(main.lineCount)} 行`,
+    detail: `${main.fileCount} 个文件${refs} · 占全仓 ${share}%（分母 ${fmt(whole)} 行，含测试与文档）`,
+    evidence: main.dir,
     basis: 'code',
   };
 }
@@ -73,7 +75,7 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
     return {
       key: 'entry',
       claim: `从 ${entry.path} 读起，它是这个仓库的入口`,
-      detail: `入口属于 ${entry.module} 模块；没有哪个文件被集中引用，说明逻辑是顺着流程铺开的`,
+      detail: '没有哪个文件被集中引用，说明逻辑是顺着流程铺开的，跟着入口往里走更快',
       evidence: entry.path,
       basis: 'code',
     };
@@ -141,10 +143,30 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
   }
   if (c?.available && c.stars !== null) {
     const age = c.ageDays !== null ? `${(c.ageDays / 365).toFixed(1)} 年` : '未知';
+    const forks = `${c.forks ?? 0} fork`;
+    const when = c.pushedDays === 0 ? '今天有推送' : c.pushedDays === 1 ? '昨天有推送' : `${c.pushedDays} 天前有推送`;
+    if (c.pushedDays !== null && c.pushedDays <= 90) {
+      return {
+        key: 'life',
+        claim: `${fmt(c.stars)} star，${when}`,
+        detail: `${forks} · 已存在 ${age} · 提交频率要完整 git 历史才算得出`,
+        evidence: 'GitHub 元数据',
+        basis: 'code',
+      };
+    }
+    if (c.pushedDays !== null) {
+      return {
+        key: 'life',
+        claim: `${fmt(c.stars)} star，但已经 ${c.pushedDays} 天没推送`,
+        detail: `${forks} · 已存在 ${age} · 长期不动要按停更对待`,
+        evidence: 'GitHub 元数据',
+        basis: 'code',
+      };
+    }
     return {
       key: 'life',
-      claim: `${c.stars} star，热度有，维护证据不足`,
-      detail: `${c.forks ?? 0} fork · 已存在 ${age}${c.pushedDays !== null ? ` · 最近推送在 ${c.pushedDays} 天前` : ''}`,
+      claim: `${fmt(c.stars)} star，推送时间没拿到`,
+      detail: `${forks} · 已存在 ${age} · 只凭 star 判断不了维护状态`,
       evidence: 'GitHub 元数据',
       basis: 'code',
     };
@@ -171,19 +193,21 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
   }
   const big = facts.files.largest[0];
   if (!big) return null;
-  if (big.inDegree <= 1) {
+  // 影响面小不等于死代码：库里的公开 API 往往只从一个入口被引用。
+  // 所以引用少时说的是"改起来安全"，不猜"没人用"。
+  if (big.inDegree <= 3) {
     return {
       key: 'risk',
-      claim: `${big.path} 全仓最大，却几乎没人引用它`,
-      detail: `${fmt(big.lines)} 行、只有 ${big.inDegree} 处引用 —— 要么是死代码，要么是只有一处调用的重活；动它前先确认它还在链路上`,
+      claim: `全仓最大的 ${big.path}，改动只会波及 ${big.inDegree} 处`,
+      detail: `${fmt(big.lines)} 行、${big.inDegree} 处引用 —— 影响面小，意味着改它时被连累的地方少；但也说明它不在关键链路上`,
       evidence: big.path,
-      basis: 'infer',
+      basis: 'code',
     };
   }
   return {
     key: 'risk',
     claim: `改 ${big.path} 会连累 ${big.inDegree} 处`,
-    detail: `${fmt(big.lines)} 行，是全仓最大的单文件；它被 ${big.inDegree} 个文件引用`,
+    detail: `${fmt(big.lines)} 行，是全仓最大的单文件；它被 ${big.inDegree} 个文件引用，动之前先看这 ${big.inDegree} 处能不能一起改`,
     evidence: big.path,
     basis: 'code',
   };
