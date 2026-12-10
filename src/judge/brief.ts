@@ -90,6 +90,19 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
     };
   }
 
+  // CLI 的阅读入口是 bin 指的那个文件，不是 src/index.ts：
+  // 用户敲命令跑的是它，实现是顺着它往下展开的。
+  if (facts.shape === 'cli' && facts.pkg?.binPaths?.length) {
+    const b = facts.pkg.binPaths[0];
+    return {
+      key: 'entry',
+      claim: `入口是 ${b}，敲命令跑的就是它`,
+      detail: '命令行工具从 bin 指向的文件开始，真正的实现顺着它往下展开',
+      evidence: b,
+      basis: 'code',
+    };
+  }
+
   const key = facts.files.key[0];
   const entry = facts.core.entries[0];
   if (key && key.inDegree >= 2 && key.lines >= 40) {
@@ -114,6 +127,34 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
 }
 
 /** 能不能直接用：依赖代价 + 形态决定的接入方式 */
+
+/** 技术栈是陌生仓库的第一问，五条判断里只有成本那一条容得下它 */
+const FRAMEWORKS: [RegExp, string][] = [
+  [/^@angular\/core$/, 'Angular'],
+  [/^next$/, 'Next.js'],
+  [/^nuxt$/, 'Nuxt'],
+  [/^@nestjs\/core$/, 'NestJS'],
+  [/^react$/, 'React'],
+  [/^vue$/, 'Vue'],
+  [/^svelte$/, 'Svelte'],
+  [/^solid-js$/, 'Solid'],
+  [/^astro$/, 'Astro'],
+  [/^electron$/, 'Electron'],
+  [/^@tauri-apps\/api$/, 'Tauri'],
+  [/^express$/, 'Express'],
+  [/^fastify$/, 'Fastify'],
+  [/^koa$/, 'Koa'],
+  [/^hono$/, 'Hono'],
+];
+
+function detectFramework(facts: JudgeFacts): string | null {
+  const deps = facts.pkg?.runtimeDeps ?? [];
+  for (const [re, name] of FRAMEWORKS) {
+    if (deps.some((d) => re.test(d))) return name;
+  }
+  return null;
+}
+
 function lineCost(facts: JudgeFacts): BriefLine | null {
   const pkg = facts.pkg;
   const deps = pkg?.runtimeDeps.length ?? 0;
@@ -155,6 +196,8 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
     };
   }
 
+  const fw = detectFramework(facts);
+  if (fw) bits.unshift(`${fw} 项目`);
   // 包定义不在根目录时要说清在哪，否则用户 cd 到根目录 npm i 会扑空
   if (pkg.dir) bits.unshift(`包定义在 ${pkg.dir}/package.json`);
 
@@ -244,11 +287,22 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
   if (!big) return null;
   // 影响面小不等于死代码：库里的公开 API 往往只从一个入口被引用。
   // 所以引用少时说的是"改起来安全"，不猜"没人用"。
+  // 0 引用多半是抽取缺陷而非事实：命令行注册、路由挂载、装饰器都是动态调用，静态图看不见。
+  // 这种时候只能陈述数字，不能替用户下"没人用"的结论。
+  if (big.inDegree === 0) {
+    return {
+      key: 'risk',
+      claim: `全仓最大的 ${big.path}，静态引用数是 0`,
+      detail: `${fmt(big.lines)} 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器），别据此认为它没用，先 grep 一下谁在调`,
+      evidence: big.path,
+      basis: 'infer',
+    };
+  }
   if (big.inDegree <= 3) {
     return {
       key: 'risk',
       claim: `全仓最大的 ${big.path}，改动只会波及 ${big.inDegree} 处`,
-      detail: `${fmt(big.lines)} 行、${big.inDegree} 处引用 —— 影响面小，意味着改它时被连累的地方少；但也说明它不在关键链路上`,
+      detail: `${fmt(big.lines)} 行、${big.inDegree} 处引用 —— 影响面小，意味着改它时被连累的地方少`,
       evidence: big.path,
       basis: 'code',
     };

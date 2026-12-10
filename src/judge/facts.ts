@@ -21,6 +21,8 @@ export interface PkgFacts {
   name: string | null;
   /** package.json 所在目录，相对仓库根；根目录为 null。前后端分离仓库里它常在 src/ 下 */
   dir: string | null;
+  /** bin 字段里真实存在的可执行文件（相对仓库根）。CLI 的真正入口在这里，不在 src/index */
+  binPaths: string[];
   version: string | null;
   license: string | null;
   kind: 'library' | 'cli' | 'app' | 'unknown';
@@ -143,15 +145,24 @@ function num(s: string | null): number | null {
 }
 
 /** 判断包形态：库 / CLI / 应用仓 */
-function detectKind(pkg: Record<string, unknown>, pkgRoot: string): PkgFacts['kind'] {
-  // bin 必须指向真实存在的文件才算 CLI 证据：光有字段可能是给打包器占位的。
-  const binPaths =
+/**
+ * bin 必须指向真实存在的文件才算 CLI 证据：光有字段可能是给打包器占位的。
+ * 同时把路径留下来，CLI 的阅读入口要用它，而不是 src/index.ts。
+ */
+function binPathsOf(pkg: Record<string, unknown>, pkgRoot: string): string[] {
+  const raw =
     typeof pkg.bin === 'string'
       ? [pkg.bin]
       : pkg.bin && typeof pkg.bin === 'object'
         ? Object.values(pkg.bin as Record<string, string>)
         : [];
-  const binReal = binPaths.some((b) => typeof b === 'string' && existsSync(join(pkgRoot, b)));
+  return raw
+    .filter((b): b is string => typeof b === 'string' && existsSync(join(pkgRoot, b)))
+    .map((b) => b.replace(/^\.\//, ''));
+}
+
+function detectKind(pkg: Record<string, unknown>, binPaths: string[]): PkgFacts['kind'] {
+  const binReal = binPaths.length > 0;
   const hasExportsField = pkg.exports !== undefined;
   const hasEntryField = pkg.main !== undefined || pkg.module !== undefined;
   // 有 bin 又没有 exports（只有 main）的包，用户是敲命令用的，不是 import 用的。
@@ -197,6 +208,8 @@ function readPkg(root: string): PkgFacts | null {
   const risky = RISKY_SCRIPTS.filter((s) => typeof scripts[s] === 'string').map((s) => `${s}: ${scripts[s]}`);
 
   // 已提交构建产物：lib/dist/build 目录里存在 .js/.d.ts
+  const binPaths = binPathsOf(raw, pkgRoot);
+
   const hasBuildOutput = ['lib', 'dist', 'build', 'es', 'esm'].some((d) => {
     const abs = join(pkgRoot, d);
     if (!existsSync(abs)) return false;
@@ -212,7 +225,8 @@ function readPkg(root: string): PkgFacts | null {
     version: typeof raw.version === 'string' ? raw.version : null,
     license: typeof raw.license === 'string' ? raw.license : null,
     dir: located.dir,
-    kind: detectKind(raw, pkgRoot),
+    binPaths,
+    kind: detectKind(raw, binPaths),
     runtimeDeps: deps.filter((d) => !IGNORED_DEPS.has(d)),
     peerDeps: peer,
     devDepCount: dev.length,
