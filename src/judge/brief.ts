@@ -181,8 +181,13 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
 }
 
 /** 改哪里会疼：最大的文件 vs 引用它的人 */
+// 抓取环境导致的缺失（没有 .git、不是 TS/JS）不进风险条目：
+// 那是我们的数据缺口，不是仓库的毛病，而且这些问题已经在 unknowns 里说过了。
+// 只留下"仓库本身就有问题"这类警告。
+const isRepoFault = (w: string) => !/git 仓库|git 不可用|不是 TS\/JS/.test(w);
+
 function lineRisk(facts: JudgeFacts): BriefLine | null {
-  const warn = facts.warnings[0];
+  const warn = facts.warnings.find(isRepoFault);
   if (warn) {
     return {
       key: 'risk',
