@@ -42,8 +42,26 @@ function fmt(n: number): string {
 }
 
 /** 值不值得读：主体模块在全仓的占比 */
+/**
+ * 文档型仓库：代码只有几百行、文件却上百个，说明主体是 markdown / 配置，不是代码。
+ * 这时"主体占全仓 88%"这种话是废话——分母本身就只剩骨架，得先告诉用户该读文档。
+ */
+function isContentHeavy(facts: JudgeFacts): boolean {
+  return facts.size.lines < 300 && facts.size.files > 50;
+}
+
 function lineScope(facts: JudgeFacts): BriefLine | null {
   const main = facts.core.main[0];
+  if (isContentHeavy(facts)) {
+    return {
+      key: 'scope',
+      claim: `这个仓库的主体不是代码：${facts.size.files} 个文件里只有 ${fmt(facts.size.lines)} 行源码`,
+      detail: `别按读代码的思路打开它；价值在文档、规则和配置里，直接从 ${facts.readme?.path ?? '根目录'} 进`,
+      evidence: facts.readme?.path ?? '仓库根目录',
+      basis: 'code',
+    };
+  }
+
   const whole = facts.size.lines;
   if (!main || !whole) return null;
   const share = pct(main.lineCount, whole);
@@ -52,7 +70,7 @@ function lineScope(facts: JudgeFacts): BriefLine | null {
   return {
     key: 'scope',
     claim: `主体在 ${main.dir}，${fmt(main.lineCount)} 行`,
-    detail: `${main.fileCount} 个文件${refs} · 占全仓 ${share}%（分母 ${fmt(whole)} 行，含测试与文档）`,
+    detail: `${main.fileCount} 个文件${refs} · 占全仓 ${share}%（分母 ${fmt(whole)} 行，只算代码，不含测试与文档）`,
     evidence: main.dir,
     basis: 'code',
   };
@@ -60,6 +78,18 @@ function lineScope(facts: JudgeFacts): BriefLine | null {
 
 /** 从哪开始：地基文件还是入口文件，二选一并说明为什么 */
 function lineEntry(facts: JudgeFacts): BriefLine | null {
+  // 文档型仓库里指一个 index.ts 当入口是错的：用户该按目录挑，不该按文件读
+  if (isContentHeavy(facts) && facts.core.main[0]) {
+    const m = facts.core.main[0];
+    return {
+      key: 'entry',
+      claim: '按目录读，别按文件读',
+      detail: `${m.summary || `${m.dir} 下有 ${m.fileCount} 个文件`}；每个目录是一份独立内容，挑你当下用得上的那份`,
+      evidence: m.dir,
+      basis: 'code',
+    };
+  }
+
   const key = facts.files.key[0];
   const entry = facts.core.entries[0];
   if (key && key.inDegree >= 2 && key.lines >= 40) {
@@ -114,11 +144,25 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
   if (pkg?.engines) bits.push(`运行环境 ${pkg.engines.replace(/[{}"]/g, '').replace(/:/g, ' ')}`);
   if (pkg?.hasTypes) bits.push('带类型声明');
 
+  // 没有 package.json 时不能套用"npm i 很安全"这类话术——那是在替一个没核实的装法背书
+  if (!pkg) {
+    return {
+      key: 'cost',
+      claim,
+      detail: '没找到 package.json，依赖和安装方式都无从核对；先读 README 或找子目录里的包定义',
+      evidence: facts.readme?.path ?? '仓库根目录',
+      basis: 'infer',
+    };
+  }
+
+  // 包定义不在根目录时要说清在哪，否则用户 cd 到根目录 npm i 会扑空
+  if (pkg.dir) bits.unshift(`包定义在 ${pkg.dir}/package.json`);
+
   return {
     key: 'cost',
     claim,
     detail: bits.length ? bits.join(' · ') : '没有安装期脚本，npm i 不会额外执行代码',
-    evidence: 'package.json',
+    evidence: pkg.dir ? `${pkg.dir}/package.json` : 'package.json',
     basis,
   };
 }

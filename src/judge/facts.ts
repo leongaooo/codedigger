@@ -19,6 +19,8 @@ const IGNORED_DEPS = new Set(['typescript', '@types/node']);
 
 export interface PkgFacts {
   name: string | null;
+  /** package.json 所在目录，相对仓库根；根目录为 null。前后端分离仓库里它常在 src/ 下 */
+  dir: string | null;
   version: string | null;
   license: string | null;
   kind: 'library' | 'cli' | 'app' | 'unknown';
@@ -141,18 +143,46 @@ function num(s: string | null): number | null {
 }
 
 /** 判断包形态：库 / CLI / 应用仓 */
-function detectKind(pkg: Record<string, unknown>): PkgFacts['kind'] {
-  const hasBin = pkg.bin !== undefined;
-  const hasExports = pkg.exports !== undefined || pkg.main !== undefined || pkg.module !== undefined;
-  if (hasBin && !hasExports) return 'cli';
-  if (hasExports) return 'library';
+function detectKind(pkg: Record<string, unknown>, pkgRoot: string): PkgFacts['kind'] {
+  // bin 必须指向真实存在的文件才算 CLI 证据：光有字段可能是给打包器占位的。
+  const binPaths =
+    typeof pkg.bin === 'string'
+      ? [pkg.bin]
+      : pkg.bin && typeof pkg.bin === 'object'
+        ? Object.values(pkg.bin as Record<string, string>)
+        : [];
+  const binReal = binPaths.some((b) => typeof b === 'string' && existsSync(join(pkgRoot, b)));
+  const hasExportsField = pkg.exports !== undefined;
+  const hasEntryField = pkg.main !== undefined || pkg.module !== undefined;
+  // 有 bin 又没有 exports（只有 main）的包，用户是敲命令用的，不是 import 用的。
+  // snapai 就是这种：main 指向 dist/index.js，但真正的入口是 bin/snapai.js。
+  if (binReal && !hasExportsField) return 'cli';
+  if (hasExportsField || hasEntryField) return 'library';
+  if (binReal) return 'cli';
   if (pkg.private === true) return 'app';
   return 'unknown';
 }
 
+/**
+ * 找 package.json。前后端分离与 Angular/Next 类仓库常把它放在 src/、app/、client/ 下，
+ * 只读根目录会把这类仓库报成"没有 package.json，装法未知"，然后自相矛盾。
+ */
+const PKG_DIRS = ['', 'src', 'app', 'web', 'frontend', 'client', 'packages'];
+
+function locatePkg(root: string): { file: string; dir: string | null; base: string } | null {
+  for (const d of PKG_DIRS) {
+    const base = d ? join(root, d) : root;
+    const file = join(base, 'package.json');
+    if (existsSync(file)) return { file, dir: d || null, base };
+  }
+  return null;
+}
+
 function readPkg(root: string): PkgFacts | null {
-  const p = join(root, 'package.json');
-  if (!existsSync(p)) return null;
+  const located = locatePkg(root);
+  if (!located) return null;
+  const p = located.file;
+  const pkgRoot = located.base;
   let raw: Record<string, unknown>;
   try {
     raw = JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>;
@@ -168,7 +198,7 @@ function readPkg(root: string): PkgFacts | null {
 
   // 已提交构建产物：lib/dist/build 目录里存在 .js/.d.ts
   const hasBuildOutput = ['lib', 'dist', 'build', 'es', 'esm'].some((d) => {
-    const abs = join(root, d);
+    const abs = join(pkgRoot, d);
     if (!existsSync(abs)) return false;
     try {
       return readdirSync(abs).some((f) => f.endsWith('.js') || f.endsWith('.mjs') || f.endsWith('.d.ts'));
@@ -181,7 +211,8 @@ function readPkg(root: string): PkgFacts | null {
     name: typeof raw.name === 'string' ? raw.name : null,
     version: typeof raw.version === 'string' ? raw.version : null,
     license: typeof raw.license === 'string' ? raw.license : null,
-    kind: detectKind(raw),
+    dir: located.dir,
+    kind: detectKind(raw, pkgRoot),
     runtimeDeps: deps.filter((d) => !IGNORED_DEPS.has(d)),
     peerDeps: peer,
     devDepCount: dev.length,
@@ -582,7 +613,7 @@ export function collectFacts(
       shape: 'unsupported',
       shapeEvidence: ['没有识别到 TypeScript / JavaScript 源码'],
       root,
-      size: { files: map.stats.files, chunks: map.stats.chunks, lines: map.stats.lines, modules: map.modules.length },
+      size: { files: map.stats.files, chunks: map.stats.chunks, lines: 0, modules: map.modules.length },
       core: { foundation: [], main: [], entries: [] },
       exportsTop: [],
       files: { key: [], largest: [] },
@@ -607,7 +638,9 @@ export function collectFacts(
     size: {
       files: map.stats.files,
       chunks: map.stats.chunks,
-      lines: map.stats.lines,
+      // 全仓行数也必须用纯代码行，否则 markdown 型仓库的分母会虚高几十倍，
+      // 主体占比被稀释成 0%（mcollina/skills 就这么被算没了）。
+      lines: [...ft.code.values()].reduce((n, v) => n + v.lines, 0),
       modules: map.modules.length,
     },
     core,
