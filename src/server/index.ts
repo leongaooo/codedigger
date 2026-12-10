@@ -17,6 +17,7 @@ import { collectConsensus } from '../judge/consensus.js';
 import { recordSnapshot, readSnapshots, starGrowth } from '../judge/snapshots.js';
 import { BOARD_TTL, buildBoard, loadIndexed, readCachedBoard, writeCachedBoard } from '../board/build.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
+import { buildBrief } from '../judge/brief.js';
 import type { JudgeCard } from '../judge/card.js';
 
 export interface ServeOptions {
@@ -134,7 +135,7 @@ export function startServer(opts: ServeOptions): Promise<string> {
             starGrowth: starGrowth(snaps, (base.health?.lastCommitDays ?? 999) <= 90),
           };
           const card = buildCard(facts);
-          const payload = { card, markdown: cardToMarkdown(card) };
+          const payload = { card, brief: buildBrief(facts, card), markdown: cardToMarkdown(card) };
           judgeCache.set(`${root}@${map.revision}`, payload);
           send(res, 200, JSON.stringify(payload));
         } catch (e) {
@@ -442,7 +443,7 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
             starGrowth: starGrowth(snaps, (base.health?.lastCommitDays ?? 999) <= 90),
           };
           const card = buildCard(facts);
-          const payload = { card, markdown: cardToMarkdown(card) };
+          const payload = { card, brief: buildBrief(facts, card), markdown: cardToMarkdown(card) };
           judgeCache.set(key, payload);
           send(res, 200, JSON.stringify(payload));
         } catch (e) {

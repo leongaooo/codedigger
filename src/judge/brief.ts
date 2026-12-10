@@ -1,0 +1,210 @@
+/**
+ * 体检报告：把判定卡的六段压成五条「拿去做决定」的判断。
+ *
+ * 判定卡是"读一遍"的产物，体检报告是"扫一眼"的产物。
+ * 五条的顺序不是逻辑顺序，是决策顺序：
+ *   值不值得读 → 从哪开始 → 能不能直接用 → 敢不敢依赖 → 改哪里会疼
+ *
+ * 两条硬规矩：
+ *   1. 标题是判断，不是名词。「主体在 tools/」而不是「仓库结构」。
+ *   2. 数字必须有参照物。「11869 行」没有意义，「占全仓 21%」才有。
+ */
+import type { JudgeFacts } from './facts.js';
+import type { Basis, JudgeCard } from './card.js';
+
+export interface BriefLine {
+  key: 'scope' | 'entry' | 'cost' | 'life' | 'risk';
+  /** 判断句，卡片上最大的那行字 */
+  claim: string;
+  /** 支撑这句的事实，不带立场 */
+  detail: string;
+  /** 可回查的路径或数字 */
+  evidence?: string;
+  basis: Basis;
+}
+
+export interface RepoBrief {
+  repoId: string;
+  revision: string;
+  headline: string;
+  lines: BriefLine[];
+  /** 敢说不知道：这些结论本仓库给不出来，点名而不是装作有 */
+  unknowns: string[];
+}
+
+function pct(part: number, whole: number): number {
+  if (!whole || whole <= 0) return 0;
+  return Math.round((part / whole) * 100);
+}
+
+function fmt(n: number): string {
+  return n.toLocaleString('en-US');
+}
+
+/** 值不值得读：主体模块在全仓的占比 */
+function lineScope(facts: JudgeFacts): BriefLine | null {
+  const main = facts.core.main[0];
+  const whole = facts.size.lines;
+  if (!main || !whole) return null;
+  const share = pct(main.lineCount, whole);
+  return {
+    key: 'scope',
+    claim: `主体在 ${main.dir}，占全仓 ${share}% 的代码`,
+    detail: `${main.fileCount} 个文件 · ${fmt(main.lineCount)} 行 · 被 ${main.inDegree} 个模块引用（全仓 ${fmt(whole)} 行）`,
+    evidence: main.entryFiles[0] ?? main.dir,
+    basis: 'code',
+  };
+}
+
+/** 从哪开始：地基文件还是入口文件，二选一并说明为什么 */
+function lineEntry(facts: JudgeFacts): BriefLine | null {
+  const key = facts.files.key[0];
+  const entry = facts.core.entries[0];
+  if (key && key.inDegree >= 2 && key.lines >= 40) {
+    return {
+      key: 'entry',
+      claim: `先读 ${key.path}：${key.lines} 行的地基`,
+      detail: `全仓 ${key.inDegree} 处引用指向它，它一改，这些地方都要跟着动`,
+      evidence: key.path,
+      basis: 'code',
+    };
+  }
+  if (entry) {
+    return {
+      key: 'entry',
+      claim: `从 ${entry.path} 读起，它是这个仓库的入口`,
+      detail: `入口属于 ${entry.module} 模块；没有哪个文件被集中引用，说明逻辑是顺着流程铺开的`,
+      evidence: entry.path,
+      basis: 'code',
+    };
+  }
+  return null;
+}
+
+/** 能不能直接用：依赖代价 + 形态决定的接入方式 */
+function lineCost(facts: JudgeFacts): BriefLine | null {
+  const pkg = facts.pkg;
+  const deps = pkg?.runtimeDeps.length ?? 0;
+  const shape = facts.shape;
+
+  let claim: string;
+  let basis: Basis = 'code';
+  if (shape === 'library') {
+    claim = deps === 0 ? '可以直接装，运行时依赖 0 个' : `可以直接装，会带进 ${deps} 个运行时依赖`;
+  } else if (shape === 'cli') {
+    claim = `是命令行工具，装完在终端用，不进你的代码`;
+  } else if (shape === 'monorepo') {
+    claim = `多包仓库，按子包取用，别整仓引入`;
+  } else if (shape === 'script-collection') {
+    claim = '能抄的是流程，不是 API';
+    basis = 'infer';
+  } else if (shape === 'unsupported') {
+    return null;
+  } else {
+    claim = '是应用不是库，要用得先把它跑起来';
+  }
+
+  const bits: string[] = [];
+  if (shape === 'script-collection') {
+    bits.push(`对外导出 ${facts.exportsTop.length} 个，只能按目录跑脚本`);
+  }
+  if (pkg?.riskyScripts.length) bits.push(`带 ${pkg.riskyScripts.join('/')} 安装期脚本`);
+  if (pkg?.engines) bits.push(`运行环境 ${pkg.engines.replace(/[{}"]/g, '').replace(/:/g, ' ')}`);
+  if (pkg?.hasTypes) bits.push('带类型声明');
+
+  return {
+    key: 'cost',
+    claim,
+    detail: bits.length ? bits.join(' · ') : '没有安装期脚本，npm i 不会额外执行代码',
+    evidence: 'package.json',
+    basis,
+  };
+}
+
+/** 敢不敢依赖：活跃度，拿不到就说拿不到 */
+function lineLife(facts: JudgeFacts): BriefLine | null {
+  const h = facts.health;
+  const c = facts.consensus;
+  if (h?.available && h.lastCommitDays !== null) {
+    const d = h.lastCommitDays;
+    const word = d <= 30 ? '还在动' : d <= 180 ? '在动，但节奏慢' : '基本停了';
+    const extra = h.commits90d !== null ? `近三个月 ${h.commits90d} 次提交` : '';
+    return {
+      key: 'life',
+      claim: `最近一次提交在 ${d} 天前，${word}`,
+      detail: [extra, h.contributors ? `${h.contributors} 位贡献者` : '', h.lastTag ? `最新 tag ${h.lastTag.name}（${h.lastTag.days} 天前）` : '']
+        .filter(Boolean)
+        .join(' · ') || '没有更多可用的历史信息',
+      evidence: 'git log',
+      basis: 'code',
+    };
+  }
+  if (c?.available && c.stars !== null) {
+    const age = c.ageDays !== null ? `${(c.ageDays / 365).toFixed(1)} 年` : '未知';
+    return {
+      key: 'life',
+      claim: `${c.stars} star，热度有，维护证据不足`,
+      detail: `${c.forks ?? 0} fork · 已存在 ${age}${c.pushedDays !== null ? ` · 最近推送在 ${c.pushedDays} 天前` : ''}`,
+      evidence: 'GitHub 元数据',
+      basis: 'code',
+    };
+  }
+  return {
+    key: 'life',
+    claim: '活跃度无法核实',
+    detail: h?.reason ?? '既没有完整 git 历史，也拿不到外部元数据',
+    evidence: 'git log',
+    basis: 'infer',
+  };
+}
+
+/** 改哪里会疼：最大的文件 vs 引用它的人 */
+function lineRisk(facts: JudgeFacts): BriefLine | null {
+  const warn = facts.warnings[0];
+  if (warn) {
+    return {
+      key: 'risk',
+      claim: '有一处会绊住你，先说在前面',
+      detail: warn,
+      basis: 'code',
+    };
+  }
+  const big = facts.files.largest[0];
+  if (!big) return null;
+  if (big.inDegree <= 1) {
+    return {
+      key: 'risk',
+      claim: `${big.path} 全仓最大，却几乎没人引用它`,
+      detail: `${fmt(big.lines)} 行、只有 ${big.inDegree} 处引用 —— 要么是死代码，要么是只有一处调用的重活；动它前先确认它还在链路上`,
+      evidence: big.path,
+      basis: 'infer',
+    };
+  }
+  return {
+    key: 'risk',
+    claim: `改 ${big.path} 会连累 ${big.inDegree} 处`,
+    detail: `${fmt(big.lines)} 行，是全仓最大的单文件；它被 ${big.inDegree} 个文件引用`,
+    evidence: big.path,
+    basis: 'code',
+  };
+}
+
+export function buildBrief(facts: JudgeFacts, card: JudgeCard): RepoBrief {
+  const lines = [lineScope, lineEntry, lineCost, lineLife, lineRisk]
+    .map((fn) => fn(facts))
+    .filter((x): x is BriefLine => x !== null);
+
+  const unknowns: string[] = [];
+  if (!facts.health?.available) unknowns.push(facts.health?.reason ?? '没有 git 历史，活跃度与贡献者无法评估');
+  if (!facts.consensus?.available) unknowns.push('拿不到外部共识（star / fork / 归档状态），不代表它没人用');
+  if (!facts.pkg) unknowns.push('没有 package.json，依赖与运行环境无法核对');
+  if (!facts.files.key.length && !facts.core.entries.length) unknowns.push('没有识别出入口或地基文件，这份报告偏薄');
+
+  return {
+    repoId: card.repoId,
+    revision: card.revision,
+    headline: card.headline,
+    lines,
+    unknowns,
+  };
+}

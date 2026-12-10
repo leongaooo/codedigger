@@ -194,6 +194,114 @@ function renderTourEntry(intro) {
   intro.append(row);
 }
 
+/* ── 体检报告：选好仓库就自动出结论，不用先想问题 ──
+   定位判断见 docs/product-value-thesis.md：
+   图的对手是文字，输入框的对手是「打开就看」。
+   报告只做一件事——把「值不值得读 / 从哪开始 / 能不能用 / 敢不敢依赖 / 改哪会疼」
+   这五句最容易拖着不做判断的话，提前替用户说掉，并给出可回查的路径。 */
+let briefSeq = 0;
+const briefCache = new Map();
+
+function briefHost() {
+  return inner.querySelector('.intro .report');
+}
+
+function briefSkeleton(host, intro) {
+  host.hidden = false;
+  host.innerHTML = '';
+  intro?.querySelector('.jcard')?.removeAttribute('hidden');
+  const sk = el('div', 'rp-skeleton');
+  for (let i = 0; i < 3; i++) sk.append(el('div', 'sk'));
+  host.append(sk);
+}
+
+function renderBrief(brief, host, intro) {
+  host.hidden = false;
+  host.innerHTML = '';
+
+  const head = el('div', 'rp-head');
+  head.append(el('span', 'rp-kicker', '体检报告'));
+  head.append(el('span', 'rp-repo', `${brief.repoId}@${brief.revision}`));
+  host.append(head);
+  host.append(el('p', 'rp-headline', brief.headline));
+
+  const list = el('ol', 'rp-list');
+  (brief.lines || []).forEach((line, i) => {
+    const li = el('li', 'rp-item');
+    li.style.setProperty('--i', String(i));
+    li.append(el('span', 'rp-idx', String(i + 1).padStart(2, '0')));
+    const body = el('div', 'rp-body');
+    const claim = el('b', 'rp-claim', line.claim);
+    if (line.basis === 'infer') claim.append(el('span', 'rp-tag', '推断'));
+    if (line.basis === 'readme') claim.append(el('span', 'rp-tag', '自述'));
+    body.append(claim);
+    if (line.detail) body.append(el('span', 'rp-detail', line.detail));
+    if (line.evidence) body.append(el('code', 'rp-ev', line.evidence));
+    li.append(body);
+    list.append(li);
+  });
+  host.append(list);
+
+  if (brief.unknowns?.length) {
+    const un = el('div', 'rp-unknown');
+    un.append(el('b', '', '这里我不知道'));
+    const ul = el('ul');
+    brief.unknowns.forEach((u) => ul.append(el('li', '', u)));
+    un.append(ul);
+    host.append(un);
+  }
+
+  const foot = el('div', 'rp-foot');
+  const more = el('button', 'rp-more', '看完整判定卡');
+  more.type = 'button';
+  more.addEventListener('click', () => openJudge());
+  foot.append(more);
+  foot.append(el('span', 'rp-hint', '想改哪块，直接在下面追问'));
+  host.append(foot);
+
+  // 报告就是入口：引导卡让位，样例收成一行
+  intro?.querySelector('.jcard')?.setAttribute('hidden', '');
+  intro?.querySelector('.samples')?.classList.add('compact');
+}
+
+async function loadBrief() {
+  const host = briefHost();
+  if (!host) return;
+  const intro = host.closest('.intro');
+  const repo = state.repos.find((r) => r.id === state.activeId);
+  if (!repo || repo.status !== 'ready') {
+    host.hidden = true;
+    host.innerHTML = '';
+    intro?.querySelector('.jcard')?.removeAttribute('hidden');
+    intro?.querySelector('.samples')?.classList.remove('compact');
+    return;
+  }
+  if (host.dataset.repo === repo.id) return;
+  host.dataset.repo = repo.id;
+
+  const seq = ++briefSeq;
+  briefSkeleton(host, intro);
+  try {
+    let data = briefCache.get(repo.id);
+    if (!data) {
+      const res = await fetch(`api/judge?repo=${encodeURIComponent(repo.id)}`);
+      if (!res.ok) throw new Error(String(res.status));
+      data = await res.json();
+      briefCache.set(repo.id, data);
+    }
+    if (seq !== briefSeq) return;
+    if (!data?.brief) throw new Error('no brief');
+    renderBrief(data.brief, host, intro);
+  } catch {
+    if (seq !== briefSeq) return;
+    host.hidden = true;
+    host.innerHTML = '';
+    host.removeAttribute('data-repo');
+    intro?.querySelector('.jcard')?.removeAttribute('hidden');
+    intro?.querySelector('.samples')?.classList.remove('compact');
+  }
+}
+
 function newChat() {
   state.turns = [];
   inner.innerHTML = '';
@@ -202,6 +310,7 @@ function newChat() {
   renderSamples($('samples'));
   renderGuide();
   renderTourEntry(intro);
+  loadBrief();
   setFoot('只读 · 不生成修改');
   stream.scrollTop = 0;
 }
@@ -964,6 +1073,7 @@ async function refreshRepos() {
   renderPop();
   renderGuide();
   loadSamplesMap();
+  loadBrief();
 
   const busy = state.repos.some((r) => ['queued', 'cloning', 'indexing'].includes(r.status));
   if (busy && !state.pollTimer) {

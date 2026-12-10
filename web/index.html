@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>码探 CodeDigger</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iLjUiIHk9Ii41IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2LjUiIGZpbGw9IiMwYzE3MTMiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiwxMikgc2NhbGUoMS4xKSB0cmFuc2xhdGUoLTEyLC0xMikiPjxwYXRoIGQ9Ik0yLjIgMTloMTEuNCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjYgMTlxMy42IDIuOSA3LjIgMCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjIgMTlxLjk1LTEuNiAyIDBaIiBmaWxsPSIjM0FBMTg0Ii8+PHBhdGggZD0iTTUuNCAxMy4zIDkuMiAxMy4zIDguNzUgMTkgOCAxNy4xIDcuMiAxOSA1LjkgMTlaIiBmaWxsPSIjM0REQzk3Ii8+PGNpcmNsZSBjeD0iNy4zIiBjeT0iMTEuNCIgcj0iMi4zIiBmaWxsPSIjRkZEOUE4Ii8+PHBhdGggZD0iTTQuMSA5LjI1YTMuMTUgMy4xNSAwIDAgMSA2LjMgMFpNMy44NSA5LjE1aDYuOHYxLjNoLTYuOFoiIGZpbGw9IiNGRkM5M0MiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgyNCA4LjggMTQuOCkiPjxsaW5lIHgxPSI4LjgiIHkxPSIxNC44IiB4Mj0iMTYuMiIgeTI9IjE0LjgiIHN0cm9rZT0iI0RDRThFMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNS45IDEzLjc1IDE5LjggMTIuNTVRMjAuNzUgMTQuOCAxOS44IDE3LjA1TDE1LjkgMTUuODVaIiBmaWxsPSIjQ0RERUQ4Ii8+PHBhdGggZD0iTTE2LjggMTQuMTUgMTkuMTUgMTMuNFExOS43NSAxNC44IDE5LjE1IDE2LjJMMTYuOCAxNS40NVoiIGZpbGw9IiM4RkE4QTAiLz48L2c+PGNpcmNsZSBjeD0iOC44IiBjeT0iMTQuOCIgcj0iMS41IiBmaWxsPSIjRkZEOUE4Ii8+PC9nPjwvc3ZnPg==">
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 <header class="top">
@@ -76,26 +76,22 @@
 <main class="main" id="main">
   <section class="stream" id="stream">
     <div class="intro" id="intro">
-      <h1>问这个仓库，答案回到代码</h1>
-      <p>回答只来自仓库里的真实代码，每条结论都带可核对的文件与行号；找不到就说没找到。</p>
-      <ul class="cap">
-        <li><b>真实出处</b><span>结论逐条回到文件与行号</span></li>
-        <li><b>过程可见</b><span>检索、校验、归纳逐步展开</span></li>
-        <li><b>只读</b><span>不改代码、不生成补丁</span></li>
-      </ul>
+      <h1 id="intro-title">打开一个仓库，先出一份体检报告</h1>
+      <p>不用想问题。五条判断，每条都能点回代码。</p>
+      <div class="report" id="report" hidden></div>
       <div class="jcard" id="jcard">
         <div class="jcard-top">
-          <span class="jcard-kicker">先判定，再决定</span>
+          <span class="jcard-kicker">还没选仓库</span>
           <span class="jcard-repo" id="jcard-repo"></span>
         </div>
-        <p class="jcard-line">不读 README，直接看代码得出的结论。</p>
+        <p class="jcard-line">选一个仓库，体检报告会自己出来。</p>
         <ul class="jcard-spec">
           <li><b>核心在哪</b><span>哪个文件被引用最多，该从哪读起</span></li>
           <li><b>自述对照</b><span>README 说的，代码是否支持</span></li>
           <li><b>能不能用</b><span>依赖、类型、维护活跃度、什么时候别选</span></li>
         </ul>
         <button class="jcard-go" id="jcard-go" type="button">
-          出判定卡
+          选仓库 / 出报告
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
         </button>
       </div>
@@ -147,12 +143,12 @@
 </section>
 
 <form class="composer" id="composer">
-  <input id="question" placeholder="问这个仓库…（例如：MCP 工具是怎么注册的）" autocomplete="off">
-  <button class="send" id="send" type="submit" disabled>提问</button>
+  <input id="question" placeholder="追问…（例如：改 tools/lib/ink.mjs 会影响谁）" autocomplete="off">
+  <button class="send" id="send" type="submit" disabled>追问</button>
 </form>
 
 <footer class="foot"><span id="foot-note">只读 · 不生成修改</span></footer>
 
-<script type="module" src="app.js?v=42"></script>
+<script type="module" src="app.js?v=44"></script>
 </body>
 </html>
