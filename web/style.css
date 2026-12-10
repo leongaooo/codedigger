@@ -854,3 +854,9 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   .report { margin-bottom:12px; }
   .rp-unknown { padding:8px 10px; font-size:11px; }
 }
+
+/* 窄屏顶栏：先把版本号让出来，别把仓库名挤成省略号 */
+@media (max-width: 640px) {
+  .pick-rev { display: none; }
+  .pick select { max-width: none; }
+}
