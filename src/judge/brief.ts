@@ -114,7 +114,8 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   // 判据同 card：图没连上时才按体量兜底，图连得上就按引用走
   const graphThin = !key || key.inDegree <= 1
     || key.inDegree < Math.max(3, facts.size.files * 0.05) || facts.shape === 'app';
-  if (bigEntry && graphThin && bigEntry.lines >= 400) {
+  const minHeavy = facts.shape === 'app' ? 100 : 400;
+  if (bigEntry && graphThin && bigEntry.lines >= minHeavy) {
     return {
       key: 'entry',
       claim: `先读 ${bigEntry.path}：全仓最大的一份`,
@@ -339,7 +340,11 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
     return {
       key: 'risk',
       claim: `全仓最大的 ${big.path}，静态引用数是 0`,
-      detail: `${fmt(big.lines)} 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器），别据此认为它没用，先 grep 一下谁在调`,
+      detail: `${fmt(big.lines)} 行；${
+        facts.pkg?.ecosystem === 'java'
+          ? 'Spring 的 Controller / Service 由框架按注解装配，没有谁 import 它'
+          : '引用数看不到动态调用（命令行注册、路由挂载、装饰器）'
+      }——别据此认为它没用，先 grep 一下谁在调`,
       evidence: big.path,
       basis: 'infer',
     };
