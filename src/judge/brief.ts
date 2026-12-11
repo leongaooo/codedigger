@@ -107,6 +107,22 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
 
   const key = facts.files.key[0];
   const entry = facts.core.entries[0];
+
+  // 多包仓库与稀疏图里「被引用最多」往往是个共用小工具，不是骨架。
+  // 这时指最重的文件，并把引用最多的那个降级成对照，免得跟标题打架
+  const bigEntry = facts.files.largest[0];
+  if (bigEntry && (facts.shape === 'monorepo' || !key || key.inDegree <= 1) && bigEntry.lines >= 400) {
+    return {
+      key: 'entry',
+      claim: `先读 ${bigEntry.path}：全仓最大的一份`,
+      detail: key && key.path !== bigEntry.path
+        ? `${fmt(bigEntry.lines)} 行；被引用最多的是 ${key.path}（${key.inDegree} 处），那是被复用的工具，不是骨架`
+        : `${fmt(bigEntry.lines)} 行，从它往下读`,
+      evidence: bigEntry.path,
+      basis: 'code',
+    };
+  }
+
   if (key && key.inDegree >= 2 && key.lines >= 40) {
     return {
       key: 'entry',
