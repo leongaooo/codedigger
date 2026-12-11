@@ -169,7 +169,14 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
   } else if (shape === 'cli') {
     claim = `是命令行工具，装完在终端用，不进你的代码`;
   } else if (shape === 'monorepo') {
-    claim = `多包仓库，按子包取用，别整仓引入`;
+    claim =
+      pkg?.ecosystem === 'rust'
+        ? '多 crate 仓库，按 crate 引入，别整仓拖进去'
+        : pkg?.ecosystem === 'go'
+          ? '多模块仓库，按模块 import，别整仓拖进去'
+          : pkg?.ecosystem === 'python'
+            ? '多包仓库，按子包安装，别整仓拖进去'
+            : '多包仓库，按子包取用，别整仓引入';
   } else if (shape === 'script-collection') {
     claim = '能抄的是流程，不是 API';
     basis = 'infer';
@@ -202,8 +209,17 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
 
   const fw = detectFramework(facts);
   if (fw) bits.unshift(`${fw} 项目`);
-  // 包定义不在根目录时要说清在哪，否则用户 cd 到根目录 npm i 会扑空
-  if (pkg.dir) bits.unshift(`包定义在 ${pkg.dir}/package.json`);
+
+  // 各生态的包定义文件名不同：对 Cargo 说 package.json 是硬伤
+  const MANIFEST: Record<string, string> = {
+    rust: 'Cargo.toml',
+    go: 'go.mod',
+    python: 'pyproject.toml',
+    npm: 'package.json',
+  };
+  const manifest = MANIFEST[pkg.ecosystem ?? 'npm'] ?? 'package.json';
+  // 包定义不在根目录时要说清在哪，否则用户 cd 到根目录装依赖会扑空
+  if (pkg.dir) bits.unshift(`包定义在 ${pkg.dir}/${manifest}`);
 
   return {
     key: 'cost',
@@ -213,7 +229,7 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
       : (pkg.ecosystem ?? 'npm') === 'npm'
         ? '没有安装期脚本，npm i 不会额外执行代码'
         : '依赖声明里没有安装期钩子，装依赖只会拉包',
-    evidence: pkg.dir ? `${pkg.dir}/package.json` : 'package.json',
+    evidence: pkg.dir ? `${pkg.dir}/${manifest}` : manifest,
     basis,
   };
 }
@@ -309,8 +325,8 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
   if (big.inDegree <= 3) {
     return {
       key: 'risk',
-      claim: `全仓最大的 ${big.path}，改动只会波及 ${big.inDegree} 处`,
-      detail: `${fmt(big.lines)} 行、${big.inDegree} 处引用 —— 影响面小，意味着改它时被连累的地方少`,
+      claim: `全仓最大的 ${big.path}，静态引用只有 ${big.inDegree} 处`,
+      detail: `${fmt(big.lines)} 行，是最大的单文件，但引用数偏低 —— 多包仓库里跨包调用、动态注册静态图都看不见，改前先 grep 一遍调用点`,
       evidence: big.path,
       basis: 'code',
     };
@@ -333,7 +349,8 @@ function aboutOf(facts: JudgeFacts): string | null {
   let words = lead
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`]/g, '')
-    .replace(/[>#|]/g, ' ')
+    .replace(/-{3,}/g, ' ')
+    .replace(/[>#|=]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .split(' ')

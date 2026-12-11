@@ -483,8 +483,15 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
   const headlineParts = [
     `${facts.pkg?.name ?? facts.repoId} 是${SHAPE_LABEL[facts.shape]}`,
     facts.core.main[0] ? `主体在 ${facts.core.main[0].dir === '.' ? '仓库根目录' : facts.core.main[0].dir}` : null,
-    // 只有 2 处以上引用才算得上地基；稀疏图里排第一的文件不值得写进标题
-    facts.files.key[0] && facts.files.key[0].inDegree >= 2 ? `地基是 ${facts.files.key[0].path}` : null,
+    // 只有 2 处以上引用才算得上地基；稀疏图与多包仓库里排第一的引用数说明不了核心。
+    // 这两种形态改说「最重的文件」，否则标题说 A 是地基、正文说 B 最重，自相矛盾
+    (() => {
+      const top = facts.files.key[0];
+      const big = facts.files.largest[0];
+      const sparse = facts.shape === 'monorepo' || !top || top.inDegree <= 1;
+      if (sparse) return big ? `最重的是 ${big.path}` : null;
+      return top.inDegree >= 2 ? `地基是 ${top.path}` : null;
+    })(),
   ].filter(Boolean);
 
   return {
