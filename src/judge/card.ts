@@ -452,7 +452,10 @@ function sectionVerdict(facts: JudgeFacts): CardSection {
       basis: 'infer',
     });
   } else if (reds.length === 0) {
-    lines.push({ text: '没有发现硬伤，可以直接进参考清单', basis: 'infer' });
+    lines.push({
+      text: '静态读下来没看到硬伤——但这只覆盖我读得到的语言与文件，选型还得结合你的场景',
+      basis: 'infer',
+    });
   } else {
     lines.push({ text: `但有这几处要先知道：${reds.join('、')}`, basis: 'infer' });
   }
@@ -470,7 +473,7 @@ function sectionVerdict(facts: JudgeFacts): CardSection {
 export function buildCard(facts: JudgeFacts): JudgeCard {
   const headlineParts = [
     `${facts.pkg?.name ?? facts.repoId} 是${SHAPE_LABEL[facts.shape]}`,
-    facts.core.main[0] ? `主体在 ${facts.core.main[0].dir}` : null,
+    facts.core.main[0] ? `主体在 ${facts.core.main[0].dir === '.' ? '仓库根目录' : facts.core.main[0].dir}` : null,
     facts.files.key[0] ? `地基是 ${facts.files.key[0].path}` : null,
   ].filter(Boolean);
 
