@@ -106,12 +106,19 @@ function sectionProblem(facts: JudgeFacts): CardSection {
   }
 
   // 核心对照：它说的和它做的是不是一回事
+  // Go 的同包文件之间不写 import，Python 的包内也可能是隐式依赖：
+  // 引用图一稀疏，按"被引用次数"挑核心就会挑到边角文件（cobra 曾被挑成 doc/man_docs.go），
+  // 这时候按体量挑才接近真相。
   const top = facts.files.key[0];
-  if (top) {
+  const sparse = !top || top.inDegree <= 1;
+  const heavy = sparse ? (facts.files.largest[0] ?? top) : top;
+  if (heavy) {
     lines.push({
-      text: `代码侧的重心在 ${top.path}（${top.lines} 行，被 ${top.inDegree} 个文件引用）—— 这是它真正花力气的地方`,
+      text: sparse
+        ? `按体量看，最重的文件是 ${heavy.path}（${heavy.lines} 行）—— 这个仓库的引用关系太稀疏，引用数说明不了核心`
+        : `代码侧的重心在 ${heavy.path}（${heavy.lines} 行，被 ${heavy.inDegree} 个文件引用）—— 这是它真正花力气的地方`,
       basis: 'code',
-      evidence: top.path,
+      evidence: heavy.path,
     });
   } else if (facts.core.main[0]) {
     const m = facts.core.main[0];
@@ -474,7 +481,8 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
   const headlineParts = [
     `${facts.pkg?.name ?? facts.repoId} 是${SHAPE_LABEL[facts.shape]}`,
     facts.core.main[0] ? `主体在 ${facts.core.main[0].dir === '.' ? '仓库根目录' : facts.core.main[0].dir}` : null,
-    facts.files.key[0] ? `地基是 ${facts.files.key[0].path}` : null,
+    // 只有 2 处以上引用才算得上地基；稀疏图里排第一的文件不值得写进标题
+    facts.files.key[0] && facts.files.key[0].inDegree >= 2 ? `地基是 ${facts.files.key[0].path}` : null,
   ].filter(Boolean);
 
   return {
