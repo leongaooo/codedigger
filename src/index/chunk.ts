@@ -1,4 +1,5 @@
 import type { SourceFile } from './walk.js';
+import { symbolOfLine } from './lang.js';
 
 export interface Chunk {
   startLine: number; // 1-based
@@ -45,8 +46,11 @@ export function chunkFile(file: SourceFile): Chunk[] {
 
   const boundaries: { index: number; symbol: string }[] = [];
   if (file.kind === 'code') {
+    // JS/TS 走原来那套精度更高的规则；其它语言按各自的声明语法取符号，
+    // 否则 Go/Python 文件会整体退化成 preamble，检索时只能靠窗口命中
+    const multi = file.lang && file.lang !== 'ts' && file.lang !== 'js';
     for (let i = 0; i < lines.length; i++) {
-      const symbol = codeSymbol(lines[i]);
+      const symbol = multi ? symbolOfLine(lines[i], file.lang as Exclude<typeof file.lang, null>) : codeSymbol(lines[i]);
       if (symbol) boundaries.push({ index: i, symbol });
     }
   } else {

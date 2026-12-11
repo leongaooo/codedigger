@@ -2,8 +2,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import type { RepoMap, RepoModule } from '../schema/types.js';
 import { moduleOf, type SourceFile } from './walk.js';
+import { importsOfFile, resolveAny, parseGoModule, type Lang } from './lang.js';
 
-const SIDE_MODULE = /^(test|tests|__tests__|e2e|benchmarks?|playground|examples?|fixtures?|demos?)$/i;
+const SIDE_MODULE = /^(test|tests|__tests__|testdata|e2e|benchmarks?|playground|examples?|fixtures?|demos?|vendor|third[_-]?party|mocks?)$/i;
 
 const LAYER_OF: Record<string, RepoModule['layer']> = {
   root: 'other', tools: 'core', src: 'core', lib: 'base', runtime: 'core', schema: 'core',
@@ -35,9 +36,10 @@ function detectEntries(root: string, files: SourceFile[]): Map<string, string[]>
   const PRIORITY = ['cli', 'main', 'server', 'mcp-server', 'index'];
   const SAMPLE_DIR = /(^|\/)(template|templates|example|examples|demo|demos|playground|fixture|fixtures|test|tests|__tests__|e2e)([-_/]|$)/;
   for (const f of files) {
-    if (!f.path.endsWith('.mjs') && !f.path.endsWith('.ts') && !f.path.endsWith('.js')) continue;
+    if (f.kind !== 'code') continue;
     if (SAMPLE_DIR.test(f.path)) continue;
-    const base = (f.path.split('/').pop() ?? '').replace(/\.(mjs|ts|js)$/, '');
+    // Go 的入口也叫 main（main.go），Python 常见 manage.py / __main__.py，统一按文件名认
+    const base = (f.path.split('/').pop() ?? '').replace(/\.[^./]+$/, '');
     if (PRIORITY.includes(base)) add(moduleOf(f.path), f.path);
   }
   // 同一模块多个候选时：先看文件名优先级，再看路径深浅，避免选中 playground 里的示例 index
@@ -68,6 +70,8 @@ function firstParagraph(text: string): string | undefined {
     if (lines.every((line) => /^[-*+]\s/.test(line))) continue;
     if (lines.every((line) => SHELL_LINE.test(line) || /^https?:\/\//.test(line))) continue;
     if (lines.every((line) => /^\[[^\]]+\]\([^)]+\)$/.test(line))) continue;
+    // 版本公告不是职责说明：gin 的 README 第一段就是 "We're excited to announce the release of Gin 1.12.0!"
+    const announce = /announce|released?|changelog|发布|升级/i;
     const joined = lines
       .filter((line) => !/^[-*+]\s/.test(line) && !BADGE.test(line))
       .join(' ')
@@ -77,6 +81,7 @@ function firstParagraph(text: string): string | undefined {
       .replace(/\s{2,}/g, ' ')
       .trim();
     if (joined.length < 12) continue;
+    if (announce.test(joined) && /\d+\.\d+\.\d+/.test(joined)) continue;
     // 以命令或路径开头的段落不是说明句
     if (SHELL_LINE.test(joined) || /^https?:\/\//.test(joined)) continue;
     // 按句号断句；第一句太短（比如「Install.」）就并上第二句
@@ -122,24 +127,26 @@ function summarize(root: string, mod: string, files: SourceFile[]): string {
     : `${inMod.length} 个文件，平铺在模块根目录`;
 }
 
-/** 提取相对 import 并解析到仓库内路径 */
-export function importsOf(file: SourceFile): string[] {
-  const out: string[] = [];
-  const re = /(?:from\s+|import\s*\(|require\s*\()\s*['"](\.{1,2}\/[^'"]+)['"]/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(file.text))) {
-    const spec = m[1];
-    const baseDir = dirname(file.path);
-    let resolved = normalize(join(baseDir, spec)).replace(/\\/g, '/');
-    resolved = resolved.replace(/^\.\//, '');
-    out.push(resolved);
+/** go.mod 的 module 名：Go 的包路径要减掉它才能落回仓库目录 */
+export function readGoModule(root: string): string | null {
+  const p = join(root, 'go.mod');
+  if (!existsSync(p)) return null;
+  try {
+    return parseGoModule(readFileSync(p, 'utf8'));
+  } catch {
+    return null;
   }
-  return out;
 }
 
-export function resolveToFile(spec: string, allPaths: Set<string>): string | undefined {
-  const candidates = [spec, `${spec}.mjs`, `${spec}.js`, `${spec}.ts`, `${spec}.tsx`, `${spec}/index.mjs`, `${spec}/index.js`, `${spec}/index.ts`];
-  return candidates.find((c) => allPaths.has(c));
+/** 提取本文件引用的仓库内路径；语言决定解析方式，文档与配置没有引用 */
+export function importsOf(file: SourceFile, goModule: string | null = null): string[] {
+  if (!file.lang) return [];
+  return importsOfFile(file.path, file.text, file.lang, goModule);
+}
+
+/** 按语言补全后缀与包入口；lang 缺省按 JS/TS 处理，保持既有调用不变 */
+export function resolveToFile(spec: string, allPaths: Set<string>, lang: Lang = 'ts'): string | undefined {
+  return resolveAny(spec, allPaths, lang, undefined);
 }
 
 export function buildRepoMap(repoId: string, revision: string, root: string, files: SourceFile[]): RepoMap {
@@ -152,6 +159,18 @@ export function buildRepoMap(repoId: string, revision: string, root: string, fil
   }
   const entries = detectEntries(root, files);
   const allPaths = new Set(files.map((f) => f.path));
+  const goModule = readGoModule(root);
+  // Go 引用的是包目录而不是文件，先把「目录 → 首个源码文件」建好，否则这些边全落空
+  const dirFirst = new Map<string, string>();
+  const looksTest = (p: string) => /_test\.go$|(^|\/)test_[^/]*\.py$|_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
+  for (const f of files) {
+    if (f.kind !== 'code') continue;
+    const slash = f.path.lastIndexOf('/');
+    const dir = slash > 0 ? f.path.slice(0, slash) : '';
+    if (!dir) continue;
+    const cur = dirFirst.get(dir);
+    if (!cur || (looksTest(cur) && !looksTest(f.path))) dirFirst.set(dir, f.path);
+  }
 
   const modules: RepoModule[] = [...byModule.entries()].map(([name, modFiles]) => ({
     name,
@@ -169,8 +188,8 @@ export function buildRepoMap(repoId: string, revision: string, root: string, fil
   for (const f of files) {
     if (f.kind !== 'code') continue;
     const from = moduleOf(f.path);
-    for (const spec of importsOf(f)) {
-      const target = resolveToFile(spec, allPaths);
+    for (const spec of importsOf(f, goModule)) {
+      const target = f.lang ? resolveAny(spec, allPaths, f.lang, dirFirst) : undefined;
       if (!target) continue;
       const to = moduleOf(target);
       if (to === from) continue;

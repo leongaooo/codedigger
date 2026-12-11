@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { langOfExt, type Lang } from './lang.js';
 
-/** 纳入索引的扩展名 → 语言/类型 */
-const LANG: Record<string, 'code' | 'doc' | 'config'> = {
-  '.ts': 'code', '.tsx': 'code', '.js': 'code', '.mjs': 'code', '.cjs': 'code',
+/** 文档与配置：不参与代码图，但模块职责和项目自述要从这里读 */
+const DOC_CONFIG: Record<string, 'doc' | 'config'> = {
   '.json': 'config', '.yml': 'config', '.yaml': 'config', '.toml': 'config',
   '.md': 'doc', '.mdx': 'doc',
 };
@@ -11,6 +11,8 @@ const LANG: Record<string, 'code' | 'doc' | 'config'> = {
 const IGNORE_DIRS = new Set([
   '.git', 'node_modules', 'dist', 'build', '.next', 'coverage', '.cache',
   '.turbo', '.venv', '__pycache__', '.idea', '.vscode', 'out', 'tmp',
+  // vendor 是拉下来的依赖源码，testdata 是测试夹具：都不属于"这个仓库自己的代码"
+  'vendor', 'testdata', 'third_party', 'third-party',
 ]);
 
 const MAX_BYTES = 240 * 1024;
@@ -19,6 +21,8 @@ export interface SourceFile {
   path: string;        // 相对仓库根，POSIX 分隔
   absPath: string;
   kind: 'code' | 'doc' | 'config';
+  /** 代码文件的编程语言：决定 import 怎么解析、符号怎么切块；文档与配置为 null */
+  lang: Lang | null;
   ext: string;
   text: string;
   lines: number;
@@ -49,7 +53,8 @@ export function walkRepo(root: string): SourceFile[] {
       }
       const dot = name.lastIndexOf('.');
       const ext = dot < 0 ? '' : name.slice(dot).toLowerCase();
-      let kind = LANG[ext];
+      const lang = langOfExt(ext);
+      let kind: 'code' | 'doc' | 'config' | undefined = lang ? 'code' : DOC_CONFIG[ext];
       // 无扩展名的可执行脚本（bin/www、bin/cli）就是很多库的真正启动入口，不能因为没后缀跳过
       const extensionless = dot < 0;
       if (!kind && !extensionless) continue;
@@ -69,6 +74,7 @@ export function walkRepo(root: string): SourceFile[] {
         path: relative(root, abs).split(sep).join('/'),
         absPath: abs,
         kind,
+        lang,
         ext,
         text,
         lines: text.split('\n').length,

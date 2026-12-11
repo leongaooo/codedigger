@@ -9,7 +9,8 @@ import type { RepoMap } from '../schema/types.js';
 import type { ConsensusFacts } from './consensus.js';
 import type { StarGrowth } from './snapshots.js';
 import { walkRepo, moduleOf, countOtherLangs } from '../index/walk.js';
-import { importsOf, resolveToFile } from '../index/repoMap.js';
+import { importsOf, resolveToFile, readGoModule } from '../index/repoMap.js';
+import { resolveAny } from '../index/lang.js';
 
 /** 会引入安装期副作用的脚本名 */
 const RISKY_SCRIPTS = ['preinstall', 'install', 'postinstall', 'prepare', 'prepublish'];
@@ -36,6 +37,8 @@ export interface PkgFacts {
   hasTypes: boolean;
   workspaces: boolean;
   hasBuildOutput: boolean;
+  /** 包定义来自哪个生态：决定措辞该说 package.json 还是 go.mod，别拿 npm 的口径套 Go */
+  ecosystem?: 'npm' | 'go' | 'python' | 'rust';
 }
 
 export interface HealthFacts {
@@ -191,7 +194,7 @@ function locatePkg(root: string): { file: string; dir: string | null; base: stri
   return null;
 }
 
-function readPkg(root: string): PkgFacts | null {
+function readNpmPkg(root: string): PkgFacts | null {
   const located = locatePkg(root);
   if (!located) return null;
   const p = located.file;
@@ -239,7 +242,192 @@ function readPkg(root: string): PkgFacts | null {
     publishedFiles: Array.isArray(raw.files) ? (raw.files as string[]) : null,
     hasTypes: typeof raw.types === 'string' || typeof raw.typings === 'string' || hasBuildOutput,
     hasBuildOutput,
+    ecosystem: 'npm',
   };
+}
+
+/**
+ * Go 的包定义是 go.mod：依赖写在 require 里，版本用一个 tag 标，
+ * 有没有对外命令看 cmd/ 或 main.go。这里不做模块解析，只把事实读出来。
+ */
+function readGoPkg(root: string): PkgFacts | null {
+  const p = join(root, 'go.mod');
+  if (!existsSync(p)) return null;
+  let text: string;
+  try {
+    text = readFileSync(p, 'utf8');
+  } catch {
+    return null;
+  }
+  const module = /^module\s+(\S+)/m.exec(text)?.[1] ?? null;
+  const goVersion = /^go\s+(\S+)/m.exec(text)?.[1] ?? null;
+
+  // require 块里带 // indirect 的是间接依赖，用户不用自己装，不计入阅读成本
+  const deps: string[] = [];
+  let inRequire = false;
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (inRequire) {
+      if (line.startsWith(')')) {
+        inRequire = false;
+        continue;
+      }
+      const m = /^([\w.\-/]+)\s+v[\w.\-+]+/.exec(line);
+      if (m && !line.includes('// indirect') && !deps.includes(m[1])) deps.push(m[1]);
+      continue;
+    }
+    if (/^require\s*\($/.test(line)) {
+      inRequire = true;
+      continue;
+    }
+    const one = /^require\s+([\w.\-/]+)\s+v/.exec(line);
+    if (one && !one[1].includes('indirect') && !deps.includes(one[1])) deps.push(one[1]);
+  }
+
+  const binPaths: string[] = [];
+  const rootMain = join(root, 'main.go');
+  if (existsSync(rootMain)) {
+    try {
+      if (/^\s*package\s+main/m.test(readFileSync(rootMain, 'utf8'))) binPaths.push('main.go');
+    } catch {
+      /* 读不到就当没有 */
+    }
+  }
+  const cmdDir = join(root, 'cmd');
+  if (existsSync(cmdDir)) {
+    try {
+      for (const d of readdirSync(cmdDir)) {
+        if (existsSync(join(cmdDir, d, 'main.go'))) binPaths.push(`cmd/${d}/main.go`);
+      }
+    } catch {
+      /* 读不到就当没有 */
+    }
+  }
+
+  return {
+    name: module ? (module.split('/').pop() ?? module) : null,
+    dir: null,
+    binPaths: binPaths.slice(0, 3),
+    version: null,
+    license: null,
+    kind: binPaths.length > 0 ? 'cli' : 'library',
+    runtimeDeps: deps,
+    peerDeps: [],
+    devDepCount: 0,
+    riskyScripts: [],
+    engines: goVersion ? `go ${goVersion}` : null,
+    moduleType: 'go',
+    publishedFiles: null,
+    hasTypes: false,
+    workspaces: false,
+    hasBuildOutput: false,
+    ecosystem: 'go',
+  };
+}
+
+/** Python：优先 pyproject.toml，其次 requirements.txt；入口按约定文件名认 */
+function readPythonPkg(root: string): PkgFacts | null {
+  const pyproject = join(root, 'pyproject.toml');
+  const requirements = join(root, 'requirements.txt');
+  if (!existsSync(pyproject) && !existsSync(requirements)) return null;
+
+  let name: string | null = null;
+  let version: string | null = null;
+  let engines: string | null = null;
+  const deps: string[] = [];
+
+  if (existsSync(pyproject)) {
+    let text = '';
+    try {
+      text = readFileSync(pyproject, 'utf8');
+    } catch {
+      /* 读不到就当空 */
+    }
+    name = /^name\s*=\s*["']([^"']+)["']/m.exec(text)?.[1] ?? null;
+    version = /^version\s*=\s*["']([^"']+)["']/m.exec(text)?.[1] ?? null;
+    const py = /^requires-python\s*=\s*["']([^"']+)["']/m.exec(text)?.[1];
+    engines = py ? `python ${py}` : null;
+    // dependencies 常写成多行数组，整块取出来再抽引号里的条目
+    const block = /^dependencies\s*=\s*\[([\s\S]*?)\]/m.exec(text)?.[1] ?? '';
+    for (const m of block.matchAll(/["']([^"']+)["']/g)) deps.push(m[1]);
+  }
+
+  if (existsSync(requirements)) {
+    try {
+      for (const raw of readFileSync(requirements, 'utf8').split('\n')) {
+        const line = raw.replace(/#.*$/, '').trim();
+        if (!line || line.startsWith('-')) continue;
+        if (!deps.includes(line)) deps.push(line);
+      }
+    } catch {
+      /* 读不到就当空 */
+    }
+  }
+
+  const binPaths = ['manage.py', 'main.py', 'cli.py', '__main__.py'].filter((f) => existsSync(join(root, f)));
+  return {
+    name,
+    dir: null,
+    binPaths,
+    version,
+    license: null,
+    kind: binPaths.length > 0 ? 'cli' : 'library',
+    runtimeDeps: deps.slice(0, 40),
+    peerDeps: [],
+    devDepCount: 0,
+    riskyScripts: [],
+    engines,
+    moduleType: 'python',
+    publishedFiles: null,
+    hasTypes: false,
+    workspaces: false,
+    hasBuildOutput: false,
+    ecosystem: 'python',
+  };
+}
+
+/** Rust：Cargo.toml 里 [package] 给身份，[dependencies] 给成本 */
+function readRustPkg(root: string): PkgFacts | null {
+  const p = join(root, 'Cargo.toml');
+  if (!existsSync(p)) return null;
+  let text: string;
+  try {
+    text = readFileSync(p, 'utf8');
+  } catch {
+    return null;
+  }
+  const section = (name: string): string => {
+    const re = new RegExp(`^\\[${name}\\]\\s*$([\\s\\S]*?)(?=^\\[|\\Z)`, 'm');
+    return re.exec(text)?.[1] ?? '';
+  };
+  const pkgSec = section('package');
+  const deps: string[] = [];
+  for (const m of section('dependencies').matchAll(/^([\w.-]+)\s*=/gm)) deps.push(m[1]);
+  const binPaths = ['src/main.rs'].filter((f) => existsSync(join(root, f)));
+  return {
+    name: /^name\s*=\s*["']([^"']+)["']/m.exec(pkgSec)?.[1] ?? null,
+    dir: null,
+    binPaths,
+    version: /^version\s*=\s*["']([^"']+)["']/m.exec(pkgSec)?.[1] ?? null,
+    license: /^license\s*=\s*["']([^"']+)["']/m.exec(pkgSec)?.[1] ?? null,
+    kind: binPaths.length > 0 ? 'cli' : 'library',
+    runtimeDeps: deps,
+    peerDeps: [],
+    devDepCount: 0,
+    riskyScripts: [],
+    engines: /^edition\s*=\s*["']([^"']+)["']/m.exec(pkgSec)?.[1] ? `edition ${/^edition\s*=\s*["']([^"']+)["']/m.exec(pkgSec)?.[1]}` : null,
+    moduleType: 'rust',
+    publishedFiles: null,
+    hasTypes: false,
+    workspaces: section('workspace') ? true : false,
+    hasBuildOutput: false,
+    ecosystem: 'rust',
+  };
+}
+
+/** 包定义可以是 npm、Go、Python、Rust：先到先得，读不到就如实返回 null */
+function readPkg(root: string): PkgFacts | null {
+  return readNpmPkg(root) ?? readGoPkg(root) ?? readPythonPkg(root) ?? readRustPkg(root);
 }
 
 /**
@@ -260,11 +448,27 @@ function detectShape(map: RepoMap, pkg: PkgFacts | null): { shape: RepoShape; ev
       return { shape: 'monorepo', evidence };
     }
     if (pkg.kind === 'cli') {
-      evidence.push('package.json 有 bin 字段、无 exports/main，是命令行工具');
+      evidence.push(
+        pkg.ecosystem === 'go'
+          ? `go.mod 声明的模块里有可执行入口（${(pkg.binPaths[0] ?? 'main.go')}），是命令行工具`
+          : pkg.ecosystem === 'python'
+            ? `有入口脚本（${(pkg.binPaths[0] ?? 'main.py')}），是命令行或应用`
+            : pkg.ecosystem === 'rust'
+              ? 'Cargo.toml 声明了 crate，且 src/main.rs 存在，是命令行工具'
+              : 'package.json 有 bin 字段、无 exports/main，是命令行工具',
+      );
       return { shape: 'cli', evidence };
     }
     if (pkg.kind === 'library') {
-      evidence.push('package.json 有 exports/main 字段，是对外发布的库');
+      evidence.push(
+        pkg.ecosystem === 'go'
+          ? 'go.mod 声明了这个模块，没有 main 入口，是能按包引入的库'
+          : pkg.ecosystem === 'python'
+            ? '有 pyproject.toml / requirements.txt，没有入口脚本，是能按包引入的库'
+            : pkg.ecosystem === 'rust'
+              ? 'Cargo.toml 声明了 crate，没有 src/main.rs，是能按 crate 引入的库'
+              : 'package.json 有 exports/main 字段，是对外发布的库',
+      );
       return { shape: 'library', evidence };
     }
   }
@@ -460,7 +664,7 @@ export function readHealth(root: string): HealthFacts | null {
 // GSAP 这类仓库会把 esm/ 和 types/ 一起提交，26589 行全是编译输出——
 // 不排掉就会把"编译结果"当成"核心代码"，结论整个错。
 const BUILD_OUTPUT_MODULE = /^(dist|build|builds|esm|cjs|umd|iife|bundle|bundles|compiled|generated|output|coverage|types|typings|lib-?esm|lib-?cjs)$/i;
-const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|art|assets?)$/i;
+const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|testdata|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|art|assets?|vendor|third[_-]?party|mocks?|scripts?)$/i;
 
 /**
  * 从 repo map 里挑"骨架"，输出的是阅读顺序而不是排行榜：
@@ -548,12 +752,23 @@ function fileTopology(
     return { key: [], largest: [], code: new Map(), allPaths: new Set<string>(), codeCount: 0 };
   }
   const all = new Set(files.map((f) => f.path));
+  const goModule = readGoModule(root);
+  const dirFirst = new Map<string, string>();
+  const looksTest = (p: string) => /_test\.go$|(^|\/)test_[^/]*\.py$|_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
+  for (const f of files) {
+    if (f.kind !== 'code') continue;
+    const slash = f.path.lastIndexOf('/');
+    const dir = slash > 0 ? f.path.slice(0, slash) : '';
+    if (!dir) continue;
+    const cur = dirFirst.get(dir);
+    if (!cur || (looksTest(cur) && !looksTest(f.path))) dirFirst.set(dir, f.path);
+  }
   const inD = new Map<string, number>();
   const outD = new Map<string, number>();
   for (const f of files) {
     if (f.kind !== 'code') continue;
-    for (const spec of importsOf(f)) {
-      const t = resolveToFile(spec, all);
+    for (const spec of importsOf(f, goModule)) {
+      const t = f.lang ? resolveAny(spec, all, f.lang, dirFirst) : undefined;
       if (!t || t === f.path) continue;
       inD.set(t, (inD.get(t) ?? 0) + 1);
       outD.set(f.path, (outD.get(f.path) ?? 0) + 1);
@@ -574,9 +789,13 @@ function fileTopology(
     || /(^|\/)(setupTests?|setup-tests?|test-setup|testSetup|test-?utils?|test-?helpers?|__mocks__)\.[cm]?[jt]sx?$/i.test(p)
     || /(^|\/)[^/]*\.stories\.[cm]?[jt]sx?$/i.test(p);
   const isTest = (p: string) => isTestInfra(p)
-    || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?)\//.test(p)
+    || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?|testdata)\//.test(p)
     || /(^|\/)[\w.-]*tests?\//i.test(p)
-    || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
+    || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p)
+    // Go 用 _test.go，Python 用 test_*.py / *_test.py / conftest.py
+    || /_test\.go$/.test(p)
+    || /(^|\/)(test_[^/]*|conftest)\.py$/.test(p)
+    || /_test\.py$/.test(p);
   const codeOnly = new Set(files.filter((f) => f.kind === 'code').map((f) => f.path));
   const isBuilt = (p: string) => /(^|\/)(dist|build|builds|esm|cjs|umd|iife|bundles?|compiled|generated|output|coverage|types|typings)\//.test(p);
 
@@ -615,7 +834,7 @@ export function collectFacts(
   const warnings: string[] = [];
   const pkg = readPkg(root);
   const health = readHealth(root);
-  if (!pkg) warnings.push('仓库没有 package.json，无法判断依赖与安装成本');
+  if (!pkg) warnings.push('没找到包定义（package.json / go.mod / pyproject.toml / Cargo.toml），依赖与安装成本无法判断');
   if (!health) warnings.push('不是 git 仓库或 git 不可用，健康度无法评估');
 
   const ft = fileTopology(root);

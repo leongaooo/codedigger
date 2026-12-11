@@ -208,7 +208,11 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
   return {
     key: 'cost',
     claim,
-    detail: bits.length ? bits.join(' · ') : '没有安装期脚本，npm i 不会额外执行代码',
+    detail: bits.length
+      ? bits.join(' · ')
+      : (pkg.ecosystem ?? 'npm') === 'npm'
+        ? '没有安装期脚本，npm i 不会额外执行代码'
+        : '依赖声明里没有安装期钩子，装依赖只会拉包',
     evidence: pkg.dir ? `${pkg.dir}/package.json` : 'package.json',
     basis,
   };

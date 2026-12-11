@@ -221,7 +221,14 @@ function sectionCost(facts: JudgeFacts): CardSection {
       evidence: 'package.json scripts',
     });
   } else {
-    lines.push({ text: '没有 preinstall/postinstall 之类安装期脚本，npm i 不会额外跑代码', basis: 'code' });
+    const eco = pkg.ecosystem ?? 'npm';
+    const manifest = eco === 'go' ? 'go.mod' : eco === 'python' ? 'pyproject.toml / requirements.txt' : eco === 'rust' ? 'Cargo.toml' : 'package.json';
+    lines.push({
+      text: eco === 'npm'
+        ? '没有 preinstall/postinstall 之类安装期脚本，npm i 不会额外跑代码'
+        : `${manifest} 里没有安装期执行钩子，装依赖只会拉包，不会在你机器上跑代码`,
+      basis: 'code',
+    });
   }
 
   if (pkg.engines) {
@@ -406,7 +413,8 @@ function sectionVerdict(facts: JudgeFacts): CardSection {
   if (h?.available && h.tagCount === 0) reds.push('没有版本 tag');
   if (h?.available && (h.topContributorShare ?? 0) >= 80 && (h.contributors ?? 0) <= 3) reds.push('几乎单人维护');
   if (pkg?.riskyScripts.length) reds.push('安装期执行脚本');
-  if (pkg && !pkg.hasTypes && facts.shape === 'library') reds.push('无类型声明');
+  // 类型声明是 JS 世界的问题：Go / Rust 天生有类型，Python 用注解而不是 .d.ts
+  if (pkg && !pkg.hasTypes && facts.shape === 'library' && (pkg.ecosystem ?? 'npm') === 'npm') reds.push('无类型声明');
 
   // 第一句必须回答"我要拿它干什么"，而不是"它没毛病"。
   // 上一版 5 个仓库全输出"没有发现硬伤"，是废话，拿不去做决定。
