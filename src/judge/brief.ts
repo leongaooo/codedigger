@@ -192,7 +192,9 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
     return {
       key: 'cost',
       claim,
-      detail: '没找到 package.json，依赖和安装方式都无从核对；先读 README 或找子目录里的包定义',
+      detail: facts.shape === 'unsupported'
+        ? '这不是 npm/TS 生态的仓库，package.json 那套口径对它不适用，依赖和装法都读不到'
+        : '没找到 package.json，依赖和安装方式都无从核对；先读 README 或找子目录里的包定义',
       evidence: facts.readme?.path ?? '仓库根目录',
       basis: 'infer',
     };
@@ -340,11 +342,22 @@ function aboutOf(facts: JudgeFacts): string | null {
   if (!clean) return null;
   // 只要第一句：README 第二句往后往往是特性列表和安装步骤，塞进首屏会把五条判断挤出去。
   // 中文句号后面不跟空格，英文句号后面才跟，所以要分开找，否则中文整段会被当成一句。
-  const head = clean.slice(0, 200);
-  const cjk = head.search(/[。！？]/);
-  const latin = head.search(/[.!?](\s|$)/);
-  const cut = cjk >= 0 && (latin < 0 || cjk < latin) ? cjk : latin;
-  const sentence = cut >= 0 ? head.slice(0, cut + 1) : clean;
+  // README 开头常是版本公告而不是项目自述（gin 第一句就是 "We're excited to announce the release of Gin 1.12.0!"）。
+  // 拿公告当自述，首屏第一条判断就废了，所以跳过这类句子取下一句。
+  const isAnnouncement = (s: string) => /announce|released?|changelog|发布/i.test(s) && /\d+\.\d+\.\d+/.test(s);
+
+  const head = clean.slice(0, 400);
+  const parts: string[] = [];
+  let from = 0;
+  const cuts = /[。！？]|[.!?](?=\s|$)/g;
+  let m2: RegExpExecArray | null;
+  while ((m2 = cuts.exec(head)) !== null) {
+    const end = m2.index + 1;
+    const seg = head.slice(from, end).trim();
+    if (seg) parts.push(seg);
+    from = end;
+  }
+  const sentence = parts.find((s) => !isAnnouncement(s)) ?? parts[0] ?? clean;
   if (sentence.length <= 120) return sentence;
   // 超长就截到词边界，别把词切成两半
   const clipped = sentence.slice(0, 118);
@@ -360,7 +373,11 @@ export function buildBrief(facts: JudgeFacts, card: JudgeCard): RepoBrief {
   const unknowns: string[] = [];
   if (!facts.health?.available) unknowns.push(facts.health?.reason ?? '没有 git 历史，活跃度与贡献者无法评估');
   if (!facts.consensus?.available) unknowns.push('拿不到外部共识（star / fork / 归档状态），不代表它没人用');
-  if (!facts.pkg) unknowns.push('没有 package.json，依赖与运行环境无法核对');
+  if (!facts.pkg) {
+    unknowns.push(facts.shape === 'unsupported'
+      ? '这不是 npm/TS 生态的仓库，依赖与运行环境我读不到'
+      : '没有 package.json，依赖与运行环境无法核对');
+  }
   if (!facts.files.key.length && !facts.core.entries.length) unknowns.push('没有识别出入口或地基文件，这份报告偏薄');
 
   return {

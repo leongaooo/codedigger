@@ -77,7 +77,14 @@ function sectionProblem(facts: JudgeFacts): CardSection {
   const lines: CardLine[] = [];
 
   if (facts.readme?.lead) {
-    const first = facts.readme.lead.split(/\n/).find((l) => l.trim().length > 20) ?? facts.readme.lead;
+    // README 开头常是版本公告（gin 第一行就是 "We're excited to announce the release of Gin 1.12.0!"），
+    // 拿它当"它解决什么问题"，读者第一眼看到的就是一句废话，所以跳过这类句子。
+    const isNote = (t: string) => /announce|released?|changelog|发布|升级/i.test(t) && /\d+\.\d+\.\d+/.test(t);
+    const paras = facts.readme.lead
+      .split(/\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 20);
+    const first = paras.find((l) => !isNote(l)) ?? paras[0] ?? facts.readme.lead;
     const sentence = /^(.+?[.!?。！？])\s/.exec(first.trim())?.[1] ?? first.trim();
     lines.push({
       text: `自述：${sentence.slice(0, 180)}`,
@@ -157,7 +164,12 @@ function sectionCore(facts: JudgeFacts): CardSection {
   }
 
   if (lines.length === 0) {
-    lines.push({ text: '仓库内没有可识别的代码模块，无法定位核心', basis: 'code' });
+    lines.push({
+      text: facts.shape === 'unsupported'
+        ? '仓库里没有 TS/JS 代码，我只索引这几类，所以主体、入口、影响面都读不出来'
+        : '仓库内没有可识别的代码模块，无法定位核心',
+      basis: 'code',
+    });
   }
 
   return { key: 'core', title: '核心在哪，从哪读起', lines };
@@ -168,7 +180,12 @@ function sectionCost(facts: JudgeFacts): CardSection {
   const pkg = facts.pkg;
 
   if (!pkg) {
-    lines.push({ text: '没有 package.json，不是一个可安装的包，只能整仓参照或复制代码', basis: 'code' });
+    lines.push({
+      text: facts.shape === 'unsupported'
+        ? '这不是 npm/TS 生态的仓库，依赖和装法我读不到——package.json 那套口径对它不适用'
+        : '没有 package.json，不是一个可安装的包，只能整仓参照或复制代码',
+      basis: 'code',
+    });
     return { key: 'cost', title: '引入要付什么代价', lines };
   }
 
@@ -313,7 +330,7 @@ function sectionConsensus(facts: JudgeFacts): CardSection {
   if (c.createdAt) {
     const years = c.ageDays !== null ? (c.ageDays / 365).toFixed(1) : null;
     lines.push({
-      text: `创建于 ${c.createdAt.slice(0, 10)}${years ? `，已累计 ${years} 年` : ''}${c.pushedDays !== null ? `，最近推送在 ${c.pushedDays} 天前` : ''}`,
+      text: `创建于 ${c.createdAt.slice(0, 10)}${years ? `，已累计 ${years} 年` : ''}${typeof c.pushedDays === 'number' ? `，最近推送在 ${c.pushedDays} 天前` : ''}`,
       basis: 'code',
     });
   }
@@ -411,7 +428,13 @@ function sectionVerdict(facts: JudgeFacts): CardSection {
   }
   lines.push({ text: `怎么用它：${USE[facts.shape] ?? '按参考样本对待'}`, basis: 'infer' });
 
-  if (reds.length === 0) {
+  if (facts.shape === 'unsupported') {
+    // 读不了的仓库不能给"可以直接用"这类正面结论——那是虚假的安心，比不给结论更糟。
+    lines.push({
+      text: '这份报告没读到一行代码，只有外部指标——别拿它做技术选型，先看 README，或者换一个 JS/TS 仓库再试',
+      basis: 'infer',
+    });
+  } else if (reds.length === 0) {
     lines.push({ text: '没有发现硬伤，可以直接进参考清单', basis: 'infer' });
   } else {
     lines.push({ text: `但有这几处要先知道：${reds.join('、')}`, basis: 'infer' });
