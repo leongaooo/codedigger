@@ -110,9 +110,10 @@ function sectionProblem(facts: JudgeFacts): CardSection {
   // 引用图一稀疏，按"被引用次数"挑核心就会挑到边角文件（cobra 曾被挑成 doc/man_docs.go），
   // 这时候按体量挑才接近真相。
   const top = facts.files.key[0];
-  // 多包仓库同理：每个包是独立单元，跨包的文件级引用天然稀少，
-  // 按引用排会偏向「被多个包共用的小工具」，而不是真正重的实现
-  const sparse = !top || top.inDegree <= 1 || facts.shape === 'monorepo';
+  // 稀疏与否不该看形态，要看引用图本身有没有信息：
+  // 最大的入度还不到代码文件数的 5%（且不足 3），说明这张图基本没连上，
+  // 这时按引用排会挑到共用小工具；图连得上时（Java 的显式 import 就是）按引用最准
+  const sparse = !top || top.inDegree <= 1 || top.inDegree < Math.max(3, facts.size.files * 0.05);
   const heavy = sparse ? (facts.files.largest[0] ?? top) : top;
   if (heavy) {
     lines.push({
@@ -212,7 +213,15 @@ function sectionCost(facts: JudgeFacts): CardSection {
       ? '运行时依赖 0 个，不会往你的依赖树里塞东西'
       : `运行时依赖 ${pkg.runtimeDeps.length} 个：${pkg.runtimeDeps.slice(0, 6).join('、')}${pkg.runtimeDeps.length > 6 ? ' 等' : ''}`,
     basis: 'code',
-    evidence: 'package.json dependencies',
+    evidence: (pkg.ecosystem ?? 'npm') === 'java'
+      ? 'pom.xml dependencies'
+      : (pkg.ecosystem ?? 'npm') === 'go'
+        ? 'go.mod require'
+        : (pkg.ecosystem ?? 'npm') === 'python'
+          ? 'pyproject.toml / requirements.txt'
+          : (pkg.ecosystem ?? 'npm') === 'rust'
+            ? 'Cargo.toml dependencies'
+            : 'package.json dependencies',
   });
 
   if (pkg.peerDeps.length > 0) {
@@ -231,7 +240,11 @@ function sectionCost(facts: JudgeFacts): CardSection {
     });
   } else {
     const eco = pkg.ecosystem ?? 'npm';
-    const manifest = eco === 'go' ? 'go.mod' : eco === 'python' ? 'pyproject.toml / requirements.txt' : eco === 'rust' ? 'Cargo.toml' : 'package.json';
+    const manifest = eco === 'go' ? 'go.mod'
+      : eco === 'python' ? 'pyproject.toml / requirements.txt'
+      : eco === 'rust' ? 'Cargo.toml'
+      : eco === 'java' ? 'pom.xml'
+      : 'package.json';
     lines.push({
       text: eco === 'npm'
         ? '没有 preinstall/postinstall 之类安装期脚本，npm i 不会额外跑代码'
@@ -488,7 +501,8 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
     (() => {
       const top = facts.files.key[0];
       const big = facts.files.largest[0];
-      const sparse = facts.shape === 'monorepo' || !top || top.inDegree <= 1;
+      // 与正文同一判据：入度不到文件数的 5%（且不足 3）说明图没连上，才退回体量
+      const sparse = !top || top.inDegree <= 1 || top.inDegree < Math.max(3, facts.size.files * 0.05);
       if (sparse) return big ? `最重的是 ${big.path}` : null;
       return top.inDegree >= 2 ? `地基是 ${top.path}` : null;
     })(),

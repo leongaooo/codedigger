@@ -111,7 +111,10 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   // 多包仓库与稀疏图里「被引用最多」往往是个共用小工具，不是骨架。
   // 这时指最重的文件，并把引用最多的那个降级成对照，免得跟标题打架
   const bigEntry = facts.files.largest[0];
-  if (bigEntry && (facts.shape === 'monorepo' || !key || key.inDegree <= 1) && bigEntry.lines >= 400) {
+  // 判据同 card：图没连上时才按体量兜底，图连得上就按引用走
+  const graphThin = !key || key.inDegree <= 1
+    || key.inDegree < Math.max(3, facts.size.files * 0.05);
+  if (bigEntry && graphThin && bigEntry.lines >= 400) {
     return {
       key: 'entry',
       claim: `先读 ${bigEntry.path}：全仓最大的一份`,

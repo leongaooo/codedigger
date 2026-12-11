@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import type { RepoMap, RepoModule } from '../schema/types.js';
 import { moduleOf, type SourceFile } from './walk.js';
-import { importsOfFile, resolveAny, parseGoModule, type Lang } from './lang.js';
+import { importsOfFile, resolveAny, parseGoModule, javaPackageIndex, type Lang } from './lang.js';
 
 const SIDE_MODULE = /^(test|tests|__tests__|testdata|e2e|benchmarks?|playground|examples?|fixtures?|demos?|vendor|third[_-]?party|mocks?)$/i;
 
@@ -160,6 +160,8 @@ export function buildRepoMap(repoId: string, revision: string, root: string, fil
   const entries = detectEntries(root, files);
   const allPaths = new Set(files.map((f) => f.path));
   const goModule = readGoModule(root);
+  // Java 的 import 是全类名，得先扫一遍 package 声明才能落到文件
+  const javaIdx = javaPackageIndex(files.filter((f) => f.path.endsWith('.java')));
   // Go 引用的是包目录而不是文件，先把「目录 → 首个源码文件」建好，否则这些边全落空
   const dirFirst = new Map<string, string>();
   const looksTest = (p: string) => /_test\.go$|(^|\/)test_[^/]*\.py$|_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
@@ -189,7 +191,7 @@ export function buildRepoMap(repoId: string, revision: string, root: string, fil
     if (f.kind !== 'code') continue;
     const from = moduleOf(f.path);
     for (const spec of importsOf(f, goModule)) {
-      const target = f.lang ? resolveAny(spec, allPaths, f.lang, dirFirst) : undefined;
+      const target = f.lang ? resolveAny(spec, allPaths, f.lang, dirFirst, javaIdx) : undefined;
       if (!target) continue;
       const to = moduleOf(target);
       if (to === from) continue;

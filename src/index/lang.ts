@@ -47,6 +47,8 @@ export function importsOfFile(filePath: string, text: string, lang: Lang, goModu
       return pyImports(filePath, text);
     case 'rs':
       return rsImports(filePath, text);
+    case 'java':
+      return javaImports(text);
     case 'ts':
     case 'js':
       return jsImports(filePath, text);
@@ -167,9 +169,30 @@ export function resolveAny(
   allPaths: Set<string>,
   lang: Lang,
   dirFirst?: Map<string, string>,
+  javaIdx?: Map<string, string>,
 ): string | undefined {
   const clean = spec.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '').replace(/\/$/, '');
   if (!clean) return undefined;
+
+  // Java：全类名直接查索引；`com.foo.*` 取该包下第一个（非测试优先）
+  if (lang === 'java' && javaIdx) {
+    if (clean.endsWith('.*')) {
+      const pkg = clean.slice(0, -2);
+      let hit: string | undefined;
+      for (const [fqcn, p] of javaIdx) {
+        if (fqcn.startsWith(`${pkg}.`) && fqcn.split('.').length === pkg.split('.').length + 1) {
+          if (!hit || (/_test|Test\.java$/.test(hit) && !/_test|Test\.java$/.test(p))) hit = p;
+        }
+      }
+      if (hit) return hit;
+    } else {
+      const hit = javaIdx.get(clean);
+      if (hit) return hit;
+      // import 带嵌套类（com.foo.Bar.Baz）时退一级
+      const cut = clean.slice(0, clean.lastIndexOf('.'));
+      if (cut && javaIdx.get(cut)) return javaIdx.get(cut);
+    }
+  }
   if (allPaths.has(clean)) return clean;
   for (const ext of CODE_EXTS[lang]) {
     if (allPaths.has(`${clean}${ext}`)) return `${clean}${ext}`;
@@ -184,6 +207,32 @@ export function resolveAny(
   const prefix = `${clean}/`;
   for (const p of allPaths) if (p.startsWith(prefix)) return p;
   return undefined;
+}
+
+/**
+ * Java 的 import 是 `import com.foo.Bar;`，写的是全类名，跟文件路径没有直接关系。
+ * 目录约定（src/main/java/com/foo/Bar.java）多数时候成立，但不是规范的一部分，
+ * 所以老老实实扫一遍 package 声明建索引，别靠路径猜。
+ */
+function javaImports(text: string): string[] {
+  const out: string[] = [];
+  const re = /^\s*import\s+(?:static\s+)?([\w.]+)(\.\*)?\s*;/gm;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) out.push(m[1] + (m[2] ? '.*' : ''));
+  return out;
+}
+
+/** 全类名 → 文件；package 缺省的（默认包）按裸类名索引 */
+export function javaPackageIndex(files: { path: string; text: string }[]): Map<string, string> {
+  const idx = new Map<string, string>();
+  for (const f of files) {
+    if (!f.path.endsWith('.java')) continue;
+    const pkgM = /^\s*package\s+([\w.]+)\s*;/m.exec(f.text);
+    const cls = f.path.split('/').pop()?.replace(/\.java$/, '') ?? '';
+    if (!cls) continue;
+    idx.set(pkgM ? `${pkgM[1]}.${cls}` : cls, f.path);
+  }
+  return idx;
 }
 
 const GO_SYMBOL = /^func\s+(?:\((?:\w+\s+)?\*?(\w+)\)\s+)?(\w+)\s*[\(\[]/;

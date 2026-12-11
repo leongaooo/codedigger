@@ -10,7 +10,7 @@ import type { ConsensusFacts } from './consensus.js';
 import type { StarGrowth } from './snapshots.js';
 import { walkRepo, moduleOf, countOtherLangs } from '../index/walk.js';
 import { importsOf, resolveToFile, readGoModule } from '../index/repoMap.js';
-import { resolveAny } from '../index/lang.js';
+import { resolveAny, javaPackageIndex } from '../index/lang.js';
 
 /** 会引入安装期副作用的脚本名 */
 const RISKY_SCRIPTS = ['preinstall', 'install', 'postinstall', 'prepare', 'prepublish'];
@@ -38,7 +38,7 @@ export interface PkgFacts {
   workspaces: boolean;
   hasBuildOutput: boolean;
   /** 包定义来自哪个生态：决定措辞该说 package.json 还是 go.mod，别拿 npm 的口径套 Go */
-  ecosystem?: 'npm' | 'go' | 'python' | 'rust';
+  ecosystem?: 'npm' | 'go' | 'python' | 'rust' | 'java';
 }
 
 export interface HealthFacts {
@@ -425,9 +425,97 @@ function readRustPkg(root: string): PkgFacts | null {
   };
 }
 
-/** 包定义可以是 npm、Go、Python、Rust：先到先得，读不到就如实返回 null */
+/**
+ * Maven 的包定义是 pom.xml，Gradle 是 build.gradle(.kts)——两种写法差别大。
+ * 只读得到 groupId/artifactId/version 和依赖列表，读不到就不猜。
+ */
+function readJavaPkg(root: string): PkgFacts | null {
+  const pom = join(root, 'pom.xml');
+  let text = '';
+  if (existsSync(pom)) {
+    try {
+      text = readFileSync(pom, 'utf8');
+    } catch {
+      return null;
+    }
+    const tag = (name: string): string | null => {
+      // 只取 <project> 直接子级，依赖里的同名标签不能算进来
+      const re = new RegExp(`<${name}>\\s*([^<]+?)\\s*</${name}>`, 'm');
+      return re.exec(text)?.[1] ?? null;
+    };
+    const deps: string[] = [];
+    // dependencyManagement 只声明版本，不是实际依赖；不切掉会把 junit/truth 算成运行时依赖
+    const realText = text.replace(/<dependencyManagement>[\s\S]*?<\/dependencyManagement>/g, '');
+    const depBlock = /<dependency>([\s\S]*?)<\/dependency>/g;
+    let m: RegExpExecArray | null;
+    while ((m = depBlock.exec(realText))) {
+      const a = /<artifactId>\s*([^<]+?)\s*<\/artifactId>/.exec(m[1])?.[1];
+      const scope = /<scope>\s*([^<]+?)\s*<\/scope>/.exec(m[1])?.[1];
+      // ${project.artifactId} 这类占位符是父 pom 变量，读不到真值就不列
+      if (a && !a.includes('${') && (!scope || scope === 'compile' || scope === 'runtime')) deps.push(a);
+    }
+    const artifact = tag('artifactId');
+    const packaging = tag('packaging') ?? 'jar';
+    // Spring Boot 的启动类 + boot 插件 = 应用，不是库
+    const isApp = /spring-boot-maven-plugin/.test(text) || /<packaging>war<\/packaging>/.test(text);
+    const mainJava = join(root, 'src/main/java');
+    return {
+      name: artifact,
+      dir: null,
+      binPaths: [],
+      version: tag('version'),
+      license: null,
+      kind: isApp ? 'app' : packaging === 'pom' ? 'library' : 'library',
+      runtimeDeps: deps,
+      peerDeps: [],
+      devDepCount: 0,
+      riskyScripts: [],
+      engines: null,
+      moduleType: 'java',
+      publishedFiles: existsSync(mainJava) ? null : null,
+      hasTypes: true,
+      workspaces: /<modules>/.test(text),
+      hasBuildOutput: existsSync(join(root, 'target')),
+      ecosystem: 'java',
+    };
+  }
+
+  const gradle = ['build.gradle', 'build.gradle.kts'].map((f) => join(root, f)).find((p) => existsSync(p));
+  if (!gradle) return null;
+  try {
+    text = readFileSync(gradle, 'utf8');
+  } catch {
+    return null;
+  }
+  const deps: string[] = [];
+  for (const m of text.matchAll(/(?:implementation|api|compile)\s*[\(\s]['"]([\w.-]+:[\w.-]+)/g)) {
+    deps.push(m[1].split(':')[1]);
+  }
+  const isApp = /org\.springframework\.boot|application\s*\{/.test(text);
+  return {
+    name: /rootProject\.name\s*=\s*['"]([^'"]+)/.exec(text)?.[1] ?? null,
+    dir: null,
+    binPaths: [],
+    version: /version\s*=\s*['"]([^'"]+)/.exec(text)?.[1] ?? null,
+    license: null,
+    kind: isApp ? 'app' : 'library',
+    runtimeDeps: deps,
+    peerDeps: [],
+    devDepCount: 0,
+    riskyScripts: [],
+    engines: null,
+    moduleType: 'java',
+    publishedFiles: null,
+    hasTypes: true,
+    workspaces: /include\s*[\(:]/.test(text),
+    hasBuildOutput: false,
+    ecosystem: 'java',
+  };
+}
+
+/** 包定义可以是 npm、Go、Python、Rust、Maven：先到先得，读不到就如实返回 null */
 function readPkg(root: string): PkgFacts | null {
-  return readNpmPkg(root) ?? readGoPkg(root) ?? readPythonPkg(root) ?? readRustPkg(root);
+  return readNpmPkg(root) ?? readGoPkg(root) ?? readPythonPkg(root) ?? readRustPkg(root) ?? readJavaPkg(root);
 }
 
 /**
@@ -445,7 +533,9 @@ function detectShape(map: RepoMap, pkg: PkgFacts | null): { shape: RepoShape; ev
     // 判成"脚本集合"。多包仓库要排在库和 CLI 前面判。
     if (pkg.workspaces) {
       evidence.push(
-        pkg.ecosystem === 'rust'
+        pkg.ecosystem === 'java'
+          ? 'pom.xml 里有 <modules>，是拆成多个模块发布的仓库'
+          : pkg.ecosystem === 'rust'
           ? 'Cargo.toml 声明了 [workspace]，是多 crate 仓库'
           : pkg.ecosystem === 'go'
             ? 'go.mod 里有多个模块，是拆成多个包的仓库'
@@ -761,6 +851,7 @@ function fileTopology(
   }
   const all = new Set(files.map((f) => f.path));
   const goModule = readGoModule(root);
+  const javaIdx = javaPackageIndex(files.filter((f) => f.path.endsWith('.java')));
   const dirFirst = new Map<string, string>();
   const looksTest = (p: string) => /_test\.go$|(^|\/)test_[^/]*\.py$|_test\.py$|\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
   for (const f of files) {
@@ -776,7 +867,7 @@ function fileTopology(
   for (const f of files) {
     if (f.kind !== 'code') continue;
     for (const spec of importsOf(f, goModule)) {
-      const t = f.lang ? resolveAny(spec, all, f.lang, dirFirst) : undefined;
+      const t = f.lang ? resolveAny(spec, all, f.lang, dirFirst, javaIdx) : undefined;
       if (!t || t === f.path) continue;
       inD.set(t, (inD.get(t) ?? 0) + 1);
       outD.set(f.path, (outD.get(f.path) ?? 0) + 1);
