@@ -113,7 +113,9 @@ function sectionProblem(facts: JudgeFacts): CardSection {
   // 稀疏与否不该看形态，要看引用图本身有没有信息：
   // 最大的入度还不到代码文件数的 5%（且不足 3），说明这张图基本没连上，
   // 这时按引用排会挑到共用小工具；图连得上时（Java 的显式 import 就是）按引用最准
-  const sparse = !top || top.inDegree <= 1 || top.inDegree < Math.max(3, facts.size.files * 0.05);
+  const sparse = !top || top.inDegree <= 1 || top.inDegree < Math.max(3, facts.size.files * 0.05)
+    // 应用型仓库是分层架构，横向引用天然稀少，引用最多的往往是个被各层共用的实体类
+    || facts.shape === 'app';
   const heavy = sparse ? (facts.files.largest[0] ?? top) : top;
   if (heavy) {
     lines.push({
@@ -502,7 +504,9 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
       const top = facts.files.key[0];
       const big = facts.files.largest[0];
       // 与正文同一判据：入度不到文件数的 5%（且不足 3）说明图没连上，才退回体量
-      const sparse = !top || top.inDegree <= 1 || top.inDegree < Math.max(3, facts.size.files * 0.05);
+      const sparse = !top || top.inDegree <= 1
+        || top.inDegree < Math.max(3, facts.size.files * 0.05)
+        || facts.shape === 'app';
       if (sparse) return big ? `最重的是 ${big.path}` : null;
       return top.inDegree >= 2 ? `地基是 ${top.path}` : null;
     })(),

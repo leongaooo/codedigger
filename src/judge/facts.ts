@@ -438,10 +438,14 @@ function readJavaPkg(root: string): PkgFacts | null {
     } catch {
       return null;
     }
+    // <parent> 里的 artifactId 是父 pom，不是这个项目自己；
+    // dependencyManagement 里也只有版本声明。两段都切掉再找标签
+    const ownText = text
+      .replace(/<parent>[\s\S]*?<\/parent>/g, '')
+      .replace(/<dependencyManagement>[\s\S]*?<\/dependencyManagement>/g, '');
     const tag = (name: string): string | null => {
-      // 只取 <project> 直接子级，依赖里的同名标签不能算进来
       const re = new RegExp(`<${name}>\\s*([^<]+?)\\s*</${name}>`, 'm');
-      return re.exec(text)?.[1] ?? null;
+      return re.exec(ownText)?.[1] ?? null;
     };
     const deps: string[] = [];
     // dependencyManagement 只声明版本，不是实际依赖；不切掉会把 junit/truth 算成运行时依赖
@@ -657,13 +661,31 @@ function readReadme(root: string): ReadmeFact | null {
     .filter((l) => !/^\s*#/.test(l))             // 标题
     .join('\n')
     .replace(/<[^>]+>/g, '')
+    .replace(/[=-]{3,}/g, ' ')   // setext 标题的 --- / === 下划线不是正文
     .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, '')
     .replace(/\n{2,}/g, '\n')
     .trim();
+  // 取「像人话」的一句：README 开头常是徽章、目录、"See the presentation here"、
+  // "Note: ..." 这类指路句，把整块当自述等于没读。
+  // 段落切不干净（指路句和正文常贴在一起），所以按句子挑，并优先「X is a Y」句式——
+  // 那是项目自述最典型的写法。
+  const sentences = body
+    .replace(/\s*\n\s*/g, ' ')
+    .replace(/^>\s*/gm, '')
+    .split(/(?<=[.!?])\s+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const usable = (x: string): boolean =>
+    x.length >= 40
+    && !/^(see|note|tip|hint|install|usage|table of contents|contents|license|contribut|documentation|docs|for up-to-date|for more)\b/i.test(x)
+    && (x.match(/[A-Za-z][A-Za-z'-]{2,}/g) ?? []).length >= 6;
+  const selfDesc = sentences.find((x) => usable(x) && /\s(is|are)\s+(a|an|the)\s/i.test(x));
+  const lead = selfDesc ?? sentences.find(usable) ?? sentences[0] ?? '';
+
   return {
     path: hit.slice(root.length + 1),
     title: titleMatch ? titleMatch[1].trim() : null,
-    lead: body.slice(0, 900),
+    lead: lead.slice(0, 900),
   };
 }
 

@@ -51,6 +51,9 @@ export function walkRepo(root: string): SourceFile[] {
         visit(abs);
         continue;
       }
+      // Maven / Gradle 的 wrapper 是构建脚本，带 shebang 但不是项目代码，
+      // 不排除的话它会以 296 行成为「全仓最大的代码文件」
+      if (/^(mvnw|mvnw\.cmd|gradlew|gradlew\.bat)$/.test(name)) continue;
       const dot = name.lastIndexOf('.');
       const ext = dot < 0 ? '' : name.slice(dot).toLowerCase();
       const lang = langOfExt(ext);
@@ -133,8 +136,21 @@ export function countOtherLangs(root: string): { lang: string; count: number }[]
 /** 顶层目录即模块；根目录零散文件归入 root */
 const MONO_CONTAINERS = new Set(['packages', 'apps', 'crates', 'modules', 'libs', 'services', 'internal', 'plugins']);
 
-/** 模块名：普通仓取一级目录；monorepo 容器目录（packages/…）再下沉一级 */
+/**
+ * 模块名：普通仓取一级目录；monorepo 容器目录（packages/…）再下沉一级。
+ *
+ * Java 得单独处理：`src/main/java/...` 全是源码目录，按一级目录切会把整个应用
+ * 压成一个模块（模块图 0 条边，判定卡就没话说了）。规则是——
+ * 有多模块 Maven 布局（xxx/src/main/java）就取那个模块目录；
+ * 单模块仓库就下沉到业务包的最后一段（owner / vet / model），那才是人脑里的分区。
+ */
 export function moduleOf(path: string): string {
+  const javaM = /^(?:(.+?)\/)?src\/(?:main|test)\/java\/(.+)\/[^/]+\.java$/.exec(path);
+  if (javaM) {
+    if (javaM[1]) return javaM[1];
+    const segs = javaM[2].split('/');
+    return segs[segs.length - 1] || 'root';
+  }
   const parts = path.split('/');
   if (parts.length > 2 && MONO_CONTAINERS.has(parts[0])) return `${parts[0]}/${parts[1]}`;
   return parts.length > 1 ? parts[0] : 'root';

@@ -106,17 +106,21 @@ function firstParagraph(text: string): string | undefined {
 }
 
 function summarize(root: string, mod: string, files: SourceFile[]): string {
-  const prefix = mod === 'root' ? '' : `${mod}/`;
-  const inMod = files.filter((f) => (mod === 'root' ? !f.path.includes('/') : f.path.startsWith(prefix)));
-  const readme = inMod.find((f) => /^readme\.(md|markdown)$/i.test(f.path.slice(prefix.length)) && !f.path.slice(prefix.length).includes('/'));
+  // 用 moduleOf 反查，而不是按 `模块名/` 前缀切：
+  // Java 的模块是业务包（owner），路径却是 src/main/java/.../owner/，前缀对不上
+  const inMod = files.filter((f) => moduleOf(f.path) === mod);
+  const readme = inMod.find((f) => /(^|\/)readme\.(md|markdown)$/i.test(f.path));
   if (readme) {
     const para = firstParagraph(readme.text);
     if (para) return para;
   }
   if (mod === 'root') return `仓库根目录 ${inMod.length} 个文件`;
+  const javaN = inMod.filter((f) => f.path.endsWith('.java')).length;
+  if (javaN > 0 && javaN === inMod.length) return `${javaN} 个 Java 文件`;
+  const prefix = `${mod}/`;
   const subdirs = new Map<string, number>();
   for (const f of inMod) {
-    const rest = f.path.slice(prefix.length);
+    const rest = f.path.startsWith(prefix) ? f.path.slice(prefix.length) : f.path;
     if (!rest.includes('/')) continue;
     const seg = rest.split('/')[0];
     subdirs.set(seg, (subdirs.get(seg) ?? 0) + 1);

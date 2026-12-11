@@ -113,7 +113,7 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   const bigEntry = facts.files.largest[0];
   // 判据同 card：图没连上时才按体量兜底，图连得上就按引用走
   const graphThin = !key || key.inDegree <= 1
-    || key.inDegree < Math.max(3, facts.size.files * 0.05);
+    || key.inDegree < Math.max(3, facts.size.files * 0.05) || facts.shape === 'app';
   if (bigEntry && graphThin && bigEntry.lines >= 400) {
     return {
       key: 'entry',
