@@ -189,7 +189,9 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
     claim = `是命令行工具，装完在终端用，不进你的代码`;
   } else if (shape === 'monorepo') {
     claim =
-      pkg?.ecosystem === 'rust'
+      pkg?.ecosystem === 'java'
+        ? '多模块仓库，按模块引入，别把整个 reactor 拖进去'
+        : pkg?.ecosystem === 'rust'
         ? '多 crate 仓库，按 crate 引入，别整仓拖进去'
         : pkg?.ecosystem === 'go'
           ? '多模块仓库，按模块 import，别整仓拖进去'
@@ -234,6 +236,7 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
     rust: 'Cargo.toml',
     go: 'go.mod',
     python: 'pyproject.toml',
+    java: 'pom.xml',
     npm: 'package.json',
   };
   const manifest = MANIFEST[pkg.ecosystem ?? 'npm'] ?? 'package.json';
