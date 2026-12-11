@@ -110,7 +110,9 @@ function sectionProblem(facts: JudgeFacts): CardSection {
   // 引用图一稀疏，按"被引用次数"挑核心就会挑到边角文件（cobra 曾被挑成 doc/man_docs.go），
   // 这时候按体量挑才接近真相。
   const top = facts.files.key[0];
-  const sparse = !top || top.inDegree <= 1;
+  // 多包仓库同理：每个包是独立单元，跨包的文件级引用天然稀少，
+  // 按引用排会偏向「被多个包共用的小工具」，而不是真正重的实现
+  const sparse = !top || top.inDegree <= 1 || facts.shape === 'monorepo';
   const heavy = sparse ? (facts.files.largest[0] ?? top) : top;
   if (heavy) {
     lines.push({

@@ -137,12 +137,16 @@ function pyImports(filePath: string, text: string): string[] {
 function rsImports(filePath: string, text: string): string[] {
   const out: string[] = [];
   const here = dirname(filePath);
+  // 多 crate 仓库（ripgrep 就是 crates/core/src/...）里，crate:: 指的是当前文件所属 crate 的根，
+  // 固定写 'src' 会让所有 use 都解析不到，引用图直接变成一片 0
+  const srcMark = filePath.lastIndexOf('/src/');
+  const crateSrc = srcMark >= 0 ? filePath.slice(0, srcMark + 5).replace(/\/$/, '') : 'src';
   for (const raw of text.split('\n')) {
     const line = raw.replace(/\/\/.*$/, '').trim();
     const useM = /^(?:pub\s+)?use\s+(crate|super|self)::([\w:]+)/.exec(line);
     if (useM) {
       const segs = useM[2].split('::').filter(Boolean);
-      let base = 'src';
+      let base = crateSrc;
       if (useM[1] === 'super') base = dirname(here);
       else if (useM[1] === 'self') base = here;
       const spec = normalize(join(base, segs.join('/'))).replace(/\\/g, '/');

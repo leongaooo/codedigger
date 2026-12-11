@@ -444,7 +444,15 @@ function detectShape(map: RepoMap, pkg: PkgFacts | null): { shape: RepoShape; ev
     // 只声明了 workspaces。老逻辑读不到这个字段，就会把正经多包仓库
     // 判成"脚本集合"。多包仓库要排在库和 CLI 前面判。
     if (pkg.workspaces) {
-      evidence.push('根 package.json 声明了 workspaces，是拆成多个包发布的仓库');
+      evidence.push(
+        pkg.ecosystem === 'rust'
+          ? 'Cargo.toml 声明了 [workspace]，是多 crate 仓库'
+          : pkg.ecosystem === 'go'
+            ? 'go.mod 里有多个模块，是拆成多个包的仓库'
+            : pkg.ecosystem === 'python'
+              ? 'pyproject.toml 声明了多包结构'
+              : '根 package.json 声明了 workspaces，是拆成多个包发布的仓库',
+      );
       return { shape: 'monorepo', evidence };
     }
     if (pkg.kind === 'cli') {
