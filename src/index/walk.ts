@@ -80,6 +80,50 @@ export function walkRepo(root: string): SourceFile[] {
   return files;
 }
 
+/** 当前不索引、但能一眼认出的语言：读不了也要说清"它是什么写的" */
+const OTHER_LANG: Record<string, string> = {
+  '.go': 'Go', '.py': 'Python', '.rs': 'Rust', '.java': 'Java', '.rb': 'Ruby',
+  '.php': 'PHP', '.cs': 'C#', '.kt': 'Kotlin', '.swift': 'Swift', '.c': 'C',
+  '.cc': 'C++', '.cpp': 'C++', '.h': 'C/C++', '.hpp': 'C++', '.scala': 'Scala',
+  '.ex': 'Elixir', '.exs': 'Elixir', '.dart': 'Dart', '.lua': 'Lua',
+  '.vue': 'Vue', '.svelte': 'Svelte', '.sh': 'Shell',
+};
+
+/** 只数文件、不读内容：判断"这是个什么仓库"用不到代码，遍历目录就够 */
+export function countOtherLangs(root: string): { lang: string; count: number }[] {
+  const counts = new Map<string, number>();
+  const visit = (dir: string) => {
+    let entries: string[];
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const name of entries) {
+      if (name.startsWith('.')) continue;
+      const abs = join(dir, name);
+      let st;
+      try {
+        st = statSync(abs);
+      } catch {
+        continue;
+      }
+      if (st.isDirectory()) {
+        if (!IGNORE_DIRS.has(name)) visit(abs);
+        continue;
+      }
+      const dot = name.lastIndexOf('.');
+      if (dot < 0) continue;
+      const lang = OTHER_LANG[name.slice(dot).toLowerCase()];
+      if (lang) counts.set(lang, (counts.get(lang) ?? 0) + 1);
+    }
+  };
+  visit(root);
+  return [...counts.entries()]
+    .map(([lang, count]) => ({ lang, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
 /** 顶层目录即模块；根目录零散文件归入 root */
 const MONO_CONTAINERS = new Set(['packages', 'apps', 'crates', 'modules', 'libs', 'services', 'internal', 'plugins']);
 

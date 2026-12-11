@@ -166,12 +166,19 @@ function sectionCore(facts: JudgeFacts): CardSection {
   }
 
   if (lines.length === 0) {
-    lines.push({
-      text: facts.shape === 'unsupported'
-        ? '仓库里没有 TS/JS 代码，我只索引这几类，所以主体、入口、影响面都读不出来'
-        : '仓库内没有可识别的代码模块，无法定位核心',
-      basis: 'code',
-    });
+    if (facts.shape === 'unsupported') {
+      // 只说"读不了"等于什么也没说：先告诉用户这是什么写的，他才知道要不要去别处看
+      const other = (facts.otherLangs ?? []).filter((x) => x.count > 0).slice(0, 3);
+      const what = other.length
+        ? `仓库主体是 ${other.map((x) => `${x.lang}（${x.count} 个文件）`).join('、')}`
+        : '仓库里没有 TS/JS 代码';
+      lines.push({
+        text: `${what}——我只索引 TS/JS，所以主体、入口、影响面都读不出来`,
+        basis: 'code',
+      });
+    } else {
+      lines.push({ text: '仓库内没有可识别的代码模块，无法定位核心', basis: 'code' });
+    }
   }
 
   return { key: 'core', title: '核心在哪，从哪读起', lines };

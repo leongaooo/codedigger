@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import type { RepoMap } from '../schema/types.js';
 import type { ConsensusFacts } from './consensus.js';
 import type { StarGrowth } from './snapshots.js';
-import { walkRepo, moduleOf } from '../index/walk.js';
+import { walkRepo, moduleOf, countOtherLangs } from '../index/walk.js';
 import { importsOf, resolveToFile } from '../index/repoMap.js';
 
 /** 会引入安装期副作用的脚本名 */
@@ -123,6 +123,8 @@ export interface JudgeFacts {
   /** 对外导出名：用户一眼就能看出这个包提供什么能力 */
   exportsTop: string[];
   warnings: string[];
+  /** 不索引但认得出的语言统计：读不了也要说清"这是个 Go 仓库"，否则用户不知道自己在看什么 */
+  otherLangs?: { lang: string; count: number }[];
 }
 
 function git(root: string, args: string[], timeout = 20000): string | null {
@@ -636,6 +638,7 @@ export function collectFacts(
       readme,
       consensus,
       starGrowth,
+      otherLangs: countOtherLangs(root),
       warnings: [...warnings, '仓库主体不是 TS/JS，码探暂时读不了'],
     };
   }
