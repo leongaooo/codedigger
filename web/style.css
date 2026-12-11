@@ -122,6 +122,7 @@ body {
 .pop-add .add:hover { background:color-mix(in srgb, var(--green) 14%, transparent); }
 .pop-foot { display:flex; gap:8px; align-items:baseline; padding:8px 2px 0; font-size:11px; color:var(--faint); }
 .pop-err { color:var(--red); }
+.pop-note { font-size:11px; line-height:1.6; color:var(--faint); padding:2px 2px 0; }
 
 /* ── 主区 ── */
 .main { flex:1; min-height:0; display:flex; }
