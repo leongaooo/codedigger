@@ -80,9 +80,11 @@ function sectionProblem(facts: JudgeFacts): CardSection {
     // README 开头常是版本公告（gin 第一行就是 "We're excited to announce the release of Gin 1.12.0!"），
     // 拿它当"它解决什么问题"，读者第一眼看到的就是一句废话，所以跳过这类句子。
     const isNote = (t: string) => /announce|released?|changelog|发布|升级/i.test(t) && /\d+\.\d+\.\d+/.test(t);
+    // 链接要剥成文字，否则卡片里直接露出 [Go](https://go.dev/) 这种原文
+    const plain = (t: string) => t.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim();
     const paras = facts.readme.lead
       .split(/\n/)
-      .map((l) => l.trim())
+      .map(plain)
       .filter((l) => l.length > 20);
     const first = paras.find((l) => !isNote(l)) ?? paras[0] ?? facts.readme.lead;
     const sentence = /^(.+?[.!?。！？])\s/.exec(first.trim())?.[1] ?? first.trim();
