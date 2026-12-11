@@ -214,7 +214,8 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
   }
   if (pkg?.riskyScripts.length) bits.push(`带 ${pkg.riskyScripts.join('/')} 安装期脚本`);
   if (pkg?.engines) bits.push(`运行环境 ${pkg.engines.replace(/[{}"]/g, '').replace(/:/g, ' ')}`);
-  if (pkg?.hasTypes) bits.push('带类型声明');
+  // 「带类型声明」只对 npm/TS 有意义，对 Java 说这个等于废话
+  if (pkg?.hasTypes && (pkg.ecosystem ?? 'npm') === 'npm') bits.push('带类型声明');
 
   // 没有 package.json 时不能套用"npm i 很安全"这类话术——那是在替一个没核实的装法背书
   if (!pkg) {
