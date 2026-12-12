@@ -2,7 +2,7 @@
 
 **丢一个 GitHub 仓库进去，先出五条判断（每条都能点回源码行），再回答你的具体问题；找不到就说找不到。**
 
-[在线 Demo](https://codedigger.leongao.me/) · [判定卡](#先判断值不值得读) · [卡库](https://codedigger.leongao.me/cards/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
+[在线 Demo](https://codedigger.leongao.me/) · [判定卡](#先判断值不值得读) · [卡库](https://codedigger.leongao.me/cards/) · [实战记录](https://codedigger.leongao.me/writing/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
 
 ![首屏](docs/screenshots/home.jpg)
 
@@ -41,6 +41,18 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
 已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic 等 9 个，一页一个仓库，纯静态、不跑 JS、断网也能读。这些页面同时是产品的公开证据——每条判断都能点回那个仓库的源码，说错了可以当面对。
+
+## 写作记录
+
+这个项目的过程写成了三篇文章，都在讲具体坏了什么、怎么修，不是方法论：
+
+| 文章 | 讲什么 |
+|---|---|
+| [我让 AI 扮演一个陌生用户，然后我的产品崩了](https://juejin.cn/post/7717885604922621971) | 用陌生视角测自己的产品，四分钟里被问倒四次 |
+| [线上 500，我在服务器上抓了 32 秒包，发现请求根本没进来](https://juejin.cn/post/7718018167830888482) | nginx 日志干净、应用无错，包在抵达网卡前就丢了 |
+| [让机器读 9 个开源仓库，它判错了 6 次，每次都错得很有道理](https://juejin.cn/post/7718204599928176674) | 九张判定卡逐条核对，六条是错的，以及每条错在哪 |
+
+索引页：<https://codedigger.leongao.me/writing/>
 
 ## 三条设计约束
 
