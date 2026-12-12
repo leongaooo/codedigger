@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实战记录 · 三篇全是自己撞出来的问题 · 码探</title>
+<meta name="description" content="码探背后的三篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次。每条结论都有真实输出作证据。">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/">
+<style>:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
+  --line:#243138;--soft:#1a242a;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.7;
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(61,220,151,.10), transparent 62%),
+    radial-gradient(700px 420px at 8% 0%, rgba(111,211,255,.06), transparent 58%),
+    linear-gradient(180deg,#0a0f12,#070a0c 46%);
+  background-repeat:no-repeat;background-attachment:fixed;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.edge{height:2px;background:linear-gradient(90deg,transparent,#3ddc97,#6fd3ff,transparent);opacity:.55}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0;font-size:13px;color:var(--faint)}
+.bar .home{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.bar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.8)}
+.bar nav{display:flex;gap:14px}
+
+header.hero{padding:34px 0 10px}
+.kicker{
+  font-family:var(--mono);font-size:13px;letter-spacing:.4px;color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;padding:5px 11px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);
+}
+h1.headline{
+  margin:18px 0 0;font-size:clamp(26px,6.2vw,40px);line-height:1.28;
+  letter-spacing:-.3px;font-weight:800;text-wrap:balance;
+}
+.about{margin:14px 0 0;color:var(--muted);font-size:15px;max-width:64ch}
+
+.sectitle{
+  margin:44px 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--faint);font-family:var(--mono);display:flex;align-items:center;gap:10px;
+}
+.sectitle:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--soft),transparent)}
+
+.post{
+  display:block;padding:20px 20px 18px;margin:0 0 14px;
+  border:1px solid var(--line);border-radius:14px;background:var(--panel);
+  border-left:3px solid var(--green);
+  transition:border-color .16s ease,transform .16s ease,background .16s ease;
+}
+.post:hover{border-color:rgba(61,220,151,.5);background:var(--panel2);transform:translateY(-1px);text-decoration:none}
+.post-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:12px;color:var(--faint);margin:0 0 8px;
+}
+.post-meta .no{color:var(--cyan)}
+.post-meta .date{color:var(--muted)}
+.post-title{
+  margin:0;font-size:clamp(17px,3.4vw,21px);line-height:1.42;font-weight:700;color:var(--text);
+  text-wrap:balance;
+}
+.post-hook{margin:9px 0 0;color:var(--muted);font-size:14.5px;line-height:1.62}
+.post-stats{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 0}
+.stat{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border:1px solid var(--soft);border-radius:8px;padding:3px 9px;background:rgba(255,255,255,.015);
+}
+.stat b{color:var(--text);font-weight:600}
+
+.closing{
+  margin:40px 0 0;padding:22px 20px;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,rgba(61,220,151,.05),rgba(0,0,0,0)),var(--panel);
+}
+.closing p{margin:0;color:var(--muted);font-size:14.5px}
+.closing p strong{color:var(--text)}
+.closing .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);
+  font-size:14px;font-weight:600;
+}
+.btn:hover{background:rgba(255,255,255,.06);text-decoration:none}
+.btn.primary{background:var(--green);color:#04120c;border-color:var(--green)}
+.btn.primary:hover{background:#52e8a7}
+
+footer.foot{
+  margin:44px 0 0;padding:18px 0 0;border-top:1px solid var(--soft);
+  font-family:var(--mono);font-size:12px;color:var(--faint);
+  display:flex;flex-wrap:wrap;gap:6px 14px;
+}
+footer.foot a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.post{transition:none}}
+</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap">
+
+  <div class="bar">
+    <a class="home" href="/"><span class="dot"></span>码探 CodeDigger</a>
+    <nav>
+      <a href="/cards/">判定卡库</a>
+      <a href="https://github.com/leongaooo/codedigger">源码</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <span class="kicker">实战记录 · 3 篇</span>
+    <h1 class="headline">三篇，全是自己撞出来的问题</h1>
+    <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
+  </header>
+
+  <div class="sectitle">articles</div>
+
+  <a class="post" href="https://juejin.cn/post/7717885604922621971">
+    <p class="post-meta"><span class="no">01</span><span class="date">2026-12-11</span><span>·</span><span>AI 扮演陌生用户</span></p>
+    <h2 class="post-title">我让 AI 扮演一个陌生用户，然后我的产品崩了</h2>
+    <p class="post-hook">产品自己看了一百遍，觉得哪都对。让 AI 扮成第一次来的人，五分钟里它问的每个问题，都踩在我没想过的地方。</p>
+    <div class="post-stats">
+      <span class="stat"><b>4</b> 个致命盲区</span>
+      <span class="stat"><b>1</b> 次推倒重做</span>
+      <span class="stat"><b>4,566</b> 字符</span>
+    </div>
+  </a>
+
+  <a class="post" href="https://juejin.cn/post/7718018167830888482">
+    <p class="post-meta"><span class="no">02</span><span class="date">2026-12-12</span><span>·</span><span>线上 500 复盘</span></p>
+    <h2 class="post-title">线上 500，我在服务器上抓了 32 秒包，发现请求根本没进来</h2>
+    <p class="post-hook">nginx 日志干净得像没出事，应用日志一条错误没有，用户那边一直 500。抓了 32 秒包才看清：包在抵达网卡之前就被丢了。</p>
+    <div class="post-stats">
+      <span class="stat"><b>32</b> 秒抓包</span>
+      <span class="stat"><b>0</b> 个请求到达</span>
+      <span class="stat"><b>6,038</b> 字符</span>
+    </div>
+  </a>
+
+  <a class="post" href="https://juejin.cn/post/7718204599928176674">
+    <p class="post-meta"><span class="no">03</span><span class="date">2026-12-13</span><span>·</span><span>判定卡是怎么错的</span></p>
+    <h2 class="post-title">让机器读 9 个开源仓库，它判错了 6 次，每次都错得很有道理</h2>
+    <p class="post-hook">九张判定卡跑完，我逐条核了一遍：六条是错的，而且每一条看第一眼都不像错。看起来对的错答案，比明摆着的错危险得多。</p>
+    <div class="post-stats">
+      <span class="stat"><b>9</b> 个仓库</span>
+      <span class="stat"><b>6</b> 次判错</span>
+      <span class="stat"><b>3</b> 条硬约束</span>
+    </div>
+  </a>
+
+  <div class="closing">
+    <p>三篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
+    <div class="acts">
+      <a class="btn primary" href="/">试一个仓库</a>
+      <a class="btn" href="/cards/">看九张判定卡</a>
+      <a class="btn" href="https://github.com/leongaooo/codedigger">读源码</a>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>码探 CodeDigger</span>
+    <a href="https://codedigger.leongao.me">codedigger.leongao.me</a>
+    <span>只读 · 不生成修改</span>
+  </footer>
+
+</div>
+</body>
+</html>
