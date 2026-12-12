@@ -364,10 +364,22 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
     };
   }
   if (big.inDegree <= 3) {
+    // 为什么引用少，要看这是什么形态的仓库：同一个数字，在 monorepo 里是跨包，
+    // 在库里是外部调用方，在应用里是路由。套同一句话就会闹笑话
+    // （express 明明是个库，却被说成"多包仓库里跨包调用看不见"）。
+    const reason = facts.shape === 'monorepo'
+      ? '多包仓库里跨包调用、动态注册，静态图看不见'
+      : facts.shape === 'app'
+        ? '应用的文件是被路由和框架回调调起来的，静态图只看得见 import'
+        : facts.pkg?.ecosystem === 'go'
+          ? '库的入口由外部调用方 import，仓内静态图看不到这些调用'
+          : facts.pkg?.ecosystem === 'java'
+            ? '由注解装配，没有谁 import 它'
+            : '库的入口是给使用方 require 的，仓内静态图看不到外部引用';
     return {
       key: 'risk',
       claim: `全仓最大的 ${big.path}，静态引用只有 ${big.inDegree} 处`,
-      detail: `${fmt(big.lines)} 行，是最大的单文件，但引用数偏低 —— 多包仓库里跨包调用、动态注册静态图都看不见，改前先 grep 一遍调用点`,
+      detail: `${fmt(big.lines)} 行，是最大的单文件；引用少不等于不重要——${reason}，改前先 grep 一遍调用点`,
       evidence: big.path,
       basis: 'code',
     };

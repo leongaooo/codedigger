@@ -544,7 +544,7 @@ async function cmdCards() {
 
   // 判定规则一改，旧缓存就是错的（sha 没变但结论应该变）。
   // 手动递增这个数字，等于宣布"以前生成的卡全部作废"。
-  const RULES_VERSION = 9;
+  const RULES_VERSION = 10;
 
   const generatedAt = new Date().toISOString().slice(0, 10);
   const indexItems: IndexItem[] = [];
