@@ -1,3 +1,30 @@
+// 会话 sid 由浏览器自己生成并固定，随请求头带给后端。
+// 走 Vercel 反代时 set-cookie 偶尔落不住，会导致每次请求换 sid：
+// 明明加成功了，刷新后「我的仓库」还是空的。用请求头传 sid 就不受这条链路影响。
+const CD_SID = (() => {
+  let v = '';
+  try { v = localStorage.getItem('cd-sid') ?? ''; } catch { /* 隐私模式读不到 */ }
+  if (!/^[a-f0-9]{32}$/.test(v)) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    v = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('cd-sid', v); } catch { /* 存不了就本次有效 */ }
+  }
+  return v;
+})();
+
+const nativeFetch = window.fetch.bind(window);
+window.fetch = (input, init) => {
+  const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const opts = init ? { ...init } : {};
+  if (/(^|\/)api\//.test(raw)) {
+    const headers = new Headers(opts.headers ?? (input instanceof Request ? input.headers : undefined));
+    headers.set('x-sid', CD_SID);
+    opts.headers = headers;
+  }
+  return nativeFetch(input, opts);
+};
+
 const $ = (id) => document.getElementById(id);
 const stream = $('stream');
 const input = $('question');
@@ -1446,6 +1473,28 @@ function renderJudge(payload) {
     block.append(list);
     judgeBody.append(block);
   });
+
+  if (!document.body.classList.contains('snapshot')) {
+    const actions = el('div', 'card-actions');
+    const img = el('button', 'share-btn', '存成图片');
+    img.type = 'button';
+    img.onclick = () => saveJudgeImage(card, img);
+    actions.append(img);
+    const md = el('button', 'share-btn ghost-btn', '复制 Markdown');
+    md.type = 'button';
+    md.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(judgeMarkdown);
+        md.textContent = '已复制';
+        setTimeout(() => { md.textContent = '复制 Markdown'; }, 1800);
+      } catch {
+        md.textContent = '复制失败';
+        setTimeout(() => { md.textContent = '复制 Markdown'; }, 1800);
+      }
+    };
+    actions.append(md);
+    judgeBody.append(actions);
+  }
 }
 
 async function openJudge() {
@@ -1516,3 +1565,167 @@ $('judge-copy')?.addEventListener('click', async () => {
     setFoot('复制失败，可长按选择文本');
   }
 });
+
+/**
+ * 判定卡导出成图片。
+ * 群里/朋友圈真正会被点开的是图，链接没人点——所以分享按钮旁边要有一个「存成图片」。
+ * 纯 Canvas 手绘，不引第三方库；版式按 4:5 竖图设计，微信和小红书都放得下。
+ */
+function judgeImage(card) {
+  const W = 1080;
+  const H = 1350;
+  const PAD = 72;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const SANS = '"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif';
+  const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+
+  // 底色：深绿黑 + 左上角一点辉光，跟站内同一个调子
+  ctx.fillStyle = '#08110f';
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W * 0.18, -60, 40, W * 0.18, -60, 780);
+  glow.addColorStop(0, 'rgba(62,224,176,0.22)');
+  glow.addColorStop(1, 'rgba(62,224,176,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H * 0.6);
+
+  // 细网格
+  ctx.strokeStyle = 'rgba(120,255,214,0.045)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 54) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 54) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  const wrap = (text, maxWidth, font) => {
+    ctx.font = font;
+    const out = [];
+    let line = '';
+    for (const ch of String(text)) {
+      if (ctx.measureText(line + ch).width > maxWidth && line) {
+        out.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    }
+    if (line) out.push(line);
+    return out;
+  };
+
+  let y = PAD + 20;
+
+  // 顶栏
+  ctx.font = `600 24px ${SANS}`;
+  ctx.fillStyle = 'rgba(62,224,176,0.92)';
+  ctx.fillText('码探 · 判定卡', PAD, y);
+  ctx.font = `20px ${MONO}`;
+  ctx.fillStyle = 'rgba(255,255,255,0.42)';
+  ctx.textAlign = 'right';
+  ctx.fillText('codedigger.leongao.me', W - PAD, y);
+  ctx.textAlign = 'left';
+  y += 56;
+
+  // 仓库名 + 形态
+  ctx.font = `700 52px ${SANS}`;
+  ctx.fillStyle = '#f2fffb';
+  const repoLines = wrap(card.repoId, W - PAD * 2 - 140, `700 52px ${SANS}`);
+  ctx.fillText(repoLines[0], PAD, y + 34);
+  y += 62;
+
+  const shapeMap = { library: '库', cli: '命令行工具', app: '应用', monorepo: '多包仓库', 'script-collection': '脚本集' };
+  const shapeText = shapeMap[card.shape] ?? card.shape;
+  ctx.font = `500 22px ${SANS}`;
+  const badgeW = ctx.measureText(shapeText).width + 34;
+  ctx.strokeStyle = 'rgba(62,224,176,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(PAD, y, badgeW, 42, 21);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(62,224,176,0.92)';
+  ctx.fillText(shapeText, PAD + 17, y + 28);
+  if (card.revision) {
+    ctx.font = `20px ${MONO}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.fillText(String(card.revision).slice(0, 7), PAD + badgeW + 18, y + 28);
+  }
+  y += 74;
+
+  // 一句话结论
+  const headFont = `500 30px ${SANS}`;
+  const headLines = wrap(card.headline, W - PAD * 2, headFont).slice(0, 3);
+  ctx.font = headFont;
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const ln of headLines) {
+    ctx.fillText(ln, PAD, y + 34);
+    y += 44;
+  }
+  y += 22;
+
+  // 分隔线
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+  y += 46;
+
+  // 五段：每段标题 + 第一条的正文
+  const sections = Array.isArray(card.sections) ? card.sections : [];
+  for (const sec of sections) {
+    if (y > H - 190) break;
+    ctx.font = `600 22px ${SANS}`;
+    ctx.fillStyle = 'rgba(62,224,176,0.85)';
+    ctx.fillText(sec.title, PAD, y);
+    y += 40;
+
+    const first = sec.lines && sec.lines[0];
+    if (first) {
+      const bodyFont = `24px ${SANS}`;
+      const bodyLines = wrap(first.text, W - PAD * 2 - 24, bodyFont).slice(0, 2);
+      ctx.font = bodyFont;
+      ctx.fillStyle = 'rgba(235,255,250,0.8)';
+      for (const ln of bodyLines) {
+        ctx.fillText(ln, PAD + 24, y + 26);
+        y += 36;
+      }
+    }
+    y += 26;
+  }
+
+  // 页脚
+  const footY = H - 96;
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.beginPath(); ctx.moveTo(PAD, footY - 34); ctx.lineTo(W - PAD, footY - 34); ctx.stroke();
+  ctx.font = `600 26px ${SANS}`;
+  ctx.fillStyle = 'rgba(62,224,176,0.95)';
+  ctx.fillText('丢一个 GitHub 仓库，出五条判断', PAD, footY);
+  ctx.font = `20px ${SANS}`;
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.textAlign = 'right';
+  ctx.fillText('JS/TS · Go · Python · Rust · Java', W - PAD, footY);
+  ctx.textAlign = 'left';
+  return canvas;
+}
+
+function saveJudgeImage(card, btn) {
+  try {
+    const canvas = judgeImage(card);
+    canvas.toBlob((blob) => {
+      if (!blob) { btn.textContent = '导出失败'; return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${String(card.repoId).replace(/[\\/]/g, '-')}-判定卡.png`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      btn.textContent = '已存下';
+      setTimeout(() => { btn.textContent = '存成图片'; }, 1800);
+    }, 'image/png');
+  } catch {
+    btn.textContent = '导出失败';
+    setTimeout(() => { btn.textContent = '存成图片'; }, 1800);
+  }
+}

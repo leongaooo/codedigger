@@ -235,6 +235,12 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
     const cookie = req.headers.cookie ?? '';
     const match = cookie.match(/(?:^|;\s*)cd_sid=([a-f0-9]{32})/);
     let sid = match?.[1];
+    // 前端也会把 sid 放在 X-Sid 头里：经 Vercel 反代时 cookie 偶尔落不住，
+    // 头这层不依赖浏览器存 cookie，sid 才能稳定。
+    if (!sid) {
+      const head = String(req.headers['x-sid'] ?? '');
+      if (/^[a-f0-9]{32}$/.test(head)) sid = head;
+    }
     if (!sid) {
       sid = randomBytes(16).toString('hex');
       res.setHeader('set-cookie', `cd_sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`);
