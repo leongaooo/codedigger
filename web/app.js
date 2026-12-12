@@ -1601,12 +1601,14 @@ function judgeImage(card) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
 
+  // 中文避头尾：这些字符不放到行首，宁可悬挂出一点点
+  const NO_START = '，。、；：？！）】》」』”’,.;:?!)]}%';
   const wrap = (text, maxWidth, font) => {
     ctx.font = font;
     const out = [];
     let line = '';
     for (const ch of String(text)) {
-      if (ctx.measureText(line + ch).width > maxWidth && line) {
+      if (ctx.measureText(line + ch).width > maxWidth && line && !NO_START.includes(ch)) {
         out.push(line);
         line = ch;
       } else {
@@ -1656,43 +1658,69 @@ function judgeImage(card) {
   y += 74;
 
   // 一句话结论
-  const headFont = `500 30px ${SANS}`;
-  const headLines = wrap(card.headline, W - PAD * 2, headFont).slice(0, 3);
+  const headFont = `500 33px ${SANS}`;
+  const headLines = wrap(card.headline, W - PAD * 2, headFont).slice(0, 2);
   ctx.font = headFont;
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
   for (const ln of headLines) {
     ctx.fillText(ln, PAD, y + 34);
-    y += 44;
+    y += 48;
   }
-  y += 22;
+  y += 20;
 
   // 分隔线
   ctx.strokeStyle = 'rgba(255,255,255,0.1)';
   ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
   y += 46;
 
-  // 五段：每段标题 + 第一条的正文
-  const sections = Array.isArray(card.sections) ? card.sections : [];
-  for (const sec of sections) {
-    if (y > H - 190) break;
-    ctx.font = `600 22px ${SANS}`;
-    ctx.fillStyle = 'rgba(62,224,176,0.85)';
-    ctx.fillText(sec.title, PAD, y);
-    y += 40;
-
+  // 五段：序号 + 标题 + 第一条正文，按剩余空间均分，避免底部留大洞
+  const sections = (Array.isArray(card.sections) ? card.sections : []).slice(0, 5);
+  const INDENT = 58;
+  const bodyFont = `23px ${SANS}`;
+  const BLOCK_HEAD = 56;
+  const blocks = sections.map((sec) => {
     const first = sec.lines && sec.lines[0];
-    if (first) {
-      const bodyFont = `24px ${SANS}`;
-      const bodyLines = wrap(first.text, W - PAD * 2 - 24, bodyFont).slice(0, 2);
-      ctx.font = bodyFont;
-      ctx.fillStyle = 'rgba(235,255,250,0.8)';
-      for (const ln of bodyLines) {
-        ctx.fillText(ln, PAD + 24, y + 26);
-        y += 36;
-      }
+    const lines = first ? wrap(first.text, W - PAD * 2 - INDENT, bodyFont).slice(0, 2) : [];
+    return { title: sec.title, lines };
+  });
+  const totalH = blocks.reduce((s, b) => s + BLOCK_HEAD + b.lines.length * 36, 0);
+  const avail = H - 96 - 34 - 26 - y;
+  const gap = blocks.length
+    ? Math.min(56, Math.max(20, (avail - totalH) / blocks.length))
+    : 0;
+
+  blocks.forEach((b, i) => {
+    ctx.font = `600 19px ${MONO}`;
+    ctx.fillStyle = 'rgba(62,224,176,0.42)';
+    ctx.fillText(String(i + 1).padStart(2, '0'), PAD, y + 19);
+
+    ctx.font = `600 26px ${SANS}`;
+    ctx.fillStyle = 'rgba(126,255,214,0.96)';
+    ctx.fillText(b.title, PAD + INDENT, y + 20);
+    y += BLOCK_HEAD;
+
+    ctx.font = bodyFont;
+    ctx.fillStyle = 'rgba(233,252,247,0.74)';
+    for (const ln of b.lines) {
+      ctx.fillText(ln, PAD + INDENT, y);
+      y += 36;
     }
-    y += 26;
-  }
+
+    y += gap;
+    if (i < blocks.length - 1) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.beginPath();
+      ctx.moveTo(PAD + INDENT, y - gap + 12);
+      ctx.lineTo(W - PAD, y - gap + 12);
+      ctx.stroke();
+    }
+  });
+
+  // 页脚上方：一句可信度说明，顺手填掉版心底部空白
+  const noteY = H - 96 - 34 - 24;
+  ctx.font = `19px ${SANS}`;
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillText('五条判断都能在站内点回源码行 · 标「推断」的是判断，不是代码事实', PAD, noteY);
 
   // 页脚
   const footY = H - 96;
