@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sindresorhus/slugify 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
+<meta name="description" content="主体在 仓库根目录，498 行。3 个文件 · 占全仓 100%（分母 498 行，只算代码，不含测试与文档）">
+<link rel="canonical" href="https://codedigger.leongao.me/cards/sindresorhus-slugify.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sindresorhus/slugify 值不值得读？5 条判断，每条都能回指源码">
+<meta property="og:description" content="主体在 仓库根目录，498 行。3 个文件 · 占全仓 100%（分母 498 行，只算代码，不含测试与文档）">
+<meta property="og:url" content="https://codedigger.leongao.me/cards/sindresorhus-slugify.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"sindresorhus/slugify 值不值得读","about":{"@type":"SoftwareSourceCode","name":"sindresorhus/slugify","codeRepository":"https://github.com/sindresorhus/slugify"},"datePublished":"2026-12-12","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<style>:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
+  --line:#243138;--soft:#1a242a;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.7;
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(61,220,151,.10), transparent 62%),
+    radial-gradient(700px 420px at 8% 0%, rgba(111,211,255,.06), transparent 58%),
+    linear-gradient(180deg,#0a0f12,#070a0c 46%);
+  background-repeat:no-repeat;background-attachment:fixed;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* 顶部细线：一条会呼吸的绿线，给整页一个"活着"的暗示 */
+.edge{height:2px;background:linear-gradient(90deg,transparent,#3ddc97,#6fd3ff,transparent);opacity:.55}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0;font-size:13px;color:var(--faint)}
+.bar .home{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.bar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.8)}
+
+header.hero{padding:34px 0 26px}
+.reponame{
+  font-family:var(--mono);font-size:13px;letter-spacing:.4px;color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;padding:5px 11px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);
+}
+.reponame b{color:var(--text);font-weight:600}
+h1.headline{
+  margin:18px 0 0;font-size:clamp(26px,6.2vw,40px);line-height:1.28;
+  letter-spacing:-.3px;font-weight:800;text-wrap:balance;
+}
+.verdict{
+  margin:16px 0 0;padding-left:14px;border-left:3px solid var(--green);
+  font-size:clamp(15px,2.9vw,18px);line-height:1.55;color:var(--text);font-weight:600;
+  max-width:62ch;opacity:.95;
+}
+.about{margin:14px 0 0;color:var(--muted);font-size:15px;max-width:64ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.stat{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border:1px solid var(--soft);border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.015);
+}
+.stat b{color:var(--text);font-weight:600}
+
+.sectitle{
+  margin:40px 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--faint);font-family:var(--mono);display:flex;align-items:center;gap:10px;
+}
+.sectitle:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--soft),transparent)}
+
+/* 一条判断 = 一个决策单元：左边一条色条，说明这条结论的成色 */
+.judge{
+  display:grid;grid-template-columns:52px 1fr;gap:14px;
+  padding:18px 18px 18px 0;margin:0 0 12px;
+  border:1px solid var(--soft);border-left:3px solid var(--line);
+  border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.008));
+  transition:border-color .2s,border-left-color .2s,background .2s;
+}
+.judge:hover{border-color:var(--line);border-left-color:currentColor;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))}
+.judge.b-code{color:var(--green)}
+.judge.b-infer{color:var(--amber)}
+.judge.b-self{color:var(--cyan)}
+.num{
+  font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;
+  text-align:center;padding-top:3px;opacity:.30;
+}
+.claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
+.detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.basis{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
+}
+.ev{
+  font-family:var(--mono);font-size:11.5px;color:var(--faint);
+  background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
+.unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
+.unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.unknowns li{margin:4px 0}
+
+.cta{
+  margin:44px 0 0;padding:24px;border-radius:14px;
+  border:1px solid var(--line);
+  background:radial-gradient(600px 200px at 20% 0%,rgba(61,220,151,.10),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+}
+.cta p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green);color:#06231a;font-weight:700;font-size:14px;
+  padding:10px 18px;border-radius:999px;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 6px 22px rgba(61,220,151,.22);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(61,220,151,.3);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;margin-left:10px}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+
+footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:var(--faint);font-size:12.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+
+@media (max-width:520px){
+  .judge{grid-template-columns:38px 1fr;gap:10px;padding:16px 14px 16px 0}
+  .num{font-size:20px}
+  .btn.ghost{margin-left:0;margin-top:10px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
+  a{color:#111}
+}</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap">
+
+  <div class="bar">
+    <a class="home" href="https://codedigger.leongao.me/"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="https://codedigger.leongao.me/cards/">全部判定卡</a>
+  </div>
+
+  <header class="hero">
+    <div class="reponame"><b>sindresorhus/slugify</b> · 可安装的库</div>
+    <h1 class="headline">slugify 值不值得读？</h1>
+    <p class="verdict">sindresorhus/slugify 是可安装的库，主体在 仓库根目录，最重的是 index.js</p>
+    <p class="about">Slugify a string Useful for URLs, filenames, and IDs.</p>
+    <div class="stats">
+      <span class="stat"><b>6</b> 文件</span>
+      <span class="stat"><b>498</b> 行代码</span>
+      <span class="stat"><b>1</b> 模块</span>
+      <span class="stat">修订 <b>99b35c2</b></span>
+      <span class="stat">判定于 <b>2026-12-12</b></span>
+    </div>
+  </header>
+
+  <div class="sectitle">五条判断 · 按决策顺序</div>
+  
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">01</div>
+        <div class="body">
+          <h2 class="claim">主体在 仓库根目录，498 行</h2>
+          <p class="detail">3 个文件 · 占全仓 100%（分母 498 行，只算代码，不含测试与文档）</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">仓库根目录</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">02</div>
+        <div class="body">
+          <h2 class="claim">从 index.js 读起，它是这个仓库的入口</h2>
+          <p class="detail">没有哪个文件被集中引用，说明逻辑是顺着流程铺开的，跟着入口往里走更快</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">index.js</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <h2 class="claim">可以直接装，会带进 2 个运行时依赖</h2>
+          <p class="detail">运行环境 node &gt;=22 · 主要是 @sindresorhus/transliterate / escape-string-regexp</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">package.json</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">04</div>
+        <div class="body">
+          <h2 class="claim">2,711 star，34 天前有推送</h2>
+          <p class="detail">118 fork · 已存在 8.7 年 · 提交频率要完整 git 历史才算得出</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">05</div>
+        <div class="body">
+          <h2 class="claim">全仓最大的 index.js，静态引用只有 1 处</h2>
+          <p class="detail">198 行，是最大的单文件，但引用数偏低 —— 多包仓库里跨包调用、动态注册静态图都看不见，改前先 grep 一遍调用点</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">index.js</span>
+          </div>
+        </div>
+      </article>
+
+  <div class="sectitle">边界</div><div class="unknowns">
+      <h3>这里我不知道</h3>
+      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
+
+  <div class="cta">
+    <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
+    <a class="btn" href="https://codedigger.leongao.me/?repo=sindresorhus%2Fslugify">换个仓库再判一次 →</a>
+    <a class="btn ghost" href="https://github.com/sindresorhus/slugify" rel="nofollow noopener">看源码</a>
+  </div>
+
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="https://codedigger.leongao.me/">codedigger.leongao.me</a>
+  </footer>
+</div>
+</body>
+</html>

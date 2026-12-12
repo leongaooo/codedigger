@@ -930,6 +930,9 @@ function fileTopology(
     || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?|testdata)\//.test(p)
     || /(^|\/)[\w.-]*tests?\//i.test(p)
     || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p)
+    // 有的库把测试直接放根目录、就叫 test.js（slugify 就是这样），
+    // 不认这种写法，"最大的文件"就会是测试而不是实现。
+    || /(^|\/)(tests?|spec|specs)\.[cm]?[jt]sx?$/i.test(p)
     // Go 用 _test.go，Python 用 test_*.py / *_test.py / conftest.py
     || /_test\.go$/.test(p)
     || /(^|\/)(test_[^/]*|conftest)\.py$/.test(p)
@@ -937,14 +940,20 @@ function fileTopology(
   const codeOnly = new Set(files.filter((f) => f.kind === 'code').map((f) => f.path));
   const isBuilt = (p: string) => /(^|\/)(dist|build|builds|esm|cjs|umd|iife|bundles?|compiled|generated|output|coverage|types|typings)\//.test(p);
 
+  // .d.ts 是类型声明，不是实现。slugify 这种库把类型拆得很细，
+  // 不排掉的话"最重的那份"会是一张类型表，读者会以为那是它的核心。
+  const isTypeDecl = (p: string) => /\.d\.[cm]?ts$/i.test(p);
+
   const key = [...inD.entries()]
-    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p))
+    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p) && !isTypeDecl(p))
     .sort((a, b) => b[1] - a[1] || (lineOf.get(b[0]) ?? 0) - (lineOf.get(a[0]) ?? 0))
     .slice(0, limit)
     .map(([p]) => fact(p));
 
-  const largest = files
-    .filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path))
+  const impl = files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isTypeDecl(f.path));
+  // 纯类型库（只有 .d.ts）排完就空了，那就退回不过滤的那一版，别把主体判成不存在
+  const largestPool = impl.length ? impl : files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path));
+  const largest = largestPool
     .sort((a, b) => b.lines - a.lines)
     .slice(0, limit)
     .map((f) => fact(f.path));

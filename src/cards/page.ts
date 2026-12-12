@@ -315,7 +315,6 @@ export function renderIndexPage(items: IndexItem[], origin: string, generatedAt:
         <span class="rf">${it.files} 文件 · ${it.lines.toLocaleString('en-US')} 行</span>
       </div>
       <div class="rh">${esc(it.headline)}</div>
-      <div class="rc">${esc(it.firstClaim)}</div>
     </a>`,
     )
     .join('');

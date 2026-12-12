@@ -544,7 +544,7 @@ async function cmdCards() {
 
   // 判定规则一改，旧缓存就是错的（sha 没变但结论应该变）。
   // 手动递增这个数字，等于宣布"以前生成的卡全部作废"。
-  const RULES_VERSION = 7;
+  const RULES_VERSION = 9;
 
   const generatedAt = new Date().toISOString().slice(0, 10);
   const indexItems: IndexItem[] = [];
@@ -576,7 +576,9 @@ async function cmdCards() {
           continue;
         }
         const files = walkRepo(root);
-        const map = buildRepoMap(repo.name, repoRevision(root), root, files);
+        // 用 owner/name 做标识：vite 的包名是 @vitejs/vite-monorepo，
+        // 拿包名当主语，读者根本认不出这是哪个仓库。
+        const map = buildRepoMap(`${repo.owner}/${repo.name}`, repoRevision(root), root, files);
         let consensus = null;
         try {
           // 必须显式传 owner/name：镜像源 clone 下来的仓库没有 .git，
