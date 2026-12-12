@@ -38,5 +38,8 @@
     "llama.cpp",
     "typescript"
   ],
-  "author": "Leon Gao"
+  "author": "Leon Gao",
+  "bin": {
+    "codedigger": "./dist/cli/index.js"
+  }
 }

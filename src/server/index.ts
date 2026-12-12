@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { answerQuestion } from '../answer/assemble.js';
@@ -64,9 +64,17 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
 function serveStatic(res: ServerResponse, webRoot: string, pathname: string) {
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   if (relative.includes('..')) return send(res, 403, JSON.stringify({ error: 'forbidden' }));
-  const file = resolve(join(webRoot, relative));
+  let file = resolve(join(webRoot, relative));
   if (!file.startsWith(resolve(webRoot)) || !existsSync(file)) {
-    return send(res, 404, JSON.stringify({ error: 'not-found' }));
+    // 目录请求（/cards、/cards/）落到该目录的 index.html：
+    // 少了这一步，readFileSync 读目录会抛 EISDIR，整个目录就成了 500。
+    if (!file.startsWith(resolve(webRoot))) return send(res, 404, JSON.stringify({ error: 'not-found' }));
+    file = join(file, 'index.html');
+    if (!existsSync(file)) return send(res, 404, JSON.stringify({ error: 'not-found' }));
+  } else if (statSync(file).isDirectory()) {
+    const index = join(file, 'index.html');
+    if (!existsSync(index)) return send(res, 404, JSON.stringify({ error: 'not-found' }));
+    file = index;
   }
   send(res, 200, readFileSync(file).toString('utf8'), MIME[extname(file)] ?? 'application/octet-stream');
 }

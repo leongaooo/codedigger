@@ -875,3 +875,13 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
 @media (max-width: 640px) {
   .rp-about { font-size: 12.5px; }
 }
+
+/* ── 判定卡库入口：顶栏靠右，弱化处理，别抢主流程注意力 ── */
+.cards-link {
+  flex:none; align-self:center; margin-right:2px;
+  padding:4px 10px; border-radius:999px;
+  border:1px solid var(--line-soft);
+  color:var(--muted); font-size:12px; text-decoration:none; white-space:nowrap;
+  transition:color var(--t1) var(--ease), border-color var(--t1) var(--ease), background var(--t1) var(--ease);
+}
+.cards-link:hover { color:var(--text); border-color:var(--line); background:var(--panel2); text-decoration:none; }

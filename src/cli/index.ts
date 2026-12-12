@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, join, basename } from 'node:path';
@@ -8,7 +9,7 @@ import { buildRepoMap, repoMapToMarkdown } from '../index/repoMap.js';
 import { openDb, clearIndex, insertChunks, insertFile, writeMeta, readMeta } from '../store/db.js';
 import { answerQuestion, cardToText } from '../answer/assemble.js';
 import { startMultiServer, startServer } from '../server/index.js';
-import { openRegistry, listAccesses, removeAccess, listOrphanRepos, totalUsage } from '../store/registry.js';
+import { openRegistry, listAccesses, removeAccess, listOrphanRepos, listReady, totalUsage } from '../store/registry.js';
 import { RepoManager, DEFAULT_LIMITS } from '../repo/manage.js';
 import { ExtractiveModel } from '../model/adapter.js';
 import { LocalModel, modelAuto } from '../model/local.js';
@@ -19,6 +20,11 @@ import { collectConsensus } from '../judge/consensus.js';
 import { recordSnapshot, readSnapshots, starGrowth, listTracked } from '../judge/snapshots.js';
 import type { JudgeFacts } from '../judge/facts.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
+import type { JudgeCard } from '../judge/card.js';
+import { buildBrief } from '../judge/brief.js';
+import type { RepoBrief } from '../judge/brief.js';
+import { renderCardPage, renderIndexPage } from '../cards/page.js';
+import type { IndexItem } from '../cards/page.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
 const argv = process.argv.slice(2);
@@ -512,6 +518,127 @@ async function cmdSnap() {
   console.log(`已记录 ${ok}/${roots.length} 个仓库 → ${storeDir}`);
 }
 
+/**
+ * 生成公开判定卡库：把 registry 里所有 ready 的仓库渲染成静态 HTML。
+ *
+ * 为什么放 CLI 而不是服务端路由：判定要读整个仓库、建引用图，vite 这种
+ * 两千文件的仓库一次要几十秒。挂在请求路径上会把首屏拖死，所以离线生成、
+ * 线上只发文件。缓存按仓库 sha 比对，仓库没变就不重算。
+ */
+async function cmdCards() {
+  const dbFile = resolve(flags.get('db') ?? 'out/registry.db');
+  const outDir = resolve(flags.get('out') ?? 'web/cards');
+  const cacheDir = resolve(flags.get('cache') ?? 'out/cards-cache');
+  const origin = (flags.get('origin') ?? 'https://codedigger.leongao.me').replace(/\/+$/, '');
+  const only = flags.get('only');
+
+  const db = openRegistry(dbFile);
+  const repos = listReady(db).filter((r) => !only || `${r.owner}/${r.name}` === only);
+  if (!repos.length) {
+    console.log('registry 里没有 ready 的仓库');
+    return;
+  }
+
+  mkdirSync(outDir, { recursive: true });
+  mkdirSync(cacheDir, { recursive: true });
+
+  // 判定规则一改，旧缓存就是错的（sha 没变但结论应该变）。
+  // 手动递增这个数字，等于宣布"以前生成的卡全部作废"。
+  const RULES_VERSION = 7;
+
+  const generatedAt = new Date().toISOString().slice(0, 10);
+  const indexItems: IndexItem[] = [];
+  let ok = 0;
+
+  for (const repo of repos) {
+    const tag = `${repo.owner}/${repo.name}`;
+    const cacheFile = join(cacheDir, `${repo.id}.json`);
+    let packed: { v?: number; sha: string | null; card: JudgeCard; brief: RepoBrief; size: { files: number; lines: number; modules: number } } | null = null;
+
+    if (existsSync(cacheFile)) {
+      try {
+        const cached = JSON.parse(readFileSync(cacheFile, 'utf8'));
+        // sha 一致才复用：仓库更新过就必须重算，否则页面在讲旧代码
+        if (cached.v === RULES_VERSION && cached.sha && repo.sha && cached.sha === repo.sha) packed = cached;
+      } catch {
+        /* 缓存坏了当没有 */
+      }
+    }
+
+    if (!packed) {
+      try {
+        // registry.dir 存的是这台仓库的产物目录（index.db / repomap.json 都在里面），
+        // 真正的源码在它下面的 src/。拿产物目录当根去扫描，会漏掉 go.mod、README 这些
+        // 决定"是不是库、怎么装"的文件，判定会整体跑偏。
+        const root = existsSync(join(repo.dir, 'src')) ? join(repo.dir, 'src') : repo.dir;
+        if (!existsSync(root)) {
+          console.log(`跳过 ${tag}：目录不存在 ${root}`);
+          continue;
+        }
+        const files = walkRepo(root);
+        const map = buildRepoMap(repo.name, repoRevision(root), root, files);
+        let consensus = null;
+        try {
+          // 必须显式传 owner/name：镜像源 clone 下来的仓库没有 .git，
+          // 让它在本地找 remote 会永远拿不到 star / 推送时间，活跃度那条就废了。
+          consensus = await collectConsensus(root, `${repo.owner}/${repo.name}`);
+        } catch {
+          // 拿不到外部元数据不影响判定：活跃度那一条会自己降级成"无法核实"
+          consensus = null;
+        }
+        const facts = collectFacts(root, map, consensus ?? undefined);
+        const card = buildCard(facts);
+        const brief = buildBrief(facts, card);
+        packed = { v: RULES_VERSION, sha: repo.sha, card, brief, size: facts.size };
+        writeFileSync(cacheFile, JSON.stringify(packed, null, 2));
+      } catch (error) {
+        console.log(`跳过 ${tag}：${(error as Error).message}`);
+        continue;
+      }
+    }
+
+    const file = join(outDir, `${repo.owner}-${repo.name}.html`);
+    writeFileSync(
+      file,
+      renderCardPage({
+        owner: repo.owner,
+        name: repo.name,
+        brief: packed.brief,
+        card: packed.card,
+        size: packed.size,
+        origin,
+        generatedAt,
+        revision: repo.sha,
+      }),
+    );
+    indexItems.push({
+      owner: repo.owner,
+      name: repo.name,
+      headline: packed.card.headline,
+      firstClaim: packed.brief.lines[0]?.claim ?? '',
+      files: packed.size.files,
+      lines: packed.size.lines,
+    });
+    ok++;
+    console.log(`✓ ${tag} → ${file}`);
+  }
+
+  writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt));
+
+  // sitemap 跟着卡一起生成：卡是内容，sitemap 是让爬虫知道这些内容存在的那张纸。
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    `  <url><loc>${origin}/cards/</loc><changefreq>weekly</changefreq></url>`,
+    ...indexItems.map((r) => `  <url><loc>${origin}/cards/${r.owner}-${r.name}.html</loc></url>`),
+    '</urlset>',
+    '',
+  ].join('\n');
+  writeFileSync(join(outDir, 'sitemap.xml'), sitemap);
+
+  console.log(`\n${ok}/${repos.length} 张卡 → ${outDir}（索引 ${join(outDir, 'index.html')}）`);
+}
+
 async function main() {
   switch (command) {
     case 'serve': return cmdServe();
@@ -521,11 +648,12 @@ async function main() {
     case 'judge': return cmdJudge();
     case 'board': return cmdBoard();
     case 'snap': return cmdSnap();
+    case 'cards': return cmdCards();
     case 'ask': return cmdAsk();
     case 'eval': return cmdEval();
     case 'gc': return cmdGc();
     default:
-      console.log('用法: codedigger <index|map|visual|ask|eval> [--repo 路径] [--db 路径]');
+      console.log('用法: codedigger <index|map|visual|ask|eval|cards> [--repo 路径] [--db 路径]');
   }
 }
 

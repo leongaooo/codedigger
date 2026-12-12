@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /cards/
+Allow: /$
+Disallow: /api/
+Disallow: /chat
+
+Sitemap: https://codedigger.leongao.me/cards/sitemap.xml

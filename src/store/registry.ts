@@ -164,6 +164,17 @@ export function listFeatured(db: DatabaseSync): RepoRow[] {
   return rows.map(mapRepo);
 }
 
+/**
+ * 判定卡库要的是"所有判过的仓库"，不只是精选。
+ * 精选是给首页默认列表用的，收录范围不该被它限制。
+ */
+export function listReady(db: DatabaseSync): RepoRow[] {
+  const rows = db
+    .prepare("SELECT * FROM repos WHERE status = 'ready' ORDER BY created_at ASC")
+    .all() as Record<string, unknown>[];
+  return rows.map(mapRepo);
+}
+
 export function setFeatured(db: DatabaseSync, id: string, featured: boolean) {
   db.prepare('UPDATE repos SET featured = ? WHERE id = ?').run(featured ? 1 : 0, id);
 }

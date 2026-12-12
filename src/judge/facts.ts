@@ -166,7 +166,11 @@ function binPathsOf(pkg: Record<string, unknown>, pkgRoot: string): string[] {
     .map((b) => b.replace(/^\.\//, ''));
 }
 
-function detectKind(pkg: Record<string, unknown>, binPaths: string[]): PkgFacts['kind'] {
+function detectKind(
+  pkg: Record<string, unknown>,
+  binPaths: string[],
+  hasRootIndex: boolean,
+): PkgFacts['kind'] {
   const binReal = binPaths.length > 0;
   const hasExportsField = pkg.exports !== undefined;
   const hasEntryField = pkg.main !== undefined || pkg.module !== undefined;
@@ -174,6 +178,9 @@ function detectKind(pkg: Record<string, unknown>, binPaths: string[]): PkgFacts[
   // snapai 就是这种：main 指向 dist/index.js，但真正的入口是 bin/snapai.js。
   if (binReal && !hasExportsField) return 'cli';
   if (hasExportsField || hasEntryField) return 'library';
+  // express 5 的 package.json 里没有 main，靠 Node 的默认入口 index.js 被人 require。
+  // 只认字段不认文件，会把 Node 最有名的框架判成"脚本集合"，这是硬伤。
+  if (hasRootIndex) return 'library';
   if (binReal) return 'cli';
   if (pkg.private === true) return 'app';
   return 'unknown';
@@ -231,14 +238,24 @@ function readNpmPkg(root: string): PkgFacts | null {
     license: typeof raw.license === 'string' ? raw.license : null,
     dir: located.dir,
     binPaths,
-    kind: detectKind(raw, binPaths),
+    kind: detectKind(
+      raw,
+      binPaths,
+      ['index.js', 'index.mjs', 'index.cjs'].some((f) => existsSync(join(pkgRoot, f))),
+    ),
     runtimeDeps: deps.filter((d) => !IGNORED_DEPS.has(d)),
     peerDeps: peer,
     devDepCount: dev.length,
     riskyScripts: risky,
     engines: raw.engines ? JSON.stringify(raw.engines) : null,
     moduleType: typeof raw.type === 'string' ? raw.type : null,
-    workspaces: Boolean(raw.workspaces) || existsSync(join(root, 'lerna.json')),
+    // pnpm 的多包仓库不在 package.json 里写 workspaces，只放一个 pnpm-workspace.yaml。
+    // 只认字段的话，vite 这种最典型的 monorepo 会被判成"脚本集合"。
+    workspaces:
+      Boolean(raw.workspaces) ||
+      existsSync(join(pkgRoot, 'lerna.json')) ||
+      existsSync(join(pkgRoot, 'pnpm-workspace.yaml')) ||
+      existsSync(join(pkgRoot, 'pnpm-workspace.yml')),
     publishedFiles: Array.isArray(raw.files) ? (raw.files as string[]) : null,
     hasTypes: typeof raw.types === 'string' || typeof raw.typings === 'string' || hasBuildOutput,
     hasBuildOutput,

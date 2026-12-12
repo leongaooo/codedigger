@@ -507,7 +507,10 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
       const sparse = !top || top.inDegree <= 1
         || top.inDegree < Math.max(3, facts.size.files * 0.05)
         || facts.shape === 'app';
-      if (sparse) return big ? `最重的是 ${big.path}` : null;
+      // 被普遍引用但只有几十行的，是共用的工具函数，不是"地基"：
+      // gin 的 bytesconv.go 只有 22 行，说它是整个框架的地基，读者立刻不信。
+      const tooSmall = !!top && top.lines < 40;
+      if (sparse || tooSmall) return big ? `最重的是 ${big.path}` : null;
       return top.inDegree >= 2 ? `地基是 ${top.path}` : null;
     })(),
   ].filter(Boolean);

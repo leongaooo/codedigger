@@ -1,0 +1,377 @@
+/**
+ * 判定卡公开页：把一次判定渲染成不依赖 JS 的静态 HTML。
+ *
+ * 为什么要静态页：码探目前只有"输入框"一个入口，没人知道它跑过什么，
+ * 搜索引擎也抓不到任何内容。把已经判过的仓库沉淀成可索引的页面，
+ * 产品才从工具变成一个能被搜到、被转发、被引用的东西。
+ *
+ * 三条约束：
+ *   1. 页面不跑 JS，断网、老浏览器、爬虫看到的都是完整内容。
+ *   2. 每条判断都要能回指出处（路径或命令），这是码探唯一的产品主张，页面不能丢。
+ *   3. 只写已经算出来的事实，不为了页面好看补一句话。
+ */
+import type { RepoBrief, BriefLine } from '../judge/brief.js';
+import type { JudgeCard } from '../judge/card.js';
+
+const ESC: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+export function esc(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ESC[c] ?? c);
+}
+
+/** 出处里的路径单独着色，让"能点回源码"这件事在视觉上成立 */
+function evidenceHtml(ev: string | undefined): string {
+  if (!ev) return '';
+  return `<span class="ev">${esc(ev)}</span>`;
+}
+
+const SHAPE_LABEL: Record<string, string> = {
+  library: '可安装的库',
+  cli: '命令行工具',
+  monorepo: '多包仓库',
+  'script-collection': '脚本集合',
+  app: '应用',
+  unsupported: '暂时读不了',
+};
+
+const BASIS_LABEL: Record<string, string> = {
+  code: '代码事实',
+  infer: '推断',
+  self: '仓库自述',
+};
+
+const BASIS_CLASS: Record<string, string> = {
+  code: 'b-code',
+  infer: 'b-infer',
+  self: 'b-self',
+};
+
+function lineHtml(line: BriefLine, idx: number): string {
+  const n = String(idx + 1).padStart(2, '0');
+  const cls = BASIS_CLASS[line.basis] ?? 'b-code';
+  return `
+      <article class="judge ${cls}">
+        <div class="num" aria-hidden="true">${n}</div>
+        <div class="body">
+          <h2 class="claim">${esc(line.claim)}</h2>
+          <p class="detail">${esc(line.detail)}</p>
+          <div class="meta">
+            <span class="basis">${esc(BASIS_LABEL[line.basis] ?? line.basis)}</span>
+            ${evidenceHtml(line.evidence)}
+          </div>
+        </div>
+      </article>`;
+}
+
+export interface CardPageInput {
+  owner: string;
+  name: string;
+  brief: RepoBrief;
+  card: JudgeCard;
+  size: { files: number; lines: number; modules: number };
+  origin: string;
+  generatedAt: string;
+  /** registry 里的提交号：镜像 clone 没有 .git，brief.revision 会是 no-git */
+  revision?: string | null;
+}
+
+const BASE_CSS = `
+:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
+  --line:#243138;--soft:#1a242a;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.7;
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(61,220,151,.10), transparent 62%),
+    radial-gradient(700px 420px at 8% 0%, rgba(111,211,255,.06), transparent 58%),
+    linear-gradient(180deg,#0a0f12,#070a0c 46%);
+  background-repeat:no-repeat;background-attachment:fixed;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* 顶部细线：一条会呼吸的绿线，给整页一个"活着"的暗示 */
+.edge{height:2px;background:linear-gradient(90deg,transparent,#3ddc97,#6fd3ff,transparent);opacity:.55}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0;font-size:13px;color:var(--faint)}
+.bar .home{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.bar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.8)}
+
+header.hero{padding:34px 0 26px}
+.reponame{
+  font-family:var(--mono);font-size:13px;letter-spacing:.4px;color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;padding:5px 11px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);
+}
+.reponame b{color:var(--text);font-weight:600}
+h1.headline{
+  margin:18px 0 0;font-size:clamp(26px,6.2vw,40px);line-height:1.28;
+  letter-spacing:-.3px;font-weight:800;text-wrap:balance;
+}
+.verdict{
+  margin:16px 0 0;padding-left:14px;border-left:3px solid var(--green);
+  font-size:clamp(15px,2.9vw,18px);line-height:1.55;color:var(--text);font-weight:600;
+  max-width:62ch;opacity:.95;
+}
+.about{margin:14px 0 0;color:var(--muted);font-size:15px;max-width:64ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.stat{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border:1px solid var(--soft);border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.015);
+}
+.stat b{color:var(--text);font-weight:600}
+
+.sectitle{
+  margin:40px 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--faint);font-family:var(--mono);display:flex;align-items:center;gap:10px;
+}
+.sectitle:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--soft),transparent)}
+
+/* 一条判断 = 一个决策单元：左边一条色条，说明这条结论的成色 */
+.judge{
+  display:grid;grid-template-columns:52px 1fr;gap:14px;
+  padding:18px 18px 18px 0;margin:0 0 12px;
+  border:1px solid var(--soft);border-left:3px solid var(--line);
+  border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.008));
+  transition:border-color .2s,border-left-color .2s,background .2s;
+}
+.judge:hover{border-color:var(--line);border-left-color:currentColor;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))}
+.judge.b-code{color:var(--green)}
+.judge.b-infer{color:var(--amber)}
+.judge.b-self{color:var(--cyan)}
+.num{
+  font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;
+  text-align:center;padding-top:3px;opacity:.30;
+}
+.claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
+.detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.basis{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
+}
+.ev{
+  font-family:var(--mono);font-size:11.5px;color:var(--faint);
+  background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
+.unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
+.unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.unknowns li{margin:4px 0}
+
+.cta{
+  margin:44px 0 0;padding:24px;border-radius:14px;
+  border:1px solid var(--line);
+  background:radial-gradient(600px 200px at 20% 0%,rgba(61,220,151,.10),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+}
+.cta p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green);color:#06231a;font-weight:700;font-size:14px;
+  padding:10px 18px;border-radius:999px;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 6px 22px rgba(61,220,151,.22);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(61,220,151,.3);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;margin-left:10px}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+
+footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:var(--faint);font-size:12.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+
+@media (max-width:520px){
+  .judge{grid-template-columns:38px 1fr;gap:10px;padding:16px 14px 16px 0}
+  .num{font-size:20px}
+  .btn.ghost{margin-left:0;margin-top:10px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
+  a{color:#111}
+}
+`.trim();
+
+export function renderCardPage(input: CardPageInput): string {
+  const { owner, name, brief, card, size, origin, generatedAt } = input;
+  const slug = `${owner}-${name}`;
+  const selfUrl = `${origin}/cards/${slug}.html`;
+  const repoUrl = `https://github.com/${owner}/${name}`;
+  const first = brief.lines[0];
+
+  const title = `${owner}/${name} 值不值得读？${brief.lines.length} 条判断，每条都能回指源码`;
+  const desc = first
+    ? `${first.claim}。${first.detail}`
+    : `${owner}/${name} 的代码结构判定：${card.headline}`;
+
+  const judges = brief.lines.map(lineHtml).join('');
+
+  const unknowns = brief.unknowns.length
+    ? `
+      <h3>这里我不知道</h3>
+      <ul>${brief.unknowns.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>`
+    : '';
+
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: `${owner}/${name} 值不值得读`,
+    about: { '@type': 'SoftwareSourceCode', name: `${owner}/${name}`, codeRepository: repoUrl },
+    datePublished: generatedAt,
+    author: { '@type': 'Organization', name: '码探 CodeDigger' },
+    publisher: { '@type': 'Organization', name: '码探 CodeDigger', url: origin },
+  };
+
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · 码探</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(selfUrl)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(selfUrl)}">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+<style>${BASE_CSS}</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap">
+
+  <div class="bar">
+    <a class="home" href="${esc(origin)}/"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="${esc(origin)}/cards/">全部判定卡</a>
+  </div>
+
+  <header class="hero">
+    <div class="reponame"><b>${esc(owner)}/${esc(name)}</b> · ${esc(SHAPE_LABEL[card.shape] ?? card.shape)}</div>
+    <h1 class="headline">${esc(name)} 值不值得读？</h1>
+    <p class="verdict">${esc(card.headline)}</p>
+    ${brief.about ? `<p class="about">${esc(brief.about)}</p>` : ''}
+    <div class="stats">
+      <span class="stat"><b>${size.files}</b> 文件</span>
+      <span class="stat"><b>${size.lines.toLocaleString('en-US')}</b> 行代码</span>
+      <span class="stat"><b>${size.modules}</b> 模块</span>
+      <span class="stat">修订 <b>${esc(input.revision || brief.revision)}</b></span>
+      <span class="stat">判定于 <b>${esc(generatedAt)}</b></span>
+    </div>
+  </header>
+
+  <div class="sectitle">五条判断 · 按决策顺序</div>
+  ${judges}
+
+  ${unknowns ? `<div class="sectitle">边界</div><div class="unknowns">${unknowns}</div>` : ''}
+
+  <div class="cta">
+    <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
+    <a class="btn" href="${esc(origin)}/?repo=${encodeURIComponent(`${owner}/${name}`)}">换个仓库再判一次 →</a>
+    <a class="btn ghost" href="${esc(repoUrl)}" rel="nofollow noopener">看源码</a>
+  </div>
+
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="${esc(origin)}/">${esc(origin.replace(/^https?:\/\//, ''))}</a>
+  </footer>
+</div>
+</body>
+</html>`;
+}
+
+export interface IndexItem {
+  owner: string;
+  name: string;
+  headline: string;
+  firstClaim: string;
+  files: number;
+  lines: number;
+}
+
+export function renderIndexPage(items: IndexItem[], origin: string, generatedAt: string): string {
+  const rows = items
+    .map(
+      (it) => `
+    <a class="row" href="./${esc(it.owner)}-${esc(it.name)}.html">
+      <div class="rowhead">
+        <span class="rn">${esc(it.owner)}/<b>${esc(it.name)}</b></span>
+        <span class="rf">${it.files} 文件 · ${it.lines.toLocaleString('en-US')} 行</span>
+      </div>
+      <div class="rh">${esc(it.headline)}</div>
+      <div class="rc">${esc(it.firstClaim)}</div>
+    </a>`,
+    )
+    .join('');
+
+  const css = BASE_CSS + `
+.list{margin-top:8px}
+.row{
+  display:block;padding:16px 18px;margin:0 0 10px;border-radius:12px;
+  border:1px solid var(--soft);color:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.008));
+  transition:border-color .2s,transform .2s,background .2s;
+}
+.row:hover{text-decoration:none;border-color:var(--line);transform:translateY(-1px);background:linear-gradient(180deg,rgba(255,255,255,.038),rgba(255,255,255,.012))}
+.rowhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.rn{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.rn b{color:var(--text)}
+.rf{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.rh{margin-top:7px;font-size:17px;font-weight:700;line-height:1.45}
+.rc{margin-top:5px;font-size:13.5px;color:var(--muted)}
+`;
+
+  const title = `判定卡库 · ${items.length} 个仓库，每个都给五条判断`;
+  const desc = `${items.length} 个真实开源仓库的代码结构判定：值不值得读、从哪读起、引入代价、维护活跃度、改哪里会疼。每条结论回指源码。`;
+
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · 码探</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(origin)}/cards/">
+<style>${css}</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap">
+  <div class="bar">
+    <a class="home" href="${esc(origin)}/"><span class="dot"></span>码探 CodeDigger</a>
+    <span>${esc(generatedAt)} 更新</span>
+  </div>
+  <header class="hero">
+    <h1 class="headline">判定卡库</h1>
+    <p class="about">${items.length} 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。</p>
+  </header>
+  <div class="sectitle">按收录顺序</div>
+  <div class="list">${rows}</div>
+  <div class="cta">
+    <p>想看自己的仓库？丢个地址进去，不用注册。</p>
+    <a class="btn" href="${esc(origin)}/">打开码探 →</a>
+  </div>
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="${esc(origin)}/">${esc(origin.replace(/^https?:\/\//, ''))}</a>
+  </footer>
+</div>
+</body>
+</html>`;
+}

@@ -67,13 +67,15 @@ function lineScope(facts: JudgeFacts): BriefLine | null {
   const whole = facts.size.lines;
   if (!main || !whole) return null;
   const share = pct(main.lineCount, whole);
+  // 单模块仓库的主模块 dir 是 "."：写成「主体在 .」读者会以为哪里出错了
+  const where = main.dir === '.' || main.dir === '' ? '仓库根目录' : main.dir;
   // 模块级 inDegree 为 0 时别写成"被 0 个模块引用"——那是在陈述抽取能力的缺陷，不是仓库的事实
   const refs = main.inDegree > 0 ? ` · 被 ${main.inDegree} 个模块引用` : '';
   return {
     key: 'scope',
-    claim: `主体在 ${main.dir}，${fmt(main.lineCount)} 行`,
+    claim: `主体在 ${where}，${fmt(main.lineCount)} 行`,
     detail: `${main.fileCount} 个文件${refs} · 占全仓 ${share}%（分母 ${fmt(whole)} 行，只算代码，不含测试与文档）`,
-    evidence: main.dir,
+    evidence: where,
     basis: 'code',
   };
 }
@@ -115,7 +117,11 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   const graphThin = !key || key.inDegree <= 1
     || key.inDegree < Math.max(3, facts.size.files * 0.05) || facts.shape === 'app';
   const minHeavy = facts.shape === 'app' ? 100 : 400;
-  if (bigEntry && graphThin && bigEntry.lines >= minHeavy) {
+  // 引用最多的那个文件可能只有二十行的小工具（gin 的 bytesconv 就是）：
+  // 这时"先读它"是错的，读者会以为整个框架就这么点东西。
+  // 图不薄但 key 太小时，改用全仓最大的文件当入口。
+  const keyTooSmall = !!key && key.lines < 40;
+  if (bigEntry && (graphThin || keyTooSmall) && bigEntry.lines >= minHeavy) {
     return {
       key: 'entry',
       claim: `先读 ${bigEntry.path}：全仓最大的一份`,
@@ -232,6 +238,11 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
 
   const fw = detectFramework(facts);
   if (fw) bits.unshift(`${fw} 项目`);
+  // 只说"带进 15 个依赖"是用来吓人的；把名字列出来，读者才能判断这些包自己认不认识。
+  const named = (pkg.runtimeDeps ?? []).slice(0, 3);
+  if (deps > 0 && named.length) {
+    bits.push(`主要是 ${named.join(' / ')}${deps > named.length ? ` 等 ${deps} 个` : ''}`);
+  }
 
   // 各生态的包定义文件名不同：对 Cargo 说 package.json 是硬伤
   const MANIFEST: Record<string, string> = {
@@ -344,7 +355,9 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
       detail: `${fmt(big.lines)} 行；${
         facts.pkg?.ecosystem === 'java'
           ? 'Spring 的 Controller / Service 由框架按注解装配，没有谁 import 它'
-          : '引用数看不到动态调用（命令行注册、路由挂载、装饰器）'
+          : facts.pkg?.ecosystem === 'go'
+            ? 'Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用'
+            : '引用数看不到动态调用（命令行注册、路由挂载、装饰器）'
       }——别据此认为它没用，先 grep 一下谁在调`,
       evidence: big.path,
       basis: 'infer',
