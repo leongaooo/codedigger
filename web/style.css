@@ -622,6 +622,9 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   opacity:0; transform:translateY(18px);
   transition:opacity var(--t2) var(--ease), transform var(--t2) var(--ease);
 }
+/* position:fixed + display:flex 会盖掉 [hidden] 的默认 display:none，
+   不显式关掉，未打开时这层全屏面板就压在页面上，把所有点击都吃掉 */
+.judge[hidden] { display:none; }
 .judge.on { opacity:1; transform:none; }
 
 .judge-head {
