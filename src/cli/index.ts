@@ -28,6 +28,7 @@ import { renderCardPage, renderIndexPage } from '../cards/page.js';
 import { renderComparePage, renderCompareIndex, coreVerdict, readableName } from '../cards/compare.js';
 import { renderReportPage } from '../cards/report.js';
 import { renderHoursPage } from '../cards/hours.js';
+import { renderStatsPage } from '../cards/stats.js';
 import type { CompareSide } from '../cards/compare.js';
 import type { IndexItem } from '../cards/page.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
@@ -759,6 +760,35 @@ async function cmdCards() {
     ),
   );
 
+  // 「65 个仓库的数字」：把卡库当成一份数据集统计一次。
+  // 单张卡说"它怎么样"，这一页说"65 个放在一起能看出什么"。
+  writeFileSync(
+    join(outDir, 'facts.html'),
+    renderStatsPage(
+      [...packedByTag.values()].map(({ side }) => {
+        const firstClaim = side.brief.lines[0]?.claim ?? '';
+        const dirMatch = /主体在 ([^，]+)，/.exec(firstClaim);
+        const depMatch =
+          /运行时依赖 (\d+) 个/.exec(side.brief.lines[2]?.claim ?? '') ??
+          /会带进 (\d+) 个运行时依赖/.exec(side.brief.lines[2]?.claim ?? '') ??
+          /同时装上 (\d+) 个 install_requires/.exec(side.brief.lines[2]?.claim ?? '');
+        return {
+          owner: side.owner,
+          name: side.name,
+          shape: side.shape,
+          lines: side.size.lines,
+          coreLines: side.route?.coreLines ?? 0,
+          coreMinutes: side.route?.coreMinutes ?? 0,
+          mainDir: dirMatch ? dirMatch[1].trim() : '',
+          deps: depMatch ? Number(depMatch[1]) : null,
+        };
+      }),
+      origin,
+      generatedAt,
+      RULES_VERSION,
+    ),
+  );
+
   writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt, compareLinks));
 
   // sitemap 跟着卡一起生成：卡是内容，sitemap 是让爬虫知道这些内容存在的那张纸。
@@ -772,6 +802,7 @@ async function cmdCards() {
     `  <url><loc>${origin}/cards/report.html</loc></url>`,
     `  <url><loc>${origin}/cards/method.html</loc></url>`,
     `  <url><loc>${origin}/cards/hours.html</loc></url>`,
+    `  <url><loc>${origin}/cards/facts.html</loc></url>`,
     '</urlset>',
     '',
   ].join('\n');

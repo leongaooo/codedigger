@@ -21,6 +21,7 @@ const pages = [
   ['compare1', `${base}/cards/compare/expressjs-express-vs-fastify-fastify.html`],
   ['hours', `${base}/cards/hours.html`],
   ['report', `${base}/cards/report.html`],
+  ['facts', `${base}/cards/facts.html`],
   ['method', `${base}/cards/method.html`],
   ['writing', `${base}/writing/index.html`],
 ];
