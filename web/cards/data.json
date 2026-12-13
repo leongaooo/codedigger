@@ -1,10 +1,10 @@
 {
   "generator": "码探 CodeDigger",
-  "rulesVersion": 61,
+  "rulesVersion": 62,
   "generatedAt": "2026-12-13",
   "origin": "https://codedigger.leongao.me",
   "license": "CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）",
-  "count": 65,
+  "count": 68,
   "repos": [
     {
       "repo": "vitejs/vite",
@@ -38,7 +38,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "84,532 star，今天有推送",
+          "claim": "84,532 star，2 天前有推送",
           "detail": "9367 fork · 已存在 6.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 8.4.2（5 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -168,7 +168,7 @@
         },
         {
           "claim": "71,016 star，19 天前有推送",
-          "detail": "3357 fork · 已存在 10.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 16.0.0（20 天前发布）",
+          "detail": "3356 fork · 已存在 10.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 16.0.0（20 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -254,7 +254,7 @@
         },
         {
           "claim": "109,390 star，5 天前有推送",
-          "detail": "12555 fork · 已存在 12.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 1.22.0（11 天前发布）",
+          "detail": "12555 fork · 已存在 12.3 年 · 提交频率要完整 git 历史才算得出",
           "evidence": "GitHub 元数据"
         },
         {
@@ -296,7 +296,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "55,152 star，今天有推送",
+          "claim": "55,153 star，3 天前有推送",
           "detail": "9331 fork · 已存在 8.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.5.47（10 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -339,8 +339,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "61,290 star，72 天前有推送",
-          "detail": "7695 fork · 已存在 14.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.18.1（256 天前发布）",
+          "claim": "61,290 star，但已经 93 天没推送",
+          "detail": "7690 fork · 已存在 14.7 年 · 长期不动要按停更对待",
           "evidence": "GitHub 元数据"
         },
         {
@@ -425,8 +425,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "37,492 star，今天有推送",
-          "detail": "3170 fork · 已存在 10.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.12.9（2 天前发布）",
+          "claim": "37,492 star，推送时间没拿到",
+          "detail": "3170 fork · 已存在 10.2 年 · 只凭 star 判断不了维护状态 · 最新版本 5.12.9（2 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -463,14 +463,14 @@
           "evidence": "packages/zod/src/v4/core/schemas.ts"
         },
         {
-          "claim": "根包是 private 壳；8 个子包里 2 个对外发布，最大的是 zod",
+          "claim": "根包是 private 壳；对外发的是 zod 4.6.7，装它就行",
           "detail": "带 prepare: nub exec --node husky 安装期脚本",
           "evidence": "package.json"
         },
         {
-          "claim": "44,604 star，今天有推送",
-          "detail": "2443 fork · 已存在 6.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.6.7（62 天前发布）",
-          "evidence": "GitHub 元数据"
+          "claim": "最新版本 4.6.7，还在发版（62 天前）",
+          "detail": "npm 上的发布时间（2026-10-12） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
+          "evidence": "https://www.npmjs.com/package/zod"
         },
         {
           "claim": "全仓最大的 packages/zod/src/v4/core/schemas.ts，静态引用数是 0",
@@ -511,9 +511,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "28,469 star，今天有推送",
-          "detail": "1806 fork · 已存在 15.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 15.1.0（36 天前发布）",
-          "evidence": "GitHub 元数据"
+          "claim": "最新版本 15.1.0，还在发版（36 天前）",
+          "detail": "npm 上的发布时间（2026-11-07） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
+          "evidence": "https://www.npmjs.com/package/commander"
         },
         {
           "claim": "全仓最大的 lib/command.js，静态引用只有 3 处",
@@ -555,7 +555,7 @@
         },
         {
           "claim": "仓库自己说明：已进入维护模式",
-          "detail": "README 原话：「⚠️ Moment.js is a legacy project, now in maintenance mode.」 · 数据上47,851 star，66 天前有推送 · 最新版本 2.31.0（89 天前发布）",
+          "detail": "README 原话：「⚠️ Moment.js is a legacy project, now in maintenance mode.」 · 最新版本 2.31.0（89 天前发布）",
           "evidence": "README.md"
         },
         {
@@ -597,9 +597,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "14,976 star，3 天前有推送",
-          "detail": "1080 fork · 已存在 12.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 16.3.1（3 天前发布）",
-          "evidence": "GitHub 元数据"
+          "claim": "最新版本 16.3.1，还在发版（3 天前）",
+          "detail": "npm 上的发布时间（2026-12-10） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
+          "evidence": "https://www.npmjs.com/package/got"
         },
         {
           "claim": "全仓最大的 source/core/options.ts，静态引用数是 0",
@@ -640,7 +640,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "69,709 star，12 天前有推送",
+          "claim": "69,709 star，41 天前有推送",
           "detail": "26122 fork · 已存在 17.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.3.0（65 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -855,8 +855,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "28,978 star，2 天前有推送",
-          "detail": "1750 fork · 已存在 13.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 8.5.35（2 天前发布）",
+          "claim": "28,979 star，今天有推送",
+          "detail": "1751 fork · 已存在 13.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 8.5.35（2 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -942,7 +942,7 @@
         },
         {
           "claim": "39,050 star，6 天前有推送",
-          "detail": "2377 fork · 已存在 11.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 11.3.0（8 天前发布）",
+          "detail": "2376 fork · 已存在 11.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 11.3.0（8 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -984,7 +984,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "60,057 star，5 天前有推送",
+          "claim": "60,058 star，6 天前有推送",
           "detail": "20628 fork · 已存在 17.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.1.0（26 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1071,7 +1071,7 @@
         },
         {
           "claim": "32,061 star，12 天前有推送",
-          "detail": "1485 fork · 已存在 7.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.17.6（12 天前发布）",
+          "detail": "1484 fork · 已存在 7.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.17.6（12 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1157,7 +1157,7 @@
         },
         {
           "claim": "27,150 star，2 天前有推送",
-          "detail": "1464 fork · 已存在 9.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 6.0.2（69 天前发布）",
+          "detail": "1459 fork · 已存在 9.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 6.0.2（69 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1242,7 +1242,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "59,183 star，6 天前有推送",
+          "claim": "59,183 star，10 天前有推送",
           "detail": "2765 fork · 已存在 7.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.1.0（37 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1285,8 +1285,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "29,000 star，昨天有推送",
-          "detail": "924 fork · 已存在 9.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 11.2.14（14 天前发布）",
+          "claim": "29,000 star，14 天前有推送",
+          "detail": "925 fork · 已存在 9.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 11.2.14（14 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1328,8 +1328,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "5,530 star，6 天前有推送",
-          "detail": "228 fork · 已存在 6.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 1.5.1（407 天前发布）",
+          "claim": "5,530 star，但已经 158 天没推送",
+          "detail": "228 fork · 已存在 6.0 年 · 长期不动要按停更对待",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1415,7 +1415,7 @@
         },
         {
           "claim": "11,246 star，昨天有推送",
-          "detail": "1409 fork · 已存在 8.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.16.0（13 天前发布）",
+          "detail": "1409 fork · 已存在 8.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.16.0（14 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1458,7 +1458,7 @@
         },
         {
           "claim": "50,800 star，今天有推送",
-          "detail": "4235 fork · 已存在 7.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.2.46（7 天前发布）",
+          "detail": "4236 fork · 已存在 7.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.2.46（7 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1543,9 +1543,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 2.1.1，还在发版（2 天前）",
-          "detail": "npm 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/h3"
+          "claim": "5,679 star，2 天前有推送",
+          "detail": "440 fork · 已存在 6.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.1.1（2 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 src/utils/request.ts 会连累 8 处",
@@ -1587,7 +1587,7 @@
         },
         {
           "claim": "41,015 star，昨天有推送",
-          "detail": "1785 fork · 已存在 6.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.0.0（4998 天前发布）",
+          "detail": "1786 fork · 已存在 6.4 年 · 提交频率要完整 git 历史才算得出",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1630,7 +1630,7 @@
         },
         {
           "claim": "14,785 star，5 天前有推送",
-          "detail": "1218 fork · 已存在 7.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.1.0（60 天前发布）",
+          "detail": "1219 fork · 已存在 7.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.1.0（60 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1673,7 +1673,7 @@
         },
         {
           "claim": "90,218 star，今天有推送",
-          "detail": "5844 fork · 已存在 10.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.61.0（0 天前发布）",
+          "detail": "5843 fork · 已存在 10.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.61.0（0 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1715,8 +1715,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "33,456 star，昨天有推送",
-          "detail": "1579 fork · 已存在 5.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.0.2（1 天前发布）",
+          "claim": "33,457 star，昨天有推送",
+          "detail": "1580 fork · 已存在 5.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.0.2（1 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1732,7 +1732,7 @@
       "card": "https://codedigger.leongao.me/cards/solidjs-solid.html",
       "shape": "monorepo",
       "files": 3173,
-      "lines": 160730,
+      "lines": 160386,
       "modules": 14,
       "revision": "2fc31b0",
       "route": {
@@ -1744,7 +1744,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/web/，49,719 行",
-          "detail": "48 个文件 · 占全仓 31%（分母 160,730 行，只算代码，不含测试与文档）",
+          "detail": "48 个文件 · 占全仓 31%（分母 160,386 行，只算代码，不含测试与文档）",
           "evidence": "packages/web/"
         },
         {
@@ -1844,7 +1844,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "61,136 star，今天有推送",
+          "claim": "61,136 star，昨天有推送",
           "detail": "5853 fork · 已存在 10.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.7.1（13 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1888,13 +1888,56 @@
         },
         {
           "claim": "40,330 star，但已经 126 天没推送",
-          "detail": "1501 fork · 已存在 10.5 年 · 长期不动要按停更对待",
+          "detail": "1500 fork · 已存在 10.5 年 · 长期不动要按停更对待",
           "evidence": "GitHub 元数据"
         },
         {
           "claim": "全仓最大的 scripts/end-to-end-tests.js，静态引用数是 0",
           "detail": "9,991 行；Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用——别据此认为它没用，先 grep 一下谁在调",
           "evidence": "scripts/end-to-end-tests.js"
+        }
+      ]
+    },
+    {
+      "repo": "biomejs/biome",
+      "url": "https://github.com/biomejs/biome",
+      "card": "https://codedigger.leongao.me/cards/biomejs-biome.html",
+      "shape": "monorepo",
+      "files": 16434,
+      "lines": 1005555,
+      "modules": 117,
+      "revision": "522d2c6",
+      "route": {
+        "coreLines": 17960,
+        "coreMinutes": 449,
+        "keyPath": "crates/biome_css_analyze/src/baseline_data.rs",
+        "keyLines": 13019
+      },
+      "judgments": [
+        {
+          "claim": "主体在 crates/biome_js_analyze/，236,690 行",
+          "detail": "819 个文件 · 占全仓 24%（分母 1,005,555 行，只算代码，不含测试与文档）",
+          "evidence": "crates/biome_js_analyze/"
+        },
+        {
+          "claim": "先读 crates/biome_css_analyze/src/baseline_data.rs：全仓最大的一份",
+          "detail": "13,019 行；被引用最多的是 crates/biome_css_formatter/src/prelude.rs（558 处），那是被复用的工具，不是骨架",
+          "evidence": "crates/biome_css_analyze/src/baseline_data.rs"
+        },
+        {
+          "claim": "根包是 private 壳；对外发的是 @biomejs/biome 2.6.11，装它就行",
+          "detail": "运行环境 pnpm 12.23.0,node >=22.13",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "26,435 star，推送时间没拿到",
+          "detail": "1464 fork · 已存在 3.4 年 · 只凭 star 判断不了维护状态 · 最新版本 2.6.11（1 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 crates/biome_css_analyze/src/baseline_data.rs，静态引用只有 2 处",
+          "detail": "13,019 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "crates/biome_css_analyze/src/baseline_data.rs"
         }
       ]
     },
@@ -2059,7 +2102,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "20,945 star，今天有推送",
+          "claim": "20,945 star，2 天前有推送",
           "detail": "2416 fork · 已存在 6.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.5.2（5 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -2102,9 +2145,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 3.0.261211-rc，还在发版（2 天前）",
-          "detail": "npm 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/nitro"
+          "claim": "11,589 star，2 天前有推送",
+          "detail": "1000 fork · 已存在 4.9 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.0.261211-rc（2 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 src/presets/vercel/utils.ts 会连累 7 处",
@@ -2145,9 +2188,9 @@
           "evidence": "README.md"
         },
         {
-          "claim": "最新版本 2.3.3，半年多没发版（229 天前）",
-          "detail": "jsr 上的发布时间（2026-04-28） · 低频维护，别指望新特性 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://jsr.io/@fresh/core"
+          "claim": "13,771 star，但已经 193 天没推送",
+          "detail": "757 fork · 已存在 5.6 年 · 长期不动要按停更对待",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "全仓最大的 packages/fresh/src/fs_routes_test.tsx，静态引用数是 0",
@@ -2188,7 +2231,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "17,669 star，昨天有推送",
+          "claim": "17,670 star，昨天有推送",
           "detail": "2324 fork · 已存在 5.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.1.2（18 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -2231,7 +2274,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "28,204 star，7 天前有推送",
+          "claim": "28,205 star，7 天前有推送",
           "detail": "1820 fork · 已存在 11.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 7.1.8（17 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -2317,7 +2360,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "36,657 star，48 天前有推送",
+          "claim": "36,657 star，51 天前有推送",
           "detail": "2226 fork · 已存在 12.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.4.0（197 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -2360,9 +2403,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 10.4.0，还在发版（72 天前）",
-          "detail": "npm 上的发布时间（2026-10-02） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/pino"
+          "claim": "18,338 star，16 天前有推送",
+          "detail": "1042 fork · 已存在 10.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 10.4.0（72 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 browser.js 会连累 24 处",
@@ -2403,9 +2446,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 8.14.1，还在发版（9 天前）",
-          "detail": "npm 上的发布时间（2026-12-04） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/undici"
+          "claim": "7,829 star，今天有推送",
+          "detail": "1266 fork · 已存在 8.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 8.14.1（9 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 lib/web/fetch/index.js 会连累 7 处",
@@ -2446,9 +2489,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 17.1.0，还在发版（39 天前）",
-          "detail": "npm 上的发布时间（2026-11-04） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/graphql"
+          "claim": "20,357 star，9 天前有推送",
+          "detail": "2075 fork · 已存在 11.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 17.1.0（39 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 src/type/definition.ts 会连累 145 处",
@@ -2489,9 +2532,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 2.3.2，半年多没发版（226 天前）",
-          "detail": "npm 上的发布时间（2026-05-01） · 低频维护，别指望新特性 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/valtio"
+          "claim": "10,251 star，73 天前有推送",
+          "detail": "298 fork · 已存在 6.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.3.2（226 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 src/vanilla.ts 会连累 10 处",
@@ -2532,9 +2575,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 0.45.4，还在发版（66 天前）",
-          "detail": "npm 上的发布时间（2026-10-08） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/drizzle-orm"
+          "claim": "36,598 star，30 天前有推送",
+          "detail": "1841 fork · 已存在 5.5 年 · 提交频率要完整 git 历史才算得出",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 drizzle-kit/src/snapshotsDiffer.ts 会连累 11 处",
@@ -2575,9 +2618,9 @@
           "evidence": "pyproject.toml"
         },
         {
-          "claim": "活跃度无法核实",
-          "detail": "既没有完整 git 历史，也拿不到外部元数据",
-          "evidence": "git log"
+          "claim": "105,359 star，2 天前有推送",
+          "detail": "10386 fork · 已存在 8.0 年 · 提交频率要完整 git 历史才算得出",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 fastapi/routing.py 会连累 19 处",
@@ -2619,13 +2662,56 @@
         },
         {
           "claim": "22,396 star，昨天有推送",
-          "detail": "2975 fork · 已存在 7.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 15.1.0（20 天前发布）",
+          "detail": "2975 fork · 已存在 7.0 年 · 提交频率要完整 git 历史才算得出",
           "evidence": "GitHub 元数据"
         },
         {
           "claim": "全仓最大的 packages/core/useFetch/index.ts，静态引用只有 3 处",
           "detail": "667 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
           "evidence": "packages/core/useFetch/index.ts"
+        }
+      ]
+    },
+    {
+      "repo": "prisma/prisma",
+      "url": "https://github.com/prisma/prisma",
+      "card": "https://codedigger.leongao.me/cards/prisma-prisma.html",
+      "shape": "monorepo",
+      "files": 12913,
+      "lines": 446941,
+      "modules": 22,
+      "revision": "c0b7668",
+      "route": {
+        "coreLines": 12099,
+        "coreMinutes": 302.475,
+        "keyPath": "packages/3-extensions/sql-orm-client/src/types.ts",
+        "keyLines": 3387
+      },
+      "judgments": [
+        {
+          "claim": "主体在 packages/3-targets/，111,767 行",
+          "detail": "803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 446,941 行，只算代码，不含测试与文档）",
+          "evidence": "packages/3-targets/"
+        },
+        {
+          "claim": "先读 packages/3-extensions/sql-orm-client/src/types.ts：全仓最大的一份",
+          "detail": "3,387 行，从它往下读",
+          "evidence": "packages/3-extensions/sql-orm-client/src/types.ts"
+        },
+        {
+          "claim": "根包是 private 壳；20 个子包都不对外发布",
+          "detail": "带 prepare: husky && skills add ./skills-contrib --skill \"*\" --agent universal claude-code -y && node scripts/sync-agent-rules.mjs 安装期脚本 · 运行环境 node >=24",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "47,825 star，3 天前有推送",
+          "detail": "2637 fork · 已存在 7.5 年 · 提交频率要完整 git 历史才算得出",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "改 packages/3-extensions/sql-orm-client/src/types.ts 会连累 119 处",
+          "detail": "3,387 行，是全仓最大的单文件；它被 119 个文件引用，动之前先看这 119 处能不能一起改",
+          "evidence": "packages/3-extensions/sql-orm-client/src/types.ts"
         }
       ]
     },
@@ -2661,7 +2747,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "30,643 star，今天有推送",
+          "claim": "30,643 star，昨天有推送",
           "detail": "1441 fork · 已存在 11.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.33.5（7 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -2669,6 +2755,49 @@
           "claim": "全仓最大的 packages/core/src/setup.ts，静态引用只有 3 处",
           "detail": "6,563 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
           "evidence": "packages/core/src/setup.ts"
+        }
+      ]
+    },
+    {
+      "repo": "pnpm/pnpm",
+      "url": "https://github.com/pnpm/pnpm",
+      "card": "https://codedigger.leongao.me/cards/pnpm-pnpm.html",
+      "shape": "monorepo",
+      "files": 6177,
+      "lines": 725803,
+      "modules": 4,
+      "revision": "2112f7e",
+      "route": {
+        "coreLines": 4144,
+        "coreMinutes": 103.6,
+        "keyPath": "pnpm/crates/cli/src/cli_args.rs",
+        "keyLines": 159
+      },
+      "judgments": [
+        {
+          "claim": "主体在 pnpm/，598,913 行",
+          "detail": "2704 个文件 · 占全仓 83%（分母 725,803 行，只算代码，不含测试与文档）",
+          "evidence": "pnpm/"
+        },
+        {
+          "claim": "先读 pnpm/crates/config/src/settings.rs：全仓最大的一份",
+          "detail": "2,068 行；被引用最多的是 pnpm/crates/cli/src/cli_args.rs（58 处），那是被复用的工具，不是骨架",
+          "evidence": "pnpm/crates/config/src/settings.rs"
+        },
+        {
+          "claim": "工作区根包是 monorepo-root，读子包没读出对外发布的那份，按 README 的安装方式来",
+          "detail": "带 prepare: node .config/githooks/install.mjs 安装期脚本",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "37,259 star，今天有推送",
+          "detail": "2030 fork · 已存在 10.9 年 · 提交频率要完整 git 历史才算得出",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 pnpm/crates/config/src/settings.rs，静态引用只有 2 处",
+          "detail": "2,068 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "pnpm/crates/config/src/settings.rs"
         }
       ]
     },
@@ -2747,7 +2876,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "17,326 star，4 天前有推送",
+          "claim": "17,327 star，4 天前有推送",
           "detail": "1026 fork · 已存在 8.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.3.0（4 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -2790,8 +2919,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "9,854 star，10 天前有推送",
-          "detail": "191 fork · 已存在 8.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.1.1（964 天前发布）",
+          "claim": "9,854 star，但已经 964 天没推送",
+          "detail": "191 fork · 已存在 8.0 年 · 长期不动要按停更对待",
           "evidence": "GitHub 元数据"
         },
         {
