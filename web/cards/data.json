@@ -1,10 +1,10 @@
 {
   "generator": "码探 CodeDigger",
-  "rulesVersion": 79,
+  "rulesVersion": 80,
   "generatedAt": "2026-12-13",
   "origin": "https://codedigger.leongao.me",
   "license": "CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）",
-  "count": 72,
+  "count": 76,
   "repos": [
     {
       "repo": "vitejs/vite",
@@ -404,7 +404,7 @@
       "card": "https://codedigger.leongao.me/cards/tailwindlabs-tailwindcss.html",
       "shape": "monorepo",
       "files": 490,
-      "lines": 66080,
+      "lines": 66030,
       "modules": 20,
       "revision": "4a74dde",
       "ext": {
@@ -421,8 +421,8 @@
       },
       "judgments": [
         {
-          "claim": "主体在 packages/tailwindcss/，30,451 行",
-          "detail": "88 个文件 · 被 5 个模块引用 · 占全仓 46%（分母 66,080 行，只算代码，不含测试与文档）",
+          "claim": "主体在 packages/tailwindcss/，30,401 行",
+          "detail": "86 个文件 · 被 5 个模块引用 · 占全仓 46%（分母 66,030 行，只算代码，不含测试与文档）",
           "evidence": "packages/tailwindcss/"
         },
         {
@@ -1041,7 +1041,7 @@
       "card": "https://codedigger.leongao.me/cards/preactjs-preact.html",
       "shape": "monorepo",
       "files": 233,
-      "lines": 11012,
+      "lines": 10866,
       "modules": 12,
       "revision": "05d9e9b",
       "ext": {
@@ -1059,7 +1059,7 @@
       "judgments": [
         {
           "claim": "主体在 src/，6,324 行",
-          "detail": "17 个文件 · 被 4 个模块引用 · 占全仓 57%（分母 11,012 行，只算代码，不含测试与文档）",
+          "detail": "17 个文件 · 被 4 个模块引用 · 占全仓 58%（分母 10,866 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -2266,7 +2266,7 @@
       "card": "https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html",
       "shape": "monorepo",
       "files": 403,
-      "lines": 40703,
+      "lines": 34816,
       "modules": 7,
       "revision": "eea57cf",
       "ext": {
@@ -2276,21 +2276,21 @@
         "pushedDays": 244
       },
       "route": {
-        "coreLines": 4799,
-        "coreMinutes": 119.975,
+        "coreLines": 3915,
+        "coreMinutes": 97.875,
         "keyPath": "packages/@headlessui-react/src/types.ts",
         "keyLines": 53
       },
       "judgments": [
         {
-          "claim": "主体在 packages/@headlessui-react/，21,564 行",
-          "detail": "169 个文件 · 占全仓 53%（分母 40,703 行，只算代码，不含测试与文档）",
+          "claim": "主体在 packages/@headlessui-react/，18,389 行",
+          "detail": "160 个文件 · 占全仓 53%（分母 34,816 行，只算代码，不含测试与文档）",
           "evidence": "packages/@headlessui-react/"
         },
         {
-          "claim": "先读 packages/@headlessui-react/src/test-utils/accessibility-assertions.ts：全仓最大的一份",
-          "detail": "1,952 行；被引用最多的是 packages/@headlessui-react/src/types.ts（29 处），那是被复用的工具，不是骨架",
-          "evidence": "packages/@headlessui-react/src/test-utils/accessibility-assertions.ts"
+          "claim": "先读 packages/@headlessui-react/src/components/combobox/combobox.tsx：全仓最大的一份",
+          "detail": "1,673 行；被引用最多的是 packages/@headlessui-react/src/types.ts（29 处），那是被复用的工具，不是骨架",
+          "evidence": "packages/@headlessui-react/src/components/combobox/combobox.tsx"
         },
         {
           "claim": "根包是 private 壳；5 个子包里 3 个对外发布，最大的是 @headlessui/react",
@@ -2303,9 +2303,9 @@
           "evidence": "GitHub 元数据"
         },
         {
-          "claim": "改 packages/@headlessui-react/src/test-utils/accessibility-assertions.ts 会连累 18 处",
-          "detail": "1,952 行，是全仓最大的单文件；它被 18 个文件引用，动之前先看这 18 处能不能一起改",
-          "evidence": "packages/@headlessui-react/src/test-utils/accessibility-assertions.ts"
+          "claim": "改 packages/@headlessui-react/src/components/combobox/combobox.tsx 会连累 12 处",
+          "detail": "1,673 行，是全仓最大的单文件；它被 12 个文件引用，动之前先看这 12 处能不能一起改",
+          "evidence": "packages/@headlessui-react/src/components/combobox/combobox.tsx"
         }
       ]
     },
@@ -2364,7 +2364,7 @@
       "card": "https://codedigger.leongao.me/cards/sveltejs-kit.html",
       "shape": "monorepo",
       "files": 1977,
-      "lines": 50644,
+      "lines": 50447,
       "modules": 17,
       "revision": "7fc7ee1",
       "ext": {
@@ -2382,7 +2382,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/kit/，42,490 行",
-          "detail": "246 个文件 · 占全仓 84%（分母 50,644 行，只算代码，不含测试与文档）",
+          "detail": "246 个文件 · 占全仓 84%（分母 50,447 行，只算代码，不含测试与文档）",
           "evidence": "packages/kit/"
         },
         {
@@ -3344,7 +3344,7 @@
       "card": "https://codedigger.leongao.me/cards/eslint-eslint.html",
       "shape": "monorepo",
       "files": 1997,
-      "lines": 107105,
+      "lines": 105078,
       "modules": 21,
       "revision": "85e7286",
       "ext": {
@@ -3354,21 +3354,21 @@
         "pushedDays": 1
       },
       "route": {
-        "coreLines": 9349,
-        "coreMinutes": 233.725,
-        "keyPath": "lib/rule-tester/rule-tester.js",
-        "keyLines": 2019
+        "coreLines": 9000,
+        "coreMinutes": 225,
+        "keyPath": "lib/rules/utils/ast-utils.js",
+        "keyLines": 3100
       },
       "judgments": [
         {
           "claim": "主体在 lib/rules/，76,726 行",
-          "detail": "307 个文件 · 被 4 个模块引用 · 占全仓 72%（分母 107,105 行，只算代码，不含测试与文档）",
+          "detail": "307 个文件 · 被 4 个模块引用 · 占全仓 73%（分母 105,078 行，只算代码，不含测试与文档）",
           "evidence": "lib/rules/"
         },
         {
-          "claim": "先读 lib/rule-tester/rule-tester.js：2019 行的地基",
-          "detail": "全仓 293 处引用指向它，它一改，这些地方都要跟着动；它不在主体目录 lib/rules 里，是另一个自成一体的子系统",
-          "evidence": "lib/rule-tester/rule-tester.js"
+          "claim": "先读 lib/rules/utils/ast-utils.js：3100 行的地基",
+          "detail": "全仓 199 处引用指向它，它一改，这些地方都要跟着动",
+          "evidence": "lib/rules/utils/ast-utils.js"
         },
         {
           "claim": "2 个子包都有代码，最重的是 packages/eslint-config-eslint（542 行）",
@@ -3491,7 +3491,7 @@
       "card": "https://codedigger.leongao.me/cards/facebook-react.html",
       "shape": "monorepo",
       "files": 6388,
-      "lines": 422755,
+      "lines": 422535,
       "modules": 44,
       "revision": "bd1b10d",
       "ext": {
@@ -3509,7 +3509,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/react-reconciler/，51,027 行",
-          "detail": "94 个文件 · 占全仓 12%（分母 422,755 行，只算代码，不含测试与文档）",
+          "detail": "94 个文件 · 占全仓 12%（分母 422,535 行，只算代码，不含测试与文档）",
           "evidence": "packages/react-reconciler/"
         },
         {
@@ -3531,6 +3531,202 @@
           "claim": "改 packages/react-server/src/ReactFlightServer.js 会连累 6 处",
           "detail": "8,681 行，是全仓最大的单文件；它被 6 个文件引用，动之前先看这 6 处能不能一起改",
           "evidence": "packages/react-server/src/ReactFlightServer.js"
+        }
+      ]
+    },
+    {
+      "repo": "withastro/astro",
+      "url": "https://github.com/withastro/astro",
+      "card": "https://codedigger.leongao.me/cards/withastro-astro.html",
+      "shape": "monorepo",
+      "files": 4605,
+      "lines": 111912,
+      "modules": 20,
+      "revision": "131575e",
+      "ext": {
+        "version": "7.5.1",
+        "publishedDays": 2,
+        "stars": 64642,
+        "pushedDays": 1
+      },
+      "route": {
+        "coreLines": 3900,
+        "coreMinutes": 97.5,
+        "keyPath": "scripts/testing/github-utils.js",
+        "keyLines": 260
+      },
+      "judgments": [
+        {
+          "claim": "主体在 packages/astro/，65,864 行",
+          "detail": "573 个文件 · 被 2 个模块引用 · 占全仓 59%（分母 111,912 行，只算代码，不含测试与文档）",
+          "evidence": "packages/astro/"
+        },
+        {
+          "claim": "先读 packages/astro/src/core/fetch/fetch-state.ts：主体里最大的一份，独立入口",
+          "detail": "1,312 行；仓库里没有文件引用它——多包仓库跨包调用静态图看不见，从它往下读",
+          "evidence": "packages/astro/src/core/fetch/fetch-state.ts"
+        },
+        {
+          "claim": "根包是 private 壳；对外发的是 astro 7.5.1，装它就行",
+          "detail": "运行环境 node >=22.23.4",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "64,642 star，昨天有推送",
+          "detail": "3981 fork · 已存在 5.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 7.5.1（2 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 packages/runtime/src/internal/core/errors/errors-data.ts，静态引用数是 0",
+          "detail": "2,423 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调",
+          "evidence": "packages/runtime/src/internal/core/errors/errors-data.ts"
+        }
+      ]
+    },
+    {
+      "repo": "vercel/swr",
+      "url": "https://github.com/vercel/swr",
+      "card": "https://codedigger.leongao.me/cards/vercel-swr.html",
+      "shape": "monorepo",
+      "files": 195,
+      "lines": 4937,
+      "modules": 9,
+      "revision": "8148ef0",
+      "ext": {
+        "version": "2.5.1",
+        "publishedDays": 123,
+        "stars": 32499,
+        "pushedDays": 58
+      },
+      "route": {
+        "coreLines": 1972,
+        "coreMinutes": 49.3,
+        "keyPath": "src/index/use-swr.ts",
+        "keyLines": 1054
+      },
+      "judgments": [
+        {
+          "claim": "主体在 src/，4,892 行",
+          "detail": "42 个文件 · 占全仓 99%（分母 4,937 行，只算代码，不含测试与文档）",
+          "evidence": "src/"
+        },
+        {
+          "claim": "先读 src/index/use-swr.ts：全仓最大的一份",
+          "detail": "1,054 行；被引用最多的是 src/_internal/index.ts（19 处），那是被复用的工具，不是骨架",
+          "evidence": "src/index/use-swr.ts"
+        },
+        {
+          "claim": "多包仓库，按子包取用，别整仓引入",
+          "detail": "带 prepare: husky install 安装期脚本 · 带类型声明 · 主要是 dequal / use-sync-external-store",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "32,499 star，58 天前有推送",
+          "detail": "1416 fork · 已存在 7.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.5.1（123 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 src/index/use-swr.ts，静态引用只有 2 处",
+          "detail": "1,054 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "src/index/use-swr.ts"
+        }
+      ]
+    },
+    {
+      "repo": "shadcn-ui/ui",
+      "url": "https://github.com/shadcn-ui/ui",
+      "card": "https://codedigger.leongao.me/cards/shadcn-ui-ui.html",
+      "shape": "monorepo",
+      "files": 6107,
+      "lines": 390711,
+      "modules": 9,
+      "revision": "c666d3c",
+      "ext": {
+        "version": "0.2.5",
+        "publishedDays": 48,
+        "stars": 130524,
+        "pushedDays": 3
+      },
+      "route": {
+        "coreLines": 7315,
+        "coreMinutes": 182.875,
+        "keyPath": "packages/registry/src/codemod/parse.ts",
+        "keyLines": 386
+      },
+      "judgments": [
+        {
+          "claim": "主体在 apps/v4/，341,773 行",
+          "detail": "2037 个文件 · 占全仓 87%（分母 390,711 行，只算代码，不含测试与文档）",
+          "evidence": "apps/v4/"
+        },
+        {
+          "claim": "先读 apps/v4/registry/__components__/new-york-v4.tsx：全仓最大的一份",
+          "detail": "3,472 行；被引用最多的是 packages/registry/src/codemod/parse.ts（22 处），那是被复用的工具，不是骨架",
+          "evidence": "apps/v4/registry/__components__/new-york-v4.tsx"
+        },
+        {
+          "claim": "根包是 private 壳；对外发的是 ui 0.2.5，装它就行",
+          "detail": "主要是 @babel/core / @changesets/changelog-github / @changesets/cli 等 29 个",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "130,524 star，3 天前有推送",
+          "detail": "11420 fork · 已存在 3.9 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.2.5（48 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 apps/v4/registry/__components__/new-york-v4.tsx，静态引用只有 1 处",
+          "detail": "3,472 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "apps/v4/registry/__components__/new-york-v4.tsx"
+        }
+      ]
+    },
+    {
+      "repo": "mrdoob/three.js",
+      "url": "https://github.com/mrdoob/three.js",
+      "card": "https://codedigger.leongao.me/cards/mrdoob-three.js.html",
+      "shape": "library",
+      "files": 2130,
+      "lines": 267817,
+      "modules": 9,
+      "revision": "6574ba7",
+      "ext": {
+        "version": "0.187.0",
+        "publishedDays": 44,
+        "stars": 121040,
+        "pushedDays": 0
+      },
+      "route": {
+        "coreLines": 14082,
+        "coreMinutes": 352.05,
+        "keyPath": "src/constants.js",
+        "keyLines": 1775
+      },
+      "judgments": [
+        {
+          "claim": "主体在 src/，190,090 行",
+          "detail": "759 个文件 · 占全仓 71%（分母 267,817 行，只算代码，不含测试与文档）",
+          "evidence": "src/"
+        },
+        {
+          "claim": "先读 src/renderers/common/Renderer.js：主体里最大的一份",
+          "detail": "4,358 行；被引用最多的是 src/constants.js（164 处），那是被复用的工具，不是骨架",
+          "evidence": "src/renderers/common/Renderer.js"
+        },
+        {
+          "claim": "直接装就行，运行时依赖 0 个",
+          "detail": "带类型声明",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "121,040 star，今天有推送",
+          "detail": "37269 fork · 已存在 16.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.187.0（44 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 editor/js/libs/codemirror/codemirror.js，静态引用数是 0",
+          "detail": "9,850 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调",
+          "evidence": "editor/js/libs/codemirror/codemirror.js"
         }
       ]
     }

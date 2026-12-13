@@ -1207,6 +1207,10 @@ function fileTopology(
   // jest.setup.tsx 这种测试脚手架不在 tests/ 目录里，但每个测试都 import 它，
   // 入度能排到全仓第一。它跟"核心代码"没关系，必须单独排掉。
   const isTestInfra = (p: string) => /(^|\/)(jest|vitest)[.-](setup|config)[^/]*\.[cm]?[jt]sx?$/i.test(p)
+    // rule-tester.js 这类「给插件作者写测试用的框架」也是测试基建，不是实现：
+    // eslint 的 lib/rule-tester/rule-tester.js 被 293 处引用，一度成了「先读」
+    // ——它教你怎么测一条规则，不教你 eslint 怎么解析和报告。
+    || /(^|\/)(rule-?tester|test-?utils?|test-?helpers?|testing-library)\//i.test(p)
     // vitest.root.mjs / jest.preset.js 这类不带 .config 的测试配置也叫测试基建：
     // zod 的「关键文件」一度是 vitest.root.mjs（31 行、被 2 处引用），读者会以为那是它的核心
     || /(^|\/)(jest|vitest)(\.[\w-]+)+\.[cm]?[jt]sx?$/i.test(p)
