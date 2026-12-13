@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 三篇全是自己撞出来的问题 · 码探</title>
-<meta name="description" content="码探背后的三篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次。每条结论都有真实输出作证据。">
+<title>实战记录 · 四篇全是自己撞出来的问题 · 码探</title>
+<meta name="description" content="码探背后的四篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错。每条结论都有真实输出作证据。">
 <link rel="canonical" href="https://codedigger.leongao.me/writing/">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -116,7 +116,7 @@ footer.foot a{color:var(--muted)}
 
   <header class="hero">
     <span class="kicker">实战记录 · 3 篇</span>
-    <h1 class="headline">三篇，全是自己撞出来的问题</h1>
+    <h1 class="headline">四篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
@@ -155,11 +155,22 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
+  <a class="post" href="https://juejin.cn/post/7718217221273108522">
+    <p class="post-meta"><span class="no">04</span><span class="date">2026-12-13</span><span>·</span><span>判定规则是怎么被骗过去的</span></p>
+    <h2 class="post-title">它没报错，只是少读了一半文件：判定器 v13 的三处新错</h2>
+    <p class="post-hook">卡库从 9 个扩到 18 个，判定器又错了 3 次，错法更安静：不报错，只少读一半文件，然后拿剩下的一半给出一个完全自洽的结论。自洽比错误更危险。</p>
+    <div class="post-stats">
+      <span class="stat"><b>18</b> 个仓库</span>
+      <span class="stat"><b>3</b> 处新错</span>
+      <span class="stat"><b>v13</b> 规则</span>
+    </div>
+  </a>
+
   <div class="closing">
-    <p>三篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
+    <p>四篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
     <div class="acts">
       <a class="btn primary" href="/">试一个仓库</a>
-      <a class="btn" href="/cards/">看九张判定卡</a>
+      <a class="btn" href="/cards/">看 18 张判定卡</a>
       <a class="btn" href="https://github.com/leongaooo/codedigger">读源码</a>
     </div>
   </div>
