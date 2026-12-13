@@ -40,7 +40,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std 等 65 个（其中 16 组是成对读的），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std、prisma、pnpm、biome 等 68 个（其中 16 组是成对读的），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 卡库之上还有两页：
 
@@ -76,6 +76,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 | [我最怕的不是判断错，是每张卡都在说同一句话](https://juejin.cn/post/7718303554893152297) | v49：重复度统计发现「多包仓库，按子包取用」出现在 27/50 张卡（54%）；修三轮才把第 3 条改成由 private / 发布包数 / 最大发布包三个事实拼出，模板句降到 0 |
 | [「暂不支持」是我写过最省事的一句话](https://juejin.cn/post/7718303554893185065) | 卡库 50→52：把结构上限从 8000 文件 / 30,000 块抬到 20,000 / 80,000，收进 rollup 与 solid；v50 修「先读最大的文件」与「它 0 引用」两张判断自相矛盾 |
 | [我把 50 个 Java 文件判成了 0 行源码](https://juejin.cn/post/7718229355785338899) | 排除规则加了 `samples?` 想排掉数据集，结果把 `org/springframework/samples/petclinic` 下 50 个 .java 全判成示例（0 行源码、缺 route）；同一轮 64MB 的 npm 文档把第 4 条逼成「活跃度无法核实」，v53–v59 两处都修 |
+| [我以为 3GB 装不下，其实是闸门设低了](https://juejin.cn/post/7718429092378378282) | 三条 failed 我先认定是内存不够，翻 registry 的 error 才发现是 `maxChunks: 80000`；索引改流式落盘后峰值 304MB→152MB（+1.8s IO），80 秒三仓全 ready，卡数 65→68；顺带修 v62 三类误报（测试文件、生成文件、查到别人同名包） |
 | [我按 390 宽截了三次图，看到的全是假象](https://juejin.cn/post/7718342971972124713) | 卡库 65 个仓库上线后第一次做真机验证：`--window-size=390` 截的三张图全是假裁切（headless 按 500 布局再裁成 390）；换 CDP 设备模拟才露出三处真溢出（首页 23px、目录页 292px、方法页 443px），顺带定下「溢出只看 scrollWidth」这条口径 |
 
 索引页：<https://codedigger.leongao.me/writing/>
@@ -229,7 +230,7 @@ node --experimental-sqlite dist/cli/index.js visual --repo <路径> --out-dir <�
 
 ### 三周路线（`cards/plan.html`）
 
-65 张卡解决"要不要读"，这一页解决"先读哪个、什么时候算读完"。10 个仓库分三周、每周约 4 小时：
+68 张卡解决"要不要读"，这一页解决"先读哪个、什么时候算读完"。10 个仓库分三周、每周约 4 小时：
 
 - **第 1 周**（5 个、2,746 行、约 2 小时）：clsx 44 行 → nanoid → ofetch → ky → immer。全部 3,000 行以内，一个下午能读完，作用是校准"读完一个库"的手感。
 - **第 2 周**（4 个、11,741 行、约 5 小时）：preact → pinia → h3 → hono。都是"有东西在流动"的库，跟着一次调用走完整条路。
@@ -244,7 +245,7 @@ node --experimental-sqlite dist/cli/index.js visual --repo <路径> --out-dir <�
 ### 分享图与开放数据
 
 - **`web/og.png`**（1200×630）由 `node tools/og.mjs` 渲染：OG 图里的字必须一个不差，所以不用文生图，用 HTML + Chrome 截图，规则版本变了重出即可。全站页面都带 `og:*` 与 `twitter:*`（`ogMeta()` 在 `src/cards/page.ts`）。
-- **`web/cards/data.json`**：65 张卡的结构化版本（形态、文件/行数、够用线、主体路径、五条判断的 claim/detail/evidence），生成卡库时顺带写出，`CC BY 4.0`。数字页底部有下载入口。
+- **`web/cards/data.json`**：68 张卡的结构化版本（形态、文件/行数、够用线、主体路径、五条判断的 claim/detail/evidence），生成卡库时顺带写出，`CC BY 4.0`。数字页底部有下载入口。
   - 注意：埋的坑是**中国内地抓取**——`og:image` 指向 `codedigger.leongao.me`（Vercel hkg1），内地直连超时，掘金/微信抓图大概率失败。等有内地可达域名或香港中转再切，别以为是标签写错了。
 
 ## 已知限制

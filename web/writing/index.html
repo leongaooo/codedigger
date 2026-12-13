@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 二十一篇全是自己撞出来的问题 · 码探</title>
+<title>实战记录 · 二十二篇全是自己撞出来的问题 · 码探</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="码探 CodeDigger">
 <meta property="og:title" content="实战记录 · 码探">
-<meta property="og:description" content="二十一篇：每一条规则都是被一次具体的错逼出来的，包括它怎么骗过自己的规则、我怎么在 390 宽上被截图骗了三次。">
+<meta property="og:description" content="二十二篇：每一条规则都是被一次具体的错逼出来的，包括它怎么骗过自己的规则、我怎么在 390 宽上被截图骗了三次。">
 <meta property="og:url" content="https://codedigger.leongao.me/writing/">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -126,12 +126,23 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 21 篇</span>
-    <h1 class="headline">二十一篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 22 篇</span>
+    <h1 class="headline">二十二篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
   <div class="sectitle">articles</div>
+
+  <a class="post" href="https://juejin.cn/post/7718429092378378282">
+    <p class="post-meta"><span class="no">22</span><span class="date">2026-12-13</span><span>·</span><span>工程与取舍</span></p>
+    <h2 class="post-title">我以为 3GB 装不下，其实是闸门设低了</h2>
+    <p class="post-hook">三个仓库进不来，我在 README 里写过「抬上去就会 OOM」。去翻 registry 的 error 字段才发现是 <code>块数超限：123113 &gt; 80000</code>——它们连内存都没碰到。索引改成读一个文件、切块、立刻落盘之后，峰值内存 304MB → 152MB，80 秒内三个仓库全部 ready。</p>
+    <div class="post-stats">
+      <span class="stat"><b>304→152MB</b> 峰值内存</span>
+      <span class="stat"><b>65→68</b> 张卡</span>
+      <span class="stat"><b>v62</b></span>
+    </div>
+  </a>
 
   <a class="post" href="https://juejin.cn/post/7718342971972124713">
     <p class="post-meta"><span class="no">21</span><span class="date">2026-12-13</span><span>·</span><span>体验与验证</span></p>
