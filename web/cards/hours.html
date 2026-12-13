@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>这个周末读哪个？按时间排的 25 个开源仓库 · 码探</title>
+<meta name="description" content="把 25 个开源仓库按「读完要多久」排序：19 个能在 3 小时内读完主体，读完全部约 55 小时。每一格都能点回对应的判定卡。">
+<style>:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
+  --line:#243138;--soft:#1a242a;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.7;
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(61,220,151,.10), transparent 62%),
+    radial-gradient(700px 420px at 8% 0%, rgba(111,211,255,.06), transparent 58%),
+    linear-gradient(180deg,#0a0f12,#070a0c 46%);
+  background-repeat:no-repeat;background-attachment:fixed;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* 顶部细线：一条会呼吸的绿线，给整页一个"活着"的暗示 */
+.edge{height:2px;background:linear-gradient(90deg,transparent,#3ddc97,#6fd3ff,transparent);opacity:.55}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0;font-size:13px;color:var(--faint)}
+.bar .home{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.bar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.8)}
+
+header.hero{padding:34px 0 26px}
+.reponame{
+  font-family:var(--mono);font-size:13px;letter-spacing:.4px;color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;padding:5px 11px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);
+}
+.reponame b{color:var(--text);font-weight:600}
+h1.headline{
+  margin:18px 0 0;font-size:clamp(26px,6.2vw,40px);line-height:1.28;
+  letter-spacing:-.3px;font-weight:800;text-wrap:balance;
+}
+.verdict{
+  margin:16px 0 0;padding-left:14px;border-left:3px solid var(--green);
+  font-size:clamp(15px,2.9vw,18px);line-height:1.55;color:var(--text);font-weight:600;
+  max-width:62ch;opacity:.95;
+}
+.about{margin:14px 0 0;color:var(--muted);font-size:15px;max-width:64ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.stat{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border:1px solid var(--soft);border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.015);
+}
+.stat b{color:var(--text);font-weight:600}
+
+.sectitle{
+  margin:40px 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--faint);font-family:var(--mono);display:flex;align-items:center;gap:10px;
+}
+.sectitle:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--soft),transparent)}
+
+/* 一条判断 = 一个决策单元：左边一条色条，说明这条结论的成色 */
+.judge{
+  display:grid;grid-template-columns:52px 1fr;gap:14px;
+  padding:18px 18px 18px 0;margin:0 0 12px;
+  border:1px solid var(--soft);border-left:3px solid var(--line);
+  border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.008));
+  transition:border-color .2s,border-left-color .2s,background .2s;
+}
+.judge:hover{border-color:var(--line);border-left-color:currentColor;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))}
+.judge.b-code{color:var(--green)}
+.judge.b-infer{color:var(--amber)}
+.judge.b-self{color:var(--cyan)}
+.num{
+  font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;
+  text-align:center;padding-top:3px;opacity:.30;
+}
+.claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
+.detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.src{margin-top:12px;border:1px solid var(--soft);border-radius:9px;background:rgba(0,0,0,.26);overflow:hidden}
+.src summary{cursor:pointer;list-style:none;padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .18s}
+.src summary::-webkit-details-marker{display:none}
+.src summary::before{content:"▸  ";color:#7ce7c1}
+.src[open] summary::before{content:"▾  "}
+.src summary:hover{color:var(--text)}
+.src pre{margin:0;padding:0 13px 13px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.66;color:#b9c6c1}
+.src pre code{font-family:inherit}
+.src .ln{display:inline-block;width:2.2em;margin-right:9px;text-align:right;color:rgba(255,255,255,.2);user-select:none}
+.basis{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
+}
+.ev{
+  font-family:var(--mono);font-size:11.5px;color:var(--faint);
+  background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+a.ev{text-decoration:none;transition:color .18s,border-color .18s}
+a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
+
+/* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
+.unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
+.unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.unknowns li{margin:4px 0}
+
+/* 读完要多久：三级台阶。左侧竖线把「骨架→主线→边界」串成一条路，
+   最后一个台阶故意压暗——它不该抢走读者的注意力。 */
+.route{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008))}
+.route-step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  padding:15px 18px 15px 14px;border-top:1px solid var(--soft);position:relative}
+.route-step:first-child{border-top:0}
+.route-step::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(61,220,151,.42),rgba(61,220,151,.06))}
+.route-step:first-child::before{top:18px}
+.route-step:last-of-type::before{bottom:auto;height:26px}
+.route-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  padding-top:4px;background:var(--page);position:relative;z-index:1;text-align:center}
+.route-step[data-k="骨架"] .route-n{color:var(--green)}
+.route-step[data-k="主线"] .route-n{color:var(--cyan)}
+.route-body{min-width:0}
+.route-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.route-path{font-family:var(--mono);font-size:13.5px;color:var(--text);word-break:break-all;margin-top:2px}
+.route-note{color:var(--muted);font-size:13.5px;margin:5px 0 0;line-height:1.6}
+.route-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;padding-top:3px}
+.route-meta b{color:var(--cyan);font-weight:600}
+.route-step[data-k="边界"]{opacity:.62}
+.route-enough{margin:0;padding:14px 18px;border-top:1px solid var(--soft);
+  background:rgba(61,220,151,.07);color:var(--text);font-size:14px;line-height:1.65}
+.route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
+  color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+
+.cta{
+  margin:44px 0 0;padding:24px;border-radius:14px;
+  border:1px solid var(--line);
+  background:radial-gradient(600px 200px at 20% 0%,rgba(61,220,151,.10),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+}
+.cta p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green);color:#06231a;font-weight:700;font-size:14px;
+  padding:10px 18px;border-radius:999px;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 6px 22px rgba(61,220,151,.22);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(61,220,151,.3);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;margin-left:10px}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+
+footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:var(--faint);font-size:12.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+
+@media (max-width:520px){
+  .judge{grid-template-columns:38px 1fr;gap:10px;padding:16px 14px 16px 0}
+  .num{font-size:20px}
+  .btn.ghost{margin-left:0;margin-top:10px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
+  a{color:#111}
+}
+.hours .barlinks{display:flex;gap:16px;flex-wrap:wrap}
+.hours .barlinks a{color:var(--muted);text-decoration:none;font-size:13px}
+.hours .barlinks a:hover{color:var(--green)}
+.hours .lede{color:var(--muted);margin:0 0 26px;max-width:60ch;font-size:14.5px}
+.hours h1{font-size:clamp(28px,5.2vw,42px);line-height:1.22;letter-spacing:-.02em;margin:0 0 14px;font-weight:700}
+.hours h1 em{font-style:normal;color:var(--green)}
+.bkt{margin:0 0 34px}
+.bkt-h{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;flex-wrap:wrap}
+.bkt-h b{font-size:16px;letter-spacing:-.01em}
+.bkt-h span{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.bkt-hint{color:var(--faint);font-size:12.5px;margin:0 0 12px;line-height:1.6}
+.item{
+  display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline;
+  padding:11px 0;border-top:1px solid var(--soft);text-decoration:none;color:inherit;
+}
+.item:hover{background:rgba(255,255,255,.02)}
+.item .nm{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.item .nm i{font-style:normal;color:var(--faint);font-weight:400}
+.item .key{grid-column:1;font-family:var(--mono);font-size:11px;color:var(--faint);word-break:break-all}
+.item .mins{grid-column:2;grid-row:1;font-family:var(--mono);font-size:13px;color:var(--green);white-space:nowrap}
+.item .pct{grid-column:2;grid-row:2;font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;white-space:nowrap}
+.item .bar{grid-column:1/-1;display:block;padding:0;box-sizing:content-box;height:4px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}
+.item .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3ddc97,#6fd3ff)}
+.item .bar.b2 i{background:linear-gradient(90deg,#6fd3ff,#8f9bff)}
+.item .bar.b3 i{background:linear-gradient(90deg,#c9a0ff,#ff9bc7)}
+.item .bar.b4 i{background:linear-gradient(90deg,#ff9b7a,#ffd37a)}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 30px}
+.sum div{flex:1 1 140px;background:rgba(255,255,255,.03);border:1px solid var(--soft);border-radius:12px;padding:12px 14px}
+.sum b{display:block;font-family:var(--mono);font-size:20px;color:var(--green);letter-spacing:-.02em}
+.sum span{font-size:11.5px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap hours">
+  <div class="bar">
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <span class="barlinks"><a href="./">判定卡库</a><a href="./report.html">横向体检</a><a href="./method.html">口径</a></span>
+  </div>
+
+  <p class="kicker">按时间排 · 25 个仓库 · 2026-12-13</p>
+  <h1>你现在有多少时间，<br><em>就读哪个。</em></h1>
+  <p class="lede">每一格的时间是"读完前两步、能回答它怎么工作"的预算，按 40 行/分钟精读折算。横条是投入时间的平方根刻度（不然 10 分钟的仓库只有 2% 宽，直接看不见），百分比是它占全仓的比例——低不一定是优点，那是它外围有一大堆测试和语言包。</p>
+
+  <div class="sum">
+    <div><b>19</b><span>个仓库 3 小时内读完主体</span></div>
+    <div><b>55</b><span>小时读完全部 25 个</span></div>
+    <div><b>约 10 分钟</b><span>最快的一个：slugify</span></div>
+  </div>
+
+  <section class="bkt">
+    <p class="bkt-h"><b>一杯咖啡</b><span>5 个仓库</span></p>
+    <p class="bkt-hint">半小时以内，先确认它是不是你要的那类东西</p>
+    
+    <a class="item" href="./sindresorhus-slugify.html">
+      <span class="nm">sindresorhus<i> / </i>slugify</span>
+      <span class="mins">约 10 分钟</span>
+      <span class="key">从 index.js（198 行）切进去</span>
+      <span class="pct">498 行 · 占全仓 100%</span>
+      <span class="bar b1"><i style="width:17%"></i></span>
+    </a>
+    <a class="item" href="./chalk-chalk.html">
+      <span class="nm">chalk<i> / </i>chalk</span>
+      <span class="mins">约 20 分钟</span>
+      <span class="key">从 source/index.js（246 行）切进去</span>
+      <span class="pct">712 行 · 占全仓 92%</span>
+      <span class="bar b1"><i style="width:20%"></i></span>
+    </a>
+    <a class="item" href="./sindresorhus-p-map.html">
+      <span class="nm">sindresorhus<i> / </i>p-map</span>
+      <span class="mins">约 20 分钟</span>
+      <span class="key">从 index.js（664 行）切进去</span>
+      <span class="pct">739 行 · 占全仓 65%</span>
+      <span class="bar b1"><i style="width:21%"></i></span>
+    </a>
+    <a class="item" href="./alpinejs-alpine.html">
+      <span class="nm">alpinejs<i> / </i>alpine</span>
+      <span class="mins">约 25 分钟</span>
+      <span class="key">从 packages/alpinejs/src/directives.js（226 行）切进去</span>
+      <span class="pct">1,095 行 · 占全仓 13%</span>
+      <span class="bar b1"><i style="width:25%"></i></span>
+    </a>
+    <a class="item" href="./moment-moment.html">
+      <span class="nm">moment<i> / </i>moment</span>
+      <span class="mins">约 30 分钟</span>
+      <span class="key">从 src/moment.js（94 行）切进去</span>
+      <span class="pct">1,182 行 · 占全仓 3%</span>
+      <span class="bar b1"><i style="width:26%"></i></span>
+    </a>
+  </section>
+  <section class="bkt">
+    <p class="bkt-h"><b>一个下午</b><span>14 个仓库</span></p>
+    <p class="bkt-hint">1 到 3 小时，能读完骨架与主线，够回答&quot;它怎么工作&quot;</p>
+    
+    <a class="item" href="./spring-projects-spring-petclinic.html">
+      <span class="nm">spring-projects<i> / </i>spring-petclinic</span>
+      <span class="mins">约 30 分钟</span>
+      <span class="key">从 src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java（59 行）切进去</span>
+      <span class="pct">1,201 行 · 占全仓 62%</span>
+      <span class="bar b2"><i style="width:26%"></i></span>
+    </a>
+    <a class="item" href="./preactjs-preact.html">
+      <span class="nm">preactjs<i> / </i>preact</span>
+      <span class="mins">约 40 分钟</span>
+      <span class="key">从 src/constants.js（40 行）切进去</span>
+      <span class="pct">1,643 行 · 占全仓 15%</span>
+      <span class="bar b2"><i style="width:31%"></i></span>
+    </a>
+    <a class="item" href="./postcss-postcss.html">
+      <span class="nm">postcss<i> / </i>postcss</span>
+      <span class="mins">约 45 分钟</span>
+      <span class="key">从 lib/postcss.js（102 行）切进去</span>
+      <span class="pct">1,851 行 · 占全仓 21%</span>
+      <span class="bar b2"><i style="width:33%"></i></span>
+    </a>
+    <a class="item" href="./expressjs-express.html">
+      <span class="nm">expressjs<i> / </i>express</span>
+      <span class="mins">约 1 小时</span>
+      <span class="key">从 lib/utils.js（272 行）切进去</span>
+      <span class="pct">2,483 行 · 占全仓 89%</span>
+      <span class="bar b2"><i style="width:38%"></i></span>
+    </a>
+    <a class="item" href="./leongaooo-ai-graph.html">
+      <span class="nm">leongaooo<i> / </i>ai-graph</span>
+      <span class="mins">约 1.2 小时</span>
+      <span class="key">从 tools/lib/ink.mjs（141 行）切进去</span>
+      <span class="pct">2,793 行 · 占全仓 23%</span>
+      <span class="bar b2"><i style="width:40%"></i></span>
+    </a>
+    <a class="item" href="./socketio-socket.io.html">
+      <span class="nm">socketio<i> / </i>socket.io</span>
+      <span class="mins">约 1.4 小时</span>
+      <span class="key">从 packages/engine.io/lib/transport.ts（209 行）切进去</span>
+      <span class="pct">3,335 行 · 占全仓 16%</span>
+      <span class="bar b2"><i style="width:44%"></i></span>
+    </a>
+    <a class="item" href="./jquery-jquery.html">
+      <span class="nm">jquery<i> / </i>jquery</span>
+      <span class="mins">约 1.5 小时</span>
+      <span class="key">从 src/core.js（420 行）切进去</span>
+      <span class="pct">3,551 行 · 占全仓 33%</span>
+      <span class="bar b2"><i style="width:45%"></i></span>
+    </a>
+    <a class="item" href="./gin-gonic-gin.html">
+      <span class="nm">gin-gonic<i> / </i>gin</span>
+      <span class="mins">约 1.5 小时</span>
+      <span class="key">从 context.go（1545 行）切进去</span>
+      <span class="pct">3,673 行 · 占全仓 46%</span>
+      <span class="bar b2"><i style="width:46%"></i></span>
+    </a>
+    <a class="item" href="./axios-axios.html">
+      <span class="nm">axios<i> / </i>axios</span>
+      <span class="mins">约 1.6 小时</span>
+      <span class="key">从 index.js（46 行）切进去</span>
+      <span class="pct">3,880 行 · 占全仓 31%</span>
+      <span class="bar b2"><i style="width:47%"></i></span>
+    </a>
+    <a class="item" href="./tj-commander.js.html">
+      <span class="nm">tj<i> / </i>commander.js</span>
+      <span class="mins">约 1.7 小时</span>
+      <span class="key">从 lib/command.js（2804 行）切进去</span>
+      <span class="pct">4,066 行 · 占全仓 96%</span>
+      <span class="bar b2"><i style="width:48%"></i></span>
+    </a>
+    <a class="item" href="./fastify-fastify.html">
+      <span class="nm">fastify<i> / </i>fastify</span>
+      <span class="mins">约 1.7 小时</span>
+      <span class="key">从 fastify.js（1055 行）切进去</span>
+      <span class="pct">4,144 行 · 占全仓 40%</span>
+      <span class="bar b2"><i style="width:49%"></i></span>
+    </a>
+    <a class="item" href="./leongaooo-codedigger.html">
+      <span class="nm">leongaooo<i> / </i>codedigger</span>
+      <span class="mins">约 1.8 小时</span>
+      <span class="key">从 web/app.js（1760 行）切进去</span>
+      <span class="pct">4,230 行 · 占全仓 46%</span>
+      <span class="bar b2"><i style="width:49%"></i></span>
+    </a>
+    <a class="item" href="./spf13-cobra.html">
+      <span class="nm">spf13<i> / </i>cobra</span>
+      <span class="mins">约 1.8 小时</span>
+      <span class="key">从 command.go（2073 行）切进去</span>
+      <span class="pct">4,293 行 · 占全仓 62%</span>
+      <span class="bar b2"><i style="width:50%"></i></span>
+    </a>
+    <a class="item" href="./vuejs-core.html">
+      <span class="nm">vuejs<i> / </i>core</span>
+      <span class="mins">约 2.7 小时</span>
+      <span class="key">从 packages/runtime-core/src/component.ts（1323 行）切进去</span>
+      <span class="pct">6,531 行 · 占全仓 11%</span>
+      <span class="bar b2"><i style="width:61%"></i></span>
+    </a>
+  </section>
+  <section class="bkt">
+    <p class="bkt-h"><b>一个周末</b><span>6 个仓库</span></p>
+    <p class="bkt-hint">3 到 8 小时，需要分两次，中间要停下来写点东西</p>
+    
+    <a class="item" href="./sindresorhus-got.html">
+      <span class="nm">sindresorhus<i> / </i>got</span>
+      <span class="mins">约 4.1 小时</span>
+      <span class="key">从 source/core/options.ts（4059 行）切进去</span>
+      <span class="pct">9,854 行 · 占全仓 75%</span>
+      <span class="bar b3"><i style="width:75%"></i></span>
+    </a>
+    <a class="item" href="./vitejs-vite.html">
+      <span class="nm">vitejs<i> / </i>vite</span>
+      <span class="mins">约 4.6 小时</span>
+      <span class="key">从 packages/vite/src/node/utils.ts（2208 行）切进去</span>
+      <span class="pct">11,017 行 · 占全仓 16%</span>
+      <span class="bar b3"><i style="width:80%"></i></span>
+    </a>
+    <a class="item" href="./BurntSushi-ripgrep.html">
+      <span class="nm">BurntSushi<i> / </i>ripgrep</span>
+      <span class="mins">约 5.2 小时</span>
+      <span class="key">从 crates/globset/src/glob.rs（1937 行）切进去</span>
+      <span class="pct">12,497 行 · 占全仓 24%</span>
+      <span class="bar b3"><i style="width:85%"></i></span>
+    </a>
+    <a class="item" href="./tailwindlabs-tailwindcss.html">
+      <span class="nm">tailwindlabs<i> / </i>tailwindcss</span>
+      <span class="mins">约 5.5 小时</span>
+      <span class="key">从 packages/tailwindcss/src/design-system.ts（262 行）切进去</span>
+      <span class="pct">13,107 行 · 占全仓 20%</span>
+      <span class="bar b3"><i style="width:87%"></i></span>
+    </a>
+    <a class="item" href="./colinhacks-zod.html">
+      <span class="nm">colinhacks<i> / </i>zod</span>
+      <span class="mins">约 6.6 小时</span>
+      <span class="key">从 packages/zod/src/v4/core/schemas.ts（5333 行）切进去</span>
+      <span class="pct">15,803 行 · 占全仓 30%</span>
+      <span class="bar b3"><i style="width:96%"></i></span>
+    </a>
+    <a class="item" href="./lodash-lodash.html">
+      <span class="nm">lodash<i> / </i>lodash</span>
+      <span class="mins">约 7.2 小时</span>
+      <span class="key">从 lib/common/util.js（41 行）切进去</span>
+      <span class="pct">17,301 行 · 占全仓 91%</span>
+      <span class="bar b3"><i style="width:100%"></i></span>
+    </a>
+  </section>
+
+  <div class="cta">
+    <a class="btn primary" href="./">看 25 张判定卡 →</a>
+    <a class="btn" href="./report.html">横向体检</a>
+    <a class="btn" href="../writing/">实战记录</a>
+  </div>
+
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me</a>
+  </footer>
+</div>
+</body>
+</html>

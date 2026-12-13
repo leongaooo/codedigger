@@ -988,9 +988,14 @@ function fileTopology(
     || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?|testdata)\//.test(p)
     || /(^|\/)[\w.-]*tests?\//i.test(p)
     || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p)
+    // tsd 的类型测试叫 index.test-d.ts，不是 .test.ts：p-map 的 551 行类型断言
+    // 一度被算进"主线要读的实现"，把 30 分钟的投入抬到 35 分钟。
+    || /\.(test|spec)-d\.[cm]?ts$/.test(p)
     // 有的库把测试直接放根目录、就叫 test.js（slugify 就是这样），
-    // 不认这种写法，"最大的文件"就会是测试而不是实现。
+    // 也有的叫 test-xxx.js（p-map 的 test-pmap-iterable-performance.js）。
+    // 不认这两种写法，"最大的文件"就会是测试而不是实现。
     || /(^|\/)(tests?|spec|specs)\.[cm]?[jt]sx?$/i.test(p)
+    || /(^|\/)test-[^/]*\.[cm]?[jt]sx?$/i.test(p)
     // Go 用 _test.go，Python 用 test_*.py / *_test.py / conftest.py
     || /_test\.go$/.test(p)
     || /(^|\/)(test_[^/]*|conftest)\.py$/.test(p)

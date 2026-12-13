@@ -2,4 +2,4 @@
  * 判定规则版本。改判定口径必须递增：CLI 缓存与服务端复算都以它为准，
  * 版本一变，旧卡自动作废（否则页面会长期讲旧规则得出的结论）。
  */
-export const RULES_VERSION = 28;
+export const RULES_VERSION = 29;

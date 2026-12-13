@@ -11,7 +11,7 @@
 <meta property="og:description" content="主体在 仓库根目录，5,405 行。19 个文件 · 占全仓 67%（分母 8,043 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/gin-gonic-gin.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gin-gonic/gin 值不值得读","about":{"@type":"SoftwareSourceCode","name":"gin-gonic/gin","codeRepository":"https://github.com/gin-gonic/gin"},"datePublished":"2026-12-12","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"gin-gonic/gin 值不值得读","about":{"@type":"SoftwareSourceCode","name":"gin-gonic/gin","codeRepository":"https://github.com/gin-gonic/gin"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -91,6 +91,15 @@ h1.headline{
 .claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
 .detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.src{margin-top:12px;border:1px solid var(--soft);border-radius:9px;background:rgba(0,0,0,.26);overflow:hidden}
+.src summary{cursor:pointer;list-style:none;padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .18s}
+.src summary::-webkit-details-marker{display:none}
+.src summary::before{content:"▸  ";color:#7ce7c1}
+.src[open] summary::before{content:"▾  "}
+.src summary:hover{color:var(--text)}
+.src pre{margin:0;padding:0 13px 13px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.66;color:#b9c6c1}
+.src pre code{font-family:inherit}
+.src .ln{display:inline-block;width:2.2em;margin-right:9px;text-align:right;color:rgba(255,255,255,.2);user-select:none}
 .basis{
   font-family:var(--mono);font-size:11px;letter-spacing:.04em;
   padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
@@ -100,12 +109,41 @@ h1.headline{
   background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+a.ev{text-decoration:none;transition:color .18s,border-color .18s}
+a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 
 /* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
 .unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
 .unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
 .unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
 .unknowns li{margin:4px 0}
+
+/* 读完要多久：三级台阶。左侧竖线把「骨架→主线→边界」串成一条路，
+   最后一个台阶故意压暗——它不该抢走读者的注意力。 */
+.route{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008))}
+.route-step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  padding:15px 18px 15px 14px;border-top:1px solid var(--soft);position:relative}
+.route-step:first-child{border-top:0}
+.route-step::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(61,220,151,.42),rgba(61,220,151,.06))}
+.route-step:first-child::before{top:18px}
+.route-step:last-of-type::before{bottom:auto;height:26px}
+.route-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  padding-top:4px;background:var(--page);position:relative;z-index:1;text-align:center}
+.route-step[data-k="骨架"] .route-n{color:var(--green)}
+.route-step[data-k="主线"] .route-n{color:var(--cyan)}
+.route-body{min-width:0}
+.route-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.route-path{font-family:var(--mono);font-size:13.5px;color:var(--text);word-break:break-all;margin-top:2px}
+.route-note{color:var(--muted);font-size:13.5px;margin:5px 0 0;line-height:1.6}
+.route-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;padding-top:3px}
+.route-meta b{color:var(--cyan);font-weight:600}
+.route-step[data-k="边界"]{opacity:.62}
+.route-enough{margin:0;padding:14px 18px;border-top:1px solid var(--soft);
+  background:rgba(61,220,151,.07);color:var(--text);font-size:14px;line-height:1.65}
+.route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
+  color:var(--faint);font-size:11.5px;font-family:var(--mono)}
 
 .cta{
   margin:44px 0 0;padding:24px;border-radius:14px;
@@ -141,8 +179,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 <div class="wrap">
 
   <div class="bar">
-    <a class="home" href="https://codedigger.leongao.me/"><span class="dot"></span>码探 CodeDigger</a>
-    <a href="https://codedigger.leongao.me/cards/">全部判定卡</a>
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="./">全部判定卡</a>
   </div>
 
   <header class="hero">
@@ -151,11 +189,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="verdict">gin-gonic/gin 是可安装的库，主体在 仓库根目录，最重的是 context.go</p>
     <p class="about">Gin is a high-performance HTTP web framework written in Go.</p>
     <div class="stats">
-      <span class="stat"><b>107</b> 文件</span>
+      <span class="stat"><b>106</b> 文件</span>
       <span class="stat"><b>8,043</b> 行代码</span>
-      <span class="stat"><b>9</b> 模块</span>
+      <span class="stat"><b>8</b> 模块</span>
       <span class="stat">修订 <b>d8f2d58</b></span>
-      <span class="stat">判定于 <b>2026-12-12</b></span>
+      <span class="stat">判定于 <b>2026-12-13</b></span>
     </div>
   </header>
 
@@ -179,8 +217,41 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">1,545 行；被引用最多的是 internal/bytesconv/bytesconv.go（8 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">context.go</span>
+            <a class="ev ev-go" href="https://github.com/gin-gonic/gin/blob/d8f2d58/context.go#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">context.go ↗</a>
           </div>
+            <details class="src">
+              <summary>看它读到的原文 · context.go</summary>
+              <pre><code><span class="ln"> 1</span>// Copyright 2014 Manu Martinez-Almeida. All rights reserved.
+<span class="ln"> 2</span>// Use of this source code is governed by a MIT style
+<span class="ln"> 3</span>// license that can be found in the LICENSE file.
+<span class="ln"> 4</span>
+<span class="ln"> 5</span>package gin
+<span class="ln"> 6</span>
+<span class="ln"> 7</span>import (
+<span class="ln"> 8</span>	&quot;errors&quot;
+<span class="ln"> 9</span>	&quot;fmt&quot;
+<span class="ln">10</span>	&quot;io&quot;
+<span class="ln">11</span>	&quot;io/fs&quot;
+<span class="ln">12</span>	&quot;log&quot;
+<span class="ln">13</span>	&quot;maps&quot;
+<span class="ln">14</span>	&quot;math&quot;
+<span class="ln">15</span>	&quot;mime/multipart&quot;
+<span class="ln">16</span>	&quot;net&quot;
+<span class="ln">17</span>	&quot;net/http&quot;
+<span class="ln">18</span>	&quot;net/url&quot;
+<span class="ln">19</span>	&quot;os&quot;
+<span class="ln">20</span>	&quot;path/filepath&quot;
+<span class="ln">21</span>	&quot;strings&quot;
+<span class="ln">22</span>	&quot;sync&quot;
+<span class="ln">23</span>	&quot;time&quot;
+<span class="ln">24</span>
+<span class="ln">25</span>	&quot;github.com/gin-contrib/sse&quot;
+<span class="ln">26</span>	&quot;github.com/gin-gonic/gin/binding&quot;
+<span class="ln">27</span>	&quot;github.com/gin-gonic/gin/render&quot;
+<span class="ln">28</span>)
+<span class="ln">29</span>
+<span class="ln">30</span>// Content-Type MIME of the most common data formats.</code></pre>
+            </details>
         </div>
       </article>
       <article class="judge b-code">
@@ -190,18 +261,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">运行环境 go 1.26.0 · 主要是 github.com/bytedance/sonic / github.com/gin-contrib/sse / github.com/go-playground/validator/v10 等 15 个</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">go.mod</span>
+            <a class="ev ev-go" href="https://github.com/gin-gonic/gin/blob/d8f2d58/go.mod#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">go.mod ↗</a>
           </div>
         </div>
       </article>
-      <article class="judge b-infer">
+      <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">活跃度无法核实</h2>
-          <p class="detail">既没有完整 git 历史，也拿不到外部元数据</p>
+          <h2 class="claim">89,767 star，今天有推送</h2>
+          <p class="detail">8855 fork · 已存在 12.5 年 · 提交频率要完整 git 历史才算得出</p>
           <div class="meta">
-            <span class="basis">推断</span>
-            <span class="ev">git log</span>
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -212,24 +283,56 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">1,545 行；Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用——别据此认为它没用，先 grep 一下谁在调</p>
           <div class="meta">
             <span class="basis">推断</span>
-            <span class="ev">context.go</span>
+            <a class="ev ev-go" href="https://github.com/gin-gonic/gin/blob/d8f2d58/context.go#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">context.go ↗</a>
           </div>
         </div>
       </article>
 
+  <div class="sectitle">读完要多久 · 投入预算</div>
+  <div class="route">
+    <div class="route-step" data-k="骨架">
+      <div class="route-n">01</div>
+      <div class="route-body">
+        <div class="route-label">骨架</div>
+        <div class="route-path">context.go</div>
+        <p class="route-note">全仓最重的一份（0 处引用）：这个仓库没有集中的地基文件，只能从它切进去</p>
+      </div>
+      <div class="route-meta"><b>1,545</b> 行<br>约 40 分钟</div>
+    </div><div class="route-step" data-k="主线">
+      <div class="route-n">02</div>
+      <div class="route-body">
+        <div class="route-label">主线</div>
+        <div class="route-path">仓库根目录</div>
+        <p class="route-note">这一层 19 个文件、5,405 行，先啃最重的 3 份：tree.go（951）、gin.go（862）、logger.go（315）</p>
+      </div>
+      <div class="route-meta"><b>2,128</b> 行<br>约 55 分钟</div>
+    </div><div class="route-step" data-k="边界">
+      <div class="route-n">03</div>
+      <div class="route-body">
+        <div class="route-label">边界</div>
+        <div class="route-path">其余全仓</div>
+        <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
+      </div>
+      <div class="route-meta"><b>4,370</b> 行<br>按需</div>
+    </div>
+    <p class="route-enough">读完前两步，3,673 行、占全仓 46%，约 1.5 小时——就够回答&quot;它怎么工作&quot;。剩下 4,370 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 3.4 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+  </div>
+
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
-    <a class="btn" href="https://codedigger.leongao.me/?repo=gin-gonic%2Fgin">换个仓库再判一次 →</a>
+    <a class="btn" href="../?repo=gin-gonic%2Fgin">换个仓库再判一次 →</a>
     <a class="btn ghost" href="https://github.com/gin-gonic/gin" rel="nofollow noopener">看源码</a>
+    <a class="btn ghost" href="./method.html">这些判断怎么算的</a>
   </div>
 
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="https://codedigger.leongao.me/">codedigger.leongao.me</a>
+    <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
 </body>

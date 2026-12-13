@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>判定卡库 · 9 个仓库，每个都给五条判断 · 码探</title>
-<meta name="description" content="9 个真实开源仓库的代码结构判定：值不值得读、从哪读起、引入代价、维护活跃度、改哪里会疼。每条结论回指源码。">
+<title>判定卡库 · 25 个仓库，每个都给五条判断 · 码探</title>
+<meta name="description" content="25 个真实开源仓库的代码结构判定：值不值得读、从哪读起、引入代价、维护活跃度、改哪里会疼。每条结论回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -85,6 +85,15 @@ h1.headline{
 .claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
 .detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.src{margin-top:12px;border:1px solid var(--soft);border-radius:9px;background:rgba(0,0,0,.26);overflow:hidden}
+.src summary{cursor:pointer;list-style:none;padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .18s}
+.src summary::-webkit-details-marker{display:none}
+.src summary::before{content:"▸  ";color:#7ce7c1}
+.src[open] summary::before{content:"▾  "}
+.src summary:hover{color:var(--text)}
+.src pre{margin:0;padding:0 13px 13px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.66;color:#b9c6c1}
+.src pre code{font-family:inherit}
+.src .ln{display:inline-block;width:2.2em;margin-right:9px;text-align:right;color:rgba(255,255,255,.2);user-select:none}
 .basis{
   font-family:var(--mono);font-size:11px;letter-spacing:.04em;
   padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
@@ -94,12 +103,41 @@ h1.headline{
   background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+a.ev{text-decoration:none;transition:color .18s,border-color .18s}
+a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 
 /* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
 .unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
 .unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
 .unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
 .unknowns li{margin:4px 0}
+
+/* 读完要多久：三级台阶。左侧竖线把「骨架→主线→边界」串成一条路，
+   最后一个台阶故意压暗——它不该抢走读者的注意力。 */
+.route{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008))}
+.route-step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  padding:15px 18px 15px 14px;border-top:1px solid var(--soft);position:relative}
+.route-step:first-child{border-top:0}
+.route-step::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(61,220,151,.42),rgba(61,220,151,.06))}
+.route-step:first-child::before{top:18px}
+.route-step:last-of-type::before{bottom:auto;height:26px}
+.route-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  padding-top:4px;background:var(--page);position:relative;z-index:1;text-align:center}
+.route-step[data-k="骨架"] .route-n{color:var(--green)}
+.route-step[data-k="主线"] .route-n{color:var(--cyan)}
+.route-body{min-width:0}
+.route-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.route-path{font-family:var(--mono);font-size:13.5px;color:var(--text);word-break:break-all;margin-top:2px}
+.route-note{color:var(--muted);font-size:13.5px;margin:5px 0 0;line-height:1.6}
+.route-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;padding-top:3px}
+.route-meta b{color:var(--cyan);font-weight:600}
+.route-step[data-k="边界"]{opacity:.62}
+.route-enough{margin:0;padding:14px 18px;border-top:1px solid var(--soft);
+  background:rgba(61,220,151,.07);color:var(--text);font-size:14px;line-height:1.65}
+.route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
+  color:var(--faint);font-size:11.5px;font-family:var(--mono)}
 
 .cta{
   margin:44px 0 0;padding:24px;border-radius:14px;
@@ -129,7 +167,24 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }
-.list{margin-top:8px}
+.list{margin-top:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;align-items:center}
+.chip{
+  font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--faint);
+  background:rgba(255,255,255,.02);border:1px solid var(--soft);border-radius:999px;
+  padding:6px 12px;cursor:pointer;transition:color .18s,border-color .18s,background .18s;
+}
+.chip b{font-weight:600;margin-left:6px;color:var(--muted)}
+.chip:hover{color:var(--text);border-color:var(--line)}
+.chip.on{color:var(--text);border-color:rgba(124,231,193,.45);background:rgba(124,231,193,.08)}
+.chip.on b{color:#7ce7c1}
+.search{
+  flex:1 1 180px;min-width:150px;font:inherit;font-size:13px;color:var(--text);
+  background:rgba(255,255,255,.02);border:1px solid var(--soft);border-radius:999px;
+  padding:7px 14px;outline:none;transition:border-color .18s;
+}
+.search:focus{border-color:rgba(124,231,193,.4)}
+.search::placeholder{color:var(--faint)}
 .row{
   display:block;padding:16px 18px;margin:0 0 10px;border-radius:12px;
   border:1px solid var(--soft);color:inherit;
@@ -140,95 +195,292 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 .rowhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
 .rn{font-family:var(--mono);font-size:13px;color:var(--muted)}
 .rn b{color:var(--text)}
+.rside{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rk{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#7ce7c1;border:1px solid rgba(124,231,193,.28);border-radius:5px;padding:1px 6px}
 .rf{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
 .rh{margin-top:7px;font-size:17px;font-weight:700;line-height:1.45}
-.rc{margin-top:5px;font-size:13.5px;color:var(--muted)}
+.empty{display:none;padding:26px 4px;color:var(--faint);font-size:13.5px}
+.duos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 4px}
+.duo{
+  display:block;padding:15px 16px;border-radius:12px;border:1px solid var(--soft);color:inherit;
+  background:linear-gradient(140deg,rgba(61,220,151,.06),rgba(111,211,255,.03) 60%,transparent);
+  transition:border-color .2s,transform .2s;
+}
+.duo:hover{text-decoration:none;border-color:rgba(61,220,151,.45);transform:translateY(-1px)}
+.duo .dvs{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em}
+.duo .dn{font-size:15px;font-weight:700;margin:5px 0 3px;line-height:1.45}
+.duo .dn em{font-style:normal;color:var(--faint);font-weight:400;margin:0 6px}
+.duo .dq{font-size:12px;color:var(--muted)}
+@media (max-width:560px){.duos{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="edge"></div>
 <div class="wrap">
   <div class="bar">
-    <a class="home" href="https://codedigger.leongao.me/"><span class="dot"></span>码探 CodeDigger</a>
-    <span>2026-12-12 更新</span>
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <span>2026-12-13 更新</span>
   </div>
   <header class="hero">
     <h1 class="headline">判定卡库</h1>
-    <p class="about">9 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。</p>
+    <p class="about">25 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。每张卡后面还有一份投入预算：骨架 → 主线 → 边界，估到分钟，并画出"读到哪算够"的那条线。</p>
   </header>
+  <div class="sectitle">对读 · 同类两个，先看哪个</div>
+  <div class="duos"><a class="duo" href="./compare/expressjs-express-vs-fastify-fastify.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">express<em>vs</em>fastify</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a><a class="duo" href="./compare/lodash-lodash-vs-moment-moment.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">lodash<em>vs</em>moment</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a><a class="duo" href="./compare/preactjs-preact-vs-vuejs-core.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">Preact<em>vs</em>Vue</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a><a class="duo" href="./compare/alpinejs-alpine-vs-jquery-jquery.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">Alpine<em>vs</em>jQuery</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a></div>
+  <div class="filters"><button type="button" class="chip on" data-k="all">全部<b>25</b></button><button type="button" class="chip" data-k="library">库<b>13</b></button><button type="button" class="chip" data-k="monorepo">多包<b>9</b></button><button type="button" class="chip" data-k="app">应用<b>1</b></button><button type="button" class="chip" data-k="script-collection">脚本<b>2</b></button><input class="search" id="q" type="search" placeholder="搜仓库名或结论" aria-label="搜索"></div>
   <div class="sectitle">按收录顺序</div>
   <div class="list">
-    <a class="row" href="./leongaooo-ai-graph.html">
-      <div class="rowhead">
-        <span class="rn">leongaooo/<b>ai-graph</b></span>
-        <span class="rf">193 文件 · 9,532 行</span>
-      </div>
-      <div class="rh">leongaooo/ai-graph 是脚本集合，主体在 tools/，地基是 tools/lib/ink.mjs</div>
-    </a>
-    <a class="row" href="./sindresorhus-slugify.html">
-      <div class="rowhead">
-        <span class="rn">sindresorhus/<b>slugify</b></span>
-        <span class="rf">6 文件 · 498 行</span>
-      </div>
-      <div class="rh">sindresorhus/slugify 是可安装的库，主体在 仓库根目录，最重的是 index.js</div>
-    </a>
-    <a class="row" href="./expressjs-express.html">
-      <div class="rowhead">
-        <span class="rn">expressjs/<b>express</b></span>
-        <span class="rf">147 文件 · 4,960 行</span>
-      </div>
-      <div class="rh">expressjs/express 是可安装的库，主体在 lib/，地基是 lib/utils.js</div>
-    </a>
-    <a class="row" href="./vitejs-vite.html">
+    <a class="row" data-shape="monorepo" data-q="vitejs/vite vitejs/vite 是多包仓库，主体在 packages/vite/，最重的是 packages/vite/src/node/plugins/css.ts" href="./vitejs-vite.html">
       <div class="rowhead">
         <span class="rn">vitejs/<b>vite</b></span>
-        <span class="rf">2186 文件 · 67,796 行</span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">2188 文件 · 67,652 行</span></span>
       </div>
       <div class="rh">vitejs/vite 是多包仓库，主体在 packages/vite/，最重的是 packages/vite/src/node/plugins/css.ts</div>
     </a>
-    <a class="row" href="./leongaooo-codedigger.html">
-      <div class="rowhead">
-        <span class="rn">leongaooo/<b>codedigger</b></span>
-        <span class="rf">24 文件 · 2,920 行</span>
-      </div>
-      <div class="rh">leongaooo/codedigger 是脚本集合，主体在 src/，最重的是 src/repo/manage.ts</div>
-    </a>
-    <a class="row" href="./gin-gonic-gin.html">
+    <a class="row" data-shape="library" data-q="gin-gonic/gin gin-gonic/gin 是可安装的库，主体在 仓库根目录，最重的是 context.go" href="./gin-gonic-gin.html">
       <div class="rowhead">
         <span class="rn">gin-gonic/<b>gin</b></span>
-        <span class="rf">107 文件 · 8,043 行</span>
+        <span class="rside"><span class="rk">库</span><span class="rf">106 文件 · 8,043 行</span></span>
       </div>
       <div class="rh">gin-gonic/gin 是可安装的库，主体在 仓库根目录，最重的是 context.go</div>
     </a>
-    <a class="row" href="./spf13-cobra.html">
+    <a class="row" data-shape="library" data-q="spf13/cobra spf13/cobra 是可安装的库，主体在 仓库根目录，最重的是 command.go" href="./spf13-cobra.html">
       <div class="rowhead">
         <span class="rn">spf13/<b>cobra</b></span>
-        <span class="rf">53 文件 · 6,974 行</span>
+        <span class="rside"><span class="rk">库</span><span class="rf">53 文件 · 6,974 行</span></span>
       </div>
       <div class="rh">spf13/cobra 是可安装的库，主体在 仓库根目录，最重的是 command.go</div>
     </a>
-    <a class="row" href="./BurntSushi-ripgrep.html">
+    <a class="row" data-shape="monorepo" data-q="burntsushi/ripgrep burntsushi/ripgrep 是多包仓库，主体在 crates/core/，最重的是 crates/core/flags/defs.rs" href="./BurntSushi-ripgrep.html">
       <div class="rowhead">
         <span class="rn">BurntSushi/<b>ripgrep</b></span>
-        <span class="rf">145 文件 · 44,703 行</span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">146 文件 · 52,852 行</span></span>
       </div>
-      <div class="rh">BurntSushi/ripgrep 是多包仓库，主体在 crates/ignore/，最重的是 crates/printer/src/standard.rs</div>
+      <div class="rh">BurntSushi/ripgrep 是多包仓库，主体在 crates/core/，最重的是 crates/core/flags/defs.rs</div>
     </a>
-    <a class="row" href="./spring-projects-spring-petclinic.html">
+    <a class="row" data-shape="app" data-q="spring-projects/spring-petclinic spring-projects/spring-petclinic 是应用，主体在 owner/，最重的是 src/main/java/org/springframework/samples/petclinic/owner/petcontroller.java" href="./spring-projects-spring-petclinic.html">
       <div class="rowhead">
         <span class="rn">spring-projects/<b>spring-petclinic</b></span>
-        <span class="rf">54 文件 · 1,952 行</span>
+        <span class="rside"><span class="rk">应用</span><span class="rf">54 文件 · 1,952 行</span></span>
       </div>
       <div class="rh">spring-projects/spring-petclinic 是应用，主体在 owner/，最重的是 src/main/java/org/springframework/samples/petclinic/owner/PetController.java</div>
+    </a>
+    <a class="row" data-shape="library" data-q="axios/axios axios/axios 是可安装的库，主体在 lib/，最重的是 lib/adapters/http.js" href="./axios-axios.html">
+      <div class="rowhead">
+        <span class="rn">axios/<b>axios</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">455 文件 · 12,713 行</span></span>
+      </div>
+      <div class="rh">axios/axios 是可安装的库，主体在 lib/，最重的是 lib/adapters/http.js</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="vuejs/core vuejs/core 是多包仓库，主体在 packages/runtime-core/，地基是 packages/runtime-core/src/component.ts" href="./vuejs-core.html">
+      <div class="rowhead">
+        <span class="rn">vuejs/<b>core</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">589 文件 · 61,442 行</span></span>
+      </div>
+      <div class="rh">vuejs/core 是多包仓库，主体在 packages/runtime-core/，地基是 packages/runtime-core/src/component.ts</div>
+    </a>
+    <a class="row" data-shape="library" data-q="lodash/lodash lodash/lodash 是可安装的库，主体在 仓库根目录，最重的是 lodash.js" href="./lodash-lodash.html">
+      <div class="rowhead">
+        <span class="rn">lodash/<b>lodash</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">32 文件 · 19,079 行</span></span>
+      </div>
+      <div class="rh">lodash/lodash 是可安装的库，主体在 仓库根目录，最重的是 lodash.js</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="tailwindlabs/tailwindcss tailwindlabs/tailwindcss 是多包仓库，主体在 packages/tailwindcss/，最重的是 packages/tailwindcss/src/utilities.ts" href="./tailwindlabs-tailwindcss.html">
+      <div class="rowhead">
+        <span class="rn">tailwindlabs/<b>tailwindcss</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">490 文件 · 66,145 行</span></span>
+      </div>
+      <div class="rh">tailwindlabs/tailwindcss 是多包仓库，主体在 packages/tailwindcss/，最重的是 packages/tailwindcss/src/utilities.ts</div>
+    </a>
+    <a class="row" data-shape="library" data-q="fastify/fastify fastify/fastify 是可安装的库，主体在 lib/，地基是 fastify.js" href="./fastify-fastify.html">
+      <div class="rowhead">
+        <span class="rn">fastify/<b>fastify</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">339 文件 · 10,458 行</span></span>
+      </div>
+      <div class="rh">fastify/fastify 是可安装的库，主体在 lib/，地基是 fastify.js</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="colinhacks/zod colinhacks/zod 是多包仓库，主体在 packages/zod/，最重的是 packages/zod/src/v4/core/schemas.ts" href="./colinhacks-zod.html">
+      <div class="rowhead">
+        <span class="rn">colinhacks/<b>zod</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">609 文件 · 52,126 行</span></span>
+      </div>
+      <div class="rh">colinhacks/zod 是多包仓库，主体在 packages/zod/，最重的是 packages/zod/src/v4/core/schemas.ts</div>
+    </a>
+    <a class="row" data-shape="library" data-q="tj/commander.js tj/commander.js 是可安装的库，主体在 lib/，最重的是 lib/command.js" href="./tj-commander.js.html">
+      <div class="rowhead">
+        <span class="rn">tj/<b>commander.js</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">164 文件 · 4,225 行</span></span>
+      </div>
+      <div class="rh">tj/commander.js 是可安装的库，主体在 lib/，最重的是 lib/command.js</div>
+    </a>
+    <a class="row" data-shape="library" data-q="moment/moment moment/moment 是可安装的库，主体在 src/，最重的是 src/lib/units/day-of-week.js" href="./moment-moment.html">
+      <div class="rowhead">
+        <span class="rn">moment/<b>moment</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">630 文件 · 37,711 行</span></span>
+      </div>
+      <div class="rh">moment/moment 是可安装的库，主体在 src/，最重的是 src/lib/units/day-of-week.js</div>
+    </a>
+    <a class="row" data-shape="library" data-q="sindresorhus/got sindresorhus/got 是可安装的库，主体在 source/，最重的是 source/core/options.ts" href="./sindresorhus-got.html">
+      <div class="rowhead">
+        <span class="rn">sindresorhus/<b>got</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">206 文件 · 13,149 行</span></span>
+      </div>
+      <div class="rh">sindresorhus/got 是可安装的库，主体在 source/，最重的是 source/core/options.ts</div>
+    </a>
+    <a class="row" data-shape="library" data-q="expressjs/express expressjs/express 是可安装的库，主体在 lib/，地基是 lib/utils.js" href="./expressjs-express.html">
+      <div class="rowhead">
+        <span class="rn">expressjs/<b>express</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">101 文件 · 2,783 行</span></span>
+      </div>
+      <div class="rh">expressjs/express 是可安装的库，主体在 lib/，地基是 lib/utils.js</div>
+    </a>
+    <a class="row" data-shape="library" data-q="sindresorhus/slugify sindresorhus/slugify 是可安装的库，主体在 仓库根目录，最重的是 index.js" href="./sindresorhus-slugify.html">
+      <div class="rowhead">
+        <span class="rn">sindresorhus/<b>slugify</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">6 文件 · 498 行</span></span>
+      </div>
+      <div class="rh">sindresorhus/slugify 是可安装的库，主体在 仓库根目录，最重的是 index.js</div>
+    </a>
+    <a class="row" data-shape="script-collection" data-q="leongaooo/ai-graph leongaooo/ai-graph 是脚本集合，主体在 tools/，地基是 tools/lib/ink.mjs" href="./leongaooo-ai-graph.html">
+      <div class="rowhead">
+        <span class="rn">leongaooo/<b>ai-graph</b></span>
+        <span class="rside"><span class="rk">脚本</span><span class="rf">176 文件 · 12,029 行</span></span>
+      </div>
+      <div class="rh">leongaooo/ai-graph 是脚本集合，主体在 tools/，地基是 tools/lib/ink.mjs</div>
+    </a>
+    <a class="row" data-shape="script-collection" data-q="leongaooo/codedigger leongaooo/codedigger 是脚本集合，主体在 src/，最重的是 web/app.js" href="./leongaooo-codedigger.html">
+      <div class="rowhead">
+        <span class="rn">leongaooo/<b>codedigger</b></span>
+        <span class="rside"><span class="rk">脚本</span><span class="rf">36 文件 · 9,105 行</span></span>
+      </div>
+      <div class="rh">leongaooo/codedigger 是脚本集合，主体在 src/，最重的是 web/app.js</div>
+    </a>
+    <a class="row" data-shape="library" data-q="chalk/chalk chalk/chalk 是可安装的库，主体在 source/，地基是 source/index.js" href="./chalk-chalk.html">
+      <div class="rowhead">
+        <span class="rn">chalk/<b>chalk</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">16 文件 · 770 行</span></span>
+      </div>
+      <div class="rh">chalk/chalk 是可安装的库，主体在 source/，地基是 source/index.js</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="postcss/postcss postcss/postcss 是多包仓库，主体在 lib/，地基是 lib/postcss.js" href="./postcss-postcss.html">
+      <div class="rowhead">
+        <span class="rn">postcss/<b>postcss</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">105 文件 · 8,617 行</span></span>
+      </div>
+      <div class="rh">postcss/postcss 是多包仓库，主体在 lib/，地基是 lib/postcss.js</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="preactjs/preact preactjs/preact 是多包仓库，主体在 src/，最重的是 src/diff/index.js" href="./preactjs-preact.html">
+      <div class="rowhead">
+        <span class="rn">preactjs/<b>preact</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">233 文件 · 11,012 行</span></span>
+      </div>
+      <div class="rh">preactjs/preact 是多包仓库，主体在 src/，最重的是 src/diff/index.js</div>
+    </a>
+    <a class="row" data-shape="library" data-q="jquery/jquery jquery/jquery 是可安装的库，主体在 src/，地基是 src/core.js" href="./jquery-jquery.html">
+      <div class="rowhead">
+        <span class="rn">jquery/<b>jquery</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">231 文件 · 10,636 行</span></span>
+      </div>
+      <div class="rh">jquery/jquery 是可安装的库，主体在 src/，地基是 src/core.js</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="socketio/socket.io socketio/socket.io 是多包仓库，主体在 packages/socket.io/，最重的是 packages/socket.io/lib/index.ts" href="./socketio-socket.io.html">
+      <div class="rowhead">
+        <span class="rn">socketio/<b>socket.io</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">317 文件 · 20,627 行</span></span>
+      </div>
+      <div class="rh">socketio/socket.io 是多包仓库，主体在 packages/socket.io/，最重的是 packages/socket.io/lib/index.ts</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="alpinejs/alpine alpinejs/alpine 是多包仓库，主体在 packages/alpinejs/，地基是 packages/alpinejs/src/directives.js" href="./alpinejs-alpine.html">
+      <div class="rowhead">
+        <span class="rn">alpinejs/<b>alpine</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">263 文件 · 8,624 行</span></span>
+      </div>
+      <div class="rh">alpinejs/alpine 是多包仓库，主体在 packages/alpinejs/，地基是 packages/alpinejs/src/directives.js</div>
+    </a>
+    <a class="row" data-shape="library" data-q="sindresorhus/p-map sindresorhus/p-map 是可安装的库，主体在 仓库根目录，地基是 index.js" href="./sindresorhus-p-map.html">
+      <div class="rowhead">
+        <span class="rn">sindresorhus/<b>p-map</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">10 文件 · 1,132 行</span></span>
+      </div>
+      <div class="rh">sindresorhus/p-map 是可安装的库，主体在 仓库根目录，地基是 index.js</div>
     </a></div>
+  <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
+  <div class="duos" style="margin:14px 0 22px">
+  <a class="duo" href="./hours.html">
+    <span class="dvs">按时间挑</span>
+    <span class="dn">你现在有多少时间，就读哪个</span>
+    <span class="dq">按读完主体要多久排序：一杯咖啡 / 一个下午 / 一个周末 / 一个项目周期</span>
+  </a>
+  <a class="duo" href="./report.html">
+    <span class="dvs">横向体检</span>
+    <span class="dn">把 25 个仓库摆在一起看</span>
+    <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
+  </a>
+  <a class="duo" href="./method.html">
+    <span class="dvs">方法</span>
+    <span class="dn">五条判断怎么算出来的</span>
+    <span class="dq">口径、边界、规则版本演进</span>
+  </a>
+  </div>
+  <a class="duo" href="./report.html" style="display:none">
+    <span class="dvs">横向体检</span>
+    <span class="dn">把 25 个仓库摆在一起看</span>
+    <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
+  </a>
   <div class="cta">
     <p>想看自己的仓库？丢个地址进去，不用注册。</p>
-    <a class="btn" href="https://codedigger.leongao.me/">打开码探 →</a>
+    <a class="btn" href="../">打开码探 →</a>
   </div>
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="https://codedigger.leongao.me/">codedigger.leongao.me</a>
+    <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script>
+(function(){
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var rows=[].slice.call(document.querySelectorAll('.row'));
+  var q=document.getElementById('q');
+  var none=document.getElementById('none');
+  var k='all',t='';
+  function apply(){
+    var shown=0;
+    rows.forEach(function(r){
+      var ok1=(k==='all'||r.getAttribute('data-shape')===k);
+      var ok2=!t||(r.getAttribute('data-q')||'').indexOf(t)>=0;
+      var on=ok1&&ok2;
+      r.style.display=on?'':'none';
+      if(on)shown++;
+    });
+    none.style.display=shown?'none':'block';
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click',function(){
+      chips.forEach(function(x){x.classList.remove('on');});
+      c.classList.add('on');
+      k=c.getAttribute('data-k');
+      apply();
+    });
+  });
+  q.addEventListener('input',function(){t=q.value.trim().toLowerCase();apply();});
+})();
+</script>
 </body>
 </html>

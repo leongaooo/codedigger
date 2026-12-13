@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>expressjs/express 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 lib/，2,771 行。6 个文件 · 被 3 个模块引用 · 占全仓 56%（分母 4,960 行，只算代码，不含测试与文档）">
+<meta name="description" content="主体在 lib/，2,771 行。6 个文件 · 被 2 个模块引用 · 占全仓 100%（分母 2,783 行，只算代码，不含测试与文档）">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/expressjs-express.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="expressjs/express 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 lib/，2,771 行。6 个文件 · 被 3 个模块引用 · 占全仓 56%（分母 4,960 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 lib/，2,771 行。6 个文件 · 被 2 个模块引用 · 占全仓 100%（分母 2,783 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/expressjs-express.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"expressjs/express 值不值得读","about":{"@type":"SoftwareSourceCode","name":"expressjs/express","codeRepository":"https://github.com/expressjs/express"},"datePublished":"2026-12-12","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"expressjs/express 值不值得读","about":{"@type":"SoftwareSourceCode","name":"expressjs/express","codeRepository":"https://github.com/expressjs/express"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -91,6 +91,15 @@ h1.headline{
 .claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
 .detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.src{margin-top:12px;border:1px solid var(--soft);border-radius:9px;background:rgba(0,0,0,.26);overflow:hidden}
+.src summary{cursor:pointer;list-style:none;padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .18s}
+.src summary::-webkit-details-marker{display:none}
+.src summary::before{content:"▸  ";color:#7ce7c1}
+.src[open] summary::before{content:"▾  "}
+.src summary:hover{color:var(--text)}
+.src pre{margin:0;padding:0 13px 13px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.66;color:#b9c6c1}
+.src pre code{font-family:inherit}
+.src .ln{display:inline-block;width:2.2em;margin-right:9px;text-align:right;color:rgba(255,255,255,.2);user-select:none}
 .basis{
   font-family:var(--mono);font-size:11px;letter-spacing:.04em;
   padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
@@ -100,12 +109,41 @@ h1.headline{
   background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+a.ev{text-decoration:none;transition:color .18s,border-color .18s}
+a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 
 /* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
 .unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
 .unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
 .unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
 .unknowns li{margin:4px 0}
+
+/* 读完要多久：三级台阶。左侧竖线把「骨架→主线→边界」串成一条路，
+   最后一个台阶故意压暗——它不该抢走读者的注意力。 */
+.route{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008))}
+.route-step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  padding:15px 18px 15px 14px;border-top:1px solid var(--soft);position:relative}
+.route-step:first-child{border-top:0}
+.route-step::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(61,220,151,.42),rgba(61,220,151,.06))}
+.route-step:first-child::before{top:18px}
+.route-step:last-of-type::before{bottom:auto;height:26px}
+.route-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  padding-top:4px;background:var(--page);position:relative;z-index:1;text-align:center}
+.route-step[data-k="骨架"] .route-n{color:var(--green)}
+.route-step[data-k="主线"] .route-n{color:var(--cyan)}
+.route-body{min-width:0}
+.route-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.route-path{font-family:var(--mono);font-size:13.5px;color:var(--text);word-break:break-all;margin-top:2px}
+.route-note{color:var(--muted);font-size:13.5px;margin:5px 0 0;line-height:1.6}
+.route-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;padding-top:3px}
+.route-meta b{color:var(--cyan);font-weight:600}
+.route-step[data-k="边界"]{opacity:.62}
+.route-enough{margin:0;padding:14px 18px;border-top:1px solid var(--soft);
+  background:rgba(61,220,151,.07);color:var(--text);font-size:14px;line-height:1.65}
+.route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
+  color:var(--faint);font-size:11.5px;font-family:var(--mono)}
 
 .cta{
   margin:44px 0 0;padding:24px;border-radius:14px;
@@ -141,8 +179,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 <div class="wrap">
 
   <div class="bar">
-    <a class="home" href="https://codedigger.leongao.me/"><span class="dot"></span>码探 CodeDigger</a>
-    <a href="https://codedigger.leongao.me/cards/">全部判定卡</a>
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="./">全部判定卡</a>
   </div>
 
   <header class="hero">
@@ -151,11 +189,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="verdict">expressjs/express 是可安装的库，主体在 lib/，地基是 lib/utils.js</p>
     <p class="about">Fast, unopinionated, minimalist web framework for Node.js.</p>
     <div class="stats">
-      <span class="stat"><b>147</b> 文件</span>
-      <span class="stat"><b>4,960</b> 行代码</span>
-      <span class="stat"><b>4</b> 模块</span>
-      <span class="stat">修订 <b>43fca52</b></span>
-      <span class="stat">判定于 <b>2026-12-12</b></span>
+      <span class="stat"><b>101</b> 文件</span>
+      <span class="stat"><b>2,783</b> 行代码</span>
+      <span class="stat"><b>3</b> 模块</span>
+      <span class="stat">修订 <b>a419aa7</b></span>
+      <span class="stat">判定于 <b>2026-12-13</b></span>
     </div>
   </header>
 
@@ -165,7 +203,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 lib/，2,771 行</h2>
-          <p class="detail">6 个文件 · 被 3 个模块引用 · 占全仓 56%（分母 4,960 行，只算代码，不含测试与文档）</p>
+          <p class="detail">6 个文件 · 被 2 个模块引用 · 占全仓 100%（分母 2,783 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">lib/</span>
@@ -179,8 +217,41 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">全仓 12 处引用指向它，它一改，这些地方都要跟着动</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">lib/utils.js</span>
+            <a class="ev ev-go" href="https://github.com/expressjs/express/blob/a419aa7/lib/utils.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">lib/utils.js ↗</a>
           </div>
+            <details class="src">
+              <summary>看它读到的原文 · lib/utils.js</summary>
+              <pre><code><span class="ln"> 1</span>/*!
+<span class="ln"> 2</span> * express
+<span class="ln"> 3</span> * Copyright(c) 2009-2013 TJ Holowaychuk
+<span class="ln"> 4</span> * Copyright(c) 2014-2015 Douglas Christopher Wilson
+<span class="ln"> 5</span> * MIT Licensed
+<span class="ln"> 6</span> */
+<span class="ln"> 7</span>
+<span class="ln"> 8</span>&#39;use strict&#39;;
+<span class="ln"> 9</span>
+<span class="ln">10</span>/**
+<span class="ln">11</span> * Module dependencies.
+<span class="ln">12</span> * @api private
+<span class="ln">13</span> */
+<span class="ln">14</span>
+<span class="ln">15</span>var { METHODS } = require(&#39;node:http&#39;);
+<span class="ln">16</span>var contentType = require(&#39;content-type&#39;);
+<span class="ln">17</span>var etag = require(&#39;etag&#39;);
+<span class="ln">18</span>var mime = require(&#39;mime-types&#39;)
+<span class="ln">19</span>var proxyaddr = require(&#39;proxy-addr&#39;);
+<span class="ln">20</span>var qs = require(&#39;qs&#39;);
+<span class="ln">21</span>var querystring = require(&#39;node:querystring&#39;);
+<span class="ln">22</span>const { Buffer } = require(&#39;node:buffer&#39;);
+<span class="ln">23</span>
+<span class="ln">24</span>
+<span class="ln">25</span>/**
+<span class="ln">26</span> * A list of lowercased HTTP methods that are supported by Node.js.
+<span class="ln">27</span> * @api private
+<span class="ln">28</span> */
+<span class="ln">29</span>exports.methods = METHODS.map((method) =&gt; method.toLowerCase());
+<span class="ln">30</span></code></pre>
+            </details>
         </div>
       </article>
       <article class="judge b-code">
@@ -190,18 +261,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">运行环境 node &gt;= 18 · 带类型声明 · 主要是 accepts / body-parser / content-disposition 等 28 个</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">package.json</span>
+            <a class="ev ev-go" href="https://github.com/expressjs/express/blob/a419aa7/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
           </div>
         </div>
       </article>
-      <article class="judge b-code">
+      <article class="judge b-infer">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">69,703 star，11 天前有推送</h2>
-          <p class="detail">26199 fork · 已存在 17.5 年 · 提交频率要完整 git 历史才算得出</p>
+          <h2 class="claim">活跃度无法核实</h2>
+          <p class="detail">既没有完整 git 历史，也拿不到外部元数据</p>
           <div class="meta">
-            <span class="basis">代码事实</span>
-            <span class="ev">GitHub 元数据</span>
+            <span class="basis">推断</span>
+            <span class="ev">git log</span>
           </div>
         </div>
       </article>
@@ -212,24 +283,89 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">1,051 行，是最大的单文件；引用少不等于不重要——库的入口是给使用方 require 的，仓内静态图看不到外部引用，改前先 grep 一遍调用点</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">lib/response.js</span>
+            <a class="ev ev-go" href="https://github.com/expressjs/express/blob/a419aa7/lib/response.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">lib/response.js ↗</a>
           </div>
+            <details class="src">
+              <summary>看它读到的原文 · lib/response.js</summary>
+              <pre><code><span class="ln"> 1</span>/*!
+<span class="ln"> 2</span> * express
+<span class="ln"> 3</span> * Copyright(c) 2009-2013 TJ Holowaychuk
+<span class="ln"> 4</span> * Copyright(c) 2014-2015 Douglas Christopher Wilson
+<span class="ln"> 5</span> * MIT Licensed
+<span class="ln"> 6</span> */
+<span class="ln"> 7</span>
+<span class="ln"> 8</span>&#39;use strict&#39;;
+<span class="ln"> 9</span>
+<span class="ln">10</span>/**
+<span class="ln">11</span> * Module dependencies.
+<span class="ln">12</span> * @private
+<span class="ln">13</span> */
+<span class="ln">14</span>
+<span class="ln">15</span>var contentDisposition = require(&#39;content-disposition&#39;);
+<span class="ln">16</span>var createError = require(&#39;http-errors&#39;)
+<span class="ln">17</span>var deprecate = require(&#39;depd&#39;)(&#39;express&#39;);
+<span class="ln">18</span>var encodeUrl = require(&#39;encodeurl&#39;);
+<span class="ln">19</span>var escapeHtml = require(&#39;escape-html&#39;);
+<span class="ln">20</span>var http = require(&#39;node:http&#39;);
+<span class="ln">21</span>var onFinished = require(&#39;on-finished&#39;);
+<span class="ln">22</span>var mime = require(&#39;mime-types&#39;)
+<span class="ln">23</span>var path = require(&#39;node:path&#39;);
+<span class="ln">24</span>var pathIsAbsolute = require(&#39;node:path&#39;).isAbsolute;
+<span class="ln">25</span>var statuses = require(&#39;statuses&#39;)
+<span class="ln">26</span>var sign = require(&#39;cookie-signature&#39;).sign;
+<span class="ln">27</span>var normalizeType = require(&#39;./utils&#39;).normalizeType;
+<span class="ln">28</span>var normalizeTypes = require(&#39;./utils&#39;).normalizeTypes;
+<span class="ln">29</span>var setCharset = require(&#39;./utils&#39;).setCharset;
+<span class="ln">30</span>var cookie = require(&#39;cookie&#39;);</code></pre>
+            </details>
         </div>
       </article>
 
+  <div class="sectitle">读完要多久 · 投入预算</div>
+  <div class="route">
+    <div class="route-step" data-k="骨架">
+      <div class="route-n">01</div>
+      <div class="route-body">
+        <div class="route-label">骨架</div>
+        <div class="route-path">lib/utils.js</div>
+        <p class="route-note">全仓有 12 处引用指向它，先把这份读懂，后面几处才看得懂</p>
+      </div>
+      <div class="route-meta"><b>272</b> 行<br>约 5 分钟</div>
+    </div><div class="route-step" data-k="主线">
+      <div class="route-n">02</div>
+      <div class="route-body">
+        <div class="route-label">主线</div>
+        <div class="route-path">lib/</div>
+        <p class="route-note">这一层 6 个文件、2,771 行，先啃最重的 3 份：response.js（1051）、application.js（632）、request.js（528）</p>
+      </div>
+      <div class="route-meta"><b>2,211</b> 行<br>约 55 分钟</div>
+    </div><div class="route-step" data-k="边界">
+      <div class="route-n">03</div>
+      <div class="route-body">
+        <div class="route-label">边界</div>
+        <div class="route-path">其余全仓</div>
+        <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
+      </div>
+      <div class="route-meta"><b>300</b> 行<br>按需</div>
+    </div>
+    <p class="route-enough">这个仓库没有能整段跳过的部分：前两步 2,483 行、占全仓 89%，约 1 小时。读不动的不是它，是你的时间——按这个预算决定要不要开始。</p>
+    <p class="route-foot">全仓读完 约 1.2 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+  </div>
+
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
+      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
-    <a class="btn" href="https://codedigger.leongao.me/?repo=expressjs%2Fexpress">换个仓库再判一次 →</a>
+    <a class="btn" href="../?repo=expressjs%2Fexpress">换个仓库再判一次 →</a>
     <a class="btn ghost" href="https://github.com/expressjs/express" rel="nofollow noopener">看源码</a>
+    <a class="btn ghost" href="./method.html">这些判断怎么算的</a>
   </div>
 
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="https://codedigger.leongao.me/">codedigger.leongao.me</a>
+    <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
 </body>

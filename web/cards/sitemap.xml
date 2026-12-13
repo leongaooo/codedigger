@@ -1,13 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://codedigger.leongao.me/cards/</loc><changefreq>weekly</changefreq></url>
-  <url><loc>https://codedigger.leongao.me/cards/leongaooo-ai-graph.html</loc></url>
-  <url><loc>https://codedigger.leongao.me/cards/sindresorhus-slugify.html</loc></url>
-  <url><loc>https://codedigger.leongao.me/cards/expressjs-express.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/vitejs-vite.html</loc></url>
-  <url><loc>https://codedigger.leongao.me/cards/leongaooo-codedigger.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/gin-gonic-gin.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/spf13-cobra.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/spring-projects-spring-petclinic.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/axios-axios.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/vuejs-core.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/lodash-lodash.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/tailwindlabs-tailwindcss.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/fastify-fastify.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/colinhacks-zod.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/tj-commander.js.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/moment-moment.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/sindresorhus-got.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/expressjs-express.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/sindresorhus-slugify.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/leongaooo-ai-graph.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/leongaooo-codedigger.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/chalk-chalk.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/postcss-postcss.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/preactjs-preact.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/jquery-jquery.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/socketio-socket.io.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/alpinejs-alpine.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/sindresorhus-p-map.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/lodash-lodash-vs-moment-moment.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/preactjs-preact-vs-vuejs-core.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/alpinejs-alpine-vs-jquery-jquery.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/report.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/method.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/hours.html</loc></url>
 </urlset>

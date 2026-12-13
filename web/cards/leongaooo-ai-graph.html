@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>leongaooo/ai-graph 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 tools/，9,029 行。38 个文件 · 被 2 个模块引用 · 占全仓 95%（分母 9,532 行，只算代码，不含测试与文档）">
+<meta name="description" content="主体在 tools/，11,698 行。42 个文件 · 被 1 个模块引用 · 占全仓 97%（分母 12,029 行，只算代码，不含测试与文档）">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/leongaooo-ai-graph.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="leongaooo/ai-graph 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 tools/，9,029 行。38 个文件 · 被 2 个模块引用 · 占全仓 95%（分母 9,532 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 tools/，11,698 行。42 个文件 · 被 1 个模块引用 · 占全仓 97%（分母 12,029 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/leongaooo-ai-graph.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"leongaooo/ai-graph 值不值得读","about":{"@type":"SoftwareSourceCode","name":"leongaooo/ai-graph","codeRepository":"https://github.com/leongaooo/ai-graph"},"datePublished":"2026-12-12","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"leongaooo/ai-graph 值不值得读","about":{"@type":"SoftwareSourceCode","name":"leongaooo/ai-graph","codeRepository":"https://github.com/leongaooo/ai-graph"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -91,6 +91,15 @@ h1.headline{
 .claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
 .detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.src{margin-top:12px;border:1px solid var(--soft);border-radius:9px;background:rgba(0,0,0,.26);overflow:hidden}
+.src summary{cursor:pointer;list-style:none;padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .18s}
+.src summary::-webkit-details-marker{display:none}
+.src summary::before{content:"▸  ";color:#7ce7c1}
+.src[open] summary::before{content:"▾  "}
+.src summary:hover{color:var(--text)}
+.src pre{margin:0;padding:0 13px 13px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.66;color:#b9c6c1}
+.src pre code{font-family:inherit}
+.src .ln{display:inline-block;width:2.2em;margin-right:9px;text-align:right;color:rgba(255,255,255,.2);user-select:none}
 .basis{
   font-family:var(--mono);font-size:11px;letter-spacing:.04em;
   padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
@@ -100,12 +109,41 @@ h1.headline{
   background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+a.ev{text-decoration:none;transition:color .18s,border-color .18s}
+a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 
 /* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
 .unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
 .unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
 .unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
 .unknowns li{margin:4px 0}
+
+/* 读完要多久：三级台阶。左侧竖线把「骨架→主线→边界」串成一条路，
+   最后一个台阶故意压暗——它不该抢走读者的注意力。 */
+.route{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008))}
+.route-step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  padding:15px 18px 15px 14px;border-top:1px solid var(--soft);position:relative}
+.route-step:first-child{border-top:0}
+.route-step::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(61,220,151,.42),rgba(61,220,151,.06))}
+.route-step:first-child::before{top:18px}
+.route-step:last-of-type::before{bottom:auto;height:26px}
+.route-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  padding-top:4px;background:var(--page);position:relative;z-index:1;text-align:center}
+.route-step[data-k="骨架"] .route-n{color:var(--green)}
+.route-step[data-k="主线"] .route-n{color:var(--cyan)}
+.route-body{min-width:0}
+.route-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.route-path{font-family:var(--mono);font-size:13.5px;color:var(--text);word-break:break-all;margin-top:2px}
+.route-note{color:var(--muted);font-size:13.5px;margin:5px 0 0;line-height:1.6}
+.route-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;padding-top:3px}
+.route-meta b{color:var(--cyan);font-weight:600}
+.route-step[data-k="边界"]{opacity:.62}
+.route-enough{margin:0;padding:14px 18px;border-top:1px solid var(--soft);
+  background:rgba(61,220,151,.07);color:var(--text);font-size:14px;line-height:1.65}
+.route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
+  color:var(--faint);font-size:11.5px;font-family:var(--mono)}
 
 .cta{
   margin:44px 0 0;padding:24px;border-radius:14px;
@@ -141,8 +179,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 <div class="wrap">
 
   <div class="bar">
-    <a class="home" href="https://codedigger.leongao.me/"><span class="dot"></span>码探 CodeDigger</a>
-    <a href="https://codedigger.leongao.me/cards/">全部判定卡</a>
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="./">全部判定卡</a>
   </div>
 
   <header class="hero">
@@ -151,11 +189,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="verdict">leongaooo/ai-graph 是脚本集合，主体在 tools/，地基是 tools/lib/ink.mjs</p>
     <p class="about">为软件界面、产品网站和开发文档生成可直接使用的 SVG 插画。</p>
     <div class="stats">
-      <span class="stat"><b>193</b> 文件</span>
-      <span class="stat"><b>9,532</b> 行代码</span>
-      <span class="stat"><b>11</b> 模块</span>
-      <span class="stat">修订 <b>d1db156</b></span>
-      <span class="stat">判定于 <b>2026-12-12</b></span>
+      <span class="stat"><b>176</b> 文件</span>
+      <span class="stat"><b>12,029</b> 行代码</span>
+      <span class="stat"><b>9</b> 模块</span>
+      <span class="stat">修订 <b>db22715</b></span>
+      <span class="stat">判定于 <b>2026-12-13</b></span>
     </div>
   </header>
 
@@ -164,8 +202,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
-          <h2 class="claim">主体在 tools/，9,029 行</h2>
-          <p class="detail">38 个文件 · 被 2 个模块引用 · 占全仓 95%（分母 9,532 行，只算代码，不含测试与文档）</p>
+          <h2 class="claim">主体在 tools/，11,698 行</h2>
+          <p class="detail">42 个文件 · 被 1 个模块引用 · 占全仓 97%（分母 12,029 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">tools/</span>
@@ -176,11 +214,44 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
           <h2 class="claim">先读 tools/lib/ink.mjs：141 行的地基</h2>
-          <p class="detail">全仓 12 处引用指向它，它一改，这些地方都要跟着动</p>
+          <p class="detail">全仓 13 处引用指向它，它一改，这些地方都要跟着动</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">tools/lib/ink.mjs</span>
+            <a class="ev ev-go" href="https://github.com/leongaooo/ai-graph/blob/db22715/tools/lib/ink.mjs#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">tools/lib/ink.mjs ↗</a>
           </div>
+            <details class="src">
+              <summary>看它读到的原文 · tools/lib/ink.mjs</summary>
+              <pre><code><span class="ln"> 1</span>export const palette = Object.freeze({ paper: &#39;#F7F6F1&#39;, ink: &#39;#141A1F&#39;, tone: &#39;#3D4A47&#39;, mist: &#39;#8A948E&#39;, teal: &#39;#0F6B5E&#39;, amber: &#39;#B4761F&#39; });
+<span class="ln"> 2</span>export const canvas = { width: 1200, height: 675, safe: 10 };
+<span class="ln"> 3</span>export const layers = [&#39;paper&#39;, &#39;grid&#39;, &#39;env&#39;, &#39;subject&#39;, &#39;prop&#39;, &#39;type&#39;, &#39;texture&#39;];
+<span class="ln"> 4</span>export const weights = [2.4, 1.4, 0.7];
+<span class="ln"> 5</span>export const num = value =&gt; Number(value.toFixed(2));
+<span class="ln"> 6</span>export const esc = value =&gt; String(value).replace(/[&amp;&lt;&gt;&quot;&#39;]/g, char =&gt; ({ &#39;&amp;&#39;: &#39;&amp;amp;&#39;, &#39;&lt;&#39;: &#39;&amp;lt;&#39;, &#39;&gt;&#39;: &#39;&amp;gt;&#39;, &#39;&quot;&#39;: &#39;&amp;quot;&#39;, &quot;&#39;&quot;: &#39;&amp;apos;&#39; })[char]);
+<span class="ln"> 7</span>const rad = degrees =&gt; degrees * Math.PI / 180;
+<span class="ln"> 8</span>
+<span class="ln"> 9</span>export function project3d([x, y, z], { origin, angles = [-30, -15] }) {
+<span class="ln">10</span>  const [across, away] = angles.map(rad);
+<span class="ln">11</span>  return [origin[0] + Math.cos(across) * x - Math.cos(away) * y,
+<span class="ln">12</span>    origin[1] + Math.sin(across) * x + Math.sin(away) * y - z].map(num);
+<span class="ln">13</span>}
+<span class="ln">14</span>
+<span class="ln">15</span>export function seeded(seed) {
+<span class="ln">16</span>  let state = seed &gt;&gt;&gt; 0;
+<span class="ln">17</span>  return () =&gt; {
+<span class="ln">18</span>    state = (state + 0x6D2B79F5) &gt;&gt;&gt; 0;
+<span class="ln">19</span>    let mix = Math.imul(state ^ state &gt;&gt;&gt; 15, state | 1);
+<span class="ln">20</span>    mix ^= mix + Math.imul(mix ^ mix &gt;&gt;&gt; 7, mix | 61);
+<span class="ln">21</span>    return ((mix ^ mix &gt;&gt;&gt; 14) &gt;&gt;&gt; 0) / 4294967296;
+<span class="ln">22</span>  };
+<span class="ln">23</span>}
+<span class="ln">24</span>
+<span class="ln">25</span>export const area = points =&gt; Math.abs(points.reduce((sum, point, index) =&gt; {
+<span class="ln">26</span>  const next = points[(index + 1) % points.length];
+<span class="ln">27</span>  return sum + point[0] * next[1] - point[1] * next[0];
+<span class="ln">28</span>}, 0)) / 2;
+<span class="ln">29</span>export const bounds = points =&gt; [0, 1].map(axis =&gt; Math.min(...points.map(point =&gt; point[axis])))
+<span class="ln">30</span>  .concat([0, 1].map(axis =&gt; Math.max(...points.map(point =&gt; point[axis]))));</code></pre>
+            </details>
         </div>
       </article>
       <article class="judge b-infer">
@@ -190,18 +261,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">对外导出 0 个，只能按目录跑脚本 · 运行环境 node &gt;=18</p>
           <div class="meta">
             <span class="basis">推断</span>
-            <span class="ev">package.json</span>
+            <a class="ev ev-go" href="https://github.com/leongaooo/ai-graph/blob/db22715/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
           </div>
         </div>
       </article>
-      <article class="judge b-code">
+      <article class="judge b-infer">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">35 star，5 天前有推送</h2>
-          <p class="detail">0 fork · 已存在 0.9 年 · 提交频率要完整 git 历史才算得出</p>
+          <h2 class="claim">活跃度无法核实</h2>
+          <p class="detail">既没有完整 git 历史，也拿不到外部元数据</p>
           <div class="meta">
-            <span class="basis">代码事实</span>
-            <span class="ev">GitHub 元数据</span>
+            <span class="basis">推断</span>
+            <span class="ev">git log</span>
           </div>
         </div>
       </article>
@@ -212,24 +283,89 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">1,034 行，是最大的单文件；引用少不等于不重要——库的入口是给使用方 require 的，仓内静态图看不到外部引用，改前先 grep 一遍调用点</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">tools/lib/state-layout.mjs</span>
+            <a class="ev ev-go" href="https://github.com/leongaooo/ai-graph/blob/db22715/tools/lib/state-layout.mjs#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">tools/lib/state-layout.mjs ↗</a>
           </div>
+            <details class="src">
+              <summary>看它读到的原文 · tools/lib/state-layout.mjs</summary>
+              <pre><code><span class="ln"> 1</span>import { createHash } from &#39;node:crypto&#39;;
+<span class="ln"> 2</span>import { mkdirSync, writeFileSync } from &#39;node:fs&#39;;
+<span class="ln"> 3</span>import { join } from &#39;node:path&#39;;
+<span class="ln"> 4</span>import { canvas, esc, layout, palette, paper, typeBlock } from &#39;./ink.mjs&#39;;
+<span class="ln"> 5</span>
+<span class="ln"> 6</span>const layers = [&#39;paper&#39;, &#39;grid&#39;, &#39;env&#39;, &#39;subject&#39;, &#39;prop&#39;, &#39;type&#39;, &#39;texture&#39;];
+<span class="ln"> 7</span>const sha1 = value =&gt; createHash(&#39;sha1&#39;).update(value).digest(&#39;hex&#39;);
+<span class="ln"> 8</span>const num = value =&gt; Number(value.toFixed(2));
+<span class="ln"> 9</span>const screenPoint = (x, y) =&gt; [x, 0, -y];
+<span class="ln">10</span>const screenCoords = ([x, y]) =&gt; `${num(x)} ${num(y)}`;
+<span class="ln">11</span>
+<span class="ln">12</span>function contrastRatio(foreground, background) {
+<span class="ln">13</span>  const channel = value =&gt; {
+<span class="ln">14</span>    const normalized = parseInt(value, 16) / 255;
+<span class="ln">15</span>    return normalized &lt;= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+<span class="ln">16</span>  };
+<span class="ln">17</span>  const luminance = color =&gt; 0.2126 * channel(color.slice(1, 3)) + 0.7152 * channel(color.slice(3, 5)) + 0.0722 * channel(color.slice(5, 7));
+<span class="ln">18</span>  const light = Math.max(luminance(foreground), luminance(background));
+<span class="ln">19</span>  const dark = Math.min(luminance(foreground), luminance(background));
+<span class="ln">20</span>  return num((light + 0.05) / (dark + 0.05));
+<span class="ln">21</span>}
+<span class="ln">22</span>
+<span class="ln">23</span>function semanticStatus(art, ref) {
+<span class="ln">24</span>  for (const collection of [&#39;entities&#39;, &#39;relations&#39;, &#39;claims&#39;, &#39;unknowns&#39;, &#39;inferences&#39;, &#39;metrics&#39;]) {
+<span class="ln">25</span>    const item = (art[collection] ?? []).find(entry =&gt; entry.id === ref);
+<span class="ln">26</span>    if (item) return collection === &#39;unknowns&#39; ? &#39;unknown&#39; : collection === &#39;inferences&#39; ? &#39;inferred&#39; : item.status ?? &#39;supported&#39;;
+<span class="ln">27</span>  }
+<span class="ln">28</span>  throw new Error(`找不到语义引用：${ref}`);
+<span class="ln">29</span>}
+<span class="ln">30</span></code></pre>
+            </details>
         </div>
       </article>
 
+  <div class="sectitle">读完要多久 · 投入预算</div>
+  <div class="route">
+    <div class="route-step" data-k="骨架">
+      <div class="route-n">01</div>
+      <div class="route-body">
+        <div class="route-label">骨架</div>
+        <div class="route-path">tools/lib/ink.mjs</div>
+        <p class="route-note">全仓有 13 处引用指向它，先把这份读懂，后面几处才看得懂</p>
+      </div>
+      <div class="route-meta"><b>141</b> 行<br>约 5 分钟</div>
+    </div><div class="route-step" data-k="主线">
+      <div class="route-n">02</div>
+      <div class="route-body">
+        <div class="route-label">主线</div>
+        <div class="route-path">tools/</div>
+        <p class="route-note">这一层 42 个文件、11,698 行，先啃最重的 3 份：state-layout.mjs（1034）、stage-section.mjs（931）、scene-auto-fill.mjs（687）</p>
+      </div>
+      <div class="route-meta"><b>2,652</b> 行<br>约 1.1 小时</div>
+    </div><div class="route-step" data-k="边界">
+      <div class="route-n">03</div>
+      <div class="route-body">
+        <div class="route-label">边界</div>
+        <div class="route-path">其余全仓</div>
+        <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
+      </div>
+      <div class="route-meta"><b>9,236</b> 行<br>按需</div>
+    </div>
+    <p class="route-enough">读完前两步，2,793 行、占全仓 23%，约 1.2 小时——就够回答&quot;它怎么工作&quot;。剩下 9,236 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 5 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+  </div>
+
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
+      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
-    <a class="btn" href="https://codedigger.leongao.me/?repo=leongaooo%2Fai-graph">换个仓库再判一次 →</a>
+    <a class="btn" href="../?repo=leongaooo%2Fai-graph">换个仓库再判一次 →</a>
     <a class="btn ghost" href="https://github.com/leongaooo/ai-graph" rel="nofollow noopener">看源码</a>
+    <a class="btn ghost" href="./method.html">这些判断怎么算的</a>
   </div>
 
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="https://codedigger.leongao.me/">codedigger.leongao.me</a>
+    <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
 </body>
