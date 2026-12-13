@@ -15,7 +15,18 @@ const IGNORE_DIRS = new Set([
   'vendor', 'testdata', 'third_party', 'third-party',
 ]);
 
-const MAX_BYTES = 240 * 1024;
+// 只在仓库一级子目录上生效：这些目录通常是"演示怎么用"，但同名目录出现在深层时往往是真实包名。
+// spring-petclinic 的代码就在 src/main/java/org/springframework/samples/petclinic，
+// 一刀切 samples 会把整个应用读成 0 行代码、判成"暂时读不了"。
+// lodash 的 perf/perf.js 1,979 行、moment 的 min/moment.min.js 都在根级，所以只砍根级。
+const IGNORE_TOP = new Set([
+  'perf', 'bench', 'benchmark', 'benchmarks',
+  'example', 'examples', 'demo', 'demos', 'fixtures', 'samples', 'min',
+]);
+
+// lodash.js 单文件 534KB / 17k 行：单文件库的主体就是这个文件，卡在 240KB 上会把整个库判成"只剩几行"。
+// 600KB 只影响极少数单文件库，目录级产物（dist/build）上面已经排除。
+const MAX_BYTES = 600 * 1024;
 
 export interface SourceFile {
   path: string;        // 相对仓库根，POSIX 分隔
@@ -30,7 +41,7 @@ export interface SourceFile {
 
 export function walkRepo(root: string): SourceFile[] {
   const files: SourceFile[] = [];
-  const visit = (dir: string) => {
+  const visit = (dir: string, depth = 0) => {
     let entries: string[];
     try {
       entries = readdirSync(dir);
@@ -48,7 +59,8 @@ export function walkRepo(root: string): SourceFile[] {
       }
       if (st.isDirectory()) {
         if (IGNORE_DIRS.has(name)) continue;
-        visit(abs);
+        if (depth === 0 && IGNORE_TOP.has(name)) continue;
+        visit(abs, depth + 1);
         continue;
       }
       // Maven / Gradle 的 wrapper 是构建脚本，带 shebang 但不是项目代码，
@@ -101,7 +113,7 @@ const OTHER_LANG: Record<string, string> = {
 /** 只数文件、不读内容：判断"这是个什么仓库"用不到代码，遍历目录就够 */
 export function countOtherLangs(root: string): { lang: string; count: number }[] {
   const counts = new Map<string, number>();
-  const visit = (dir: string) => {
+  const visit = (dir: string, depth = 0) => {
     let entries: string[];
     try {
       entries = readdirSync(dir);

@@ -509,7 +509,9 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
         || facts.shape === 'app';
       // 被普遍引用但只有几十行的，是共用的工具函数，不是"地基"：
       // gin 的 bytesconv.go 只有 22 行，说它是整个框架的地基，读者立刻不信。
-      const tooSmall = !!top && top.lines < 40;
+      // 只占全仓 1% 的文件也说不上是"地基"：lodash 的 lib/common/util.js 41 行、占 19k 行的 0.2%，
+      // 卡在 40 行阈值上方混了过去，把单文件库的主体讲成了一个小工具。
+      const tooSmall = !!top && (top.lines < 40 || top.lines / Math.max(1, facts.size.lines) < 0.01);
       if (sparse || tooSmall) return big ? `最重的是 ${big.path}` : null;
       return top.inDegree >= 2 ? `地基是 ${top.path}` : null;
     })(),

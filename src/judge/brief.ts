@@ -120,7 +120,9 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   // 引用最多的那个文件可能只有二十行的小工具（gin 的 bytesconv 就是）：
   // 这时"先读它"是错的，读者会以为整个框架就这么点东西。
   // 图不薄但 key 太小时，改用全仓最大的文件当入口。
-  const keyTooSmall = !!key && key.lines < 40;
+  // 同 card：40 行是绝对下限，1% 是相对下限。lodash 的 util.js 41 行占全仓 0.2%，
+  // 它被 8 处引用，但让读者"先读"一个 41 行的工具，等于把整个库说小了。
+  const keyTooSmall = !!key && (key.lines < 40 || key.lines / Math.max(1, facts.size.lines) < 0.01);
   if (bigEntry && (graphThin || keyTooSmall) && bigEntry.lines >= minHeavy) {
     return {
       key: 'entry',
