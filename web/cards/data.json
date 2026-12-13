@@ -1,10 +1,10 @@
 {
   "generator": "码探 CodeDigger",
-  "rulesVersion": 75,
+  "rulesVersion": 79,
   "generatedAt": "2026-12-13",
   "origin": "https://codedigger.leongao.me",
   "license": "CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）",
-  "count": 71,
+  "count": 72,
   "repos": [
     {
       "repo": "vitejs/vite",
@@ -3482,6 +3482,55 @@
           "claim": "全仓最大的 src/graphql/graphql-subscription.ts，静态引用只有 3 处",
           "detail": "1,506 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
           "evidence": "src/graphql/graphql-subscription.ts"
+        }
+      ]
+    },
+    {
+      "repo": "facebook/react",
+      "url": "https://github.com/facebook/react",
+      "card": "https://codedigger.leongao.me/cards/facebook-react.html",
+      "shape": "monorepo",
+      "files": 6388,
+      "lines": 422755,
+      "modules": 44,
+      "revision": "bd1b10d",
+      "ext": {
+        "version": "19.3.1",
+        "publishedDays": 60,
+        "stars": 252563,
+        "pushedDays": null
+      },
+      "route": {
+        "coreLines": 25125,
+        "coreMinutes": 628.125,
+        "keyPath": "packages/react-server/src/ReactFlightServer.js",
+        "keyLines": 8681
+      },
+      "judgments": [
+        {
+          "claim": "主体在 packages/react-reconciler/，51,027 行",
+          "detail": "94 个文件 · 占全仓 12%（分母 422,755 行，只算代码，不含测试与文档）",
+          "evidence": "packages/react-reconciler/"
+        },
+        {
+          "claim": "先读 packages/react-reconciler/src/ReactFiberWorkLoop.js：主体里最大的一份",
+          "detail": "5,640 行；被引用最多的是 compiler/packages/babel-plugin-react-compiler/src/HIR/index.ts（63 处），那是被复用的工具，不是骨架",
+          "evidence": "packages/react-reconciler/src/ReactFiberWorkLoop.js"
+        },
+        {
+          "claim": "根包是 private 壳；对外发的是 react 19.3.1，装它就行",
+          "detail": "带 postinstall: node ./scripts/flow/createFlowConfigs.js 安装期脚本",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "252,563 star，推送时间没拿到",
+          "detail": "51946 fork · 已存在 13.6 年 · 只凭 star 判断不了维护状态 · 最新版本 19.3.1（60 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "改 packages/react-server/src/ReactFlightServer.js 会连累 6 处",
+          "detail": "8,681 行，是全仓最大的单文件；它被 6 个文件引用，动之前先看这 6 处能不能一起改",
+          "evidence": "packages/react-server/src/ReactFlightServer.js"
         }
       ]
     }

@@ -1084,9 +1084,35 @@ function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number
     .map(asFact);
 
   const foundationNames = new Set(foundation.map((m) => m.name));
+  // 工具链目录不该抢走"主体"：react 的 compiler/（Rust 编译器 + playground）有 334,730 行，
+  // 比 packages/react-dom（122,364）还多，按行数它确实是全仓最大——但一个想读懂 React 的人
+  // 该进的是 react-dom，不是编译器。判据不是"名字像工具"，而是"这一层的顶层目录不在产品代码的常见位置"：
+  // packages / src / lib / source / crates / apps / internal / cmd / pkgs / server / client 之外的
+  // 一级目录（compiler/、scripts/、devtools/、docs-site/……）排在产品代码之后，
+  // 但仍留在候选里，卡上还能提到它。单包仓库（dir 不含 '/'）不受影响。
+  // 用前缀而非精确匹配：unocss 的包目录叫 packages-engine/、packages-presets/，
+  // 精确匹配会把它们全部判成工具链，结果 110 行的根目录成了"主体 0%"。
+  const PRODUCT_ROOTS = /^(packages?|pkgs?|src|lib|source|crates?|apps?|internal|cmd|server|client|core)([-_]|$)/i;
+  // monorepo 的顶层模块 dir 就是「compiler/」这种一级目录，去掉尾斜杠后不含 '/'，
+  // 所以不能靠「dir 里有没有斜杠」判断单包/多包——那样 compiler/ 会被当成单包实现而豁免降权。
+  // 真正的判据是「这个池子里有没有更深一层的模块」。
+  const multiPkg = pool.some((x) => (x.mod.dir ?? '').replace(/\/+$/, '').includes('/'));
+  const isToolingDir = (dir: string) => {
+    const bare = (dir ?? '').replace(/\/+$/, '');
+    if (!bare || bare === '.') return false;
+    if (PRODUCT_ROOTS.test(bare.split('/')[0])) return false;
+    return multiPkg;
+  };
   const main = pool
     .filter((x) => !foundationNames.has(x.mod.name))
-    .sort((a, b) => b.lines - a.lines)
+    // 生态工具包同样不该抢主体：react 的 packages/react-devtools-shared（5.2 万行）比
+    // react-reconciler 还大，但读 devtools 面板的 UI 学不到 React 怎么渲染。
+    // 判据只认名字里的专用词，不猜内容；shared/scheduler 这类真正的内核包不受影响。
+    .sort((a, b) => {
+      const rank = (m: { name: string; dir: string }) =>
+        isToolingDir(m.dir) ? 2 : /(^|[\/-])(devtools?|eslint-plugin|babel-plugin|playground|sandbox|snap|fixtures?|test-utils|__tests__)/i.test(m.name) ? 1 : 0;
+      return rank(a.mod) - rank(b.mod) || b.lines - a.lines;
+    })
     .slice(0, 3)
     .map(asFact);
 

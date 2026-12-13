@@ -73,12 +73,12 @@ h1 em{font-style:normal;color:#3ddc97}
   <div class="head"><span class="dot"></span>码探 CodeDigger<span class="seal">只读 · 不执行</span></div>
   <div class="mid">
     <div class="kicker">Codebase judgment, not book reports</div>
-    <h1>71 个仓库，<br><em>值得读哪几个？</em></h1>
+    <h1>72 个仓库，<br><em>值得读哪几个？</em></h1>
     <p class="sub">每张卡五条判断，<b>每条都能回指源码</b>。<br>不调模型写读后感，不猜它明年还活不活。</p>
   </div>
   <div class="foot">
     <div class="stats">
-      <div class="st"><div class="v">71</div><div class="l">判定卡</div></div>
+      <div class="st"><div class="v">72</div><div class="l">判定卡</div></div>
       <div class="st"><div class="v">16</div><div class="l">组对读</div></div>
       <div class="st"><div class="v">v74</div><div class="l">规则版本</div></div>
     </div>
