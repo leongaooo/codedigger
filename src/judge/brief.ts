@@ -120,6 +120,10 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   const bigEntry = facts.readFirst ?? facts.files.largest[0];
   const bigWhere = facts.readFirst?.inMain ? '主体里最大的一份' : '全仓最大的一份';
   // 判据同 card：图没连上时才按体量兜底，图连得上就按引用走
+  // 试过把 5% 的相对线封顶 20（想让 shadcn 的 22 处引用通过），全量跑完 5 张卡变化、
+  // 4 张变差：vite 先读从 css.ts 变成 2208 行的 utils.ts、TanStack/query 变成 utils.ts、
+  // svelte/kit 变成错误文案表。「被引用最多」在大仓库里几乎总是工具文件，不是骨架。
+  // 所以这条线保持原样，shadcn 的问题改在源头排示例目录。
   const graphThin = !key || key.inDegree <= 1
     || key.inDegree < Math.max(3, facts.size.files * 0.05) || facts.shape === 'app';
   const minHeavy = facts.shape === 'app' ? 100 : 400;
@@ -505,7 +509,24 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
       basis: 'code',
     };
   }
-  const big = facts.files.largest[0];
+  // 和「先读哪一份」用同一把尺：构建脚本不当实现。shadcn/ui 的 02 条已改到
+  // apps/v4/registry/config.ts，05 条若仍说"全仓最大的是 scripts/build-registry.mts"，
+  // 同一张卡里两句话自己打架。
+  // 只排 scripts/ 与 tasks/：tools/ 里有真实现（ai-graph 的 tools/lib/state-layout.mjs
+  // 就是最重的一份，排掉它，05 条会去说 eval/run-eval.mjs，那是评测脚本）。
+  // 先在同主体目录里找，找不到再退到全仓——否则 shadcn/ui 会跳到另一个包的 codemod。
+  const auxRe = /(^|\/)(scripts?|tasks?)\//i;
+  const topBig = facts.files.largest[0];
+  const mainOf = (facts.core.main[0]?.dir ?? '').replace(/\/+$/, '');
+  const pickBig = topBig && auxRe.test(topBig.path)
+    ? (facts.files.largest.find((f) => !auxRe.test(f.path) && mainOf && mainOf !== '.' && f.path.startsWith(mainOf + '/'))
+      ?? facts.files.largest.find((f) => !auxRe.test(f.path))
+      ?? topBig)
+    : topBig;
+  const big = pickBig;
+  // 换成主体里那份时，"全仓最大"就不再成立（shadcn/ui 全仓最大的是 scripts 里的构建脚本，
+  // 被排掉后 05 条说的是 1,088 行的 registry/config.ts），字面必须跟着改。
+  const bigLabel = big === topBig ? '全仓最大的' : '主体里最重的';
   if (!big) return null;
   // 影响面小不等于死代码：库里的公开 API 往往只从一个入口被引用。
   // 所以引用少时说的是"改起来安全"，不猜"没人用"。
@@ -514,7 +535,7 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
   if (big.inDegree === 0) {
     return {
       key: 'risk',
-      claim: `全仓最大的 ${big.path}，静态引用数是 0`,
+      claim: `${bigLabel} ${big.path}，静态引用数是 0`,
       detail: `${fmt(big.lines)} 行；${
         facts.pkg?.ecosystem === 'java'
           ? 'Spring 的 Controller / Service 由框架按注解装配，没有谁 import 它'
@@ -541,7 +562,7 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
             : '库的入口是给使用方 require 的，仓内静态图看不到外部引用';
     return {
       key: 'risk',
-      claim: `全仓最大的 ${big.path}，静态引用只有 ${big.inDegree} 处`,
+      claim: `${bigLabel} ${big.path}，静态引用只有 ${big.inDegree} 处`,
       detail: `${fmt(big.lines)} 行，是最大的单文件；引用少不等于不重要——${reason}，改前先 grep 一遍调用点`,
       evidence: big.path,
       basis: 'code',
@@ -550,7 +571,7 @@ function lineRisk(facts: JudgeFacts): BriefLine | null {
   return {
     key: 'risk',
     claim: `改 ${big.path} 会连累 ${big.inDegree} 处`,
-    detail: `${fmt(big.lines)} 行，是全仓最大的单文件；它被 ${big.inDegree} 个文件引用，动之前先看这 ${big.inDegree} 处能不能一起改`,
+    detail: `${fmt(big.lines)} 行，是${big === topBig ? '全仓最大的单文件' : '主体里最重的单文件'}；它被 ${big.inDegree} 个文件引用，动之前先看这 ${big.inDegree} 处能不能一起改`,
     evidence: big.path,
     basis: 'code',
   };

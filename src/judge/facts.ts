@@ -1234,9 +1234,26 @@ function fileTopology(
     // 整个仓库变成"54 个文件里 0 行源码"。所以只在浅层（前三级目录）才排。
     || (/(^|\/)(datasets?|fixtures?|__fixtures__|mocks?|samples?|examples?|demos?)\//i.test(p)
       && p.split('/').findIndex((seg) => /^(datasets?|fixtures?|__fixtures__|mocks?|samples?|examples?|demos?)$/i.test(seg)) <= 2);
+  // 顶层 scripts/ 是构建与发布脚本，不是实现——前提是仓库另有产品代码目录。
+  // astro 的「被引用最多」一度是 scripts/testing/github-utils.js（260 行），
+  // 一个只在打包流程里用的工具，把整张卡的 02 条带偏。
+  // 只有当 packages|src|lib|source|crates|apps|internal|cmd 之一存在时才排；
+  // 脚本集合形态的仓库（实现就在 scripts/ 里）不受影响。
+  const topDirs = new Set(files.map((f) => f.path.split('/')[0]));
+  const hasProductRoot = ['packages', 'src', 'lib', 'source', 'crates', 'apps', 'internal', 'cmd'].some((d) =>
+    topDirs.has(d),
+  );
   const isTest = (p: string) => isTestInfra(p)
     || isSiteDir(p)
     || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?|testdata)\//.test(p)
+    // 双下划线目录是注入/生成物：shadcn/ui 的 apps/v4/registry/__components__/new-york-v4.tsx
+    // 把全部组件拼成一份索引，341,773 行的主体里它最大——读它不如读单个组件。
+    || /(^|\/)__[a-z0-9_-]+__\//i.test(p)
+    // 示例目录是演示怎么用，不是实现本身。shadcn/ui 的主体 apps/v4 里，排掉 scripts
+    // 之后最重的六份全是 registry/bases/*/examples/trace-example.tsx（1,535 行）——
+    // 同一个示例在 base / radix / aria 三套主题里各存一份，读它学不到组件怎么写。
+    || /(^|\/)examples?\//i.test(p)
+    || (hasProductRoot && /^scripts?\//i.test(p))
     // 性能测试/基准目录也是测试：immer 的 perf-testing/immutability-benchmarks.mjs
     // 有 1,432 行，一度被当成"全仓最大的一份"选成骨架——读者会先读一堆 benchmark。
     || /(^|\/)(perf|perf-tests?|perf-testing|bench|benches|benchmarks?)\//i.test(p)
@@ -1425,12 +1442,19 @@ export function collectFacts(
   // 主体目录里最重的一份优先，但得够重（全仓最大的 35%），否则退回全仓最大。
   const readFirst = (() => {
     const mainDir = (core.main[0]?.dir ?? '').replace(/\/+$/, '');
-    const top = ft.largest[0];
+    // 构建脚本、任务脚本不是"第一份该读的实现"：shadcn/ui 全仓最大一度是
+    // apps/v4/scripts/build-registry.mts（1,842 行，把 registry 打成 JSON）。
+    // 只在还有其他候选时才排，脚本集合形态的仓库不受影响。
+    // 只排 scripts/ 与 tasks/（tools/ 里常有真实现，见 brief 的同名注释）
+    const aux = /(^|\/)(scripts?|tasks?)\//i;
+    const pool = ft.largest.filter((f) => !aux.test(f.path));
+    const src = pool.length ? pool : ft.largest;
+    const top = src[0];
     if (!top) return null;
     const floor = Math.max(400, Math.round(top.lines * 0.35));
     const cand =
       mainDir && mainDir !== '.'
-        ? ft.largest.find((f) => f.path.startsWith(mainDir + '/') && f.lines >= floor)
+        ? src.find((f) => f.path.startsWith(mainDir + '/') && f.lines >= floor)
         : undefined;
     const pick = cand ?? top;
     return { path: pick.path, lines: pick.lines, inDegree: pick.inDegree, inMain: !!cand && cand.path !== top.path };
