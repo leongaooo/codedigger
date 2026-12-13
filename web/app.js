@@ -626,7 +626,7 @@ function renderCard(card, repo, followUp, agent) {
 
   cardEl.append(traceBlock(card.trace));
   if (card.route && (card.route.steps ?? []).length > 0) {
-    judgeBody.append(renderRoute(card.route));
+    cardEl.append(renderRoute(card.route));
   }
 
   if (!document.body.classList.contains('snapshot')) {
@@ -1519,6 +1519,10 @@ function renderJudge(payload) {
     block.append(list);
     judgeBody.append(block);
   });
+
+  if (card.route && (card.route.steps ?? []).length > 0) {
+    judgeBody.append(renderRoute(card.route));
+  }
 
   if (!document.body.classList.contains('snapshot')) {
     const actions = el('div', 'card-actions');
