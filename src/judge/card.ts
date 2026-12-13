@@ -299,7 +299,28 @@ function sectionHealth(facts: JudgeFacts): CardSection {
   // 服务端存的是解压后的源码，没有 .git。这时别放弃——
   // GitHub 的 pushed_at 同样能回答"最近还在动吗"。
   const c = facts.consensus;
+
+  // 发布节奏是第二条独立证据：镜像 clone 没有 .git，GitHub 匿名额度又只有 60/h，
+  // 30 个仓库重算两轮就见底。npm / Go / crates / PyPI 的发布时间不占额度，
+  // 而且"上一次发版"比"上一次提交"更贴近使用者的体感——commit 可能只是改 README。
+  const pub = c?.publishing ?? null;
+  const pubLine: CardLine[] = [];
+  if (pub && pub.publishedDays !== null) {
+    const when = pub.publishedAt ? pub.publishedAt.slice(0, 10) : null;
+    pubLine.push({
+      text: `最新发布 ${pub.latest ?? '（版本号未取到）'}（${pub.ecosystem}）${when ? `，${when}` : ''}——${pub.publishedDays} 天前`,
+      basis: 'code',
+      evidence: pub.url,
+    });
+    const d = pub.publishedDays;
+    if (d > 730) pubLine.push({ text: '两年没有新版本，按停滞项目对待：装它等于装一份历史快照', basis: 'infer' });
+    else if (d > 365) pubLine.push({ text: '一年多没发版，仍在被使用但基本只做安全修复', basis: 'infer' });
+    else if (d > 180) pubLine.push({ text: '半年没发版，处于低频维护', basis: 'infer' });
+    else pubLine.push({ text: '近期仍有版本发布，至少在按节奏维护', basis: 'infer' });
+  }
+
   if (!h || !h.available) {
+    if (pubLine.length) lines.push(...pubLine);
     if (c?.available && c.pushedDays !== null) {
       lines.push({
         text: `本地没有 git 历史，改用 GitHub 元数据：最近推送在 ${c.pushedDays} 天前`,
@@ -310,6 +331,13 @@ function sectionHealth(facts: JudgeFacts): CardSection {
       else if (c.pushedDays > 90) lines.push({ text: '近三个月没有推送，处于低活跃状态', basis: 'infer' });
       else lines.push({ text: '近三个月仍有推送，至少说明还在维护', basis: 'infer' });
       lines.push({ text: '提交频率、贡献者集中度、版本 tag 需要完整 git 历史，本仓库没有', basis: 'code' });
+    } else if (pubLine.length) {
+      // 有发布数据就别写"不可评估"——读者要的是判断，不是我们缺了什么
+      lines.push({
+        text: `提交频率、贡献者集中度、star 需要完整 git 历史或 GitHub 数据，这个仓库两者都没有（${h?.reason ?? '不是 git 仓库'}）`,
+        basis: 'code',
+      });
+      lines.push({ text: '但发版记录能覆盖大半问题：能持续发布，通常说明还在维护', basis: 'infer' });
     } else {
       lines.push({ text: `不可评估：${h?.reason ?? '不是 git 仓库，且外部元数据也不可用'}`, basis: 'code' });
       lines.push({ text: '这种情况下不要对"是否活跃"下任何结论，换完整克隆再看', basis: 'infer' });

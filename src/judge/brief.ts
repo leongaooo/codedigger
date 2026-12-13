@@ -275,6 +275,13 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
 function lineLife(facts: JudgeFacts): BriefLine | null {
   const h = facts.health;
   const c = facts.consensus;
+  // 发布节奏：不占 GitHub 额度，是"还在发版吗"最硬的一条外部证据。
+  // GitHub 元数据可用时也不丢——commit 可以只改 README，发版不能。
+  const pub = facts.consensus?.publishing ?? null;
+  const pubNote =
+    pub && pub.publishedDays !== null
+      ? `最新版本 ${pub.latest ?? '未知'}（${pub.publishedDays} 天前发布）`
+      : '';
 
   // 维护者自己说"别用了"，这句话的分量高于任何 star 数和推送时间。
   const stand = facts.readme?.standing;
@@ -284,7 +291,7 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
     return {
       key: 'life',
       claim: stand.kind === 'deprecated' ? '仓库自己声明已弃用' : '仓库自己说明：已进入维护模式',
-      detail: `README 原话：「${stand.quote}」${[stars, push].filter(Boolean).length ? ` · 数据上${[stars, push].filter(Boolean).join('，')}` : ''}`,
+      detail: `README 原话：「${stand.quote}」${[stars, push].filter(Boolean).length ? ` · 数据上${[stars, push].filter(Boolean).join('，')}` : ''}${pubNote ? ` · ${pubNote}` : ''}`,
       evidence: facts.readme?.path ?? 'README',
       basis: 'readme',
     };
@@ -295,7 +302,7 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
     return {
       key: 'life',
       claim: '仓库已被作者归档，只读',
-      detail: `${[stars, '归档后不会再合入改动，依赖它等于依赖一份冻结的代码'].filter(Boolean).join(' · ')}`,
+      detail: `${[stars, '归档后不会再合入改动，依赖它等于依赖一份冻结的代码', pubNote].filter(Boolean).join(' · ')}`,
       evidence: 'GitHub archived',
       basis: 'code',
     };
@@ -307,7 +314,7 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
     return {
       key: 'life',
       claim: `最近一次提交在 ${d} 天前，${word}`,
-      detail: [extra, h.contributors ? `${h.contributors} 位贡献者` : '', h.lastTag ? `最新 tag ${h.lastTag.name}（${h.lastTag.days} 天前）` : '']
+      detail: [extra, h.contributors ? `${h.contributors} 位贡献者` : '', h.lastTag ? `最新 tag ${h.lastTag.name}（${h.lastTag.days} 天前）` : pubNote]
         .filter(Boolean)
         .join(' · ') || '没有更多可用的历史信息',
       evidence: 'git log',
@@ -322,7 +329,7 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
       return {
         key: 'life',
         claim: `${fmt(c.stars)} star，${when}`,
-        detail: `${forks} · 已存在 ${age} · 提交频率要完整 git 历史才算得出`,
+        detail: `${forks} · 已存在 ${age} · 提交频率要完整 git 历史才算得出${pubNote ? ` · ${pubNote}` : ''}`,
         evidence: 'GitHub 元数据',
         basis: 'code',
       };
@@ -339,8 +346,22 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
     return {
       key: 'life',
       claim: `${fmt(c.stars)} star，推送时间没拿到`,
-      detail: `${forks} · 已存在 ${age} · 只凭 star 判断不了维护状态`,
+      detail: `${forks} · 已存在 ${age} · 只凭 star 判断不了维护状态${pubNote ? ` · ${pubNote}` : ''}`,
       evidence: 'GitHub 元数据',
+      basis: 'code',
+    };
+  }
+  // 发布节奏是第三证据源：镜像 clone 没有 .git，GitHub 匿名 60/h 又不够 30 个仓库用，
+  // 但 npm / Go / crates / PyPI 的发布时间不占额度，而且比"最后一次 commit"更贴近使用体感。
+  if (pub && pub.publishedDays !== null) {
+    const d = pub.publishedDays;
+    const word = d <= 90 ? `还在发版（${d} 天前）` : d <= 180 ? '半年内发过版' : d <= 365 ? '一年多没发版' : '两年没发版，按停更对待';
+    const tone = d > 365 ? '这通常意味着它只在被需要时做安全修复' : d <= 90 ? '有发布节奏，至少说明还在维护' : '低频维护，别指望新特性';
+    return {
+      key: 'life',
+      claim: `${pub.latest ? `最新版本 ${pub.latest}` : '有发布记录'}，${word}`,
+      detail: `${pub.ecosystem} 上的发布时间${pub.publishedAt ? `（${pub.publishedAt.slice(0, 10)}）` : ''} · ${tone} · 提交频率与贡献者仍需完整 git 历史`,
+      evidence: pub.url,
       basis: 'code',
     };
   }

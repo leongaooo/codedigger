@@ -1,5 +1,9 @@
 /**
- * 判定规则版本。改判定口径必须递增：CLI 缓存与服务端复算都以它为准，
- * 版本一变，旧卡自动作废（否则页面会长期讲旧规则得出的结论）。
+ * 判定规则版本。
+ *
+ * 每个仓库的判定结果会按这个版本号缓存；改了 facts / route / card / brief 里任何
+ * 影响输出的逻辑，都必须把它加一，否则 cache 会命中旧结果，改了半天看不到变化。
+ *
+ * v35 起第 4 条判断接了包管理器发布时间（npm / Go / crates.io / PyPI）。
  */
-export const RULES_VERSION = 34;
+export const RULES_VERSION = 41;

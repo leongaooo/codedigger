@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五条判断是怎么算出来的 · 码探</title>
-<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v34 的演进、以及"读完要多久"的算法也在这里。">
+<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v39 的演进、以及"读完要多久"的算法也在这里。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/method.html">
 <style>
 :root{
@@ -163,6 +163,10 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
       <tr><td class="v">v32</td><td>多级模块名按最后一段匹配；主线不再重复列骨架文件</td><td>zod 的 <code>packages/docs/</code>（2,785 行文档）被当成「主体」，因为 <code>^docs$</code> 匹配不到 <code>packages/docs</code>；同一份 <code>schemas.ts</code> 又当骨架又进主线，读者以为要读两遍</td></tr>
       <tr><td class="v">v33</td><td>根目录不当「地基」；主线文件名带上上一级目录</td><td>zod 根目录（叫 root，只有 20 行零散脚本）被选成地基，卡上出现「先读 .」；<code>core/schemas.ts</code> 与 <code>classic/schemas.ts</code> 同名，卡上分不清</td></tr>
       <tr><td class="v">v34</td><td>根目录可以是「主体」——单包仓库的全部实现就在根目录</td><td>v33 排得太狠：cobra、p-map 的主线整段消失，卡上只剩骨架和边界。修法是把根目录从「地基」里排除，而不是从「主体」里排除</td></tr>
+      <tr><td class="v">v35</td><td>第 4 条判断接入第二证据源：包管理器的发布时间（npm / Go / crates.io / PyPI）</td><td>30 张卡里 29 张写着「活跃度无法核实」——镜像 clone 没有 <code>.git</code>，GitHub 匿名每小时 60 次不够 30 个仓库重算。这条判断等于没有。包管理器的发布时间不占额度，而且比「最后一次 commit」更贴近使用体感：commit 可以只改 README，发版不能</td></tr>
+      <tr><td class="v">v36</td><td>Go 改走 <code>goproxy.cn</code>（<code>proxy.golang.org</code> 在大陆实测超时）；monorepo 根没有 <code>package.json</code> 时，按仓库名去 <code>packages/</code> 下找同名子包</td><td>第一版只有 17/31 拿到发布数据。gin、cobra、ripgrep 全空——服务器在境内，官方 Go proxy 连不上；zod、vite、tailwindcss 是 monorepo，根目录只有 workspace 清单</td></tr>
+      <tr><td class="v">v37</td><td>候选包按「与仓库名匹配 → 无 scope → 名字短」排序，私有的跳过</td><td>根 <code>package.json</code> 是 <code>private: true</code> 时直接返回 null，永远走不到子包；<code>@vue/runtime-core</code> 和 <code>vue</code> 同名不同义，只有无 scope 的那个才是主包。23/31 拿到发布数据</td></tr>
+      <tr><td class="v">v38 → v39</td><td>发布节奏并入所有活跃度分支，而不是只在「拿不到 GitHub 数据」时兜底</td><td>GitHub 额度恢复后 31 张卡全部走前面的分支，发布数据被整段埋掉——统计里「有最新版本」一度是 0 张。commit 只能证明有人在动，发版才证明有人敢发。现在是「59,182 star，6 天前有推送 · 最新版本 5.0.6（13 天前发布）」</td></tr>
     </tbody>
   </table>
   <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
@@ -179,7 +183,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <p><b>够用线</b>是这一层存在的意义：它告诉你"读完前两步，3,335 行、占全仓 15%、约 1.4 小时，就够回答它怎么工作"——而不是丢给你一句全仓 2.2 万行。</p>
   <p>当前 24 张卡里，两端都很极端，而且两端的理由都不是"质量"：</p>
   <ul>
-    <li><b>lodash 91%</b>（17,301 行、7.2 小时）：它是单文件库，<code>lodash.js</code> 本身就是手写源码，没有可以整段跳过的部分。我一度以为那是打包产物，写了规则去排它——排完主体只剩 1,819 行，等于把真信号删了。规则停在 v34：只有仓库里还存着 <code>src/&lt;同名&gt;</code> 模块版时，根目录那份才算产物。</li>
+    <li><b>lodash 91%</b>（17,301 行、7.2 小时）：它是单文件库，<code>lodash.js</code> 本身就是手写源码，没有可以整段跳过的部分。我一度以为那是打包产物，写了规则去排它——排完主体只剩 1,819 行，等于把真信号删了。规则停在 v39：只有仓库里还存着 <code>src/&lt;同名&gt;</code> 模块版时，根目录那份才算产物。</li>
     <li><b>moment 3%</b>（1,182 行、30 分钟）：主体在 <code>src/</code>，剩下 3.6 万行几乎全是 <code>src/locale/</code> 下几百个语言包。它们不是"深层实现"，是同一套逻辑的翻译表——读两三个就够，全读完只会记住各国月份写法。</li>
     <li><b>vuejs/core 11%</b>、<b>socket.io 15%</b>、<b>vite 16%</b>：主体集中在一两个包或目录里，外层是测试、示例与构建脚本。</li>
   </ul>

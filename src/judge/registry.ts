@@ -1,0 +1,299 @@
+/**
+ * 发布节奏：这个库上一次发版是什么时候。
+ *
+ * 为什么需要它：判定卡第 4 条问「它明年还活着吗」。服务端的仓库是从镜像 clone 的，
+ * 没有 .git，git log 全空；GitHub API 匿名每小时 60 次，30 个仓库重算两轮就见底。
+ * 结果 30 张卡里 29 张写「不可评估」——这条判断等于没有。
+ *
+ * 但"还在发版吗"其实不需要 git：包管理器那边的发布时间就是最硬的证据，
+ * 而且比最后一次 commit 更贴近使用者的体感（commit 可以是改 README）。
+ * npm / Go module proxy / crates.io / PyPI 都提供公开 JSON，不耗 GitHub 额度。
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { get as httpsGet } from 'node:https';
+
+export interface PublishingFacts {
+  ecosystem: 'npm' | 'go' | 'crates' | 'pypi';
+  name: string;
+  latest: string | null;
+  publishedAt: string | null;
+  /** 距今天数；拿不到时间是 null */
+  publishedDays: number | null;
+  /** 这个仓库里有几个包（monorepo 只取主体那个） */
+  url: string;
+}
+
+const cache = new Map<string, { at: number; value: PublishingFacts | null }>();
+const TTL = 12 * 3600 * 1000;
+
+function read(root: string, file: string): string | null {
+  try {
+    return readFileSync(join(root, file), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function getJson(hostname: string, path: string, timeoutMs = 9000): Promise<Record<string, unknown> | null> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v: Record<string, unknown> | null) => {
+      if (done) return;
+      done = true;
+      resolve(v);
+    };
+    const req = httpsGet(
+      { hostname, path, headers: { 'user-agent': 'codedigger/0.1', accept: 'application/json' } },
+      (res) => {
+        if ((res.statusCode ?? 0) >= 400) {
+          res.resume();
+          finish(null);
+          return;
+        }
+        let body = '';
+        let bytes = 0;
+        res.setEncoding('utf8');
+        res.on('data', (chunk: string) => {
+          bytes += chunk.length;
+          // npm 的整包文档能到几十 MB（vite 38MB、tailwindcss 11MB），
+          // 但里面大部分是历史版本的 tarball 元数据，我们只要 latest 和时间
+          if (bytes > 48 * 1024 * 1024) {
+            req.destroy();
+            finish(null);
+            return;
+          }
+          body += chunk;
+        });
+        res.on('end', () => {
+          try {
+            finish(JSON.parse(body) as Record<string, unknown>);
+          } catch {
+            finish(null);
+          }
+        });
+      },
+    );
+    req.on('error', () => finish(null));
+    req.setTimeout(timeoutMs, () => {
+      req.destroy();
+      finish(null);
+    });
+  });
+}
+
+/** 同 getJson，但返回原始文本：npm 的整包文档会到几十 MB，解析成对象没必要 */
+function getText(hostname: string, path: string, timeoutMs = 20000): Promise<string | null> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v: string | null) => {
+      if (done) return;
+      done = true;
+      resolve(v);
+    };
+    const req = httpsGet(
+      { hostname, path, headers: { 'user-agent': 'codedigger/0.1', accept: 'application/json' } },
+      (res) => {
+        if ((res.statusCode ?? 0) >= 400) {
+          res.resume();
+          finish(null);
+          return;
+        }
+        const chunks: string[] = [];
+        let bytes = 0;
+        res.setEncoding('utf8');
+        res.on('data', (chunk: string) => {
+          bytes += chunk.length;
+          if (bytes > 48 * 1024 * 1024) {
+            req.destroy();
+            finish(null);
+            return;
+          }
+          chunks.push(chunk);
+        });
+        res.on('end', () => finish(chunks.join('')));
+      },
+    );
+    req.on('error', () => finish(null));
+    req.setTimeout(timeoutMs, () => {
+      req.destroy();
+      finish(null);
+    });
+  });
+}
+
+function daysAgo(iso: string | null | undefined): number | null {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 86400000)) : null;
+}
+
+/** npm：取 dist-tags.latest 对应版本的发布时间 */
+/** monorepo 根目录常常没有 package.json：按仓库名去 packages/ 下找同名子包 */
+function findPackageJson(root: string, hint: string | null): string | null {
+  const direct = read(root, 'package.json');
+  if (direct) return direct;
+  if (!hint) return null;
+  const key = hint.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const group of ['packages', 'libs', 'modules', 'apps']) {
+    let entries: string[];
+    try {
+      entries = readdirSync(join(root, group));
+    } catch {
+      continue;
+    }
+    // 先找名字完全对得上的，再找被包含的（zod → packages/zod；vite → packages/vite）
+    const scored = entries
+      .map((dir) => {
+        const n = dir.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const score = n === key ? 3 : n.includes(key) || key.includes(n) ? 2 : 0;
+        return { dir, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+    for (const { dir } of scored) {
+      const raw = read(join(root, group, dir), 'package.json');
+      if (raw) return raw;
+    }
+  }
+  return null;
+}
+
+async function npm(root: string, hint: string | null): Promise<PublishingFacts | null> {
+  // 候选包：根目录的，加上 monorepo 里的子包
+  const cands: { name: string; private: boolean; score: number }[] = [];
+  const push = (raw: string | null) => {
+    if (!raw) return;
+    try {
+      const pkg = JSON.parse(raw) as { name?: string; private?: boolean };
+      if (!pkg.name || !/^(@[\w.-]+\/)?[\w.-]+$/.test(pkg.name)) return;
+      const bare = pkg.name.replace(/^@[\w.-]+\//, '');
+      const key = (hint ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const n = bare.toLowerCase().replace(/[^a-z0-9]/g, '');
+      let score = 0;
+      if (key && n === key) score += 6;
+      else if (key && (n.includes(key) || key.includes(n))) score += 4;
+      // 无 scope 的包才是仓库的主包（vue 而不是 @vue/runtime-core）
+      if (!pkg.name.startsWith('@')) score += 3;
+      // private 只是减分而不是排除：zustand 的根 package.json 标着 private，
+      // 但 "zustand" 在 npm 上是公开包，直接跳过会把真包扔掉
+      if (pkg.private === true) score -= 2;
+      cands.push({ name: pkg.name, private: pkg.private === true, score });
+    } catch {
+      /* 坏 JSON 直接跳过 */
+    }
+  };
+  push(read(root, 'package.json'));
+  for (const group of ['packages', 'libs', 'modules', 'apps']) {
+    let entries: string[] = [];
+    try {
+      entries = readdirSync(join(root, group));
+    } catch {
+      continue;
+    }
+    for (const dir of entries) push(read(join(root, group, dir), 'package.json'));
+  }
+  // 私有的跳过；分数高的优先，同分取名字短的（vue 优于 vue-router）
+  const pick = cands.sort((a, b) => b.score - a.score || a.name.length - b.name.length)[0];
+  if (!pick) return null;
+  const pkg = { name: pick.name };
+  const raw2 = await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}`, 20000);
+  if (!raw2) return null;
+  // 大文档不整体 parse：只抠 dist-tags.latest 和该版本的 time
+  let latest: string | null = null;
+  const tagHit = /"dist-tags"\s*:\s*\{[^}]*?"latest"\s*:\s*"([^"]+)"/.exec(raw2);
+  if (tagHit) latest = tagHit[1];
+  let publishedAt: string | null = null;
+  if (latest) {
+    const esc = latest.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const t = new RegExp(`"${esc}"\\s*:\\s*"(\\d{4}-[^"]+Z)"`).exec(raw2);
+    if (t) publishedAt = t[1];
+  }
+  return {
+    ecosystem: 'npm',
+    name: pkg.name,
+    latest,
+    publishedAt,
+    publishedDays: daysAgo(publishedAt),
+    url: `https://www.npmjs.com/package/${pkg.name}`,
+  };
+}
+
+/** Go：module proxy 的 @latest 带 Time（RFC3339） */
+async function go(root: string, _hint: string | null): Promise<PublishingFacts | null> {
+  const raw = read(root, 'go.mod');
+  if (!raw) return null;
+  const m = /^module\s+(\S+)/m.exec(raw);
+  if (!m) return null;
+  const mod = m[1];
+  // Go module proxy 要求大写字母转成 !小写（github.com/Owner/Repo → github.com/!owner/!repo）
+  const escaped = mod.replace(/[A-Z]/g, (c) => '!' + c.toLowerCase());
+  // proxy.golang.org 在大陆连不上（实测超时 000），先走七牛的 goproxy.cn，再退回官方
+  let doc = await getJson('goproxy.cn', `/${escaped}/@latest`);
+  if (!doc) doc = await getJson('proxy.golang.org', `/${escaped}/@latest`);
+  if (!doc) return null;
+  const latest = typeof doc['Version'] === 'string' ? (doc['Version'] as string) : null;
+  const publishedAt = typeof doc['Time'] === 'string' ? (doc['Time'] as string) : null;
+  return { ecosystem: 'go', name: mod, latest, publishedAt, publishedDays: daysAgo(publishedAt), url: `https://pkg.go.dev/${mod}` };
+}
+
+/** Rust：crates.io 的最新稳定版时间 */
+async function crates(root: string, _hint: string | null): Promise<PublishingFacts | null> {
+  const raw = read(root, 'Cargo.toml');
+  if (!raw) return null;
+  const m = /^\s*name\s*=\s*"([^"]+)"/m.exec(raw);
+  if (!m) return null;
+  const name = m[1];
+  const doc = await getJson('crates.io', `/api/v1/crates/${name}`);
+  if (!doc) return null;
+  const versions = (doc['versions'] ?? []) as Array<Record<string, unknown>>;
+  const newest = versions.find((v) => typeof v['created_at'] === 'string') ?? null;
+  const publishedAt = newest ? (newest['created_at'] as string) : null;
+  const latest = newest && typeof newest['num'] === 'string' ? (newest['num'] as string) : null;
+  return { ecosystem: 'crates', name, latest, publishedAt, publishedDays: daysAgo(publishedAt), url: `https://crates.io/crates/${name}` };
+}
+
+/** Python：PyPI 的 releases 里挑最新的上传时间 */
+async function pypi(root: string, _hint: string | null): Promise<PublishingFacts | null> {
+  const pyproject = read(root, 'pyproject.toml');
+  const setup = read(root, 'setup.py');
+  if (!pyproject && !setup) return null;
+  let name: string | null = null;
+  const m = pyproject ? /^\s*name\s*=\s*"([^"]+)"/m.exec(pyproject) : null;
+  if (m) name = m[1];
+  if (!name && setup) {
+    const s = /name\s*=\s*["']([^"']+)["']/.exec(setup);
+    if (s) name = s[1];
+  }
+  if (!name) return null;
+  const doc = await getJson('pypi.org', `/pypi/${name}/json`);
+  if (!doc) return null;
+  const info = (doc['info'] ?? {}) as Record<string, unknown>;
+  const urls = (doc['urls'] ?? []) as Array<Record<string, unknown>>;
+  const publishedAt = urls.length && typeof urls[0]['upload_time_iso_8601'] === 'string'
+    ? (urls[0]['upload_time_iso_8601'] as string)
+    : null;
+  const latest = typeof info['version'] === 'string' ? (info['version'] as string) : null;
+  return { ecosystem: 'pypi', name, latest, publishedAt, publishedDays: daysAgo(publishedAt), url: `https://pypi.org/project/${name}/` };
+}
+
+/**
+ * 顺序有讲究：monorepo 根目录常常没有 package.json（zod 的根只有 pnpm 配置），
+ * 这时 go/crates/pypi 也不会命中，返回 null——不要为了"有数据"随便找一个子包冒充。
+ */
+export async function collectPublishing(root: string, pkgHint: string | null = null): Promise<PublishingFacts | null> {
+  const hit = cache.get(root);
+  if (hit && Date.now() - hit.at < TTL) return hit.value;
+
+  let value: PublishingFacts | null = null;
+  for (const probe of [npm, go, crates, pypi]) {
+    try {
+      value = await probe(root, pkgHint);
+    } catch {
+      value = null;
+    }
+    if (value) break;
+  }
+  cache.set(root, { at: Date.now(), value });
+  return value;
+}

@@ -8,6 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { get as httpsGet } from 'node:https';
+import { collectPublishing, type PublishingFacts } from './registry.js';
 
 export interface ConsensusFacts {
   /** false 表示拿不到外部数据，整段结论都不能下 */
@@ -26,6 +27,8 @@ export interface ConsensusFacts {
   pushedDays: number | null;
   /** 数据抓取时间，避免把三个月前的 star 当今天的 */
   fetchedAt: string;
+  /** 发布节奏（npm / Go / crates / PyPI 的公开数据）：GitHub 不可用时的第二证据源 */
+  publishing?: PublishingFacts | null;
 }
 
 const cache = new Map<string, { at: number; value: ConsensusFacts }>();
@@ -108,8 +111,12 @@ const empty = (repo: string | null, reason: string): ConsensusFacts => ({
  * 这时靠 remote 解析会直接拿不到数据，必须允许调用方直接告诉我们要查谁。
  */
 export async function collectConsensus(root: string, knownRepo?: string): Promise<ConsensusFacts> {
+  // 发布节奏跟 GitHub 无关，先拿：GitHub 被限流时它是唯一能回答"还在维护吗"的证据
+  // 仓库名当提示：monorepo 根没有 package.json 时，靠它去 packages/ 下找同名子包
+  const hint = knownRepo ? knownRepo.split('/')[1] : null;
+  const publishing = await collectPublishing(root, hint);
   const repo = knownRepo && /^[\w.-]+\/[\w.-]+$/.test(knownRepo) ? knownRepo : parseRemote(root);
-  if (!repo) return empty(null, '没有 GitHub 远程地址，拿不到外部数据');
+  if (!repo) return { ...empty(null, '没有 GitHub 远程地址，拿不到外部数据'), publishing };
 
   const hit = cache.get(repo);
   if (hit && Date.now() - hit.at < TTL) return hit.value;
@@ -121,7 +128,7 @@ export async function collectConsensus(root: string, knownRepo?: string): Promis
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'GitHub 请求失败';
     // 失败不缓存，网络恢复后下次能重试
-    return empty(repo, msg);
+    return { ...empty(repo, msg), publishing };
   }
 
   const n = (k: string): number | null => {
@@ -154,6 +161,7 @@ export async function collectConsensus(root: string, knownRepo?: string): Promis
     pushedAt: pushed,
     pushedDays: days(pushed),
     fetchedAt: new Date().toISOString(),
+    publishing,
   };
   cache.set(repo, { at: Date.now(), value });
   return value;
