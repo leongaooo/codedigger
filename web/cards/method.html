@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五条判断是怎么算出来的 · 码探</title>
-<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v20 的演进也在这里。">
+<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v23 的演进、以及"读完要多久"的算法也在这里。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/method.html">
 <style>
 :root{
@@ -154,9 +154,21 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
       <tr><td class="v">v15 → v18</td><td>读 README 自述的弃用 / 维护模式声明</td><td>star 与推送时间回答不了"敢不敢依赖"，维护者自己的话才行</td></tr>
       <tr><td class="v">v19</td><td>排除版本级弃用；归档状态进第一句</td><td>「Got v11 is no longer maintained」被误当成整仓弃用，会把 v14 用户吓跑</td></tr>
       <tr><td class="v">v20</td><td>主体模块不再被「地基」抢走；client-dist 这类发布用打包目录算产物</td><td>chalk 的 source/ 既小又被复用，被当成地基后主体只剩 58 行根目录文件，01 条和 02 条互相矛盾；socket.io 的「先读哪份」指向了 client-dist 里的 bundle</td></tr>
+      <tr><td class="v">v21 → v23</td><td>新增「读完要多久」：骨架 / 主线 / 边界三级台阶，按 40 行/分钟估投入</td><td>卡回答了"要不要读"，没回答"读多久"——所以大部分"值得读"最后停在收藏夹。第一版把整个模块当主线，vite 被算成 21 小时；第二版改成"这一层最重的 3 份"并给单层设 4,000 行上限</td></tr>
     </tbody>
   </table>
   <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
+
+  <h2><span>08</span>读完要多久：投入预算怎么算</h2>
+  <p>五条判断回答"要不要读"，这一层回答"要花多少时间、先读哪一层、读到哪算够"。它不调用模型，只做三件事：把已经数出来的行数排成台阶，按固定速度折成时间，画一条够用线。</p>
+  <dl>
+    <dt>台阶 1 · 骨架</dt><dd>被引用最多的那个文件（至少 2 处引用、且不少于 40 行）。没有这种文件时，退回全仓最重的一份。读完它，后面几处引用才看得懂。</dd>
+    <dt>台阶 2 · 主线</dt><dd>最大模块里最重的 3 份文件，而不是整个模块——读代码不是把目录里每个文件都读完。模块总行数写在说明里，只用来说明规模，不算进投入。</dd>
+    <dt>台阶 3 · 边界</dt><dd>剩下的测试、示例、类型与边角工具。它不计时间，也不该抢注意力：不读它不影响你回答"它怎么工作"，只在你要改它的时候才需要。</dd>
+  </dl>
+  <p><b>40 行/分钟</b>是精读速度，一行不漏地看，不是扫。这个数字是估的，所以每张卡都把它写在页面上——你若是 80 行/分钟，时间直接减半。<b>行数是数出来的，分钟数是估的</b>，两者在卡上分开。</p>
+  <p>单层超过 <b>4,000 行</b>（约 1 小时 40 分）会截断，并把截断写在明面上。理由很直接：vite 的 <code>packages/vite/</code> 有 4.9 万行，说"这一层全读完要 20 小时"不是信息，是劝退。真正可执行的预算是"先啃最重的 3 份，8,809 行，3.7 小时"。</p>
+  <p><b>够用线</b>是这一层存在的意义：它告诉你"读完前两步，3,335 行、占全仓 15%、约 1.4 小时，就够回答它怎么工作"——而不是丢给你一句全仓 2.2 万行。当前 24 张卡里，够用线占全仓比例最高的是 lodash（96%，17k 行没地方可跳），最低的是 vuejs/core（11%，主体全在 <code>packages/runtime-core/</code>）。</p>
 
   <div class="cta">
     <a class="btn primary" href="./">看 24 张判定卡 →</a>

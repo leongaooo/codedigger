@@ -8,6 +8,7 @@
  * 混在一起就成了又一个"大模型瞎聊"，分开才有用。
  */
 import type { JudgeFacts, RepoShape } from './facts.js';
+import { buildRoute, type ReadRoute } from './route.js';
 
 export type Basis = 'code' | 'readme' | 'infer';
 
@@ -31,6 +32,8 @@ export interface JudgeCard {
   /** 一句话结论，放在最上面 */
   headline: string;
   sections: CardSection[];
+  /** 阅读路线：投入预算与够用线。读不了的仓库为 null */
+  route?: ReadRoute | null;
 }
 
 const SHAPE_LABEL: Record<RepoShape, string> = {
@@ -547,6 +550,7 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
       sectionConsensus(facts),
       sectionVerdict(facts),
     ],
+    route: buildRoute(facts),
   };
 }
 
@@ -571,5 +575,19 @@ export function cardToMarkdown(card: JudgeCard): string {
     out.push('');
   }
   out.push('来源标记：无标记＝代码里数出来的；`自述`＝仓库自己说的，未证实；`推断`＝基于以上事实的判断。');
+  if (card.route) {
+    out.push('');
+    out.push('## 读完要多久');
+    out.push('');
+    for (const s of card.route.steps) {
+      out.push(
+        `- **${s.label}**：\`${s.path}\` ${s.lines.toLocaleString('en-US')} 行 · ${s.minutes > 0 ? `${Math.round(s.minutes)} 分钟` : '按需'}——${s.note}`,
+      );
+    }
+    out.push('');
+    out.push(`> ${card.route.enough}`);
+    out.push('');
+    out.push('时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的。');
+  }
   return out.join('\n');
 }

@@ -926,7 +926,10 @@ function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number
  */
 function fileTopology(
   root: string,
-  limit = 6,
+  // 40 而不是 6：判定卡要用「这一层最重的 3 份」来算阅读投入，
+  // 只留 6 条时，大仓库（moment 的 src/lib/units）会被别的目录挤出去，
+  // 结果选出的"最重的 3 份"是三个最小的插件，投入被算成 25 分钟。
+  limit = 40,
 ): {
   key: FileFact[];
   largest: FileFact[];

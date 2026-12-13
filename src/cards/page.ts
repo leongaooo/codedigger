@@ -12,6 +12,7 @@
  */
 import type { RepoBrief, BriefLine } from '../judge/brief.js';
 import type { JudgeCard } from '../judge/card.js';
+import { fmtMinutes } from '../judge/route.js';
 
 const ESC: Record<string, string> = {
   '&': '&amp;',
@@ -221,6 +222,33 @@ a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 .unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
 .unknowns li{margin:4px 0}
 
+/* 读完要多久：三级台阶。左侧竖线把「骨架→主线→边界」串成一条路，
+   最后一个台阶故意压暗——它不该抢走读者的注意力。 */
+.route{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008))}
+.route-step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  padding:15px 18px 15px 14px;border-top:1px solid var(--soft);position:relative}
+.route-step:first-child{border-top:0}
+.route-step::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(61,220,151,.42),rgba(61,220,151,.06))}
+.route-step:first-child::before{top:18px}
+.route-step:last-of-type::before{bottom:auto;height:26px}
+.route-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  padding-top:4px;background:var(--page);position:relative;z-index:1;text-align:center}
+.route-step[data-k="骨架"] .route-n{color:var(--green)}
+.route-step[data-k="主线"] .route-n{color:var(--cyan)}
+.route-body{min-width:0}
+.route-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.route-path{font-family:var(--mono);font-size:13.5px;color:var(--text);word-break:break-all;margin-top:2px}
+.route-note{color:var(--muted);font-size:13.5px;margin:5px 0 0;line-height:1.6}
+.route-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;padding-top:3px}
+.route-meta b{color:var(--cyan);font-weight:600}
+.route-step[data-k="边界"]{opacity:.62}
+.route-enough{margin:0;padding:14px 18px;border-top:1px solid var(--soft);
+  background:rgba(61,220,151,.07);color:var(--text);font-size:14px;line-height:1.65}
+.route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
+  color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+
 .cta{
   margin:44px 0 0;padding:24px;border-radius:14px;
   border:1px solid var(--line);
@@ -281,6 +309,31 @@ export function renderCardPage(input: CardPageInput): string {
       <ul>${brief.unknowns.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>`
     : '';
 
+  // 阅读路线：卡片回答"要不要读"，这一段回答"读多久、读到哪算够"。
+  // 数字都来自 facts，时间按 40 行/分钟估——估算必须写在页面上，否则读者会当成事实。
+  const route = card.route;
+  const routeHtml =
+    route && route.steps.length
+      ? `<div class="sectitle">读完要多久 · 投入预算</div>
+  <div class="route">
+    ${route.steps
+      .map(
+        (s, i) => `<div class="route-step" data-k="${esc(s.label)}">
+      <div class="route-n">${String(i + 1).padStart(2, '0')}</div>
+      <div class="route-body">
+        <div class="route-label">${esc(s.label)}</div>
+        <div class="route-path">${esc(s.path)}</div>
+        <p class="route-note">${esc(s.note)}</p>
+      </div>
+      <div class="route-meta"><b>${s.lines.toLocaleString('en-US')}</b> 行<br>${s.minutes > 0 ? esc(fmtMinutes(s.minutes)) : '按需'}</div>
+    </div>`,
+      )
+      .join('')}
+    <p class="route-enough">${esc(route.enough)}</p>
+    <p class="route-foot">全仓读完 ${esc(fmtMinutes(route.allMinutes))} · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+  </div>`
+      : '';
+
   const jsonld = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
@@ -332,6 +385,8 @@ export function renderCardPage(input: CardPageInput): string {
 
   <div class="sectitle">五条判断 · 按决策顺序</div>
   ${judges}
+
+  ${routeHtml}
 
   ${unknowns ? `<div class="sectitle">边界</div><div class="unknowns">${unknowns}</div>` : ''}
 
