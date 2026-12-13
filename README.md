@@ -241,6 +241,12 @@ node --experimental-sqlite dist/cli/index.js visual --repo <路径> --out-dir <�
 
 每步配一个**读完标准**：一句话，必须能指到文件。写不出来就是没读懂。另给"只有 3 小时"的最小版（前 6 个、6,430 行）。zod / tailwindcss / esbuild 明确写在"没选的"里，理由是够用线 13k–16k 行、放进来计划会死。
 
+### 分享图与开放数据
+
+- **`web/og.png`**（1200×630）由 `node tools/og.mjs` 渲染：OG 图里的字必须一个不差，所以不用文生图，用 HTML + Chrome 截图，规则版本变了重出即可。全站页面都带 `og:*` 与 `twitter:*`（`ogMeta()` 在 `src/cards/page.ts`）。
+- **`web/cards/data.json`**：65 张卡的结构化版本（形态、文件/行数、够用线、主体路径、五条判断的 claim/detail/evidence），生成卡库时顺带写出，`CC BY 4.0`。数字页底部有下载入口。
+  - 注意：埋的坑是**中国内地抓取**——`og:image` 指向 `codedigger.leongao.me`（Vercel hkg1），内地直连超时，掘金/微信抓图大概率失败。等有内地可达域名或香港中转再切，别以为是标签写错了。
+
 ## 已知限制
 
 - **只读**。不改代码、不提 PR、不生成补丁，这是产品边界也是安全边界。

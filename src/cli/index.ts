@@ -824,6 +824,41 @@ async function cmdCards() {
     ),
   );
 
+  // 卡库数据开放：65 张卡的五条判断本来就是结构化读出来的，把机器可读的那份也放出去。
+  // 只放"事实 + 判断结论"，不放代码片段；附一句许可，别人做自己的统计不用来问。
+  const dataset = {
+    generator: '码探 CodeDigger',
+    rulesVersion: RULES_VERSION,
+    generatedAt,
+    origin,
+    license: 'CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）',
+    count: indexItems.length,
+    repos: [...packedByTag.values()].map(({ side }) => ({
+      repo: `${side.owner}/${side.name}`,
+      url: `https://github.com/${side.owner}/${side.name}`,
+      card: `${origin}/cards/${side.owner}-${side.name}.html`,
+      shape: side.shape,
+      files: side.size.files,
+      lines: side.size.lines,
+      modules: side.size.modules,
+      revision: side.revision || null,
+      route: side.route
+        ? {
+            coreLines: side.route.coreLines,
+            coreMinutes: side.route.coreMinutes,
+            keyPath: side.route.keyPath,
+            keyLines: side.route.keyLines,
+          }
+        : null,
+      judgments: side.brief.lines.map((l) => ({
+        claim: l.claim,
+        detail: l.detail,
+        evidence: l.evidence ?? null,
+      })),
+    })),
+  };
+  writeFileSync(join(outDir, 'data.json'), JSON.stringify(dataset, null, 2) + '\n');
+
   writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt, compareLinks));
 
   // sitemap 跟着卡一起生成：卡是内容，sitemap 是让爬虫知道这些内容存在的那张纸。

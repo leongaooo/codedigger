@@ -101,6 +101,26 @@ function lineHtml(
       </article>`;
 }
 
+/**
+ * 分享卡片标签。为什么要有：链接发到掘金、微信、X 上，没有 og:image 就是一行灰字，
+ * 有图才是"这是个站"；图由 tools/og.mjs 渲染（字必须一个不差，所以不用生成模型）。
+ */
+export function ogMeta(origin: string, path: string, title: string, desc: string): string {
+  const url = `${origin}${path}`;
+  return `<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(origin)}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(origin)}/og.png">`;
+}
+
 export interface CardPageInput {
   owner: string;
   name: string;
@@ -370,6 +390,7 @@ export function renderCardPage(input: CardPageInput): string {
 <title>${esc(title)} · 码探</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(selfUrl)}">
+${ogMeta(origin, `/cards/${slug}.html`, title, desc)}
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -571,6 +592,7 @@ export function renderIndexPage(
 <title>${esc(title)} · 码探</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(origin)}/cards/">
+${ogMeta(origin, '/cards/', title, desc)}
 <style>${css}</style>
 </head>
 <body>

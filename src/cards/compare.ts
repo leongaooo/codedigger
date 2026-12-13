@@ -6,7 +6,7 @@
  * 这一页唯一敢断言的东西是"口径一致"——两份卡来自同一条流水线、同一个规则版本。
  */
 import type { RepoBrief } from '../judge/brief.js';
-import { esc, BASE_CSS } from './page.js';
+import { esc, BASE_CSS, ogMeta } from './page.js';
 import { fmtMinutes } from '../judge/route.js';
 
 const SHAPE_CN: Record<string, string> = {
@@ -254,9 +254,7 @@ export function renderComparePage(
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(`${showA} 与 ${showB} 的判定卡并排对照：文件数、行数、主体路径与五条判断，口径一致。`)}">
 <link rel="canonical" href="${esc(selfUrl)}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:url" content="${esc(selfUrl)}">
+${ogMeta(base, `/cards/compare/${slugA}-vs-${slugB}.html`, title, `${showA} 与 ${showB} 并排对照：文件数、行数、主体路径与五条判断，口径一致。`)}
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 <style>${BASE_CSS}${CMP_CSS}</style>
 </head>
@@ -345,6 +343,7 @@ export function renderCompareIndex(items: CompareIndexItem[], origin: string, ge
 <title>对读目录：${items.length} 组该并排看的仓库 — 码探</title>
 <meta name="description" content="码探卡库的对读索引：${items.length} 组仓库并排比较，每组一句话说清谁的投入更小、该先读哪个。">
 <link rel="canonical" href="${origin}/cards/compare/">
+${ogMeta(origin, '/cards/compare/', `对读目录：${items.length} 组该并排看的仓库`, `${items.length} 组仓库并排比较，每组一句话说清谁的投入更小、该先读哪个。`)}
 <style>${BASE_CSS}
 .cmp{max-width:820px;margin:0 auto;padding:48px 22px 80px}
 .back{color:var(--faint);text-decoration:none;font-size:13px}

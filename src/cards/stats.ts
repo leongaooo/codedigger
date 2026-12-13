@@ -8,7 +8,7 @@
  * 有一条要诚实：第 3 条只在能算出依赖数的时候给数（库形态），多包形态给的是
  * "该装哪个子包"。所以依赖那一栏只有 21 个样本，页面直接标样本量，不假装 65/65。
  */
-import { esc, BASE_CSS } from './page.js';
+import { esc, BASE_CSS, ogMeta } from './page.js';
 
 export interface StatsItem {
   owner: string;
@@ -50,6 +50,15 @@ function bar(b: Bucket, max: number, unit = '个'): string {
 }
 
 const STATS_CSS = `
+.dl{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:26px 0 0;
+  background:linear-gradient(140deg,rgba(61,220,151,.07),transparent 65%)}
+.dl .dt{font-weight:700;font-size:15.5px;margin-bottom:4px}
+.dl .dd{margin:0;font-size:13px;color:var(--muted);max-width:56ch}
+.dl .dd b{color:var(--green)}
+.dlb{display:inline-block;padding:10px 16px;border-radius:9px;border:1px solid rgba(61,220,151,.5);
+  background:rgba(61,220,151,.12);color:#fff;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.dlb:hover{background:rgba(61,220,151,.2);text-decoration:none}
 .facts{max-width:820px;margin:0 auto;padding:48px 22px 80px}
 .facts .back{color:var(--faint);text-decoration:none;font-size:13px}
 .facts .back:hover{color:var(--green)}
@@ -138,6 +147,7 @@ export function renderStatsPage(
 <title>${n} 个主流仓库的数字 — 码探</title>
 <meta name="description" content="${n} 个开源仓库的判定结果放在一起统计：形态分布、读完要多久、装完带进几个依赖、主体在哪个目录。">
 <link rel="canonical" href="${origin}/cards/facts.html">
+${ogMeta(origin, '/cards/facts.html', `${n} 个主流仓库的数字`, `形态分布、读完要多久、装完带进几个依赖、主体在哪个目录——${n} 个仓库摆在一起才看得出的东西。`)}
 <style>${BASE_CSS}${STATS_CSS}</style>
 </head>
 <body>
@@ -162,6 +172,14 @@ export function renderStatsPage(
   <h2>主体在哪个目录</h2>
   <p class="sub">「主体」指承担主要逻辑的目录——不是文件最多的那个，是改它影响最大的那个。</p>
   ${dirBuckets.map((b) => bar(b, maxOf(dirBuckets), '个')).join('')}
+
+  <div class="dl">
+    <div>
+      <div class="dt">这份数据可以下载</div>
+      <p class="dd">${n} 条，机器可读：形态、文件数、行数、读完够用线、主体路径，以及五条判断的结论与出处。<b>CC BY 4.0</b>——做自己的统计、画自己的图都不用问我，署名就行。</p>
+    </div>
+    <a class="dlb" href="./data.json" download>下载 data.json</a>
+  </div>
 
   <p class="foot">
     ${dirBuckets[0] ? `<b>${esc(dirBuckets[0].label)}</b> 是最常见的主体位置（${dirBuckets[0].n} 个），意味着大部分主流仓库是多包结构，读之前先确认要读哪个子包。<br>` : ''}

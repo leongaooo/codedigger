@@ -7,7 +7,7 @@
  * 只做汇总，不做评分：所有数字都能回到具体的卡，卡上每条判断都能回到源码。
  */
 import type { RepoBrief } from '../judge/brief.js';
-import { esc, BASE_CSS } from './page.js';
+import { esc, BASE_CSS, ogMeta } from './page.js';
 import { fmtMinutes } from '../judge/route.js';
 
 const SHAPE_CN: Record<string, string> = {
@@ -176,6 +176,7 @@ export function renderReportPage(items: ReportItem[], origin: string, generatedA
 <title>${items.length} 个开源仓库的横向体检 · 码探</title>
 <meta name="description" content="把 ${items.length} 张判定卡的数字放在一起：类型分布、主体占比、依赖数量、单文件被引用次数。每条都能点回对应判定的卡。">
 <link rel="canonical" href="${esc(base)}/cards/report.html">
+${ogMeta(base, '/cards/report.html', `${items.length} 个开源仓库的横向体检`, `类型分布、主体占比、依赖数量、单文件被引用次数——单看一张卡看不出的规律。`)}
 <style>${BASE_CSS}${REPORT_CSS}</style>
 </head>
 <body>

@@ -5,7 +5,7 @@
  * 我现在有多少时间，能读完哪些。横条长度就是分钟数，不是行数——
  * 行数对读者没有直接意义，时间才有。
  */
-import { esc, BASE_CSS } from './page.js';
+import { esc, BASE_CSS, ogMeta } from './page.js';
 import { fmtMinutes } from '../judge/route.js';
 
 export interface HoursItem {
@@ -112,6 +112,7 @@ export function renderHoursPage(items: HoursItem[], origin: string, generatedAt:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>这个周末读哪个？按时间排的 ${items.length} 个开源仓库 · 码探</title>
 <meta name="description" content="把 ${items.length} 个开源仓库按「读完要多久」排序：${under3h} 个能在 3 小时内读完主体，读完全部约 ${Math.round(totalH)} 小时。每一格都能点回对应的判定卡。">
+${ogMeta(origin, '/cards/hours.html', '这个周末读哪个？', `${items.length} 个开源仓库按读完主体要多久排序：${under3h} 个能在 3 小时内读完。`)}
 <style>${BASE_CSS}${HOURS_CSS}</style>
 </head>
 <body>
