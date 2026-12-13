@@ -7,6 +7,7 @@
  */
 import type { RepoBrief } from '../judge/brief.js';
 import { esc, BASE_CSS } from './page.js';
+import { fmtMinutes } from '../judge/route.js';
 
 const SHAPE_CN: Record<string, string> = {
   library: '可安装的库',
@@ -135,6 +136,13 @@ function fmt(n: number): string {
   return n.toLocaleString('en-US');
 }
 
+/** 读完前两步的投入：两侧口径一致，才谈得上"先读哪个" */
+function coreLabel(side: CompareSide): string {
+  if (!side.route) return '—';
+  const pct = side.size.lines ? Math.round((side.route.coreLines / side.size.lines) * 100) : 0;
+  return `${fmtMinutes(side.route.coreMinutes)} · ${fmt(side.route.coreLines)} 行 · 占 ${pct}%`;
+}
+
 /** 主体路径：取第一句判断的出处，目录（不带扩展名）时用它，文件时退回它的目录 */
 function mainPath(side: CompareSide): string {
   const ev = side.brief.lines[0]?.evidence ?? '';
@@ -156,9 +164,42 @@ function sideCard(side: CompareSide): string {
           <dt>行代码</dt><dd>${fmt(side.size.lines)}</dd>
           <dt>模块</dt><dd>${fmt(side.size.modules)}</dd>
           <dt>主体</dt><dd style="font-family:var(--mono);font-size:11.5px">${esc(mainPath(side))}</dd>
+          <dt>读完够用</dt><dd>${coreLabel(side)}</dd>
         </dl>
         <p class="first"><span>第 1 条判断</span>${esc(side.brief.lines[0]?.claim ?? side.brief.headline)}</p>
       </div>`;
+}
+
+/** 两侧的最大够用线行数，用来把两条横条放在同一个刻度上 */
+function coreRow(side: CompareSide, coreMax: number): string {
+  const r = side.route;
+  if (!r) {
+    return `
+    <div class="rrow">
+      <span class="who">${esc(readableName(side))}</span>
+      <span class="track"><i class="fill" style="width:6%"></i></span>
+      <span class="num">读不了：没有可读源码</span>
+    </div>`;
+  }
+  return `
+    <div class="rrow">
+      <span class="who">${esc(readableName(side))}</span>
+      <span class="track"><i class="fill" style="width:${Math.max(6, Math.round((r.coreLines / coreMax) * 100))}%"></i></span>
+      <span class="num">${fmtMinutes(r.coreMinutes)} · ${fmt(r.coreLines)} 行</span>
+    </div>`;
+}
+
+/** 一句话：谁的投入更小；两边都读不了时明说 */
+function coreVerdict(a: CompareSide, b: CompareSide): string {
+  if (!a.route || !b.route) return '有一侧给不出阅读路线，这一项不比较。';
+  const ma = a.route.coreMinutes;
+  const mb = b.route.coreMinutes;
+  if (Math.abs(ma - mb) < 5) {
+    return `两边的投入几乎一样（${fmtMinutes(ma)} / ${fmtMinutes(mb)}）：读哪个看你要解决的问题，不看时间。`;
+  }
+  const [less, more, sl, sm] = ma < mb ? [a, b, ma, mb] : [b, a, mb, ma];
+  const ratio = Math.round((sm / Math.max(sl, 1)) * 10) / 10;
+  return `${esc(readableName(less))} 更省时间：${fmtMinutes(sl)} 就能回答"它怎么工作"，${esc(readableName(more))} 要 ${fmtMinutes(sm)}，约 ${ratio} 倍。时间只是成本的一半，另一半是它能不能解决你的问题。`;
 }
 
 export function renderComparePage(
@@ -173,6 +214,7 @@ export function renderComparePage(
   const selfUrl = `${base}/cards/compare/${slugA}-vs-${slugB}.html`;
   const title = `${readableName(a)} 和 ${readableName(b)}，先读哪个？— 码探对读`;
   const maxLines = Math.max(a.size.lines, b.size.lines, 1);
+  const coreMax = Math.max(a.route?.coreLines ?? 0, b.route?.coreLines ?? 0, 1);
   const widthOf = (n: number) => `${Math.max(6, Math.round((n / maxLines) * 100))}%`;
 
   const showA = `${a.owner}/${a.name}`;
@@ -243,6 +285,13 @@ export function renderComparePage(
       <span class="track"><i class="fill" style="width:${widthOf(b.size.lines)}"></i></span>
       <span class="num">${fmt(b.size.lines)} 行 · ${fmt(b.size.files)} 文件</span>
     </div>
+  </section>
+
+  <section class="ruler">
+    <h2>投入 · 读完要多久</h2>
+    ${coreRow(a, coreMax)}
+    ${coreRow(b, coreMax)}
+    <p class="note" style="margin:10px 0 0">${coreVerdict(a, b)}</p>
   </section>
 
   <section class="duo">${sideCard(a)}${sideCard(b)}</section>
