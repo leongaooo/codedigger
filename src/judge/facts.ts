@@ -39,6 +39,10 @@ export interface PkgFacts {
   hasBuildOutput: boolean;
   /** 包定义来自哪个生态：决定措辞该说 package.json 还是 go.mod，别拿 npm 的口径套 Go */
   ecosystem?: 'npm' | 'go' | 'python' | 'rust' | 'java';
+  /** 根包标了 private 就没法 npm i 根包，只能装子包——这是真实会踩的坑 */
+  private?: boolean;
+  /** 子包清单（monorepo 才有）：第 3 条判断要指名"哪些子包真的是内容" */
+  subPackages?: { dir: string; name: string | null; lines: number; private: boolean }[];
 }
 
 export interface HealthFacts {
@@ -206,6 +210,51 @@ function locatePkg(root: string): { file: string; dir: string | null; base: stri
   return null;
 }
 
+
+/**
+ * monorepo 的子包清单：只列真的带 package.json 的子目录，并把行数从纯代码行聚合里取。
+ * 作用是让第 3 条判断能指名"哪些子包是内容、哪些是适配"，而不是所有多包仓库说同一句。
+ */
+function readSubPackages(
+  root: string,
+  code: Map<string, { lines: number; files: number }>,
+): { dir: string; name: string | null; lines: number; private: boolean }[] {
+  const groups = readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^(packages?|libs?|modules?|apps?|crates?|plugins?)([-_].*)?$/.test(d.name))
+    .map((d) => d.name)
+    .sort();
+  const out: { dir: string; name: string | null; lines: number; private: boolean }[] = [];
+  for (const g of groups) {
+    let subs: string[] = [];
+    try {
+      subs = readdirSync(join(root, g), { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name);
+    } catch {
+      continue;
+    }
+    for (const sub of subs) {
+      const dir = `${g}/${sub}`;
+      const pj = join(root, dir, 'package.json');
+      if (!existsSync(pj)) continue;
+      let name: string | null = null;
+      let priv = false;
+      try {
+        const raw = JSON.parse(readFileSync(pj, 'utf8')) as { name?: string; private?: boolean };
+        name = typeof raw.name === 'string' ? raw.name : null;
+        priv = raw.private === true;
+      } catch {
+        name = null;
+      }
+      // code 是按模块聚合的（moduleOf 取前两级目录），key 正好是 packages/<name>；
+      // 只按前缀匹配会一个都命中不了，lines 全是 0。
+      const lines = code.get(dir)?.lines ?? 0;
+      out.push({ dir, name, lines, private: priv });
+    }
+  }
+  return out.sort((a, b) => b.lines - a.lines);
+}
+
 function readNpmPkg(root: string): PkgFacts | null {
   const located = locatePkg(root);
   if (!located) return null;
@@ -265,6 +314,7 @@ function readNpmPkg(root: string): PkgFacts | null {
     hasTypes: typeof raw.types === 'string' || typeof raw.typings === 'string' || hasBuildOutput,
     hasBuildOutput,
     ecosystem: 'npm',
+    private: raw.private === true,
   };
 }
 
@@ -1143,6 +1193,10 @@ export function collectFacts(
   }
   const { shape, evidence: shapeEvidence } = detectShape(map, pkg);
   const core = pickCore(map, ft.code);
+  if (pkg && pkg.workspaces && (pkg.ecosystem ?? 'npm') === 'npm') {
+    const subs = readSubPackages(root, ft.code);
+    if (subs.length >= 2) pkg.subPackages = subs;
+  }
   const exportsTop = readExports(root, core.entries, ft.allPaths);
 
   return {

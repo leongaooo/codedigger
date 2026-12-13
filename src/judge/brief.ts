@@ -197,6 +197,12 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
   } else if (shape === 'cli') {
     claim = `是命令行工具，装完在终端用，不进你的代码`;
   } else if (shape === 'monorepo') {
+    // 「多包仓库，按子包取用」在 50 张卡里出现 27 次——一半的卡第 3 条是同一句话，等于没判断。
+    // 改成指名子包分布：哪几个包真的有内容，根包是否根本发不出去。
+    const subs = pkg?.subPackages ?? [];
+    const heavy = subs.filter((x) => x.lines > 0);
+    const top = heavy[0];
+    const npmish = (pkg?.ecosystem ?? 'npm') === 'npm';
     claim =
       pkg?.ecosystem === 'java'
         ? '多模块仓库，按模块引入，别把整个 reactor 拖进去'
@@ -206,7 +212,27 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
           ? '多模块仓库，按模块 import，别整仓拖进去'
           : pkg?.ecosystem === 'python'
             ? '多包仓库，按子包安装，别整仓拖进去'
-            : '多包仓库，按子包取用，别整仓引入';
+            : !npmish
+              ? '多包仓库，按子包取用，别整仓引入'
+              : subs.length < 2 && pkg?.name
+                ? `标了 workspaces，但没对外拆包；装还是装根包 ${pkg.name}`
+                : subs.length < 2
+                  ? '多包仓库，按子包取用，别整仓引入'
+              : pkg?.private && top
+                // 别拿"最重的子包"当安装目标：unocss 最重的是 preset-wind4，
+                // 但用户真正要装的是 unocss / @unocss/core。行数不等于该装谁。
+                ? (() => {
+                    const pub = subs.filter((x) => !x.private);
+                    const biggest = pub.sort((a, b) => b.lines - a.lines)[0];
+                    return pub.length && biggest
+                      ? `根包是 private 壳；${subs.length} 个子包里 ${pub.length} 个对外发布，最大的是 ${biggest.name ?? biggest.dir}`
+                      : `根包是 private 壳；${subs.length} 个子包都不对外发布`;
+                  })()
+                : top && heavy.length < subs.length
+                  ? `${subs.length} 个子包里只有 ${heavy.length} 个有代码，内容在 ${top.dir}（${fmt(top.lines)} 行）`
+                  : top
+                    ? `${subs.length} 个子包都有代码，最重的是 ${top.dir}（${fmt(top.lines)} 行）`
+                    : '多包仓库，按子包取用，别整仓引入';
   } else if (shape === 'script-collection') {
     claim = '能抄的是流程，不是 API';
     basis = 'infer';

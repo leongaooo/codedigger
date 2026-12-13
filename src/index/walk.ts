@@ -147,6 +147,10 @@ export function countOtherLangs(root: string): { lang: string; count: number }[]
 
 /** 顶层目录即模块；根目录零散文件归入 root */
 const MONO_CONTAINERS = new Set(['packages', 'apps', 'crates', 'modules', 'libs', 'services', 'internal', 'plugins']);
+const MONO_RE = /^(packages?|apps?|crates?|modules?|libs?|services?|internal|plugins?)([-_].*)?$/;
+function isMonoContainer(name: string): boolean {
+  return MONO_CONTAINERS.has(name) || MONO_RE.test(name);
+}
 
 /**
  * 模块名：普通仓取一级目录；monorepo 容器目录（packages/…）再下沉一级。
@@ -164,6 +168,8 @@ export function moduleOf(path: string): string {
     return segs[segs.length - 1] || 'root';
   }
   const parts = path.split('/');
-  if (parts.length > 2 && MONO_CONTAINERS.has(parts[0])) return `${parts[0]}/${parts[1]}`;
+  // unocss 的包在 packages-presets/、packages-engine/，只认字面 'packages' 会把
+  // 整个 group 当成一个模块，子包行数全成 0，第 3 条判断就没法指名主角。
+  if (parts.length > 2 && isMonoContainer(parts[0])) return `${parts[0]}/${parts[1]}`;
   return parts.length > 1 ? parts[0] : 'root';
 }
