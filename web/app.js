@@ -625,6 +625,10 @@ function renderCard(card, repo, followUp, agent) {
   }
 
   cardEl.append(traceBlock(card.trace));
+  if (card.route && (card.route.steps ?? []).length > 0) {
+    judgeBody.append(renderRoute(card.route));
+  }
+
   if (!document.body.classList.contains('snapshot')) {
     const actions = el('div', 'card-actions');
     const share = el('button', 'share-btn', '分享这个回答');
@@ -1446,6 +1450,43 @@ let judgeLoading = false;
 function judgeDot(basis) {
   const i = el('i', `basis ${basis}`);
   return i;
+}
+
+function fmtMin(m) {
+  if (!Number.isFinite(m) || m <= 0) return '不到 1 分钟';
+  if (m < 60) return `约 ${Math.max(3, Math.round(m / 5) * 5)} 分钟`;
+  const h = m / 60;
+  const shown = h >= 10 ? Math.round(h) : Math.round(h * 10) / 10;
+  return `约 ${String(shown).replace(/\.0$/, '')} 小时`;
+}
+
+/** 读完要多久：三级台阶 + 够用线。行数是数出来的，分钟是估的，卡面必须分开写 */
+function renderRoute(route) {
+  const box = el('section', 'jroute');
+  box.append(el('h3', 'jtitle', '读完要多久'));
+  const steps = el('div', 'jrsteps');
+  route.steps.forEach((st, i) => {
+    const row = el('div', `jrstep${st.label === '边界' ? ' dim' : ''}`);
+    row.style.setProperty('--i', String(i));
+    row.append(el('span', 'jrn', String(i + 1).padStart(2, '0')));
+    const mid = el('div', 'jrmid');
+    mid.append(el('span', 'jrlabel', st.label));
+    mid.append(el('span', 'jrpath', st.path));
+    mid.append(el('span', 'jrnote', st.note));
+    row.append(mid);
+    const meta = el('div', 'jrmeta');
+    meta.append(el('b', null, `${st.lines.toLocaleString('zh-CN')} 行`));
+    meta.append(el('span', 'jrmin', st.basis === 'code' ? fmtMin(st.minutes) : '按需'));
+    row.append(meta);
+    steps.append(row);
+  });
+  box.append(steps);
+  const enough = el('div', 'jrenough');
+  enough.append(el('span', 'jreline'));
+  enough.append(el('p', 'jretext', route.enough));
+  box.append(enough);
+  box.append(el('p', 'jrfoot', '行数是数出来的，分钟数按 40 行/分钟精读折算，是估的'));
+  return box;
 }
 
 function renderJudge(payload) {

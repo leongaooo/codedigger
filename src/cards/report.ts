@@ -8,6 +8,7 @@
  */
 import type { RepoBrief } from '../judge/brief.js';
 import { esc, BASE_CSS } from './page.js';
+import { fmtMinutes } from '../judge/route.js';
 
 const SHAPE_CN: Record<string, string> = {
   library: '库',
@@ -26,6 +27,9 @@ export interface ReportItem {
   lines: number;
   modules: number;
   brief: RepoBrief;
+  /** 读完前两步的投入（回答"它怎么工作"的最小代价）；读不了的仓库为 null */
+  coreLines?: number | null;
+  coreMinutes?: number | null;
 }
 
 /** 从判定文本里取数字。取不到就返回 null——不在汇总页上补一句估出来的话。 */
@@ -110,6 +114,15 @@ tr:hover td{background:rgba(255,255,255,.02)}
 }
 `;
 
+/** 够用线：读完前两步要多少行、多少分钟、占全仓多少 */
+function coreCell(it: ReportItem): string {
+  const lines = it.coreLines ?? null;
+  const mins = it.coreMinutes ?? null;
+  if (lines === null || mins === null || !it.lines) return '—';
+  const pct = Math.round((lines / it.lines) * 100);
+  return `${fmtMinutes(mins)} · ${pct}%`;
+}
+
 export function renderReportPage(items: ReportItem[], origin: string, generatedAt: string): string {
   const base = origin.replace(/\/+$/, '');
   // 一张卡都没算出来时不要生成半张页：宁可留空，也别让访问者看到 undefined
@@ -146,6 +159,7 @@ export function renderReportPage(items: ReportItem[], origin: string, generatedA
         <td>${fmt(it.lines)}</td>
         <td>${fmt(it.files)}</td>
         <td>${f.share === null ? '—' : f.share + '%'}</td>
+        <td>${coreCell(it)}</td>
         <td>${f.deps === null ? '—' : f.deps}</td>
         <td>${f.stars === null ? '—' : fmt(f.stars)}</td>
         <td>${f.pushed === null ? '—' : f.pushed === 0 ? '今天' : f.pushed + ' 天前'}</td>
@@ -230,7 +244,7 @@ export function renderReportPage(items: ReportItem[], origin: string, generatedA
     <h2>全量表 · 按行数排序</h2>
     <div style="overflow-x:auto">
     <table>
-      <thead><tr><th>仓库</th><th>类型</th><th>行</th><th>文件</th><th>主体占比</th><th>运行时依赖</th><th>star</th><th>最近推送</th><th></th></tr></thead>
+      <thead><tr><th>仓库</th><th>类型</th><th>行</th><th>文件</th><th>主体占比</th><th>读完够用</th><th>运行时依赖</th><th>star</th><th>最近推送</th><th></th></tr></thead>
       <tbody>${tableRows}</tbody>
     </table>
     </div>

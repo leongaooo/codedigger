@@ -930,6 +930,9 @@ function fileTopology(
   // 只留 6 条时，大仓库（moment 的 src/lib/units）会被别的目录挤出去，
   // 结果选出的"最重的 3 份"是三个最小的插件，投入被算成 25 分钟。
   limit = 40,
+  // 包名：用来认出「根目录下与包同名的单文件」——那是构建产物，
+  // 不是源码（lodash.js 17,260 行、moment.js 都在这一档）。
+  pkgName: string | null = null,
 ): {
   key: FileFact[];
   largest: FileFact[];
@@ -996,8 +999,28 @@ function fileTopology(
   // client-dist / client-build 这类"发布用打包目录"也算产物：
   // socket.io 的 client-dist/socket.io.js 有 4,888 行，不排掉它，
   // "先读哪一份"会指向一个 bundle，读者读完什么也学不到。
-  const isBuilt = (p: string) =>
-    /(^|\/)(dist|build|builds|esm|cjs|umd|iife|bundles?|compiled|generated|output|coverage|types|typings|client[-_.]?dist|client[-_.]?build)\//.test(p);
+  const builtDir = /(^|\/)(dist|build|builds|esm|cjs|umd|iife|bundles?|compiled|generated|output|coverage|types|typings|client[-_.]?dist|client[-_.]?build)\//;
+  // 根目录下与包同名的单文件（lodash.js / moment.js）是 rollup 打出来的 bundle。
+  // 它既不在 dist/ 里，也和源码同名前缀，行数还常是全仓第一——不排掉它，
+  // 判定卡会把「读打包产物」当成主体，够用线直接跳到 96%。
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const pkgBase = pkgName ? norm(pkgName.split('/').pop() as string) : '';
+  // 第一次写这条规则时只看「根目录 + 与包同名 + 超过 3,000 行」，跑出来把 lodash 的
+  // 主体从 19,244 行削到 1,819 行——因为 lodash.js 是手写源码，不是产物。
+  // 真正的判据是「仓库里还有 src/<同名> 的模块化版本」：moment 的根 moment.js（5,688 行）
+  // 由 src/moment.js 拼出来，那才是构建产物；lodash 没有 src/lodash.js，根文件就是源码。
+  const hasSrcTwin = (base: string) =>
+    [...lineOf.keys()].some(
+      (k) => k.startsWith('src/') && norm(k.slice(4).replace(/\.[cm]?jsx?$/, '')) === base,
+    );
+  const rootBundle = (p: string) => {
+    if (!pkgBase || p.includes('/')) return false;
+    if (!/\.[cm]?jsx?$/.test(p)) return false;
+    const base = norm(p.replace(/\.[cm]?jsx?$/, ''));
+    if (base !== pkgBase || (lineOf.get(p) ?? 0) <= 3000) return false;
+    return hasSrcTwin(base);
+  };
+  const isBuilt = (p: string) => builtDir.test(p) || rootBundle(p);
 
   // .d.ts 是类型声明，不是实现。slugify 这种库把类型拆得很细，
   // 不排掉的话"最重的那份"会是一张类型表，读者会以为那是它的核心。
@@ -1043,7 +1066,7 @@ export function collectFacts(
   if (!pkg) warnings.push('没找到包定义（package.json / go.mod / pyproject.toml / Cargo.toml），依赖与安装成本无法判断');
   if (!health) warnings.push('不是 git 仓库或 git 不可用，健康度无法评估');
 
-  const ft = fileTopology(root);
+  const ft = fileTopology(root, 40, pkg?.name ?? null);
   // 项目名要的是仓库名（moment），不是目录名（src）：README 里那句
   // "Moment.js is a legacy project" 靠项目名才认得出主语是它自己。
   const readme = readReadme(root, consensus?.repo?.split('/')[1]);

@@ -658,6 +658,9 @@ async function cmdCards() {
         revision: repo.sha ?? '',
         brief: packed.brief,
         size: packed.size,
+        route: packed.card.route
+          ? { coreLines: packed.card.route.coreLines, coreMinutes: packed.card.route.coreMinutes }
+          : null,
       },
     });
     indexItems.push({
@@ -713,6 +716,8 @@ async function cmdCards() {
         lines: side.size.lines,
         modules: side.size.modules,
         brief: side.brief,
+        coreLines: side.route?.coreLines ?? null,
+        coreMinutes: side.route?.coreMinutes ?? null,
       })),
       origin,
       generatedAt,

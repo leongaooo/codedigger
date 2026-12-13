@@ -53,7 +53,10 @@ export function fmtMinutes(m: number): string {
 const minutes = (lines: number) => lines / LINES_PER_MIN;
 
 function inDir(path: string, dir: string): boolean {
-  if (dir === '.' || dir === '') return true;
+  // 主体在仓库根（'.'）时只认根目录里的文件。lodash 的根目录主线一度把 fp/ 下两份
+  // 文件（_baseConvert、_mapping）算进"仓库根目录这一层"，因为它们路径里没有 '/'…
+  // 其实有，是没有把 dir='.' 当成"只看第一层"。
+  if (dir === '.' || dir === '') return !path.includes('/');
   const d = dir.replace(/\/+$/, '');
   return path === d || path.startsWith(`${d}/`);
 }
