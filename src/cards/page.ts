@@ -113,6 +113,8 @@ export interface CardPageInput {
   generatedAt: string;
   /** registry 里的提交号：镜像 clone 没有 .git，brief.revision 会是 no-git */
   revision?: string | null;
+  /** 投入相近的几张卡：读者读完这张，最可能接着读的就是它们 */
+  nextSteps?: { owner: string; name: string; minutes: number }[];
 }
 
 export const BASE_CSS = `
@@ -249,6 +251,18 @@ a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 .route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
   color:var(--faint);font-size:11.5px;font-family:var(--mono)}
 
+.nexts{margin:0 0 8px}
+.nexts>p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.nx{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:11px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);color:var(--text);text-decoration:none;
+  transition:border-color .15s,transform .15s}
+.nx:hover{border-color:rgba(61,220,151,.55);transform:translateX(2px);text-decoration:none}
+.nx .nxh{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.nx .nxm{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap}
+.nx.ghost{border-style:dashed;background:transparent}
+.nx.ghost .nxh{font-weight:500;color:var(--muted)}
+
 .cta{
   margin:44px 0 0;padding:24px;border-radius:14px;
   border:1px solid var(--line);
@@ -281,6 +295,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 
 export function renderCardPage(input: CardPageInput): string {
   const { owner, name, brief, card, size, origin, generatedAt } = input;
+  const nextSteps = input.nextSteps ?? [];
   const slug = `${owner}-${name}`;
   const selfUrl = `${origin}/cards/${slug}.html`;
   const repoUrl = `https://github.com/${owner}/${name}`;
@@ -389,6 +404,23 @@ export function renderCardPage(input: CardPageInput): string {
   ${routeHtml}
 
   ${unknowns ? `<div class="sectitle">边界</div><div class="unknowns">${unknowns}</div>` : ''}
+
+  ${nextSteps.length ? `<div class="sectitle">读完这张，下一步</div>
+  <div class="nexts">
+    <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
+    ${nextSteps
+      .map(
+        (n) => `<a class="nx" href="./${esc(n.owner)}-${esc(n.name)}.html">
+      <span class="nxh">${esc(n.owner)}/${esc(n.name)}</span>
+      <span class="nxm">${fmtMinutes(n.minutes)}</span>
+    </a>`,
+      )
+      .join('')}
+    <a class="nx ghost" href="./plan.html">
+      <span class="nxh">或者按三周路线走</span>
+      <span class="nxm">每周 4 小时 · 10 个仓库</span>
+    </a>
+  </div>` : ''}
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>

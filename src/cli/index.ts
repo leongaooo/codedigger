@@ -30,7 +30,7 @@ import { renderReportPage } from '../cards/report.js';
 import { renderHoursPage } from '../cards/hours.js';
 import { renderStatsPage } from '../cards/stats.js';
 import type { CompareSide } from '../cards/compare.js';
-import type { IndexItem } from '../cards/page.js';
+import type { IndexItem, CardPageInput } from '../cards/page.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
 const argv = process.argv.slice(2);
@@ -556,6 +556,9 @@ async function cmdCards() {
   const generatedAt = new Date().toISOString().slice(0, 10);
   const indexItems: IndexItem[] = [];
   const packedByTag = new Map<string, { side: CompareSide }>();
+  // 卡页要写"读完这张，下一步"，就得知道全部 65 张的投入——所以先攒齐再落盘，
+  // 不能像以前那样边算边写（写到第一张时，后面 64 张的时间还不知道）。
+  const cardJobs: { file: string; minutes: number; input: CardPageInput }[] = [];
   let ok = 0;
 
   for (const repo of repos) {
@@ -638,9 +641,10 @@ async function cmdCards() {
     }
 
     const file = join(outDir, `${repo.owner}-${repo.name}.html`);
-    writeFileSync(
+    cardJobs.push({
       file,
-      renderCardPage({
+      minutes: packed.card.route?.coreMinutes ?? 0,
+      input: {
         owner: repo.owner,
         name: repo.name,
         brief: packed.brief,
@@ -650,8 +654,8 @@ async function cmdCards() {
         origin,
         generatedAt,
         revision: repo.sha,
-      }),
-    );
+      },
+    });
     packedByTag.set(tag, {
       side: {
         owner: repo.owner,
@@ -682,6 +686,26 @@ async function cmdCards() {
     ok++;
     console.log(`✓ ${tag} → ${file}`);
   }
+
+  // 卡页落盘：按投入排序后，为每张挑"前后各两张"作为下一步。
+  // 只按时间相邻，不按"相关度"编造关系——同档位的卡本来就适合接着读。
+  const ordered = [...cardJobs].sort((a, b) => a.minutes - b.minutes || a.input.name.localeCompare(b.input.name));
+  ordered.forEach((job, i) => {
+    const near = [ordered[i - 2], ordered[i - 1], ordered[i + 1], ordered[i + 2]].filter(
+      (x): x is (typeof ordered)[number] => !!x && x.minutes > 0,
+    );
+    writeFileSync(
+      job.file,
+      renderCardPage({
+        ...job.input,
+        nextSteps: near.slice(0, 4).map((n) => ({
+          owner: n.input.owner,
+          name: n.input.name,
+          minutes: n.minutes,
+        })),
+      }),
+    );
+  });
 
   // 对读页：两份卡并排。只做同类的组合——跨类摆在一起，数字可比但结论不可比，
   // 那会给人一种"我替你比过了"的错觉。
