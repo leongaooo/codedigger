@@ -54,6 +54,9 @@ code{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px
 .card dd b{color:var(--text)}
 
 table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 4px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 4px}
+.tw table{min-width:600px;margin:0}
+@media(max-width:560px){.tw table{font-size:12.5px;min-width:560px}}
 th,td{padding:9px 10px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
 th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);font-weight:500}
 td{color:var(--muted)}
@@ -146,7 +149,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <p>这些边界会写在每张卡的"边界"区块里，而不是藏在方法页。</p>
 
   <h2><span>07</span>规则版本：每一版都在修自己的错</h2>
-  <table>
+  <div class="tw"><table>
     <thead><tr><th>版本</th><th>改了什么</th><th>为什么</th></tr></thead>
     <tbody>
       <tr><td class="v">v10 → v13</td><td>忽略规则拆成"任意深度"与"仅一级子目录"两级；单文件上限 240KB → 600KB；主体加相对阈值</td><td>lodash 被 <code>perf/</code> 抢走主体、moment 被判到构建产物、petclinic 被判成"读不了"</td></tr>
@@ -180,7 +183,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
       <tr><td class="v">v49</td><td>第 3 条不许有固定句式：多包仓库必须指名「根包是不是 private 壳、多少个子包对外发布、最大的发布包是谁」</td><td><code>npm</code> 的重复度统计里「多包仓库，按子包取用」出现在 27/50 张卡（54%），一半的卡第 3 条是同一句话。顺带撞出两件事：<code>code</code> 表是按模块聚合的，文件名前缀匹配一个都命不中；<code>packages-presets/</code> 这类容器目录不被认，unocss 43 个子包行数全 0</td></tr>
       <tr><td class="v">v48</td><td>第 4 条再补一个数据源：JSR（Deno 的包仓库）。<code>deno.json</code> 里的 <code>name</code> 就是包名，<code>meta.json</code> 带每个版本的 <code>createdAt</code></td><td>扩到 50 个仓库时，denoland/fresh 根目录没有 <code>package.json</code>，npm 那条路整条走不通，第 4 条又空着。它走的是 JSR 发布（<code>@fresh/core</code>），接上后回到 2.3.3（229 天前）</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p style="margin-top:14px"><b>现在的证据覆盖</b>：第 4 条在 65 张卡里 64 张能给出具体版本与发布距今（moment 走的是「仓库自己说明：已进入维护模式」这条同义分支）；spring-petclinic 走「Java 项目不走 npm，版本要看 pom.xml」，codedigger 自己没发包所以走 GitHub 推送时间。「活跃度无法核实」只剩 codedigger 自己一张（GitHub 匿名额度跑完、自己也没发 npm）。</p>
   <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
 

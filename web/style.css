@@ -1024,3 +1024,15 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   max-width: 62ch;
 }
 .shelf-proof b { color: var(--ink); font-weight: 600; }
+
+/* 按目标挑：内联块没继承链接色，默认蓝在深色底上很刺眼 */
+.goals a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:1px;transition:color .16s,border-color .16s}
+.goals a:hover{color:#7ce7c1;border-color:rgba(124,231,193,.5)}
+.goals p{overflow-wrap:anywhere}
+@media (max-width:560px){.goals{padding-top:18px!important}}
+
+/* 390 宽时头部图标区比视口宽 23px，先收掉主题切换（手机跟随系统） */
+@media (max-width:430px){
+  .top-actions .icon:nth-child(3){display:none}
+  .top .name{display:none}
+}
