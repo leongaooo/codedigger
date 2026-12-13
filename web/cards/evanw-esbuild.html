@@ -4,23 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>evanw/esbuild 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 8%（分母 120,913 行，只算代码，不含测试与文档）">
+<meta name="description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 11%（分母 87,675 行，只算代码，不含测试与文档）">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/evanw-esbuild.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
 <meta property="og:title" content="evanw/esbuild 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 8%（分母 120,913 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 11%（分母 87,675 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/evanw-esbuild.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="evanw/esbuild 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 8%（分母 120,913 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 11%（分母 87,675 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="evanw/esbuild 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 8%（分母 120,913 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 internal/css_parser/，9,849 行。20 个文件 · 被 4 个模块引用 · 占全仓 11%（分母 87,675 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/evanw-esbuild.html">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"evanw/esbuild 值不值得读","about":{"@type":"SoftwareSourceCode","name":"evanw/esbuild","codeRepository":"https://github.com/evanw/esbuild"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
@@ -210,11 +210,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>evanw/esbuild</b> · 命令行工具</div>
     <h1 class="headline">esbuild 值不值得读？</h1>
-    <p class="verdict">evanw/esbuild 是命令行工具，主体在 internal/css_parser/，最重的是 scripts/end-to-end-tests.js</p>
+    <p class="verdict">evanw/esbuild 是命令行工具，主体在 internal/css_parser/，入口是 cmd/esbuild/main.go</p>
     <p class="about">Website Getting started Documentation Plugins FAQ Our current build tools for the web are 10-100x slower than they…</p>
     <div class="stats">
       <span class="stat"><b>300</b> 文件</span>
-      <span class="stat"><b>120,913</b> 行代码</span>
+      <span class="stat"><b>87,675</b> 行代码</span>
       <span class="stat"><b>40</b> 模块</span>
       <span class="stat">修订 <b>2500c0c</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +227,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 internal/css_parser/，9,849 行</h2>
-          <p class="detail">20 个文件 · 被 4 个模块引用 · 占全仓 8%（分母 120,913 行，只算代码，不含测试与文档）</p>
+          <p class="detail">20 个文件 · 被 4 个模块引用 · 占全仓 11%（分母 87,675 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">internal/css_parser/</span>
@@ -303,44 +303,44 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-infer">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">全仓最大的 scripts/end-to-end-tests.js，静态引用数是 0</h2>
-          <p class="detail">9,991 行；Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用——别据此认为它没用，先 grep 一下谁在调</p>
+          <h2 class="claim">全仓最大的 internal/linker/linker.go，静态引用数是 0</h2>
+          <p class="detail">7,294 行；Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用——别据此认为它没用，先 grep 一下谁在调</p>
           <div class="meta">
             <span class="basis">推断</span>
-            <a class="ev ev-go" href="https://github.com/evanw/esbuild/blob/2500c0c/scripts/end-to-end-tests.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">scripts/end-to-end-tests.js ↗</a>
+            <a class="ev ev-go" href="https://github.com/evanw/esbuild/blob/2500c0c/internal/linker/linker.go#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">internal/linker/linker.go ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · scripts/end-to-end-tests.js</summary>
-              <pre><code><span class="ln"> 1</span>const childProcess = require(&#39;child_process&#39;)
-<span class="ln"> 2</span>const { buildBinary, dirname, removeRecursiveSync, writeFileAtomic } = require(&#39;./esbuild.js&#39;)
-<span class="ln"> 3</span>const assert = require(&#39;assert&#39;)
-<span class="ln"> 4</span>const path = require(&#39;path&#39;)
-<span class="ln"> 5</span>const util = require(&#39;util&#39;)
-<span class="ln"> 6</span>const url = require(&#39;url&#39;)
-<span class="ln"> 7</span>const fs = require(&#39;fs&#39;).promises
-<span class="ln"> 8</span>
-<span class="ln"> 9</span>const execFileAsync = util.promisify(childProcess.execFile)
-<span class="ln">10</span>const execAsync = util.promisify(childProcess.exec)
-<span class="ln">11</span>
-<span class="ln">12</span>const nodeMajorVersion = +process.versions.node.split(&#39;.&#39;)[0]
-<span class="ln">13</span>const testDir = path.join(dirname, &#39;.end-to-end-tests&#39;)
-<span class="ln">14</span>const errorIcon = process.platform !== &#39;win32&#39; ? &#39;✘&#39; : &#39;X&#39;
-<span class="ln">15</span>const esbuildPath = buildBinary()
-<span class="ln">16</span>const tests = []
-<span class="ln">17</span>let testCount = 0
-<span class="ln">18</span>
-<span class="ln">19</span>// Tests for &quot;--define&quot;
-<span class="ln">20</span>tests.push(
-<span class="ln">21</span>  test([&#39;--define:foo=null&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (foo !== null) throw &#39;fail&#39;` }),
-<span class="ln">22</span>  test([&#39;--define:foo=true&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (foo !== true) throw &#39;fail&#39;` }),
-<span class="ln">23</span>  test([&#39;--define:foo=false&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (foo !== false) throw &#39;fail&#39;` }),
-<span class="ln">24</span>  test([&#39;--define:foo=&quot;abc&quot;&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (foo !== &quot;abc&quot;) throw &#39;fail&#39;` }),
-<span class="ln">25</span>  test([&#39;--define:foo=123.456&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (foo !== 123.456) throw &#39;fail&#39;` }),
-<span class="ln">26</span>  test([&#39;--define:foo=-123.456&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (foo !== -123.456) throw &#39;fail&#39;` }),
-<span class="ln">27</span>  test([&#39;--define:foo=global&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `foo.bar = 123; if (bar !== 123) throw &#39;fail&#39;` }),
-<span class="ln">28</span>  test([&#39;--define:foo=bar&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `let bar = {x: 123}; if (foo.x !== 123) throw &#39;fail&#39;` }),
-<span class="ln">29</span>  test([&#39;--define:a.x=1&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (a.x !== 1) throw &#39;fail&#39;` }),
-<span class="ln">30</span>  test([&#39;--define:a.x=1&#39;, &#39;--define:a.y=2&#39;, &#39;in.js&#39;, &#39;--outfile=node.js&#39;], { &#39;in.js&#39;: `if (a.x + a.y !== 3) throw &#39;fail&#39;` }),</code></pre>
+              <summary>看它读到的原文 · internal/linker/linker.go</summary>
+              <pre><code><span class="ln"> 1</span>package linker
+<span class="ln"> 2</span>
+<span class="ln"> 3</span>// This package implements the second phase of the bundling operation that
+<span class="ln"> 4</span>// generates the output files when given a module graph. It has been split off
+<span class="ln"> 5</span>// into separate package to allow two linkers to cleanly exist in the same code
+<span class="ln"> 6</span>// base. This will be useful when rewriting the linker because the new one can
+<span class="ln"> 7</span>// be off by default to minimize disruption, but can still be enabled by anyone
+<span class="ln"> 8</span>// to assist in giving feedback on the rewrite.
+<span class="ln"> 9</span>
+<span class="ln">10</span>import (
+<span class="ln">11</span>	&quot;bytes&quot;
+<span class="ln">12</span>	&quot;encoding/base64&quot;
+<span class="ln">13</span>	&quot;encoding/binary&quot;
+<span class="ln">14</span>	&quot;fmt&quot;
+<span class="ln">15</span>	&quot;hash&quot;
+<span class="ln">16</span>	&quot;net/url&quot;
+<span class="ln">17</span>	&quot;path&quot;
+<span class="ln">18</span>	&quot;sort&quot;
+<span class="ln">19</span>	&quot;strconv&quot;
+<span class="ln">20</span>	&quot;strings&quot;
+<span class="ln">21</span>	&quot;sync&quot;
+<span class="ln">22</span>
+<span class="ln">23</span>	&quot;github.com/evanw/esbuild/internal/ast&quot;
+<span class="ln">24</span>	&quot;github.com/evanw/esbuild/internal/bundler&quot;
+<span class="ln">25</span>	&quot;github.com/evanw/esbuild/internal/compat&quot;
+<span class="ln">26</span>	&quot;github.com/evanw/esbuild/internal/config&quot;
+<span class="ln">27</span>	&quot;github.com/evanw/esbuild/internal/css_ast&quot;
+<span class="ln">28</span>	&quot;github.com/evanw/esbuild/internal/css_lexer&quot;
+<span class="ln">29</span>	&quot;github.com/evanw/esbuild/internal/css_parser&quot;
+<span class="ln">30</span>	&quot;github.com/evanw/esbuild/internal/css_printer&quot;</code></pre>
             </details>
         </div>
       </article>
@@ -351,10 +351,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-n">01</div>
       <div class="route-body">
         <div class="route-label">骨架</div>
-        <div class="route-path">scripts/end-to-end-tests.js</div>
+        <div class="route-path">internal/linker/linker.go</div>
         <p class="route-note">全仓最重的一份（0 处引用）：这个仓库没有集中的地基文件，只能从它切进去</p>
       </div>
-      <div class="route-meta"><b>9,991</b> 行<br>约 4.2 小时</div>
+      <div class="route-meta"><b>7,294</b> 行<br>约 3 小时</div>
     </div><div class="route-step" data-k="主线">
       <div class="route-n">02</div>
       <div class="route-body">
@@ -370,10 +370,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>106,398</b> 行<br>按需</div>
+      <div class="route-meta"><b>75,857</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，14,515 行、占全仓 12%，约 6 小时——就够回答&quot;它怎么工作&quot;。剩下 106,398 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 50 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，11,818 行、占全仓 13%，约 4.9 小时——就够回答&quot;它怎么工作&quot;。剩下 75,857 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 37 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
@@ -392,18 +392,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./tailwindlabs-tailwindcss.html">
-      <span class="nxh">tailwindlabs/tailwindcss</span>
-      <span class="nxm">约 5.5 小时</span>
-    </a><a class="nx" href="./remix-run-react-router.html">
-      <span class="nxh">remix-run/react-router</span>
-      <span class="nxm">约 5.8 小时</span>
-    </a><a class="nx" href="./colinhacks-zod.html">
-      <span class="nxh">colinhacks/zod</span>
-      <span class="nxm">约 6.6 小时</span>
-    </a><a class="nx" href="./tiangolo-fastapi.html">
-      <span class="nxh">tiangolo/fastapi</span>
-      <span class="nxm">约 6.8 小时</span>
+    <a class="nx" href="./graphql-graphql-js.html">
+      <span class="nxh">graphql/graphql-js</span>
+      <span class="nxm">约 4.4 小时</span>
+    </a><a class="nx" href="./vitejs-vite.html">
+      <span class="nxh">vitejs/vite</span>
+      <span class="nxm">约 4.6 小时</span>
+    </a><a class="nx" href="./prisma-prisma.html">
+      <span class="nxh">prisma/prisma</span>
+      <span class="nxm">约 5 小时</span>
+    </a><a class="nx" href="./BurntSushi-ripgrep.html">
+      <span class="nxh">BurntSushi/ripgrep</span>
+      <span class="nxm">约 5.2 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

@@ -4,23 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>denoland/std 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 http/，19,439 行。46 个文件 · 占全仓 9%（分母 206,375 行，只算代码，不含测试与文档）">
+<meta name="description" content="主体在 http/，11,603 行。27 个文件 · 占全仓 11%（分母 105,445 行，只算代码，不含测试与文档）">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/denoland-std.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
 <meta property="og:title" content="denoland/std 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 http/，19,439 行。46 个文件 · 占全仓 9%（分母 206,375 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 http/，11,603 行。27 个文件 · 占全仓 11%（分母 105,445 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/denoland-std.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="denoland/std 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 http/，19,439 行。46 个文件 · 占全仓 9%（分母 206,375 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 http/，11,603 行。27 个文件 · 占全仓 11%（分母 105,445 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="denoland/std 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 http/，19,439 行。46 个文件 · 占全仓 9%（分母 206,375 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 http/，11,603 行。27 个文件 · 占全仓 11%（分母 105,445 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/denoland-std.html">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"denoland/std 值不值得读","about":{"@type":"SoftwareSourceCode","name":"denoland/std","codeRepository":"https://github.com/denoland/std"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
@@ -210,11 +210,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>denoland/std</b> · 应用</div>
     <h1 class="headline">std 值不值得读？</h1>
-    <p class="verdict">denoland/std 是应用，主体在 http/，最重的是 http/unstable_message_signatures_test.ts</p>
+    <p class="verdict">denoland/std 是应用，主体在 http/，最重的是 http/unstable_structured_fields.ts</p>
     <p class="about">High-quality APIs for Deno and the web.</p>
     <div class="stats">
       <span class="stat"><b>1226</b> 文件</span>
-      <span class="stat"><b>206,375</b> 行代码</span>
+      <span class="stat"><b>105,445</b> 行代码</span>
       <span class="stat"><b>44</b> 模块</span>
       <span class="stat">修订 <b>f834d02</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -226,8 +226,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
-          <h2 class="claim">主体在 http/，19,439 行</h2>
-          <p class="detail">46 个文件 · 占全仓 9%（分母 206,375 行，只算代码，不含测试与文档）</p>
+          <h2 class="claim">主体在 http/，11,603 行</h2>
+          <p class="detail">27 个文件 · 占全仓 11%（分母 105,445 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">http/</span>
@@ -237,44 +237,44 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 http/unstable_message_signatures_test.ts：主体里最大的一份，独立入口</h2>
-          <p class="detail">1,435 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读</p>
+          <h2 class="claim">先读 http/unstable_structured_fields.ts：主体里最大的一份</h2>
+          <p class="detail">1,433 行；被引用最多的是 expect/expect.ts（47 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/denoland/std/blob/f834d02/http/unstable_message_signatures_test.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">http/unstable_message_signatures_test.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/denoland/std/blob/f834d02/http/unstable_structured_fields.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">http/unstable_structured_fields.ts ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · http/unstable_message_signatures_test.ts</summary>
+              <summary>看它读到的原文 · http/unstable_structured_fields.ts</summary>
               <pre><code><span class="ln"> 1</span>// Copyright 2018-2026 the Deno authors. MIT license.
-<span class="ln"> 2</span>
-<span class="ln"> 3</span>import { assertEquals, assertRejects, assertThrows } from &quot;@std/assert&quot;;
-<span class="ln"> 4</span>import {
-<span class="ln"> 5</span>  createSignatureBase,
-<span class="ln"> 6</span>  signMessage,
-<span class="ln"> 7</span>  verifyMessage,
-<span class="ln"> 8</span>} from &quot;./unstable_message_signatures.ts&quot;;
-<span class="ln"> 9</span>import type { SignatureAlgorithm } from &quot;./unstable_message_signatures.ts&quot;;
-<span class="ln">10</span>
-<span class="ln">11</span>// =============================================================================
-<span class="ln">12</span>// Helpers
-<span class="ln">13</span>// =============================================================================
-<span class="ln">14</span>
-<span class="ln">15</span>const NOW = Math.floor(Date.now() / 1000);
-<span class="ln">16</span>
-<span class="ln">17</span>function makeRequest(
-<span class="ln">18</span>  url = &quot;https://example.com/foo?param=Value&amp;Pet=dog&quot;,
-<span class="ln">19</span>  init?: RequestInit,
-<span class="ln">20</span>): Request {
-<span class="ln">21</span>  return new Request(url, {
-<span class="ln">22</span>    method: &quot;POST&quot;,
-<span class="ln">23</span>    headers: {
-<span class="ln">24</span>      &quot;Host&quot;: &quot;example.com&quot;,
-<span class="ln">25</span>      &quot;Date&quot;: &quot;Tue, 20 Apr 2021 02:07:55 GMT&quot;,
-<span class="ln">26</span>      &quot;Content-Type&quot;: &quot;application/json&quot;,
-<span class="ln">27</span>      &quot;Content-Digest&quot;:
-<span class="ln">28</span>        &quot;sha-512=:WZDPaVn/7XgHaAy8pmojAkGWoRx2UFChF41A2svX+TaPm+AbwAgBWnrIiYllu7BNNyealdVLvRwEmTHWXvJwew==:&quot;,
-<span class="ln">29</span>      &quot;Content-Length&quot;: &quot;18&quot;,
-<span class="ln">30</span>    },</code></pre>
+<span class="ln"> 2</span>// This module is browser compatible.
+<span class="ln"> 3</span>
+<span class="ln"> 4</span>/**
+<span class="ln"> 5</span> * Utilities for parsing and serializing
+<span class="ln"> 6</span> * {@link https://www.rfc-editor.org/rfc/rfc9651 | RFC 9651} Structured Field Values for HTTP.
+<span class="ln"> 7</span> *
+<span class="ln"> 8</span> * Structured Fields provide a standardized way to define HTTP header and trailer
+<span class="ln"> 9</span> * field values using common data types (Lists, Dictionaries, Items) with strict
+<span class="ln">10</span> * parsing and serialization rules.
+<span class="ln">11</span> *
+<span class="ln">12</span> * @example Parsing a Dictionary (e.g., UCP-Agent header)
+<span class="ln">13</span> * ```ts
+<span class="ln">14</span> * import { isItem, parseDictionary } from &quot;@std/http/unstable-structured-fields&quot;;
+<span class="ln">15</span> * import { assertEquals } from &quot;@std/assert&quot;;
+<span class="ln">16</span> *
+<span class="ln">17</span> * const header = &#39;profile=&quot;https://example.com/profile.json&quot;&#39;;
+<span class="ln">18</span> * const dict = parseDictionary(header);
+<span class="ln">19</span> * const profile = dict.get(&quot;profile&quot;);
+<span class="ln">20</span> *
+<span class="ln">21</span> * if (profile &amp;&amp; isItem(profile)) {
+<span class="ln">22</span> *   assertEquals(profile.value, {
+<span class="ln">23</span> *     type: &quot;string&quot;,
+<span class="ln">24</span> *     value: &quot;https://example.com/profile.json&quot;,
+<span class="ln">25</span> *   });
+<span class="ln">26</span> * }
+<span class="ln">27</span> * ```
+<span class="ln">28</span> *
+<span class="ln">29</span> * @example Serializing a Dictionary
+<span class="ln">30</span> * ```ts</code></pre>
             </details>
         </div>
       </article>
@@ -360,9 +360,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">http/</div>
-        <p class="route-note">这一层 46 个文件、19,439 行，先啃最重的 3 份：http/unstable_message_signatures_test.ts（1435）、http/unstable_structured_fields.ts（1433）、http/file_server_test.ts（1393）</p>
+        <p class="route-note">这一层 27 个文件、11,603 行，先啃最重的 3 份：http/unstable_structured_fields.ts（1433）、http/unstable_header.ts（1201）、http/unstable_message_signatures.ts（1155）</p>
       </div>
-      <div class="route-meta"><b>4,261</b> 行<br>约 1.8 小时</div>
+      <div class="route-meta"><b>3,789</b> 行<br>约 1.6 小时</div>
     </div><div class="route-step" data-k="边界">
       <div class="route-n">03</div>
       <div class="route-body">
@@ -370,10 +370,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>201,447</b> 行<br>按需</div>
+      <div class="route-meta"><b>100,989</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，4,928 行、占全仓 2%，约 2.1 小时——就够回答&quot;它怎么工作&quot;。剩下 201,447 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 86 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，4,456 行、占全仓 4%，约 1.9 小时——就够回答&quot;它怎么工作&quot;。剩下 100,989 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 44 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
@@ -385,18 +385,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./tailwindlabs-headlessui.html">
+    <a class="nx" href="./unocss-unocss.html">
+      <span class="nxh">unocss/unocss</span>
+      <span class="nxm">约 1.8 小时</span>
+    </a><a class="nx" href="./spf13-cobra.html">
+      <span class="nxh">spf13/cobra</span>
+      <span class="nxm">约 1.8 小时</span>
+    </a><a class="nx" href="./drizzle-team-drizzle-orm.html">
+      <span class="nxh">drizzle-team/drizzle-orm</span>
+      <span class="nxm">约 1.9 小时</span>
+    </a><a class="nx" href="./tailwindlabs-headlessui.html">
       <span class="nxh">tailwindlabs/headlessui</span>
       <span class="nxm">约 2 小时</span>
-    </a><a class="nx" href="./vuejs-router.html">
-      <span class="nxh">vuejs/router</span>
-      <span class="nxm">约 2 小时</span>
-    </a><a class="nx" href="./rollup-rollup.html">
-      <span class="nxh">rollup/rollup</span>
-      <span class="nxm">约 2.1 小时</span>
-    </a><a class="nx" href="./nodejs-undici.html">
-      <span class="nxh">nodejs/undici</span>
-      <span class="nxm">约 2.1 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

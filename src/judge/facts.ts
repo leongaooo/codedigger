@@ -1187,6 +1187,10 @@ function fileTopology(
     // 也有的叫 test-xxx.js（p-map 的 test-pmap-iterable-performance.js）。
     // 不认这两种写法，"最大的文件"就会是测试而不是实现。
     || /(^|\/)(tests?|spec|specs)\.[cm]?[jt]sx?$/i.test(p)
+    // end-to-end-tests.js / unit-tests.js / e2e-tests.ts：名字里带连字符的测试文件。
+    // esbuild 的标题一度是「最重的是 scripts/end-to-end-tests.js」——它 3,000 多行，
+    // 确实最大，但读者从中学不到 esbuild 怎么打包一个模块。
+    || /(^|\/)[^/]*[-_.](tests?|specs?)\.[cm]?[jt]sx?$/i.test(p)
     || /(^|\/)test-[^/]*\.[cm]?[jt]sx?$/i.test(p)
     // Go 用 _test.go，Python 用 test_*.py / *_test.py / conftest.py
     || /_test\.go$/.test(p)

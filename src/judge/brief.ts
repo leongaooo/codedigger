@@ -150,7 +150,7 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
               : facts.shape === 'app'
                 ? '入口由路由和构建配置挂载'
                 : '入口由使用方或框架调起'
-          }，从它往下读`
+          }，从它往下读${outsideMain}`
         : key && key.path !== bigEntry.path
           ? `${fmt(bigEntry.lines)} 行；被引用最多的是 ${key.path}（${key.inDegree} 处），那是被复用的工具，不是骨架${outsideMain}`
           : `${fmt(bigEntry.lines)} 行，从它往下读${outsideMain}`,
@@ -160,10 +160,16 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   }
 
   if (key && key.inDegree >= 2 && key.lines >= 40) {
+    // 按引用选的「地基」也可能落在主体之外（rxjs 的 observable-polyfill、
+    // react-router 的 integration/），而且这个分支不带体量说明，读者更没线索。
+    const keyOutside =
+      mainDir && mainDir !== '.' && !key.path.startsWith(mainDir + '/')
+        ? `；它不在主体目录 ${mainDir} 里，是另一个自成一体的子系统`
+        : '';
     return {
       key: 'entry',
       claim: `先读 ${key.path}：${key.lines} 行的地基`,
-      detail: `全仓 ${key.inDegree} 处引用指向它，它一改，这些地方都要跟着动`,
+      detail: `全仓 ${key.inDegree} 处引用指向它，它一改，这些地方都要跟着动${keyOutside}`,
       evidence: key.path,
       basis: 'code',
     };

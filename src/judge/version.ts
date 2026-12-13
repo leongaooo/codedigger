@@ -13,4 +13,4 @@
 // 63：largest 跳过「类型表」——非空行里大半是 interface/type 字段的 TS 文件
 //     不参与「全仓最大的一份」。v62 修完生成文件后，prisma 与 drizzle 的「先读」
 //     仍分别指向 sql-orm-client/src/types.ts、snapshots 相关的类型堆叠。
-export const RULES_VERSION = 66;
+export const RULES_VERSION = 69;

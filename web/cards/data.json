@@ -1,6 +1,6 @@
 {
   "generator": "码探 CodeDigger",
-  "rulesVersion": 66,
+  "rulesVersion": 69,
   "generatedAt": "2026-12-13",
   "origin": "https://codedigger.leongao.me",
   "license": "CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）",
@@ -201,7 +201,7 @@
         },
         {
           "claim": "先读 src/main/java/org/springframework/samples/petclinic/owner/PetController.java：全仓最大的一份，独立入口",
-          "detail": "208 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读",
+          "detail": "208 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读；它不在主体目录 owner 里，是另一个自成一体的子系统",
           "evidence": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java"
         },
         {
@@ -416,7 +416,7 @@
         },
         {
           "claim": "先读 fastify.js：1055 行的地基",
-          "detail": "全仓 79 处引用指向它，它一改，这些地方都要跟着动",
+          "detail": "全仓 79 处引用指向它，它一改，这些地方都要跟着动；它不在主体目录 lib 里，是另一个自成一体的子系统",
           "evidence": "fastify.js"
         },
         {
@@ -528,7 +528,7 @@
       "card": "https://codedigger.leongao.me/cards/moment-moment.html",
       "shape": "library",
       "files": 630,
-      "lines": 37711,
+      "lines": 37685,
       "modules": 8,
       "revision": "bd9555b",
       "route": {
@@ -539,8 +539,8 @@
       },
       "judgments": [
         {
-          "claim": "主体在 src/，20,208 行",
-          "detail": "248 个文件 · 占全仓 54%（分母 37,711 行，只算代码，不含测试与文档）",
+          "claim": "主体在 src/，20,182 行",
+          "detail": "247 个文件 · 占全仓 54%（分母 37,685 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -1646,7 +1646,7 @@
       "card": "https://codedigger.leongao.me/cards/sveltejs-svelte.html",
       "shape": "monorepo",
       "files": 4687,
-      "lines": 80281,
+      "lines": 80115,
       "modules": 5,
       "revision": "d404d7a",
       "route": {
@@ -1658,7 +1658,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/svelte/，77,497 行",
-          "detail": "432 个文件 · 被 1 个模块引用 · 占全仓 97%（分母 80,281 行，只算代码，不含测试与文档）",
+          "detail": "432 个文件 · 被 1 个模块引用 · 占全仓 97%（分母 80,115 行，只算代码，不含测试与文档）",
           "evidence": "packages/svelte/"
         },
         {
@@ -1861,19 +1861,19 @@
       "card": "https://codedigger.leongao.me/cards/evanw-esbuild.html",
       "shape": "cli",
       "files": 300,
-      "lines": 120913,
+      "lines": 87675,
       "modules": 40,
       "revision": "2500c0c",
       "route": {
-        "coreLines": 14515,
-        "coreMinutes": 362.875,
-        "keyPath": "scripts/end-to-end-tests.js",
-        "keyLines": 9991
+        "coreLines": 11818,
+        "coreMinutes": 295.45,
+        "keyPath": "internal/linker/linker.go",
+        "keyLines": 7294
       },
       "judgments": [
         {
           "claim": "主体在 internal/css_parser/，9,849 行",
-          "detail": "20 个文件 · 被 4 个模块引用 · 占全仓 8%（分母 120,913 行，只算代码，不含测试与文档）",
+          "detail": "20 个文件 · 被 4 个模块引用 · 占全仓 11%（分母 87,675 行，只算代码，不含测试与文档）",
           "evidence": "internal/css_parser/"
         },
         {
@@ -1892,9 +1892,9 @@
           "evidence": "GitHub 元数据"
         },
         {
-          "claim": "全仓最大的 scripts/end-to-end-tests.js，静态引用数是 0",
-          "detail": "9,991 行；Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用——别据此认为它没用，先 grep 一下谁在调",
-          "evidence": "scripts/end-to-end-tests.js"
+          "claim": "全仓最大的 internal/linker/linker.go，静态引用数是 0",
+          "detail": "7,294 行；Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用——别据此认为它没用，先 grep 一下谁在调",
+          "evidence": "internal/linker/linker.go"
         }
       ]
     },
@@ -1904,7 +1904,7 @@
       "card": "https://codedigger.leongao.me/cards/biomejs-biome.html",
       "shape": "monorepo",
       "files": 16434,
-      "lines": 1005555,
+      "lines": 1005406,
       "modules": 117,
       "revision": "522d2c6",
       "route": {
@@ -1916,7 +1916,7 @@
       "judgments": [
         {
           "claim": "主体在 crates/biome_js_analyze/，236,690 行",
-          "detail": "819 个文件 · 占全仓 24%（分母 1,005,555 行，只算代码，不含测试与文档）",
+          "detail": "819 个文件 · 占全仓 24%（分母 1,005,406 行，只算代码，不含测试与文档）",
           "evidence": "crates/biome_js_analyze/"
         },
         {
@@ -1947,20 +1947,20 @@
       "card": "https://codedigger.leongao.me/cards/remix-run-react-router.html",
       "shape": "monorepo",
       "files": 1131,
-      "lines": 116344,
+      "lines": 62741,
       "modules": 18,
       "revision": "954972d",
       "route": {
-        "coreLines": 13996,
-        "coreMinutes": 349.9,
+        "coreLines": 16362,
+        "coreMinutes": 409.05,
         "keyPath": "packages/react-router/lib/router/utils.ts",
         "keyLines": 2587
       },
       "judgments": [
         {
-          "claim": "主体在 integration/，53,010 行",
-          "detail": "154 个文件 · 占全仓 46%（分母 116,344 行，只算代码，不含测试与文档）",
-          "evidence": "integration/"
+          "claim": "主体在 packages/react-router/，36,257 行",
+          "detail": "75 个文件 · 占全仓 58%（分母 62,741 行，只算代码，不含测试与文档）",
+          "evidence": "packages/react-router/"
         },
         {
           "claim": "先读 packages/react-router/lib/router/utils.ts：2587 行的地基",
@@ -2162,25 +2162,25 @@
       "card": "https://codedigger.leongao.me/cards/denoland-fresh.html",
       "shape": "app",
       "files": 516,
-      "lines": 26927,
+      "lines": 17279,
       "modules": 12,
       "revision": "56faed1",
       "route": {
-        "coreLines": 3754,
-        "coreMinutes": 93.85,
+        "coreLines": 2381,
+        "coreMinutes": 59.525,
         "keyPath": "packages/fresh/src/test_utils.ts",
         "keyLines": 225
       },
       "judgments": [
         {
-          "claim": "主体在 packages/fresh/，17,727 行",
-          "detail": "86 个文件 · 被 3 个模块引用 · 占全仓 66%（分母 26,927 行，只算代码，不含测试与文档）",
+          "claim": "主体在 packages/fresh/，10,512 行",
+          "detail": "58 个文件 · 被 3 个模块引用 · 占全仓 61%（分母 17,279 行，只算代码，不含测试与文档）",
           "evidence": "packages/fresh/"
         },
         {
-          "claim": "先读 packages/fresh/src/fs_routes_test.tsx：全仓最大的一份，独立入口",
-          "detail": "1,711 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读",
-          "evidence": "packages/fresh/src/fs_routes_test.tsx"
+          "claim": "先读 packages/fresh/src/runtime/server/preact_hooks.ts：主体里最大的一份",
+          "detail": "829 行；被引用最多的是 packages/fresh/src/test_utils.ts（26 处），那是被复用的工具，不是骨架",
+          "evidence": "packages/fresh/src/runtime/server/preact_hooks.ts"
         },
         {
           "claim": "Deno 项目：按模块分包，没有统一入口",
@@ -2193,9 +2193,9 @@
           "evidence": "https://jsr.io/@fresh/core"
         },
         {
-          "claim": "全仓最大的 packages/fresh/src/fs_routes_test.tsx，静态引用数是 0",
-          "detail": "1,711 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调",
-          "evidence": "packages/fresh/src/fs_routes_test.tsx"
+          "claim": "全仓最大的 packages/plugin-vite/src/plugins/patches/commonjs.ts，静态引用只有 2 处",
+          "detail": "960 行，是最大的单文件；引用少不等于不重要——应用的文件是被路由和框架回调调起来的，静态图只看得见 import，改前先 grep 一遍调用点",
+          "evidence": "packages/plugin-vite/src/plugins/patches/commonjs.ts"
         }
       ]
     },
@@ -2308,7 +2308,7 @@
         },
         {
           "claim": "先读 packages/observable-polyfill/src/index.ts：全仓最大的一份，独立入口",
-          "detail": "1,493 行；仓库里没有文件引用它——多包仓库跨包调用静态图看不见，从它往下读",
+          "detail": "1,493 行；仓库里没有文件引用它——多包仓库跨包调用静态图看不见，从它往下读；它不在主体目录 packages/rxjs 里，是另一个自成一体的子系统",
           "evidence": "packages/observable-polyfill/src/index.ts"
         },
         {
@@ -2394,7 +2394,7 @@
         },
         {
           "claim": "先读 pino.js：260 行的地基",
-          "detail": "全仓 25 处引用指向它，它一改，这些地方都要跟着动",
+          "detail": "全仓 25 处引用指向它，它一改，这些地方都要跟着动；它不在主体目录 lib 里，是另一个自成一体的子系统",
           "evidence": "pino.js"
         },
         {
@@ -2463,7 +2463,7 @@
       "card": "https://codedigger.leongao.me/cards/graphql-graphql-js.html",
       "shape": "app",
       "files": 585,
-      "lines": 48371,
+      "lines": 48266,
       "modules": 5,
       "revision": "a4bf9eb",
       "route": {
@@ -2475,7 +2475,7 @@
       "judgments": [
         {
           "claim": "主体在 src/，44,735 行",
-          "detail": "200 个文件 · 被 1 个模块引用 · 占全仓 92%（分母 48,371 行，只算代码，不含测试与文档）",
+          "detail": "200 个文件 · 被 1 个模块引用 · 占全仓 93%（分母 48,266 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -2678,7 +2678,7 @@
       "card": "https://codedigger.leongao.me/cards/prisma-prisma.html",
       "shape": "monorepo",
       "files": 12913,
-      "lines": 446941,
+      "lines": 445419,
       "modules": 22,
       "revision": "c0b7668",
       "route": {
@@ -2690,7 +2690,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/3-targets/，111,767 行",
-          "detail": "803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 446,941 行，只算代码，不含测试与文档）",
+          "detail": "803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 445,419 行，只算代码，不含测试与文档）",
           "evidence": "packages/3-targets/"
         },
         {
@@ -2764,7 +2764,7 @@
       "card": "https://codedigger.leongao.me/cards/pnpm-pnpm.html",
       "shape": "monorepo",
       "files": 6177,
-      "lines": 725803,
+      "lines": 725686,
       "modules": 4,
       "revision": "2112f7e",
       "route": {
@@ -2775,8 +2775,8 @@
       },
       "judgments": [
         {
-          "claim": "主体在 pnpm/，598,913 行",
-          "detail": "2704 个文件 · 占全仓 83%（分母 725,803 行，只算代码，不含测试与文档）",
+          "claim": "主体在 pnpm/，598,796 行",
+          "detail": "2703 个文件 · 占全仓 83%（分母 725,686 行，只算代码，不含测试与文档）",
           "evidence": "pnpm/"
         },
         {
@@ -2807,25 +2807,25 @@
       "card": "https://codedigger.leongao.me/cards/denoland-std.html",
       "shape": "app",
       "files": 1226,
-      "lines": 206375,
+      "lines": 105445,
       "modules": 44,
       "revision": "f834d02",
       "route": {
-        "coreLines": 4928,
-        "coreMinutes": 123.2,
+        "coreLines": 4456,
+        "coreMinutes": 111.4,
         "keyPath": "expect/expect.ts",
         "keyLines": 667
       },
       "judgments": [
         {
-          "claim": "主体在 http/，19,439 行",
-          "detail": "46 个文件 · 占全仓 9%（分母 206,375 行，只算代码，不含测试与文档）",
+          "claim": "主体在 http/，11,603 行",
+          "detail": "27 个文件 · 占全仓 11%（分母 105,445 行，只算代码，不含测试与文档）",
           "evidence": "http/"
         },
         {
-          "claim": "先读 http/unstable_message_signatures_test.ts：主体里最大的一份，独立入口",
-          "detail": "1,435 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读",
-          "evidence": "http/unstable_message_signatures_test.ts"
+          "claim": "先读 http/unstable_structured_fields.ts：主体里最大的一份",
+          "detail": "1,433 行；被引用最多的是 expect/expect.ts（47 处），那是被复用的工具，不是骨架",
+          "evidence": "http/unstable_structured_fields.ts"
         },
         {
           "claim": "Deno 项目：按模块分包，没有统一入口",
