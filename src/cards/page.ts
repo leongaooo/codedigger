@@ -339,6 +339,7 @@ export function renderCardPage(input: CardPageInput): string {
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
     <a class="btn" href="${esc(origin)}/?repo=${encodeURIComponent(`${owner}/${name}`)}">换个仓库再判一次 →</a>
     <a class="btn ghost" href="${esc(repoUrl)}" rel="nofollow noopener">看源码</a>
+    <a class="btn ghost" href="${esc(origin)}/writing/">这些判断怎么来的</a>
   </div>
 
   <footer>
