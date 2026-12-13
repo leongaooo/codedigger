@@ -493,7 +493,16 @@ export function buildBrief(facts: JudgeFacts, card: JudgeCard): RepoBrief {
     .filter((x): x is BriefLine => x !== null);
 
   const unknowns: string[] = [];
-  if (!facts.health?.available) unknowns.push(facts.health?.reason ?? '没有 git 历史，活跃度与贡献者无法评估');
+  if (!facts.health?.available) {
+    // 有发布数据时，别再说"活跃度无法评估"——第 4 条已经给出了版本和时间，
+    // 两句话放在同一页上会自相矛盾。缺的只是提交频率与贡献者。
+    const pub = facts.consensus?.publishing;
+    unknowns.push(
+      pub && pub.publishedDays !== null
+        ? `没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 ${pub.ecosystem} 补到）`
+        : facts.health?.reason ?? '没有 git 历史，活跃度与贡献者无法评估',
+    );
+  }
   if (!facts.consensus?.available) unknowns.push('拿不到外部共识（star / fork / 归档状态），不代表它没人用');
   if (!facts.pkg) {
     unknowns.push(facts.shape === 'unsupported'
