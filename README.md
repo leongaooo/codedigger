@@ -70,7 +70,8 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 | [抽检一张卡，改出五个版本，第五次是修第四次](https://juejin.cn/post/7718229355784978451) | 一次抽检牵出 v30→v34：模块层性能目录、多级模块名、根目录地基、主线去重、单包仓库回归；新增 `tools/audit-cards.mjs`，30 张卡 0 高危 |
 | [29 张卡都写「无法核实」，那就换一条路去拿](https://juejin.cn/post/7718336931616407571) | 第 4 条判断接发布节奏（npm/Go/crates/PyPI），29/31 拿到「最新版本 X，N 天前」 |
 | [扩到 36 个仓库，第一件事是有两张卡把人带去了官网](https://juejin.cn/post/7718342971971633193) | 卡库 31→36；v43–v45 把站点目录从主体候选、模块入度、文件池三层排除，trpc 主体从 `www/` 回到 `packages/server/` |
-| [七个多月被我说成了「一年多」](https://juejin.cn/post/7718342971971747881) | 卡库 36→42；v46 把「一年多没发版」拆成五档，288 天不再被说成一整年；v47 让 monorepo 认 `packages-presets`，unocss 回到 66.14.0；顺带发现改了 dist 忘重启，验证一直在验旧代码 |
+| [七个多月被我说成了「一年多」](https://juejin.cn/post/7718342971971747881) | 卡库 36→42；v46 把「一年多没发版」拆成五档，288 天不再被说成一整年；v47 让 monorepo 认 `packages-presets`，unocss 回到 66.14.0；顺带发现改了 dist 忘重启，验证一直在验旧代码 || [七个多月被我说成了「一年多」](https://juejin.cn/post/7718342971971747881) | 卡库 36→42；v46 把「一年多没发版」拆成五档，288 天不再被说成一整年；v47 让 monorepo 认 `packages-presets`，unocss 回到 66.14.0；顺带发现改了 dist 忘重启，验证一直在验旧代码 |
+| [第 4 条判断只在 npm 的世界里成立](https://juejin.cn/post/7718342971971878953) | 卡库 42→50（8 个新仓库全 ready）；v48 接 JSR——fresh 是 Deno 项目没有 `package.json`，`deno.json` 的 name 就是包名，JSR 的 `meta.json` 直接给 latest 与 createdAt |
 
 索引页：<https://codedigger.leongao.me/writing/>
 
