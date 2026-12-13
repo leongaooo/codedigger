@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 八篇全是自己撞出来的问题 · 码探</title>
-<meta name="description" content="码探背后的八篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据。">
+<title>实战记录 · 九篇全是自己撞出来的问题 · 码探</title>
+<meta name="description" content="码探背后的九篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据，最新一篇讲一个做对了却没接上的功能。">
 <link rel="canonical" href="https://codedigger.leongao.me/writing/">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -115,8 +115,8 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 7 篇</span>
-    <h1 class="headline">八篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 9 篇</span>
+    <h1 class="headline">九篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
@@ -210,8 +210,19 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
+  <a class="post" href="https://juejin.cn/post/7718303554892513321">
+    <p class="post-meta"><span class="no">09</span><span class="date">2026-12-13</span><span>·</span><span>功能做对了，没接上</span></p>
+    <h2 class="post-title">我给判定卡做了「读完要多久」，然后忘了把它接上去</h2>
+    <p class="post-hook">数据算对了、组件写对了、调用了两次，用户一次也看不到：一处接错容器，一处根本没调。同一张卡有三条出口，我只验了其中两条，还都是自己知道路径的那两条。</p>
+    <div class="post-stats">
+      <span class="stat"><b>3</b> 处出口</span>
+      <span class="stat"><b>3</b> 行修复</span>
+      <span class="stat"><b>0</b> 张卡重算</span>
+    </div>
+  </a>
+
   <div class="closing">
-    <p>八篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
+    <p>九篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
     <div class="acts">
       <a class="btn primary" href="../">试一个仓库</a>
       <a class="btn" href="../cards/">看 25 张判定卡</a>
