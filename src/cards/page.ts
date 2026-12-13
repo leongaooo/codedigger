@@ -534,7 +534,7 @@ export function renderIndexPage(
   </div>
   <header class="hero">
     <h1 class="headline">判定卡库</h1>
-    <p class="about">${items.length} 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。</p>
+    <p class="about">${items.length} 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。每张卡后面还有一份投入预算：骨架 → 主线 → 边界，估到分钟，并画出"读到哪算够"的那条线。</p>
   </header>
   ${compares.length ? `<div class="sectitle">对读 · 同类两个，先看哪个</div>
   <div class="duos">${compares
