@@ -40,7 +40,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic 等 9 个，一页一个仓库，纯静态、不跑 JS、断网也能读。这些页面同时是产品的公开证据——每条判断都能点回那个仓库的源码，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod 等 18 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**——主张「能回指源码」，就把原文放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 ## 写作记录
 
