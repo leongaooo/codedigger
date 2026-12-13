@@ -184,9 +184,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   </div>
 
   <header class="hero">
-    <div class="reponame"><b>leongaooo/codedigger</b> · 脚本集合</div>
+    <div class="reponame"><b>leongaooo/codedigger</b> · 应用</div>
     <h1 class="headline">codedigger 值不值得读？</h1>
-    <p class="verdict">leongaooo/codedigger 是脚本集合，主体在 src/，最重的是 web/app.js</p>
+    <p class="verdict">leongaooo/codedigger 是应用，主体在 src/，最重的是 web/app.js</p>
     <p class="about">丢一个 GitHub 仓库进去，先出五条判断（每条都能点回源码行），再回答你的具体问题；找不到就说找不到。</p>
     <div class="stats">
       <span class="stat"><b>36</b> 文件</span>
@@ -213,8 +213,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 web/app.js：全仓最大的一份</h2>
-          <p class="detail">1,760 行，从它往下读</p>
+          <h2 class="claim">先读 web/app.js：全仓最大的一份，独立入口</h2>
+          <p class="detail">1,760 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/leongaooo/codedigger/blob/d8cffa1/web/app.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">web/app.js ↗</a>
@@ -254,25 +254,25 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
             </details>
         </div>
       </article>
-      <article class="judge b-infer">
+      <article class="judge b-code">
         <div class="num" aria-hidden="true">03</div>
         <div class="body">
-          <h2 class="claim">能抄的是流程，不是 API</h2>
-          <p class="detail">对外导出 4 个，只能按目录跑脚本 · 运行环境 node &gt;=22.5</p>
+          <h2 class="claim">是应用不是库，要用得先把它跑起来</h2>
+          <p class="detail">运行环境 node &gt;=22.5</p>
           <div class="meta">
-            <span class="basis">推断</span>
+            <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/leongaooo/codedigger/blob/d8cffa1/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
           </div>
         </div>
       </article>
-      <article class="judge b-infer">
+      <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">活跃度无法核实</h2>
-          <p class="detail">既没有完整 git 历史，也拿不到外部元数据</p>
+          <h2 class="claim">0 star，今天有推送</h2>
+          <p class="detail">0 fork · 已存在 0.0 年 · 提交频率要完整 git 历史才算得出</p>
           <div class="meta">
-            <span class="basis">推断</span>
-            <span class="ev">git log</span>
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -321,7 +321,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>

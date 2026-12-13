@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 十九篇全是自己撞出来的问题 · 码探</title>
+<title>实战记录 · 二十篇全是自己撞出来的问题 · 码探</title>
 <meta name="description" content="码探背后的十篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据，最新一篇讲一个做对了却没接上的功能，以及断言脚本第一次跑就抓到的两个真相。">
 <link rel="canonical" href="https://codedigger.leongao.me/writing/">
 <style>:root{
@@ -115,12 +115,23 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 19 篇</span>
-    <h1 class="headline">十九篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 20 篇</span>
+    <h1 class="headline">二十篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
   <div class="sectitle">articles</div>
+
+  <a class="post" href="https://juejin.cn/post/7718229355785338899">
+    <p class="post-meta"><span class="no">20</span><span class="date">2026-12-13</span><span>·</span><span>方法与归因</span></p>
+    <h2 class="post-title">我把 50 个 Java 文件判成了 0 行源码</h2>
+    <p class="post-hook">为了排掉 drizzle 的 138,654 行姓氏数据集，我给排除规则加了 <code>samples?</code>。spring-petclinic 的 Java 包正好叫 <code>org/springframework/samples/petclinic</code>——50 个 .java 全被当成示例排掉，卡上写「54 个文件里 0 行源码」。同一天还有 64MB 的 npm 文档把第 4 条逼成「无法核实」。</p>
+    <div class="post-stats">
+      <span class="stat"><b>50→0</b> 源码行</span>
+      <span class="stat"><b>2</b> 处自我遮挡</span>
+      <span class="stat"><b>v59</b></span>
+    </div>
+  </a>
 
   <a class="post" href="https://juejin.cn/post/7718303554893185065">
     <p class="post-meta"><span class="no">19</span><span class="date">2026-12-13</span><span>·</span><span>方法与归因</span></p>

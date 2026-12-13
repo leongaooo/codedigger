@@ -21,6 +21,7 @@
   <url><loc>https://codedigger.leongao.me/cards/leongaooo-codedigger.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/chalk-chalk.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/postcss-postcss.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/rollup-rollup.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/preactjs-preact.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/jquery-jquery.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/socketio-socket.io.html</loc></url>
@@ -37,10 +38,37 @@
   <url><loc>https://codedigger.leongao.me/cards/pmndrs-jotai.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/unjs-h3.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/trpc-trpc.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/vuejs-pinia.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/sveltejs-svelte.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/honojs-hono.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/solidjs-solid.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/unocss-unocss.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/nuxt-nuxt.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/evanw-esbuild.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/remix-run-react-router.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/vuejs-router.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/sveltejs-kit.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/unjs-nitro.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/denoland-fresh.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/vitest-dev-vitest.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/mobxjs-mobx.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/ReactiveX-rxjs.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/date-fns-date-fns.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/pinojs-pino.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/nodejs-undici.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/graphql-graphql-js.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/pmndrs-valtio.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/drizzle-team-drizzle-orm.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/tiangolo-fastapi.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/lodash-lodash-vs-moment-moment.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/preactjs-preact-vs-vuejs-core.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/alpinejs-alpine-vs-jquery-jquery.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/honojs-hono-vs-expressjs-express.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/rollup-rollup-vs-evanw-esbuild.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/solidjs-solid-vs-preactjs-preact.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/report.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/method.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/hours.html</loc></url>

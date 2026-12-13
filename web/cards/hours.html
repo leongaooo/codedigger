@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>这个周末读哪个？按时间排的 36 个开源仓库 · 码探</title>
-<meta name="description" content="把 36 个开源仓库按「读完要多久」排序：30 个能在 3 小时内读完主体，读完全部约 66 小时。每一格都能点回对应的判定卡。">
+<title>这个周末读哪个？按时间排的 60 个开源仓库 · 码探</title>
+<meta name="description" content="把 60 个开源仓库按「读完要多久」排序：48 个能在 3 小时内读完主体，读完全部约 124 小时。每一格都能点回对应的判定卡。">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -205,18 +205,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <span class="barlinks"><a href="./">判定卡库</a><a href="./report.html">横向体检</a><a href="./method.html">口径</a></span>
   </div>
 
-  <p class="kicker">按时间排 · 36 个仓库 · 2026-12-13</p>
+  <p class="kicker">按时间排 · 60 个仓库 · 2026-12-13</p>
   <h1>你现在有多少时间，<br><em>就读哪个。</em></h1>
   <p class="lede">每一格的时间是"读完前两步、能回答它怎么工作"的预算，按 40 行/分钟精读折算。横条是投入时间的平方根刻度（不然 10 分钟的仓库只有 2% 宽，直接看不见），百分比是它占全仓的比例——低不一定是优点，那是它外围有一大堆测试和语言包。</p>
 
   <div class="sum">
-    <div><b>30</b><span>个仓库 3 小时内读完主体</span></div>
-    <div><b>66</b><span>小时读完全部 36 个</span></div>
+    <div><b>48</b><span>个仓库 3 小时内读完主体</span></div>
+    <div><b>124</b><span>小时读完全部 60 个</span></div>
     <div><b>约 5 分钟</b><span>最快的一个：nanoid</span></div>
   </div>
 
   <section class="bkt">
-    <p class="bkt-h"><b>一杯咖啡</b><span>8 个仓库</span></p>
+    <p class="bkt-h"><b>一杯咖啡</b><span>12 个仓库</span></p>
     <p class="bkt-hint">半小时以内，先确认它是不是你要的那类东西</p>
     
     <a class="item" href="./ai-nanoid.html">
@@ -254,12 +254,40 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">739 行 · 占全仓 65%</span>
       <span class="bar b1"><i style="width:21%"></i></span>
     </a>
+    <a class="item" href="./ReactiveX-rxjs.html">
+      <span class="nm">ReactiveX<i> / </i>rxjs</span>
+      <span class="mins">约 20 分钟</span>
+      <span class="key">从 scripts/release/release-config.mjs（59 行）切进去</span>
+      <span class="pct">874 行 · 占全仓 5%</span>
+      <span class="bar b1"><i style="width:22%"></i></span>
+    </a>
+    <a class="item" href="./axios-axios.html">
+      <span class="nm">axios<i> / </i>axios</span>
+      <span class="mins">约 25 分钟</span>
+      <span class="key">从 index.js（46 行）切进去</span>
+      <span class="pct">1,042 行 · 占全仓 9%</span>
+      <span class="bar b1"><i style="width:25%"></i></span>
+    </a>
+    <a class="item" href="./mobxjs-mobx.html">
+      <span class="nm">mobxjs<i> / </i>mobx</span>
+      <span class="mins">约 25 分钟</span>
+      <span class="key">从 packages/mobx/src/internal.ts（59 行）切进去</span>
+      <span class="pct">1,075 行 · 占全仓 13%</span>
+      <span class="bar b1"><i style="width:25%"></i></span>
+    </a>
     <a class="item" href="./alpinejs-alpine.html">
       <span class="nm">alpinejs<i> / </i>alpine</span>
       <span class="mins">约 25 分钟</span>
       <span class="key">从 packages/alpinejs/src/directives.js（226 行）切进去</span>
       <span class="pct">1,095 行 · 占全仓 13%</span>
       <span class="bar b1"><i style="width:25%"></i></span>
+    </a>
+    <a class="item" href="./pmndrs-valtio.html">
+      <span class="nm">pmndrs<i> / </i>valtio</span>
+      <span class="mins">约 30 分钟</span>
+      <span class="key">从 src/vanilla.ts（460 行）切进去</span>
+      <span class="pct">1,139 行 · 占全仓 69%</span>
+      <span class="bar b1"><i style="width:26%"></i></span>
     </a>
     <a class="item" href="./moment-moment.html">
       <span class="nm">moment<i> / </i>moment</span>
@@ -277,7 +305,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a>
   </section>
   <section class="bkt">
-    <p class="bkt-h"><b>一个下午</b><span>22 个仓库</span></p>
+    <p class="bkt-h"><b>一个下午</b><span>36 个仓库</span></p>
     <p class="bkt-hint">1 到 3 小时，能读完骨架与主线，够回答&quot;它怎么工作&quot;</p>
     
     <a class="item" href="./spring-projects-spring-petclinic.html">
@@ -286,6 +314,13 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="key">从 src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java（59 行）切进去</span>
       <span class="pct">1,201 行 · 占全仓 62%</span>
       <span class="bar b2"><i style="width:26%"></i></span>
+    </a>
+    <a class="item" href="./pinojs-pino.html">
+      <span class="nm">pinojs<i> / </i>pino</span>
+      <span class="mins">约 30 分钟</span>
+      <span class="key">从 pino.js（260 行）切进去</span>
+      <span class="pct">1,248 行 · 占全仓 33%</span>
+      <span class="bar b2"><i style="width:27%"></i></span>
     </a>
     <a class="item" href="./pmndrs-zustand.html">
       <span class="nm">pmndrs<i> / </i>zustand</span>
@@ -329,6 +364,13 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">2,074 行 · 占全仓 14%</span>
       <span class="bar b2"><i style="width:35%"></i></span>
     </a>
+    <a class="item" href="./date-fns-date-fns.html">
+      <span class="nm">date-fns<i> / </i>date-fns</span>
+      <span class="mins">约 55 分钟</span>
+      <span class="key">从 pkgs/core/src/locale/types.ts（403 行）切进去</span>
+      <span class="pct">2,191 行 · 占全仓 3%</span>
+      <span class="bar b2"><i style="width:36%"></i></span>
+    </a>
     <a class="item" href="./sindresorhus-is.html">
       <span class="nm">sindresorhus<i> / </i>is</span>
       <span class="mins">约 55 分钟</span>
@@ -336,12 +378,33 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">2,243 行 · 占全仓 100%</span>
       <span class="bar b2"><i style="width:36%"></i></span>
     </a>
+    <a class="item" href="./vuejs-pinia.html">
+      <span class="nm">vuejs<i> / </i>pinia</span>
+      <span class="mins">约 1 小时</span>
+      <span class="key">从 packages/pinia/src/index.ts（85 行）切进去</span>
+      <span class="pct">2,448 行 · 占全仓 42%</span>
+      <span class="bar b2"><i style="width:38%"></i></span>
+    </a>
     <a class="item" href="./expressjs-express.html">
       <span class="nm">expressjs<i> / </i>express</span>
       <span class="mins">约 1 小时</span>
       <span class="key">从 lib/utils.js（272 行）切进去</span>
       <span class="pct">2,483 行 · 占全仓 89%</span>
       <span class="bar b2"><i style="width:38%"></i></span>
+    </a>
+    <a class="item" href="./unjs-nitro.html">
+      <span class="nm">unjs<i> / </i>nitro</span>
+      <span class="mins">约 1 小时</span>
+      <span class="key">从 src/utils/dep.ts（363 行）切进去</span>
+      <span class="pct">2,485 行 · 占全仓 11%</span>
+      <span class="bar b2"><i style="width:38%"></i></span>
+    </a>
+    <a class="item" href="./vitest-dev-vitest.html">
+      <span class="nm">vitest-dev<i> / </i>vitest</span>
+      <span class="mins">约 1.1 小时</span>
+      <span class="key">从 packages/browser/src/client/tester/locators.ts（485 行）切进去</span>
+      <span class="pct">2,569 行 · 占全仓 6%</span>
+      <span class="bar b2"><i style="width:39%"></i></span>
     </a>
     <a class="item" href="./leongaooo-ai-graph.html">
       <span class="nm">leongaooo<i> / </i>ai-graph</span>
@@ -361,7 +424,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="nm">socketio<i> / </i>socket.io</span>
       <span class="mins">约 1.4 小时</span>
       <span class="key">从 packages/engine.io/lib/transport.ts（209 行）切进去</span>
-      <span class="pct">3,335 行 · 占全仓 16%</span>
+      <span class="pct">3,335 行 · 占全仓 17%</span>
       <span class="bar b2"><i style="width:44%"></i></span>
     </a>
     <a class="item" href="./jquery-jquery.html">
@@ -378,12 +441,19 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">3,673 行 · 占全仓 46%</span>
       <span class="bar b2"><i style="width:46%"></i></span>
     </a>
-    <a class="item" href="./axios-axios.html">
-      <span class="nm">axios<i> / </i>axios</span>
+    <a class="item" href="./denoland-fresh.html">
+      <span class="nm">denoland<i> / </i>fresh</span>
       <span class="mins">约 1.6 小时</span>
-      <span class="key">从 index.js（46 行）切进去</span>
-      <span class="pct">3,880 行 · 占全仓 32%</span>
+      <span class="key">从 packages/fresh/src/test_utils.ts（225 行）切进去</span>
+      <span class="pct">3,901 行 · 占全仓 14%</span>
       <span class="bar b2"><i style="width:47%"></i></span>
+    </a>
+    <a class="item" href="./nuxt-nuxt.html">
+      <span class="nm">nuxt<i> / </i>nuxt</span>
+      <span class="mins">约 1.7 小时</span>
+      <span class="key">从 packages/nuxt/src/app/nuxt.ts（659 行）切进去</span>
+      <span class="pct">3,984 行 · 占全仓 4%</span>
+      <span class="bar b2"><i style="width:48%"></i></span>
     </a>
     <a class="item" href="./tj-commander.js.html">
       <span class="nm">tj<i> / </i>commander.js</span>
@@ -406,6 +476,13 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">4,230 行 · 占全仓 46%</span>
       <span class="bar b2"><i style="width:49%"></i></span>
     </a>
+    <a class="item" href="./unocss-unocss.html">
+      <span class="nm">unocss<i> / </i>unocss</span>
+      <span class="mins">约 1.8 小时</span>
+      <span class="key">从 packages-engine/core/src/generator.ts（3000 行）切进去</span>
+      <span class="pct">4,267 行 · 占全仓 10%</span>
+      <span class="bar b2"><i style="width:50%"></i></span>
+    </a>
     <a class="item" href="./spf13-cobra.html">
       <span class="nm">spf13<i> / </i>cobra</span>
       <span class="mins">约 1.8 小时</span>
@@ -413,12 +490,54 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">4,293 行 · 占全仓 70%</span>
       <span class="bar b2"><i style="width:50%"></i></span>
     </a>
+    <a class="item" href="./drizzle-team-drizzle-orm.html">
+      <span class="nm">drizzle-team<i> / </i>drizzle-orm</span>
+      <span class="mins">约 1.9 小时</span>
+      <span class="key">从 drizzle-orm/src/pg-core/columns/common.ts（354 行）切进去</span>
+      <span class="pct">4,617 行 · 占全仓 4%</span>
+      <span class="bar b2"><i style="width:52%"></i></span>
+    </a>
+    <a class="item" href="./tailwindlabs-headlessui.html">
+      <span class="nm">tailwindlabs<i> / </i>headlessui</span>
+      <span class="mins">约 2 小时</span>
+      <span class="key">从 packages/@headlessui-react/src/types.ts（53 行）切进去</span>
+      <span class="pct">4,799 行 · 占全仓 12%</span>
+      <span class="bar b2"><i style="width:53%"></i></span>
+    </a>
+    <a class="item" href="./vuejs-router.html">
+      <span class="nm">vuejs<i> / </i>router</span>
+      <span class="mins">约 2 小时</span>
+      <span class="key">从 packages/router/src/experimental/router.ts（1495 行）切进去</span>
+      <span class="pct">4,896 行 · 占全仓 17%</span>
+      <span class="bar b2"><i style="width:53%"></i></span>
+    </a>
+    <a class="item" href="./rollup-rollup.html">
+      <span class="nm">rollup<i> / </i>rollup</span>
+      <span class="mins">约 2.1 小时</span>
+      <span class="key">从 src/ast/nodes/shared/Node.ts（424 行）切进去</span>
+      <span class="pct">5,070 行 · 占全仓 10%</span>
+      <span class="bar b2"><i style="width:54%"></i></span>
+    </a>
+    <a class="item" href="./nodejs-undici.html">
+      <span class="nm">nodejs<i> / </i>undici</span>
+      <span class="mins">约 2.1 小时</span>
+      <span class="key">从 lib/core/symbols.js（85 行）切进去</span>
+      <span class="pct">5,100 行 · 占全仓 12%</span>
+      <span class="bar b2"><i style="width:54%"></i></span>
+    </a>
     <a class="item" href="./TanStack-query.html">
       <span class="nm">TanStack<i> / </i>query</span>
       <span class="mins">约 2.3 小时</span>
       <span class="key">从 packages/query-core/src/utils.ts（756 行）切进去</span>
       <span class="pct">5,516 行 · 占全仓 9%</span>
       <span class="bar b2"><i style="width:56%"></i></span>
+    </a>
+    <a class="item" href="./honojs-hono.html">
+      <span class="nm">honojs<i> / </i>hono</span>
+      <span class="mins">约 2.3 小时</span>
+      <span class="key">从 src/context.ts（882 行）切进去</span>
+      <span class="pct">5,576 行 · 占全仓 20%</span>
+      <span class="bar b2"><i style="width:57%"></i></span>
     </a>
     <a class="item" href="./reduxjs-redux-toolkit.html">
       <span class="nm">reduxjs<i> / </i>redux-toolkit</span>
@@ -434,17 +553,38 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">6,531 行 · 占全仓 11%</span>
       <span class="bar b2"><i style="width:61%"></i></span>
     </a>
+    <a class="item" href="./sveltejs-svelte.html">
+      <span class="nm">sveltejs<i> / </i>svelte</span>
+      <span class="mins">约 2.8 小时</span>
+      <span class="key">从 packages/svelte/src/compiler/state.js（192 行）切进去</span>
+      <span class="pct">6,819 行 · 占全仓 8%</span>
+      <span class="bar b2"><i style="width:63%"></i></span>
+    </a>
   </section>
   <section class="bkt">
-    <p class="bkt-h"><b>一个周末</b><span>6 个仓库</span></p>
+    <p class="bkt-h"><b>一个周末</b><span>12 个仓库</span></p>
     <p class="bkt-hint">3 到 8 小时，需要分两次，中间要停下来写点东西</p>
     
+    <a class="item" href="./sveltejs-kit.html">
+      <span class="nm">sveltejs<i> / </i>kit</span>
+      <span class="mins">约 3.2 小时</span>
+      <span class="key">从 packages/kit/src/messages/server-errors.js（597 行）切进去</span>
+      <span class="pct">7,791 行 · 占全仓 15%</span>
+      <span class="bar b3"><i style="width:67%"></i></span>
+    </a>
     <a class="item" href="./sindresorhus-got.html">
       <span class="nm">sindresorhus<i> / </i>got</span>
       <span class="mins">约 4.1 小时</span>
       <span class="key">从 source/core/options.ts（4059 行）切进去</span>
-      <span class="pct">9,854 行 · 占全仓 75%</span>
+      <span class="pct">9,854 行 · 占全仓 77%</span>
       <span class="bar b3"><i style="width:75%"></i></span>
+    </a>
+    <a class="item" href="./graphql-graphql-js.html">
+      <span class="nm">graphql<i> / </i>graphql-js</span>
+      <span class="mins">约 4.4 小时</span>
+      <span class="key">从 src/type/definition.ts（5412 行）切进去</span>
+      <span class="pct">10,577 行 · 占全仓 22%</span>
+      <span class="bar b3"><i style="width:78%"></i></span>
     </a>
     <a class="item" href="./vitejs-vite.html">
       <span class="nm">vitejs<i> / </i>vite</span>
@@ -467,12 +607,40 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <span class="pct">13,107 行 · 占全仓 20%</span>
       <span class="bar b3"><i style="width:87%"></i></span>
     </a>
+    <a class="item" href="./remix-run-react-router.html">
+      <span class="nm">remix-run<i> / </i>react-router</span>
+      <span class="mins">约 5.8 小时</span>
+      <span class="key">从 packages/react-router/lib/router/utils.ts（2587 行）切进去</span>
+      <span class="pct">13,996 行 · 占全仓 12%</span>
+      <span class="bar b3"><i style="width:90%"></i></span>
+    </a>
+    <a class="item" href="./evanw-esbuild.html">
+      <span class="nm">evanw<i> / </i>esbuild</span>
+      <span class="mins">约 6 小时</span>
+      <span class="key">从 scripts/end-to-end-tests.js（9991 行）切进去</span>
+      <span class="pct">14,515 行 · 占全仓 12%</span>
+      <span class="bar b3"><i style="width:92%"></i></span>
+    </a>
     <a class="item" href="./colinhacks-zod.html">
       <span class="nm">colinhacks<i> / </i>zod</span>
       <span class="mins">约 6.6 小时</span>
       <span class="key">从 packages/zod/src/v4/core/schemas.ts（5333 行）切进去</span>
-      <span class="pct">15,803 行 · 占全仓 38%</span>
+      <span class="pct">15,803 行 · 占全仓 39%</span>
       <span class="bar b3"><i style="width:96%"></i></span>
+    </a>
+    <a class="item" href="./tiangolo-fastapi.html">
+      <span class="nm">tiangolo<i> / </i>fastapi</span>
+      <span class="mins">约 6.8 小时</span>
+      <span class="key">从 fastapi/routing.py（7000 行）切进去</span>
+      <span class="pct">16,297 行 · 占全仓 44%</span>
+      <span class="bar b3"><i style="width:97%"></i></span>
+    </a>
+    <a class="item" href="./solidjs-solid.html">
+      <span class="nm">solidjs<i> / </i>solid</span>
+      <span class="mins">约 7.1 小时</span>
+      <span class="key">从 packages/babel-plugin/src/types.ts（209 行）切进去</span>
+      <span class="pct">17,078 行 · 占全仓 11%</span>
+      <span class="bar b3"><i style="width:99%"></i></span>
     </a>
     <a class="item" href="./lodash-lodash.html">
       <span class="nm">lodash<i> / </i>lodash</span>
@@ -484,7 +652,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   </section>
 
   <div class="cta">
-    <a class="btn primary" href="./">看 36 张判定卡 →</a>
+    <a class="btn primary" href="./">看 60 张判定卡 →</a>
     <a class="btn" href="./report.html">横向体检</a>
     <a class="btn" href="../writing/">实战记录</a>
   </div>

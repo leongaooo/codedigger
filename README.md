@@ -40,7 +40,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh 等 50 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi 等 60 个（其中 8 组是成对读的），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 卡库之上还有两页：
 
@@ -52,7 +52,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 ## 写作记录
 
-这个项目的过程写成了十四篇文章，都在讲具体坏了什么、怎么修，不是方法论：
+这个项目的过程写成了二十篇文章，都在讲具体坏了什么、怎么修，不是方法论：
 
 | 文章 | 讲什么 |
 |---|---|
@@ -75,6 +75,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 | [我做了 50 张卡，但没给你一张排名表](https://juejin.cn/post/7718229355785224211) | 对读扩到 6 组（加 zustand vs mobx、hono vs express）；为什么不做总排行：五条判断不是五个分数，跨类数字可比结论不可比 |
 | [我最怕的不是判断错，是每张卡都在说同一句话](https://juejin.cn/post/7718303554893152297) | v49：重复度统计发现「多包仓库，按子包取用」出现在 27/50 张卡（54%）；修三轮才把第 3 条改成由 private / 发布包数 / 最大发布包三个事实拼出，模板句降到 0 |
 | [「暂不支持」是我写过最省事的一句话](https://juejin.cn/post/7718303554893185065) | 卡库 50→52：把结构上限从 8000 文件 / 30,000 块抬到 20,000 / 80,000，收进 rollup 与 solid；v50 修「先读最大的文件」与「它 0 引用」两张判断自相矛盾 || [第 4 条判断只在 npm 的世界里成立](https://juejin.cn/post/7718342971971878953) | 卡库 42→50（8 个新仓库全 ready）；v48 接 JSR——fresh 是 Deno 项目没有 `package.json`，`deno.json` 的 name 就是包名，JSR 的 `meta.json` 直接给 latest 与 createdAt |
+| [我把 50 个 Java 文件判成了 0 行源码](https://juejin.cn/post/7718229355785338899) | 排除规则加了 `samples?` 想排掉数据集，结果把 `org/springframework/samples/petclinic` 下 50 个 .java 全判成示例（0 行源码、缺 route）；同一轮 64MB 的 npm 文档把第 4 条逼成「活跃度无法核实」，v53–v59 两处都修 |
 
 索引页：<https://codedigger.leongao.me/writing/>
 
