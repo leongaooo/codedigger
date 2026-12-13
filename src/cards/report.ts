@@ -109,6 +109,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
 export function renderReportPage(items: ReportItem[], origin: string, generatedAt: string): string {
   const base = origin.replace(/\/+$/, '');
+  // 一张卡都没算出来时不要生成半张页：宁可留空，也别让访问者看到 undefined
+  if (!items.length) throw new Error('report: 没有可统计的仓库');
   const rows = items.map((it) => ({ it, f: parseFacts(it) }));
 
   const totalLines = items.reduce((a, b) => a + b.lines, 0);

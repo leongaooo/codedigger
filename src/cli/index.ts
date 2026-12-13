@@ -549,6 +549,8 @@ async function cmdCards() {
   // 手动递增这个数字，等于宣布"以前生成的卡全部作废"。
   const RULES_VERSION = 19;
 
+  const reposRoot = flags.get('repos') ? resolve(flags.get('repos') as string) : null;
+
   const generatedAt = new Date().toISOString().slice(0, 10);
   const indexItems: IndexItem[] = [];
   const packedByTag = new Map<string, { side: CompareSide }>();
@@ -574,7 +576,9 @@ async function cmdCards() {
         // registry.dir 存的是这台仓库的产物目录（index.db / repomap.json 都在里面），
         // 真正的源码在它下面的 src/。拿产物目录当根去扫描，会漏掉 go.mod、README 这些
         // 决定"是不是库、怎么装"的文件，判定会整体跑偏。
-        const root = existsSync(join(repo.dir, 'src')) ? join(repo.dir, 'src') : repo.dir;
+        // 换机器复算时 registry 里存的仍是原机器的绝对路径；--repos 允许指向本机副本。
+        const base = reposRoot ? join(reposRoot, repo.id) : repo.dir;
+        const root = existsSync(join(base, 'src')) ? join(base, 'src') : base;
         if (!existsSync(root)) {
           console.log(`跳过 ${tag}：目录不存在 ${root}`);
           continue;
