@@ -242,7 +242,7 @@ function briefSkeleton(host, intro) {
   host.append(sk);
 }
 
-function renderBrief(brief, host, intro) {
+function renderBrief(brief, host, intro, route) {
   host.hidden = false;
   host.innerHTML = '';
 
@@ -272,6 +272,20 @@ function renderBrief(brief, host, intro) {
     list.append(li);
   });
   host.append(list);
+
+  if (route && (route.steps || []).length) {
+    const box = el('div', 'rp-route');
+    box.append(el('div', 'rp-route-k', '读完要多久'));
+    route.steps.forEach((st) => {
+      const r = el('div', `rp-rrow${st.label === '边界' ? ' dim' : ''}`);
+      r.append(el('span', 'rp-rlabel', st.label));
+      r.append(el('span', 'rp-rpath', st.path));
+      r.append(el('b', 'rp-rmin', st.basis === 'code' ? fmtMin(st.minutes) : '按需'));
+      box.append(r);
+    });
+    if (route.enough) box.append(el('p', 'rp-renough', route.enough));
+    host.append(box);
+  }
 
   if (brief.unknowns?.length) {
     const un = el('div', 'rp-unknown');
@@ -322,7 +336,7 @@ async function loadBrief() {
     }
     if (seq !== briefSeq) return;
     if (!data?.brief) throw new Error('no brief');
-    renderBrief(data.brief, host, intro);
+    renderBrief(data.brief, host, intro, data.card?.route);
   } catch {
     if (seq !== briefSeq) return;
     host.hidden = true;
