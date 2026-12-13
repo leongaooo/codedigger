@@ -120,6 +120,74 @@
         </div>
       </a>
       <p class="shelf-proof">每一版规则都在线上跑过断言：<b>66 仓 0 失败</b>（路径与行数逐项核对）· <b>65 卡 0 高危</b>（该不该这么写的独立审计）· <b>65/65</b> 能回答「它还在发版吗」。补不上的那几张写在卡上，不假装有。</p>
+      <div class="goals" style="margin:26px 0 6px;border-top:1px solid rgba(255,255,255,.08);padding-top:22px">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px">
+          <span style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.5">goals</span>
+          <span style="font-size:15px;opacity:.8">按目标挑：你想搞懂哪一块</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px">
+          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+            <p style="margin:0 0 8px;font-size:14px;font-weight:600">状态管理：为什么会算出不同的东西</p>
+            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
+              <a href="./cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html">zustand vs mobx</a> ·
+              <a href="./cards/compare/pmndrs-zustand-vs-pmndrs-valtio.html">zustand vs valtio</a> ·
+              <a href="./cards/pmndrs-jotai.html">jotai</a> ·
+              <a href="./cards/statelyai-xstate.html">xstate</a> ·
+              <a href="./cards/reduxjs-redux-toolkit.html">redux-toolkit</a>
+            </p>
+          </div>
+          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+            <p style="margin:0 0 8px;font-size:14px;font-weight:600">构建工具：谁在把模块拼成文件</p>
+            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
+              <a href="./cards/compare/rollup-rollup-vs-evanw-esbuild.html">rollup vs esbuild</a> ·
+              <a href="./cards/vitejs-vite.html">vite</a> ·
+              <a href="./cards/unocss-unocss.html">unocss</a> ·
+              <a href="./cards/tailwindlabs-tailwindcss.html">tailwindcss</a> ·
+              <a href="./cards/postcss-postcss.html">postcss</a>
+            </p>
+          </div>
+          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+            <p style="margin:0 0 8px;font-size:14px;font-weight:600">HTTP 这一段：请求从哪进、从哪出</p>
+            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
+              <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">express vs fastify</a> ·
+              <a href="./cards/compare/honojs-hono-vs-expressjs-express.html">hono vs express</a> ·
+              <a href="./cards/compare/axios-axios-vs-sindresorhus-ky.html">axios vs ky</a> ·
+              <a href="./cards/nodejs-undici.html">undici</a> ·
+              <a href="./cards/compare/expressjs-express-vs-tiangolo-fastapi.html">express vs fastapi</a>
+            </p>
+          </div>
+          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+            <p style="margin:0 0 8px;font-size:14px;font-weight:600">数据与类型：校验、日期、不可变</p>
+            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
+              <a href="./cards/compare/iamkun-dayjs-vs-date-fns-date-fns.html">dayjs vs date-fns</a> ·
+              <a href="./cards/colinhacks-zod.html">zod</a> ·
+              <a href="./cards/immerjs-immer.html">immer</a> ·
+              <a href="./cards/graphql-graphql-js.html">graphql-js</a> ·
+              <a href="./cards/drizzle-team-drizzle-orm.html">drizzle-orm</a>
+            </p>
+          </div>
+          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+            <p style="margin:0 0 8px;font-size:14px;font-weight:600">框架内核：响应式是怎么长出来的</p>
+            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
+              <a href="./cards/compare/preactjs-preact-vs-vuejs-core.html">preact vs vue</a> ·
+              <a href="./cards/compare/solidjs-solid-vs-preactjs-preact.html">solid vs preact</a> ·
+              <a href="./cards/remix-run-react-router.html">react-router</a> ·
+              <a href="./cards/nuxt-nuxt.html">nuxt</a> ·
+              <a href="./cards/vueuse-vueuse.html">vueuse</a>
+            </p>
+          </div>
+          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+            <p style="margin:0 0 8px;font-size:14px;font-weight:600">小工具与大工程：两种写法长什么样</p>
+            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
+              <a href="./cards/lukeed-clsx.html">clsx（58 行）</a> ·
+              <a href="./cards/sindresorhus-ky.html">ky</a> ·
+              <a href="./cards/pinojs-pino.html">pino</a> ·
+              <a href="./cards/vitest-dev-vitest.html">vitest</a> ·
+              <a href="./cards/denoland-std.html">denoland/std</a>
+            </p>
+          </div>
+        </div>
+      </div>
       <div class="shelf-extra">
         <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">对读：express 和 fastify 先读哪个 →</a>
         <a href="./cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html">对读：zustand 和 mobx 先读哪个 →</a>
