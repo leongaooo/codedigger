@@ -22,8 +22,10 @@ export interface Limits {
 export const DEFAULT_LIMITS: Limits = {
   maxReposPerSid: 2,
   maxSizeKb: 2 * 1024 * 1024,
-  maxFiles: 8000,
-  maxChunks: 30000,
+  // 上限卡住的是真实热门仓库：rollup 13,685 文件、solid 44,710 块、biome 16,434 文件。
+  // 与其把它们标成「暂不支持」，不如把闸门抬到能收纳它们的程度，超出的仍会明确报错。
+  maxFiles: 20000,
+  maxChunks: 80000,
   maxBytesPerSid: 512 * 1024 * 1024,
   globalBytes: 20 * 1024 * 1024 * 1024,
   cloneTimeoutMs: 900_000,

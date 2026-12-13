@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五条判断是怎么算出来的 · 码探</title>
-<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v49 的演进、以及"读完要多久"的算法也在这里。">
+<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v50 的演进、以及"读完要多久"的算法也在这里。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/method.html">
 <style>
 :root{
@@ -172,11 +172,12 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
       <tr><td class="v">v43 → v45</td><td>官网目录（<code>www</code>、<code>website</code>、<code>site</code>、<code>landing</code>、<code>blog</code>、<code>playground</code>）不进主体、不进引用统计、不进实现池</td><td>卡库扩到 36 个仓库后（现在是 42 个），trpc 的「主体」检出 <code>www/</code>（17,493 行 Next.js 站点），jotai 的「被引用最多的文件」指向 <code>website/src/atoms/index.js</code>——读者会被带进文档站而不是库。修正后 trpc 主体是 <code>packages/server/</code>，jotai 分母从 6,196 行降到 3,251 行</td></tr>
       <tr><td class="v">v46</td><td>「发布距今」按区间说：≤90 天还在发版 · ≤180 天近半年发过版 · ≤365 天半年多没发版 · ≤730 天一年多没发版 · 更久按停更对待</td><td>原先只有「一年多没发版」一档，216 天（七个多月）被说成「一年多」，数字和措辞对不上。分档后 gin 288 天是「半年多」，cobra 374 天才是「一年多」</td></tr>
       <tr><td class="v">v47</td><td>monorepo 分组目录不再写死 <code>packages|libs|modules|apps</code>，改成扫根目录下所有 <code>packages-*</code>、<code>apps-*</code> 这类目录</td><td>unocss 的包在 <code>packages-presets/unocss</code>，根 <code>package.json</code> 还是 <code>private</code>——两个条件叠一起，第 4 条整条空着。放宽扫描后它回到 66.14.0（6 天前）</td></tr><tr><td class="v">v47</td><td>monorepo 分组目录不再写死 <code>packages|libs|modules|apps</code>，改成扫根目录下所有 <code>packages-*</code>、<code>apps-*</code> 这类目录</td><td>unocss 的包在 <code>packages-presets/unocss</code>，根 <code>package.json</code> 还是 <code>private</code>——两个条件叠一起，第 4 条整条空着。放宽扫描后它回到 66.14.0（6 天前）</td></tr>
+      <tr><td class="v">v50</td><td>第 2 条「先读哪个文件」在 0 引用时不再只说「全仓最大的一份」，要当场说明它为什么没人引用</td><td>solid 扩进来后，第 2 条写「先读 <code>packages/web/src/server.ts</code>：全仓最大的一份」，第 5 条写「同一个文件，静态引用数是 0」——两张判断自己打架。0 引用的最大文件几乎都是入口，措辞要把它讲成入口，而不是让读者去怀疑「先读一个没人用的文件」</td></tr>
       <tr><td class="v">v49</td><td>第 3 条不许有固定句式：多包仓库必须指名「根包是不是 private 壳、多少个子包对外发布、最大的发布包是谁」</td><td><code>npm</code> 的重复度统计里「多包仓库，按子包取用」出现在 27/50 张卡（54%），一半的卡第 3 条是同一句话。顺带撞出两件事：<code>code</code> 表是按模块聚合的，文件名前缀匹配一个都命不中；<code>packages-presets/</code> 这类容器目录不被认，unocss 43 个子包行数全 0</td></tr>
       <tr><td class="v">v48</td><td>第 4 条再补一个数据源：JSR（Deno 的包仓库）。<code>deno.json</code> 里的 <code>name</code> 就是包名，<code>meta.json</code> 带每个版本的 <code>createdAt</code></td><td>扩到 50 个仓库时，denoland/fresh 根目录没有 <code>package.json</code>，npm 那条路整条走不通，第 4 条又空着。它走的是 JSR 发布（<code>@fresh/core</code>），接上后回到 2.3.3（229 天前）</td></tr>
     </tbody>
   </table>
-  <p style="margin-top:14px"><b>现在的证据覆盖</b>：第 4 条在 50 张卡里有 48 张能给出具体版本与发布距今；剩两张缺口是真实的——codedigger 自己没发包，spring-petclinic 是 Maven 示例工程，不发布到公共仓库。这两张卡仍然写「无法核实」，因为那才是事实。</p>
+  <p style="margin-top:14px"><b>现在的证据覆盖</b>：第 4 条在 52 张卡里有 51 张能给出具体版本与发布距今（moment 走的是「仓库自己说明：已进入维护模式」这条同义分支）；剩下 codedigger 自己没发包，卡上写「无法核实」，因为那才是事实。</p>
   <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
 
   <h2><span>08</span>读完要多久：投入预算怎么算</h2>

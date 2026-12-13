@@ -124,12 +124,25 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   // 它被 8 处引用，但让读者"先读"一个 41 行的工具，等于把整个库说小了。
   const keyTooSmall = !!key && (key.lines < 40 || key.lines / Math.max(1, facts.size.lines) < 0.01);
   if (bigEntry && (graphThin || keyTooSmall) && bigEntry.lines >= minHeavy) {
+    // 「先读最大的那份」和「它静态引用数是 0」并列会被读成自相矛盾（solid 的
+    // server.ts 7,705 行、0 引用）。0 引用的最大文件几乎都是入口，得当场说清。
+    const isolated = bigEntry.inDegree === 0;
     return {
       key: 'entry',
-      claim: `先读 ${bigEntry.path}：全仓最大的一份`,
-      detail: key && key.path !== bigEntry.path
-        ? `${fmt(bigEntry.lines)} 行；被引用最多的是 ${key.path}（${key.inDegree} 处），那是被复用的工具，不是骨架`
-        : `${fmt(bigEntry.lines)} 行，从它往下读`,
+      claim: isolated
+        ? `先读 ${bigEntry.path}：全仓最大的一份，独立入口`
+        : `先读 ${bigEntry.path}：全仓最大的一份`,
+      detail: isolated
+        ? `${fmt(bigEntry.lines)} 行；仓库里没有文件引用它——${
+            facts.shape === 'monorepo'
+              ? '多包仓库跨包调用静态图看不见'
+              : facts.shape === 'app'
+                ? '入口由路由和构建配置挂载'
+                : '入口由使用方或框架调起'
+          }，从它往下读`
+        : key && key.path !== bigEntry.path
+          ? `${fmt(bigEntry.lines)} 行；被引用最多的是 ${key.path}（${key.inDegree} 处），那是被复用的工具，不是骨架`
+          : `${fmt(bigEntry.lines)} 行，从它往下读`,
       evidence: bigEntry.path,
       basis: 'code',
     };

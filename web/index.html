@@ -54,7 +54,7 @@
 
   <div class="top-actions">
     <a class="cards-link" href="./cards/" title="已经判过的仓库，每个五条判断">判定卡库</a>
-    <a class="cards-link" href="./writing/" title="十七篇实战复盘：陌生用户测试、线上 500 抓包、判定卡判错、规则骗过自己、读完要多久、修不存在的缺陷、做对却没接上、测试混进主线、benchmark 当骨架、一次抽检五个版本、29 张卡换证据源、官网抢主体、七个多月被说成一年多、第 4 条只在 npm 世界成立、50 张卡没有排名表">实战记录</a>
+    <a class="cards-link" href="./writing/" title="十八篇实战复盘：陌生用户测试、线上 500 抓包、判定卡判错、规则骗过自己、读完要多久、修不存在的缺陷、做对却没接上、测试混进主线、benchmark 当骨架、一次抽检五个版本、29 张卡换证据源、官网抢主体、七个多月被说成一年多、第 4 条只在 npm 世界成立、50 张卡没有排名表、每张卡都在说同一句话">实战记录</a>
     <button class="icon" id="new-chat" type="button" title="新对话" aria-label="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.46-5.94"/><path d="M20.4 3.9v5h-5"/></svg></button>
     <button class="icon" id="map-btn" type="button" title="仓库结构" aria-label="仓库结构"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 20.6 8.1 12 12.6 3.4 8.1 12 3.6Z"/><path d="m3.8 12.5 8.2 4.1 8.2-4.1"/><path d="m3.8 16.7 8.2 4.1 8.2-4.1"/></svg></button>
     <button class="icon" id="theme" type="button" title="切换主题" aria-label="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2Z" fill="currentColor" stroke="none"/></svg></button>
@@ -86,7 +86,7 @@
         <button type="submit">出一张卡</button>
         <span class="hero-err" id="hero-err"></span>
       </form>
-      <p class="hero-note" id="hero-note">公开仓库都行，不用注册。50 个主流仓库已经判过，也可以先看<a href="./cards/">判定卡库</a>。</p>
+      <p class="hero-note" id="hero-note">公开仓库都行，不用注册。52 个主流仓库已经判过，也可以先看<a href="./cards/">判定卡库</a>。</p>
       <div class="report" id="report" hidden></div>
       <div class="jcard" id="jcard">
         <div class="jcard-top">
@@ -110,7 +110,7 @@
       <a class="cardshelf" href="./cards/">
         <div class="shelf-head">
           <span class="shelf-k">判定卡库</span>
-          <span class="shelf-n">50 个仓库，每个先出五条判断</span>
+          <span class="shelf-n">52 个仓库，每个先出五条判断</span>
           <span class="shelf-go">全部 →</span>
         </div>
         <div class="shelf-list">
@@ -119,13 +119,15 @@
           <span class="shelf-item"><b>spring-petclinic</b><i>应用 · 先从 owner/ 读起</i></span>
         </div>
       </a>
-      <p class="shelf-proof">每一版规则都在线上跑过断言：<b>51 仓 0 失败</b>（路径与行数逐项核对）· <b>50 卡 0 高危</b>（该不该这么写的独立审计）· <b>48/50</b> 能回答「它还在发版吗」。缺的两张写在卡上，不假装有。</p>
+      <p class="shelf-proof">每一版规则都在线上跑过断言：<b>53 仓 0 失败</b>（路径与行数逐项核对）· <b>52 卡 0 高危</b>（该不该这么写的独立审计）· <b>52/52</b> 能回答「它还在发版吗」。补不上的那几张写在卡上，不假装有。</p>
       <div class="shelf-extra">
         <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">对读：express 和 fastify 先读哪个 →</a>
         <a href="./cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html">对读：zustand 和 mobx 先读哪个 →</a>
         <a href="./cards/compare/honojs-hono-vs-expressjs-express.html">对读：hono 和 express 先读哪个 →</a>
+        <a href="./cards/compare/rollup-rollup-vs-evanw-esbuild.html">对读：rollup 和 esbuild 先读哪个 →</a>
+        <a href="./cards/compare/solidjs-solid-vs-preactjs-preact.html">对读：solid 和 preact 先读哪个 →</a>
         <a href="./cards/hours.html">按时间挑：你现在有多少时间，就读哪个 →</a>
-        <a href="./cards/report.html">横向体检：50 个仓库摆在一起看 →</a>
+        <a href="./cards/report.html">横向体检：52 个仓库摆在一起看 →</a>
         <a href="./cards/method.html">方法：五条判断怎么算出来的 →</a>
       </div>
     </div>

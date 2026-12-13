@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 十八篇全是自己撞出来的问题 · 码探</title>
+<title>实战记录 · 十九篇全是自己撞出来的问题 · 码探</title>
 <meta name="description" content="码探背后的十篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据，最新一篇讲一个做对了却没接上的功能，以及断言脚本第一次跑就抓到的两个真相。">
 <link rel="canonical" href="https://codedigger.leongao.me/writing/">
 <style>:root{
@@ -115,12 +115,23 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 18 篇</span>
-    <h1 class="headline">十八篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 19 篇</span>
+    <h1 class="headline">十九篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
   <div class="sectitle">articles</div>
+
+  <a class="post" href="https://juejin.cn/post/7718303554893185065">
+    <p class="post-meta"><span class="no">19</span><span class="date">2026-12-13</span><span>·</span><span>方法与归因</span></p>
+    <h2 class="post-title">「暂不支持」是我写过最省事的一句话</h2>
+    <p class="post-hook">四条 failed 里三条栽在我自己写死的上限上：8000 文件、30000 代码块。抬到 20000 / 80000 后 rollup（13,685 文件）和 solid 进来了，也立刻撞出 v50——同一张卡第 2 条说「先读最大的文件」，第 5 条说它「0 引用」。</p>
+    <div class="post-stats">
+      <span class="stat"><b>50→52</b> 仓库</span>
+      <span class="stat"><b>3/4</b> 是我设的限</span>
+      <span class="stat"><b>v50</b></span>
+    </div>
+  </a>
 
   <a class="post" href="https://juejin.cn/post/7718303554893152297">
     <p class="post-meta"><span class="no">18</span><span class="date">2026-12-13</span><span>·</span><span>方法论</span></p>
