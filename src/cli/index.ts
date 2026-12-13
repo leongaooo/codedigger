@@ -685,7 +685,7 @@ async function cmdCards() {
   // 对读页：两份卡并排。只做同类的组合——跨类摆在一起，数字可比但结论不可比，
   // 那会给人一种"我替你比过了"的错觉。
   // 对读只挑「同类、读者真会纠结」的组合：一个框架选型、一个工具取舍、一个老库对照、一个 DOM 操作方式
-  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery').trim();
+  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery;zustand,mobx;hono,express').trim();
   const compareLinks: { slug: string; a: string; b: string }[] = [];
   const compareDir = join(outDir, 'compare');
   const byName = new Map<string, { tag: string; side: CompareSide }>();
