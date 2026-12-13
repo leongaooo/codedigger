@@ -126,12 +126,23 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 25 篇</span>
-    <h1 class="headline">二十五篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 26 篇</span>
+    <h1 class="headline">二十六篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
   <div class="sectitle">articles</div>
+
+  <a class="post" href="https://juejin.cn/post/7718611216687611923">
+    <p class="post-meta"><span class="no">26</span><span class="date">2026-12-13</span><span>·</span><span>判断与边界</span></p>
+    <h2 class="post-title">147 行的文件，比 1,500 行的更该先读</h2>
+    <p class="post-hook">TanStack/table 的第一张卡让读者先读一个 1,500 行的单功能工具，而全仓 122 处引用都指向那个只有 147 行的 <code>index.ts</code>——它是整张表唯一的出口。小文件有三种身份：re-export 壳、类型表、公开出口，我用同一个阈值把三者一起判掉了。修的时候还顺手把 swr 弄歪过一次，因为规则只改了 A 路、忘了 B 路。</p>
+    <div class="post-stats">
+      <span class="stat"><b>4</b> 处「先读」修正</span>
+      <span class="stat"><b>5 变 4 坏</b> 的阈值实验</span>
+      <span class="stat"><b>78</b> 张卡</span>
+    </div>
+  </a>
 
   <a class="post" href="https://juejin.cn/post/7718594541162643499">
     <p class="post-meta"><span class="no">25</span><span class="date">2026-12-13</span><span>·</span><span>判断与边界</span></p>
