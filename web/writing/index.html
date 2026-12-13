@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 二十四篇全是自己撞出来的问题 · 码探</title>
+<title>实战记录 · 二十五篇全是自己撞出来的问题 · 码探</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="码探 CodeDigger">
 <meta property="og:title" content="实战记录 · 码探">
-<meta property="og:description" content="二十四篇：每一条规则都是被一次具体的错逼出来的，包括它怎么骗过自己的规则、我怎么在 390 宽上被截图骗了三次。">
+<meta property="og:description" content="二十五篇：每一条规则都是被一次具体的错逼出来的，包括它怎么骗过自己的规则、我怎么在 390 宽上被截图骗了三次。">
 <meta property="og:url" content="https://codedigger.leongao.me/writing/">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -126,12 +126,23 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 24 篇</span>
-    <h1 class="headline">二十四篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 25 篇</span>
+    <h1 class="headline">二十五篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
   <div class="sectitle">articles</div>
+
+  <a class="post" href="https://juejin.cn/post/7718594541162643499">
+    <p class="post-meta"><span class="no">25</span><span class="date">2026-12-13</span><span>·</span><span>判断与边界</span></p>
+    <h2 class="post-title">我给 React 判主体，第一次判给了它的 Rust 编译器</h2>
+    <p class="post-hook">把 React 收进卡库，第一张卡说「主体在 <code>compiler/</code>，先读 <code>build_hir.rs</code>」——它是全仓最大（334,730 行），但一个想读懂 React 的人该进的是 <code>react-reconciler</code>。为修这一张卡写了三级降权，每一级都先写偏了判据；最后修好 React，却把 unocss 的卡弄成了「主体 110 行、占 0%」。审计全绿，一张都没报。</p>
+    <div class="post-stats">
+      <span class="stat"><b>334,730 → 51,027</b> 行</span>
+      <span class="stat"><b>3</b> 次判据写偏</span>
+      <span class="stat"><b>1</b> 张卡被弄坏</span>
+    </div>
+  </a>
 
   <a class="post" href="https://juejin.cn/post/7718594541162545195">
     <p class="post-meta"><span class="no">24</span><span class="date">2026-12-14</span><span>·</span><span>判断与边界</span></p>
