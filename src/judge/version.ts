@@ -6,4 +6,4 @@
  *
  * v35 起第 4 条判断接了包管理器发布时间（npm / Go / crates.io / PyPI）。
  */
-export const RULES_VERSION = 45;
+export const RULES_VERSION = 46;

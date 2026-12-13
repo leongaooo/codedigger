@@ -355,7 +355,13 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
   // 但 npm / Go / crates / PyPI 的发布时间不占额度，而且比"最后一次 commit"更贴近使用体感。
   if (pub && pub.publishedDays !== null) {
     const d = pub.publishedDays;
-    const word = d <= 90 ? `还在发版（${d} 天前）` : d <= 180 ? '半年内发过版' : d <= 365 ? '一年多没发版' : '两年没发版，按停更对待';
+    // 分档要跟天数对得上：216 天不是"一年多"，只是"七个多月"。
+    const word =
+      d <= 90 ? `还在发版（${d} 天前）`
+      : d <= 180 ? `近半年发过版（${d} 天前）`
+      : d <= 365 ? `半年多没发版（${d} 天前）`
+      : d <= 730 ? `一年多没发版（${d} 天前）`
+      : '两年以上没发版，按停更对待';
     const tone = d > 365 ? '这通常意味着它只在被需要时做安全修复' : d <= 90 ? '有发布节奏，至少说明还在维护' : '低频维护，别指望新特性';
     return {
       key: 'life',

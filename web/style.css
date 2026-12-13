@@ -1014,3 +1014,13 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   .hero-add input{flex-basis:100%}
   .hero-add button{width:100%}
 }
+
+/* 首页的自检说明：一句话讲清"这些卡被验过"，但别抢样本与卡架的注意力 */
+.shelf-proof {
+  margin: 14px 0 4px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--faint);
+  max-width: 62ch;
+}
+.shelf-proof b { color: var(--ink); font-weight: 600; }
