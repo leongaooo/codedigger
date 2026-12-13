@@ -32,6 +32,9 @@ export interface ConsensusFacts {
 }
 
 const cache = new Map<string, { at: number; value: ConsensusFacts }>();
+// 一次批量重算 68 个仓库，匿名额度几分钟就烧完。第一张卡撞到限流后，
+// 剩下 67 次 API 请求全是白跑，直接转抓页面，省下的是整轮的等待时间。
+let apiBlockedUntil = 0;
 const TTL = 24 * 3600 * 1000;
 
 /** 从 origin 里解析 owner/name，兼容 ssh 与 https 两种写法 */
@@ -88,6 +91,101 @@ function getJson(path: string, timeoutMs = 8000): Promise<Record<string, unknown
   });
 }
 
+function getText(host: string, path: string, timeoutMs = 20000, depth = 0): Promise<string | null> {
+  return new Promise((resolve) => {
+    const req = httpsGet(
+      {
+        hostname: host,
+        path,
+        headers: { 'user-agent': 'Mozilla/5.0', 'accept-language': 'en' },
+        timeout: timeoutMs,
+      },
+      (res: import('node:http').IncomingMessage) => {
+        const code = res.statusCode ?? 0;
+        // node 的 https.get 不跟重定向，而 prisma/prisma 这种仓库页会 301（改名/统一域名），
+        // 不跟就永远拿不到页面。最多跟三跳。
+        const loc = res.headers.location;
+        if (code >= 300 && code < 400 && loc && depth < 3) {
+          res.resume();
+          try {
+            const u = new URL(loc, `https://${host}${path}`);
+            resolve(getText(u.hostname, u.pathname + u.search, timeoutMs, depth + 1));
+          } catch {
+            resolve(null);
+          }
+          return;
+        }
+        if (code < 200 || code >= 300) {
+          res.resume();
+          resolve(null);
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let bytes = 0;
+        res.on('data', (c: Buffer) => {
+          bytes += c.length;
+          if (bytes > 4 * 1024 * 1024) {
+            req.destroy();
+            resolve(null);
+            return;
+          }
+          chunks.push(c);
+        });
+        res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      },
+    );
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(null);
+    });
+    req.on('error', () => resolve(null));
+  });
+}
+
+/**
+ * API 限流时的兜底：GitHub 仓库页里内嵌了一份 sideBar 数据，
+ * star / fork / watcher / 归档状态 / 创建时间都在，promoted 页面不需要 token。
+ * 最新一次提交时间取 commits.atom（一个几十 KB 的 feed）。
+ * 这两条都不吃 API 额度，是匿名 60 次/小时被打光后唯一还能说"它还在维护"的证据。
+ */
+async function scrapeRepo(repo: string): Promise<Omit<ConsensusFacts, 'publishing'> | null> {
+  const html = await getText('github.com', `/${repo}`);
+  if (!html) return null;
+  const num = (key: string): number | null => {
+    const m = new RegExp(`"${key}":(\\d+)`).exec(html);
+    return m ? Number(m[1]) : null;
+  };
+  const stars = num('stargazerCount');
+  // 抠不到数字就当这条路走不通，不要把 0 写进卡片
+  if (stars === null) return null;
+  const created = /"createdAt":"([^"]+)"/.exec(html)?.[1] ?? null;
+  const lic = /"license":\{"spdxId":"([^"]+)"/.exec(html)?.[1] ?? null;
+  const atom = await getText('github.com', `/${repo}/commits.atom`, 15000);
+  const pushed = atom ? /<updated>([^<]+)<\/updated>/.exec(atom)?.[1] ?? null : null;
+  const now = Date.now();
+  const days = (iso: string | null): number | null => {
+    if (!iso) return null;
+    const t = Date.parse(iso);
+    return Number.isFinite(t) ? Math.max(0, Math.round((now - t) / 86400000)) : null;
+  };
+  return {
+    available: true,
+    reason: null,
+    repo,
+    stars,
+    forks: num('forksCount'),
+    watchers: num('watcherCount'),
+    openIssues: null,
+    archived: /"isArchived":true/.test(html),
+    license: lic,
+    createdAt: created,
+    ageDays: days(created),
+    pushedAt: pushed,
+    pushedDays: days(pushed),
+    fetchedAt: new Date().toISOString(),
+  };
+}
+
 const empty = (repo: string | null, reason: string): ConsensusFacts => ({
   available: false,
   reason,
@@ -124,9 +222,19 @@ export async function collectConsensus(root: string, knownRepo?: string): Promis
   const [owner, name] = repo.split('/');
   let data: Record<string, unknown>;
   try {
+    if (Date.now() < apiBlockedUntil) throw new Error('GitHub API 限流');
     data = await getJson(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`);
   } catch (e) {
+    if (e instanceof Error && e.message.includes('限流')) apiBlockedUntil = Date.now() + 10 * 60 * 1000;
     const msg = e instanceof Error ? e.message : 'GitHub 请求失败';
+    // API 打不通（多半是匿名 60 次/小时用完了）就改抓仓库页：star 与最新提交时间那里都有。
+    // 这条路不吃额度，也不会因为一次批量重算就把整批卡片写成"活跃度无法核实"。
+    const scraped = await scrapeRepo(repo);
+    if (scraped) {
+      const value: ConsensusFacts = { ...scraped, publishing };
+      cache.set(repo, { at: Date.now(), value });
+      return value;
+    }
     // 失败不缓存，网络恢复后下次能重试
     return { ...empty(repo, msg), publishing };
   }

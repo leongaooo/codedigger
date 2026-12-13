@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /**
  * 语言分派：索引层原先只认 JS/TS，Go/Python/Rust 仓库连一个文件都进不来，
  * 判定卡只能说「读不了」。这里把「扩展名 → 语言 → 解析规则」收成一张表，
@@ -223,11 +224,20 @@ function javaImports(text: string): string[] {
 }
 
 /** 全类名 → 文件；package 缺省的（默认包）按裸类名索引 */
-export function javaPackageIndex(files: { path: string; text: string }[]): Map<string, string> {
+export function javaPackageIndex(files: { path: string; text: string; absPath?: string }[]): Map<string, string> {
   const idx = new Map<string, string>();
   for (const f of files) {
     if (!f.path.endsWith('.java')) continue;
-    const pkgM = /^\s*package\s+([\w.]+)\s*;/m.exec(f.text);
+    // 大仓库走 keepText=false 时 text 为空，这里按绝对路径补读一次
+    let text = f.text;
+    if (!text && f.absPath) {
+      try {
+        text = readFileSync(f.absPath, 'utf8');
+      } catch {
+        text = '';
+      }
+    }
+    const pkgM = /^\s*package\s+([\w.]+)\s*;/m.exec(text);
     const cls = f.path.split('/').pop()?.replace(/\.java$/, '') ?? '';
     if (!cls) continue;
     idx.set(pkgM ? `${pkgM[1]}.${cls}` : cls, f.path);

@@ -1074,6 +1074,18 @@ function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number
  * 文件级拓扑。模块级图在扁平结构下是空的，必须补这一层。
  * key = 被引用最多的文件（真正的核心实现），largest = 行数最多的文件（作对照）。
  */
+/**
+ * 生成文件不是人写的实现：biome 的 crates/biome_js_formatter/src/generated.rs 有 1.3 万行，
+ * 是构建时按 AST 定义吐出来的。它行数最多、也确实被引用，但读它学不到这个项目怎么想。
+ * 判据只看文件名（generated / .gen. / _generated），不猜内容；目录级的 generated/ 由 builtDir 排掉。
+ */
+function isGeneratedFile(p: string): boolean {
+  return (
+    /(^|[\/])[^/]*(generated|\.gen\.|_gen\.)[^/]*\.[cm]?[jt]sx?$/i.test(p) ||
+    /(^|[\/])[^/]*(generated|\.gen\.|_gen\.)[^/]*\.rs$/i.test(p)
+  );
+}
+
 function fileTopology(
   root: string,
   // 40 而不是 6：判定卡要用「这一层最重的 3 份」来算阅读投入，
@@ -1174,7 +1186,11 @@ function fileTopology(
     // Go 用 _test.go，Python 用 test_*.py / *_test.py / conftest.py
     || /_test\.go$/.test(p)
     || /(^|\/)(test_[^/]*|conftest)\.py$/.test(p)
-    || /_test\.py$/.test(p);
+    || /_test\.py$/.test(p)
+    // Rust 的 tests.rs / *_test.rs / *_tests.rs：pnpm 的「全仓最大一份」一度是指向
+    // crates/lockfile/src/next_format/tests.rs（3,000 多行的测试夹具），读者读完什么也学不到
+    || /(^|\/)(tests|test)\.rs$/.test(p)
+    || /_tests?\.rs$/.test(p);
   const codeOnly = new Set(files.filter((f) => f.kind === 'code').map((f) => f.path));
   // client-dist / client-build 这类"发布用打包目录"也算产物：
   // socket.io 的 client-dist/socket.io.js 有 4,888 行，不排掉它，
@@ -1202,6 +1218,7 @@ function fileTopology(
   };
   const isBuilt = (p: string) => builtDir.test(p) || rootBundle(p);
 
+  const isGenerated = isGeneratedFile;
   // .d.ts 是类型声明，不是实现。slugify 这种库把类型拆得很细，
   // 不排掉的话"最重的那份"会是一张类型表，读者会以为那是它的核心。
   const isTypeDecl = (p: string) => /\.d\.[cm]?ts$/i.test(p);
@@ -1210,7 +1227,7 @@ function fileTopology(
   const isBuildConfig = (p: string) => /(^|\/)[\w.-]*\.config\.[cm]?[jt]s$/.test(p);
 
   const key = [...inD.entries()]
-    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p) && !isTypeDecl(p) && !isBuildConfig(p))
+    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p) && !isTypeDecl(p) && !isBuildConfig(p) && !isGenerated(p))
     .sort((a, b) => b[1] - a[1] || (lineOf.get(b[0]) ?? 0) - (lineOf.get(a[0]) ?? 0))
     .slice(0, limit)
     .map(([p]) => fact(p));
@@ -1222,10 +1239,12 @@ function fileTopology(
   const isBinShell = (p: string) => hasLibDir && /^bin\//.test(p);
   const impl = files.filter(
     (f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isTypeDecl(f.path) && !isBuildConfig(f.path)
-      && !isBinShell(f.path),
+      && !isBinShell(f.path) && !isGeneratedFile(f.path),
   );
   // 纯类型库（只有 .d.ts）排完就空了，那就退回不过滤的那一版，别把主体判成不存在
-  const largestPool = impl.length ? impl : files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path));
+  const largestPool = impl.length
+    ? impl
+    : files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isGeneratedFile(f.path));
   const largest = largestPool
     .sort((a, b) => b.lines - a.lines)
     .slice(0, limit)

@@ -203,8 +203,10 @@ async function npm(root: string, hint: string | null): Promise<PublishingFacts |
       let score = 0;
       if (key && n === key) score += 6;
       else if (key && (n.includes(key) || key.includes(n))) score += 4;
-      // 无 scope 的包才是仓库的主包（vue 而不是 @vue/runtime-core）
-      if (!pkg.name.startsWith('@')) score += 3;
+      // 无 scope 的包才是仓库的主包（vue 而不是 @vue/runtime-core）。
+      // 但私有壳不算：biome 根 package.json 叫 biome（private），npm 上同名的是一个
+      // 0.3.3 的无关小包，真身是 @biomejs/biome。给私有壳加这 3 分就会查到别人的包。
+      if (!pkg.name.startsWith('@') && pkg.private !== true) score += 3;
       // private 只是减分而不是排除：zustand 的根 package.json 标着 private，
       // 但 "zustand" 在 npm 上是公开包，直接跳过会把真包扔掉
       if (pkg.private === true) score -= 2;
@@ -224,23 +226,59 @@ async function npm(root: string, hint: string | null): Promise<PublishingFacts |
   } catch {
     /* 读不到根就只靠根 package.json */
   }
-  for (const group of groupDirs(root)) {
+  // 分组目录下还要再下探一层：prisma 是 packages/3-extensions/sql-orm-client/，
+  // biome 是 packages/@biomejs/biome/，只扫 packages/<name>/ 会一个包都拿不到，
+  // 最后拿「私有的根壳」去 npm 查，卡上就成了「活跃度无法核实」。
+  const deep = (base: string, level: number) => {
     let entries: string[] = [];
     try {
-      entries = readdirSync(group);
+      entries = readdirSync(base);
     } catch {
-      continue;
+      return;
     }
-    for (const dir of entries) push(readAbs(join(group, dir, 'package.json')));
-  }
+    for (const dir of entries) {
+      const sub = join(base, dir);
+      const man = readAbs(join(sub, 'package.json'));
+      if (man) push(man);
+      else if (level > 0) deep(sub, level - 1);
+    }
+  };
+  for (const group of groupDirs(root)) deep(group, 1);
   // 私有的跳过；分数高的优先，同分取名字短的（vue 优于 vue-router）
   const pick = cands.sort((a, b) => b.score - a.score || a.name.length - b.name.length)[0];
   if (!pick) return null;
+  // 一个候选都不沾边就别查了：prisma 重构后仓库里全是 @repo/* 内部包，
+  // 0 分候选拿去 npm 查，只会碰到别人的同名包（biome → 一个 0.3.3 的环境变量小工具）
+  if (pick.score <= 0) return null;
   const pkg = { name: pick.name };
-  const raw2 = await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}`, 20000);
+  // 先打 /latest：几百字节，返回的就是 dist-tags.latest 那份 manifest。
+  // 以前直接拉整包文档，pnpm 这种包几百 MB 的量级读不完就退回搜索接口，
+  // 搜索索引一旧，卡上就成了「最新版本 3.3.1，两年以上没发版」（真身 12.x）。
+  const man = await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}/latest`, 15000);
+  const quick = man ? /"version"\s*:\s*"([^"]+)"/.exec(man)?.[1] ?? null : null;
+  const raw2 = quick ? null : await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}`, 20000);
+  if (process.env.DBG_PUB) console.error('[pub]', root, 'pick=', pick.name, 'cands=', cands.length, 'quick=', quick, 'raw2=', raw2 ? raw2.length : 0);
   // drizzle-orm 的全量文档 64MB，超过读取上限直接放弃，卡上就成了"活跃度无法核实"——
   // 明明它一周发三个版本。搜索接口返回的是几百字节的小 JSON，带最新版本和发布时间，
   // 拿它兜底比把上限抬到 64MB 诚实（也不用为了一个字段下载 60MB）。
+  if (quick) {
+    // 版本号有了；发布时间再试着从整包文档里抠（抠不到就只报版本，不编天数）
+    let publishedAt: string | null = null;
+    const doc = await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}`, 20000);
+    if (doc) {
+      // time 是 {"created":..,"modified":..,"12.29.0":"2026-.."}；版本号做键、值是 ISO 时间的那处才是
+      const t = new RegExp(`"${quick.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"\\s*:\\s*"(\\d{4}-\\d{2}-\\d{2}T[^"]+)"`).exec(doc);
+      if (t) publishedAt = new Date(t[1]).toISOString();
+    }
+    return {
+      ecosystem: 'npm',
+      name: pkg.name,
+      latest: quick,
+      publishedAt,
+      publishedDays: daysAgo(publishedAt),
+      url: `https://www.npmjs.com/package/${pkg.name}`,
+    };
+  }
   if (!raw2) {
     const s = await getText(
       'registry.npmmirror.com',

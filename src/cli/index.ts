@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { dirname, resolve, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walkRepo, moduleOf } from '../index/walk.js';
-import { chunkFile } from '../index/chunk.js';
+import { chunkFile, type Chunk } from '../index/chunk.js';
 import { buildRepoMap, repoMapToMarkdown } from '../index/repoMap.js';
 import { openDb, clearIndex, insertChunks, insertFile, writeMeta, readMeta } from '../store/db.js';
 import { answerQuestion, cardToText } from '../answer/assemble.js';
@@ -74,13 +74,21 @@ function cmdIndex() {
   const db = openDb(dbPath(), true);
   clearIndex(db);
 
-  const files = walkRepo(root);
+  // 索引不把全仓源码常驻内存：逐文件读 → 切块 → 落盘 → 丢弃。
+  // 之前是 walkRepo 一次性读完所有 text 再逐文件处理，2 万文件的仓库光源码就吃掉几个 G。
+  const files = walkRepo(root, { keepText: false });
   let chunkCount = 0;
   db.exec('BEGIN');
   for (const f of files) {
     const mod = moduleOf(f.path);
     insertFile(db, f, mod);
-    const chunks = chunkFile(f);
+    let chunks: Chunk[] = [];
+    try {
+      const text = readFileSync(f.absPath, 'utf8');
+      chunks = chunkFile({ ...f, text });
+    } catch {
+      /* 读不到就只记文件，不编造块 */
+    }
     insertChunks(db, f, mod, chunks);
     chunkCount += chunks.length;
   }
@@ -592,14 +600,32 @@ async function cmdCards() {
         // 用 owner/name 做标识：vite 的包名是 @vitejs/vite-monorepo，
         // 拿包名当主语，读者根本认不出这是哪个仓库。
         const map = buildRepoMap(`${repo.owner}/${repo.name}`, repoRevision(root), root, files);
-        let consensus = null;
+        // 外部元数据（GitHub star/推送、npm 发布时间）单独缓存一层：
+        // 它跟"判定规则改不改"无关，却要看网络和限额。以前混在 verdict 缓存里，
+        // 一升规则版本 65 个仓库全部重打 GitHub，匿名额度一次就打光，
+        // 下次跑就有一半卡片变成"活跃度无法核实"。按 sha + 6 小时复用。
+        const extFile = join(cacheDir, `${repo.id}.ext.json`);
+        let consensus: Awaited<ReturnType<typeof collectConsensus>> | null = null;
         try {
-          // 必须显式传 owner/name：镜像源 clone 下来的仓库没有 .git，
-          // 让它在本地找 remote 会永远拿不到 star / 推送时间，活跃度那条就废了。
-          consensus = await collectConsensus(root, `${repo.owner}/${repo.name}`);
+          const c = existsSync(extFile) ? JSON.parse(readFileSync(extFile, 'utf8')) : null;
+          if (c && c.sha && repo.sha && c.sha === repo.sha && Date.now() - (c.at ?? 0) < 6 * 3600e3) {
+            consensus = c.data ?? null;
+          }
         } catch {
-          // 拿不到外部元数据不影响判定：活跃度那一条会自己降级成"无法核实"
-          consensus = null;
+          /* 坏缓存当没有 */
+        }
+        if (!consensus) {
+          try {
+            // 必须显式传 owner/name：镜像源 clone 下来的仓库没有 .git，
+            // 让它在本地找 remote 会永远拿不到 star / 推送时间，活跃度那条就废了。
+            consensus = await collectConsensus(root, `${repo.owner}/${repo.name}`);
+            if (consensus && (consensus.available || consensus.publishing)) {
+              writeFileSync(extFile, JSON.stringify({ sha: repo.sha, at: Date.now(), data: consensus }));
+            }
+          } catch {
+            // 拿不到外部元数据不影响判定：活跃度那一条会自己降级成"无法核实"
+            consensus = null;
+          }
         }
         const facts = collectFacts(root, map, consensus ?? undefined);
         const card = buildCard(facts);

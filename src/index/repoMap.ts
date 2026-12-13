@@ -105,13 +105,24 @@ function firstParagraph(text: string): string | undefined {
   return undefined;
 }
 
+/** walkRepo 可能不保留全文（大仓库），需要时按 absPath 重读一次即丢 */
+function textOf(f: SourceFile): string {
+  if (f.text) return f.text;
+  if (!f.absPath) return '';
+  try {
+    return readFileSync(f.absPath, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
 function summarize(root: string, mod: string, files: SourceFile[]): string {
   // 用 moduleOf 反查，而不是按 `模块名/` 前缀切：
   // Java 的模块是业务包（owner），路径却是 src/main/java/.../owner/，前缀对不上
   const inMod = files.filter((f) => moduleOf(f.path) === mod);
   const readme = inMod.find((f) => /(^|\/)readme\.(md|markdown)$/i.test(f.path));
   if (readme) {
-    const para = firstParagraph(readme.text);
+    const para = firstParagraph(textOf(readme));
     if (para) return para;
   }
   if (mod === 'root') return `仓库根目录 ${inMod.length} 个文件`;
@@ -145,7 +156,7 @@ export function readGoModule(root: string): string | null {
 /** 提取本文件引用的仓库内路径；语言决定解析方式，文档与配置没有引用 */
 export function importsOf(file: SourceFile, goModule: string | null = null): string[] {
   if (!file.lang) return [];
-  return importsOfFile(file.path, file.text, file.lang, goModule);
+  return importsOfFile(file.path, textOf(file), file.lang, goModule);
 }
 
 /** 按语言补全后缀与包入口；lang 缺省按 JS/TS 处理，保持既有调用不变 */

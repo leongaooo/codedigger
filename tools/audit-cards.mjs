@@ -55,7 +55,8 @@ function flag(repo, level, code, msg) {
   findings.push({ repo, level, code, msg });
 }
 
-const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+// .ext.json 是外部元数据缓存（GitHub/npm），不是卡，别当第 136 张卡审
+const files = readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.ext.json'));
 for (const f of files) {
   let cache;
   try {

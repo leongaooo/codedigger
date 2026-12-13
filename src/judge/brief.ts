@@ -223,6 +223,12 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
     // 改成指名子包分布：哪几个包真的有内容，根包是否根本发不出去。
     const subs = pkg?.subPackages ?? [];
     const heavy = subs.filter((x) => x.lines > 0);
+    // npm 探针找到的真包（publishing.name）比 package.json 里的 private 标记可信：
+    // biome 根包叫 biome（private），对外发的其实是 @biomejs/biome；
+    // pnpm 根包叫 monorepo-root，对外发的是 pnpm 本身。只看子包 private 字段，
+    // 卡上就会出现「都不对外发布」这种一眼假的结论。
+    const pubName = facts.consensus?.publishing?.name ?? null;
+    const pubVer = facts.consensus?.publishing?.latest ?? null;
     const top = heavy[0];
     const npmish = (pkg?.ecosystem ?? 'npm') === 'npm';
     claim =
@@ -236,10 +242,18 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
             ? '多包仓库，按子包安装，别整仓拖进去'
             : !npmish
               ? '多包仓库，按子包取用，别整仓引入'
+              : subs.length < 2 && pubName && pubName !== pkg?.name
+                // pnpm 的子包在 pnpm/、packages/ 这些目录里，readSubPackages 一个都没读到，
+                // 于是"装根包 monorepo-root"这种话就出去了——根包根本不发。
+                ? `根目录是工作区壳；对外发的是 ${pubName}${pubVer ? ` ${pubVer}` : ''}，装它`
               : subs.length < 2 && pkg?.name
-                ? `标了 workspaces，但没对外拆包；装还是装根包 ${pkg.name}`
+                // 没有 npm 探针证据时不要再替它认安装目标：pnpm 的根包叫 monorepo-root，
+                // 子包一个都没被 readSubPackages 读到，写"装根包"就是编。
+                ? `工作区根包是 ${pkg.name}，读子包没读出对外发布的那份，按 README 的安装方式来`
                 : subs.length < 2
                   ? '多包仓库，按子包取用，别整仓引入'
+              : pkg?.private && pubName
+                ? `根包是 private 壳；对外发的是 ${pubName}${pubVer ? ` ${pubVer}` : ''}，装它就行`
               : pkg?.private && top
                 // 别拿"最重的子包"当安装目标：unocss 最重的是 preset-wind4，
                 // 但用户真正要装的是 unocss / @unocss/core。行数不等于该装谁。

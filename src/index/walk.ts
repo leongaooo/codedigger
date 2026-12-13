@@ -39,7 +39,17 @@ export interface SourceFile {
   lines: number;
 }
 
-export function walkRepo(root: string): SourceFile[] {
+/**
+ * 走仓库。
+ *
+ * keepText=false 是给「大仓库」用的：65 个仓库里最大的 2.2 万文件、14 万代码块，
+ * 把这些文件的全文同时放在内存里，3GB 的机器直接 OOM——而索引只需要逐文件过一遍，
+ * 不需要整仓文本常驻。关掉 keepText 后，每个文件的 text 读完即丢（只留行数），
+ * 内存峰值从"全仓源码"降到"单文件 + 元数据"。
+ * 代价：调用方若还需要 text（repoMap 算 import、抽 README 摘要），得自己按 absPath 重读。
+ */
+export function walkRepo(root: string, opts: { keepText?: boolean } = {}): SourceFile[] {
+  const keepText = opts.keepText !== false;
   const files: SourceFile[] = [];
   const visit = (dir: string, depth = 0) => {
     let entries: string[];
@@ -91,7 +101,7 @@ export function walkRepo(root: string): SourceFile[] {
         kind,
         lang,
         ext,
-        text,
+        text: keepText ? text : '',
         lines: text.split('\n').length,
       });
     }
