@@ -551,6 +551,11 @@ export function renderIndexPage(
   <div class="list">${rows}</div>
   <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
   <div class="duos" style="margin:14px 0 22px">
+  <a class="duo" href="./hours.html">
+    <span class="dvs">按时间挑</span>
+    <span class="dn">你现在有多少时间，就读哪个</span>
+    <span class="dq">按读完主体要多久排序：一杯咖啡 / 一个下午 / 一个周末 / 一个项目周期</span>
+  </a>
   <a class="duo" href="./report.html">
     <span class="dvs">横向体检</span>
     <span class="dn">把 ${items.length} 个仓库摆在一起看</span>

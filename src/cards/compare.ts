@@ -43,7 +43,7 @@ export interface CompareSide {
   brief: RepoBrief;
   size: { files: number; lines: number; modules: number };
   /** 读完前两步的投入；读不了或未算路线时为 null */
-  route?: { coreLines: number; coreMinutes: number } | null;
+  route?: { coreLines: number; coreMinutes: number; keyPath: string; keyLines: number } | null;
 }
 
 const CMP_CSS = `

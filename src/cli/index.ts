@@ -27,6 +27,7 @@ import type { RepoBrief } from '../judge/brief.js';
 import { renderCardPage, renderIndexPage } from '../cards/page.js';
 import { renderComparePage, readableName } from '../cards/compare.js';
 import { renderReportPage } from '../cards/report.js';
+import { renderHoursPage } from '../cards/hours.js';
 import type { CompareSide } from '../cards/compare.js';
 import type { IndexItem } from '../cards/page.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
@@ -659,7 +660,12 @@ async function cmdCards() {
         brief: packed.brief,
         size: packed.size,
         route: packed.card.route
-          ? { coreLines: packed.card.route.coreLines, coreMinutes: packed.card.route.coreMinutes }
+          ? {
+              coreLines: packed.card.route.coreLines,
+              coreMinutes: packed.card.route.coreMinutes,
+              keyPath: packed.card.route.steps[0]?.path ?? '—',
+              keyLines: packed.card.route.steps[0]?.lines ?? 0,
+            }
           : null,
       },
     });
@@ -724,6 +730,28 @@ async function cmdCards() {
     ),
   );
 
+  // 「这个周末读哪个」：把投入预算排成一条时间刻度。
+  // 判定卡回答"怎么样"，这一页回答"我现在有 3 小时，能读完哪些"。
+  writeFileSync(
+    join(outDir, 'hours.html'),
+    renderHoursPage(
+      [...packedByTag.values()]
+        .map(({ side }) => side)
+        .filter((side) => side.route)
+        .map((side) => ({
+          owner: side.owner,
+          name: side.name,
+          lines: side.size.lines,
+          coreLines: side.route?.coreLines ?? 0,
+          coreMinutes: side.route?.coreMinutes ?? 0,
+          keyPath: side.route?.keyPath ?? '—',
+          keyLines: side.route?.keyLines ?? 0,
+        })),
+      origin,
+      generatedAt,
+    ),
+  );
+
   writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt, compareLinks));
 
   // sitemap 跟着卡一起生成：卡是内容，sitemap 是让爬虫知道这些内容存在的那张纸。
@@ -735,6 +763,7 @@ async function cmdCards() {
     ...compareLinks.map((c) => `  <url><loc>${origin}/cards/compare/${c.slug}.html</loc></url>`),
     `  <url><loc>${origin}/cards/report.html</loc></url>`,
     `  <url><loc>${origin}/cards/method.html</loc></url>`,
+    `  <url><loc>${origin}/cards/hours.html</loc></url>`,
     '</urlset>',
     '',
   ].join('\n');
