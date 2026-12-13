@@ -36,6 +36,9 @@ const BUCKETS: Bucket[] = [
 ];
 
 const HOURS_CSS = `
+.hours .barlinks{display:flex;gap:16px;flex-wrap:wrap}
+.hours .barlinks a{color:var(--muted);text-decoration:none;font-size:13px}
+.hours .barlinks a:hover{color:var(--green)}
 .hours .lede{color:var(--muted);margin:0 0 26px;max-width:60ch;font-size:14.5px}
 .hours h1{font-size:clamp(28px,5.2vw,42px);line-height:1.22;letter-spacing:-.02em;margin:0 0 14px;font-weight:700}
 .hours h1 em{font-style:normal;color:var(--green)}
@@ -54,11 +57,11 @@ const HOURS_CSS = `
 .item .key{grid-column:1;font-family:var(--mono);font-size:11px;color:var(--faint);word-break:break-all}
 .item .mins{grid-column:2;grid-row:1;font-family:var(--mono);font-size:13px;color:var(--green);white-space:nowrap}
 .item .pct{grid-column:2;grid-row:2;font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:right;white-space:nowrap}
-.bar{grid-column:1/-1;height:3px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:7px}
-.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3ddc97,#6fd3ff)}
-.bar.b2 i{background:linear-gradient(90deg,#6fd3ff,#8f9bff)}
-.bar.b3 i{background:linear-gradient(90deg,#c9a0ff,#ff9bc7)}
-.bar.b4 i{background:linear-gradient(90deg,#ff9b7a,#ffd37a)}
+.item .bar{grid-column:1/-1;display:block;padding:0;box-sizing:content-box;height:4px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}
+.item .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3ddc97,#6fd3ff)}
+.item .bar.b2 i{background:linear-gradient(90deg,#6fd3ff,#8f9bff)}
+.item .bar.b3 i{background:linear-gradient(90deg,#c9a0ff,#ff9bc7)}
+.item .bar.b4 i{background:linear-gradient(90deg,#ff9b7a,#ffd37a)}
 .sum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 30px}
 .sum div{flex:1 1 140px;background:rgba(255,255,255,.03);border:1px solid var(--soft);border-radius:12px;padding:12px 14px}
 .sum b{display:block;font-family:var(--mono);font-size:20px;color:var(--green);letter-spacing:-.02em}
@@ -88,7 +91,7 @@ export function renderHoursPage(items: HoursItem[], origin: string, generatedAt:
     ${rows
       .map((it) => {
         const pct = it.lines ? Math.round((it.coreLines / it.lines) * 100) : 0;
-        const width = Math.max(4, Math.round((it.coreMinutes / maxMin) * 100));
+        const width = Math.max(6, Math.round(Math.sqrt(it.coreMinutes / maxMin) * 100));
         return `
     <a class="item" href="./${esc(it.owner)}-${esc(it.name)}.html">
       <span class="nm">${esc(it.owner)}<i> / </i>${esc(it.name)}</span>
@@ -109,19 +112,18 @@ export function renderHoursPage(items: HoursItem[], origin: string, generatedAt:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>这个周末读哪个？按时间排的 ${items.length} 个开源仓库 · 码探</title>
 <meta name="description" content="把 ${items.length} 个开源仓库按「读完要多久」排序：${under3h} 个能在 3 小时内读完主体，读完全部约 ${Math.round(totalH)} 小时。每一格都能点回对应的判定卡。">
-${BASE_CSS}
-<style>${HOURS_CSS}</style>
+<style>${BASE_CSS}${HOURS_CSS}</style>
 </head>
 <body>
 <div class="wrap hours">
-  <div class="nav">
+  <div class="bar">
     <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
-    <nav><a href="./">判定卡库</a><a href="./report.html">横向体检</a><a href="./method.html">口径</a></nav>
+    <span class="barlinks"><a href="./">判定卡库</a><a href="./report.html">横向体检</a><a href="./method.html">口径</a></span>
   </div>
 
   <p class="kicker">按时间排 · ${items.length} 个仓库 · ${esc(generatedAt)}</p>
   <h1>你现在有多少时间，<br><em>就读哪个。</em></h1>
-  <p class="lede">每一格的时间是"读完前两步、能回答它怎么工作"的预算，按 40 行/分钟精读折算。横条越长，投入越大；百分比是它占全仓的比例——低不一定是优点，那是它外围有一大堆测试和语言包。</p>
+  <p class="lede">每一格的时间是"读完前两步、能回答它怎么工作"的预算，按 40 行/分钟精读折算。横条是投入时间的平方根刻度（不然 10 分钟的仓库只有 2% 宽，直接看不见），百分比是它占全仓的比例——低不一定是优点，那是它外围有一大堆测试和语言包。</p>
 
   <div class="sum">
     <div><b>${under3h}</b><span>个仓库 3 小时内读完主体</span></div>

@@ -1025,14 +1025,19 @@ function fileTopology(
   // .d.ts 是类型声明，不是实现。slugify 这种库把类型拆得很细，
   // 不排掉的话"最重的那份"会是一张类型表，读者会以为那是它的核心。
   const isTypeDecl = (p: string) => /\.d\.[cm]?ts$/i.test(p);
+  // vite.config.ts / playwright.config.js 是构建配置，不是实现：
+  // lodash 的「主线」一度把 playwright.config.js（31 行）当第二重的一份列出来。
+  const isBuildConfig = (p: string) => /(^|\/)[\w.-]*\.config\.[cm]?[jt]s$/.test(p);
 
   const key = [...inD.entries()]
-    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p) && !isTypeDecl(p))
+    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p) && !isTypeDecl(p) && !isBuildConfig(p))
     .sort((a, b) => b[1] - a[1] || (lineOf.get(b[0]) ?? 0) - (lineOf.get(a[0]) ?? 0))
     .slice(0, limit)
     .map(([p]) => fact(p));
 
-  const impl = files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isTypeDecl(f.path));
+  const impl = files.filter(
+    (f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isTypeDecl(f.path) && !isBuildConfig(f.path),
+  );
   // 纯类型库（只有 .d.ts）排完就空了，那就退回不过滤的那一版，别把主体判成不存在
   const largestPool = impl.length ? impl : files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path));
   const largest = largestPool
@@ -1042,7 +1047,6 @@ function fileTopology(
 
   // 每模块的纯代码行数：锁文件、文档、配置都不算
   const code = new Map<string, { lines: number; files: number }>();
-  const isBuildConfig = (p: string) => /(^|\/)[\w.-]*\.config\.[cm]?[jt]s$/.test(p);
   for (const f of files) {
     if (f.kind !== 'code' || isTest(f.path) || isBuilt(f.path) || isBuildConfig(f.path)) continue;
     const mod = f.path.includes('/') ? (moduleOf(f.path) as string) : 'root';

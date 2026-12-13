@@ -40,19 +40,19 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io 等 24 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io 等 25 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 卡库之上还有两页：
 
 - **[对读](https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html)**：两份卡并排，同一序号的判断左右对照，回答「这两个，先读哪个」。
-- **[横向体检](https://codedigger.leongao.me/cards/report.html)**：24 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
+- **[横向体检](https://codedigger.leongao.me/cards/report.html)**：25 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
 - **[方法](https://codedigger.leongao.me/cards/method.html)**：五条判断各自读什么、按什么口径算、规则版本 v13→v19 的演进，以及它不可能知道什么。
 
 判定器也认**仓库自己的表态**：README 里写明「已弃用 / 进入维护模式」时，这条会顶掉 star 数排在健康度第一句（moment、got 都命中过）。版本级弃用（"Got v11 is no longer maintained"）不算，那句说的是某个大版本，不是这个仓库。
 
 ## 写作记录
 
-这个项目的过程写成了七篇文章，都在讲具体坏了什么、怎么修，不是方法论：
+这个项目的过程写成了八篇文章，都在讲具体坏了什么、怎么修，不是方法论：
 
 | 文章 | 讲什么 |
 |---|---|
@@ -63,6 +63,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 | [判定器第一次读懂了仓库自己写的「遗书」](https://juejin.cn/post/7718217221273337898) | 一次限流被缓存钉在 16 张卡上；补上「读 README 自述」之后，差点被 got 的 v11 误报骗到 |
 | [判定器把自己的主体吃了](https://juejin.cn/post/7718219697041457188) | 地基规则把整仓主体抢走，同页两条判断互相打脸；顺手撞出 bundle 当源码的第二处错 |
 | [我给判定卡加了「读完要多久」，它先算出 21 小时](https://juejin.cn/post/7718271479657922623) | 卡只回答"值不值得读"，人还是不动手；三轮修正把"整模块 21 小时"压到"3.7 小时"，中间被缓存喂了一次旧结果 |
+| [我为一个不存在的缺陷写了规则，跑完发现删掉的是真信号](https://juejin.cn/spost/7718271479658086463) | 断言 lodash 96% 是"产物被当源码"，写完规则发现那 1.7 万行就是手写源码；v24→v28 三处修正，一次把配置文件算进了实现 |
 
 索引页：<https://codedigger.leongao.me/writing/>
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 七篇全是自己撞出来的问题 · 码探</title>
-<meta name="description" content="码探背后的七篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据。">
+<title>实战记录 · 八篇全是自己撞出来的问题 · 码探</title>
+<meta name="description" content="码探背后的八篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据。">
 <link rel="canonical" href="https://codedigger.leongao.me/writing/">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -116,7 +116,7 @@ footer.foot a{color:var(--muted)}
 
   <header class="hero">
     <span class="kicker">实战记录 · 7 篇</span>
-    <h1 class="headline">七篇，全是自己撞出来的问题</h1>
+    <h1 class="headline">八篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
@@ -199,11 +199,22 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
+  <a class="post" href="https://juejin.cn/spost/7718271479658086463">
+    <p class="post-meta"><span class="no">08</span><span class="date">2026-12-13</span><span>·</span><span>修一个不存在的缺陷</span></p>
+    <h2 class="post-title">我为一个不存在的缺陷写了规则，跑完发现删掉的是真信号</h2>
+    <p class="post-hook">上一篇断言 lodash 的 96% 是"产物被当源码"。这轮写完规则、数字变好看，打开文件才发现那 1.7 万行就是手写源码。三次修正，两次错在路径归一化，一次把配置文件算进了实现。</p>
+    <div class="post-stats">
+      <span class="stat"><b>4</b> 个版本</span>
+      <span class="stat"><b>1</b> 张卡变化</span>
+      <span class="stat"><b>v24 → v28</b> 规则</span>
+    </div>
+  </a>
+
   <div class="closing">
-    <p>七篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
+    <p>八篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
     <div class="acts">
       <a class="btn primary" href="../">试一个仓库</a>
-      <a class="btn" href="../cards/">看 24 张判定卡</a>
+      <a class="btn" href="../cards/">看 25 张判定卡</a>
       <a class="btn" href="https://github.com/leongaooo/codedigger">读源码</a>
     </div>
   </div>
