@@ -8,6 +8,7 @@
  * 混在一起就成了又一个"大模型瞎聊"，分开才有用。
  */
 import type { JudgeFacts, RepoShape } from './facts.js';
+import { dirLabel } from './label.js';
 import { buildRoute, type ReadRoute } from './route.js';
 
 export type Basis = 'code' | 'readme' | 'infer';
@@ -545,7 +546,7 @@ function sectionVerdict(facts: JudgeFacts): CardSection {
 export function buildCard(facts: JudgeFacts): JudgeCard {
   const headlineParts = [
     `${facts.repoId} 是${SHAPE_LABEL[facts.shape]}`,
-    facts.core.main[0] ? `主体在 ${facts.core.main[0].dir === '.' ? '仓库根目录' : facts.core.main[0].dir}` : null,
+    facts.core.main[0] ? `主体在 ${dirLabel(facts.core.main[0].dir)}` : null,
     // CLI 项目的标题必须说入口：esbuild 的标题一度是「最重的是 internal/linker/linker.go」，
     // 正文说「入口是 cmd/esbuild/main.go」——一个是链接器实现，一个是命令行入口，两回事。
     facts.shape === 'cli' && facts.pkg?.binPaths?.length ? `入口是 ${facts.pkg.binPaths[0]}` : null,

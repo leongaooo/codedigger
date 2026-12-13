@@ -80,7 +80,7 @@ h1 em{font-style:normal;color:#3ddc97}
     <div class="stats">
       <div class="st"><div class="v">68</div><div class="l">判定卡</div></div>
       <div class="st"><div class="v">16</div><div class="l">组对读</div></div>
-      <div class="st"><div class="v">v70</div><div class="l">规则版本</div></div>
+      <div class="st"><div class="v">v74</div><div class="l">规则版本</div></div>
     </div>
     <div class="dom">codedigger.leongao.me</div>
   </div>

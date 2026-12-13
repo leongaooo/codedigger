@@ -10,6 +10,7 @@
  *   2. 数字必须有参照物。「11869 行」没有意义，「占全仓 21%」才有。
  */
 import type { JudgeFacts } from './facts.js';
+import { dirLabel } from './label.js';
 import type { Basis, JudgeCard } from './card.js';
 
 export interface BriefLine {
@@ -68,14 +69,15 @@ function lineScope(facts: JudgeFacts): BriefLine | null {
   if (!main || !whole) return null;
   const share = pct(main.lineCount, whole);
   // 单模块仓库的主模块 dir 是 "."：写成「主体在 .」读者会以为哪里出错了
-  const where = main.dir === '.' || main.dir === '' ? '仓库根目录' : main.dir;
+  const where = dirLabel(main.dir);
   // 模块级 inDegree 为 0 时别写成"被 0 个模块引用"——那是在陈述抽取能力的缺陷，不是仓库的事实
   const refs = main.inDegree > 0 ? ` · 被 ${main.inDegree} 个模块引用` : '';
   return {
     key: 'scope',
     claim: `主体在 ${where}，${fmt(main.lineCount)} 行`,
     detail: `${main.fileCount} 个文件${refs} · 占全仓 ${share}%（分母 ${fmt(whole)} 行，只算代码，不含测试与文档）`,
-    evidence: where,
+    // evidence 必须是能被审计核对的真实路径，不能是展示用的「owner 包」
+    evidence: main.dir,
     basis: 'code',
   };
 }

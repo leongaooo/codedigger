@@ -988,6 +988,38 @@ const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|testdata|__performanc
  * 行数一律用"纯代码行"：模块的 lineCount 含锁文件与文档，
  * pnpm-lock.yaml 五千行会直接冒充最核心的模块。
  */
+/** Java/Kotlin 的模块名是包名（owner / vet / model）。直接写「主体在 owner/」会被读成
+ *  「仓库所有者的目录」——petclinic 那张卡就这么被读者误解过。
+ *  在 src/main/java 下找同名目录，找到就换成真实相对路径。只在 Java/Kotlin 树里找，
+ *  避免把某个碰巧同名的 JS 目录换掉。 */
+function javaRealDir(root: string, pkgOrModName: string, depth = 0): string | null {
+  if (depth > 6) return null;
+  for (const base of ['src/main/java', 'src/main/kotlin', 'src/test/java']) {
+    const start = join(root, base);
+    if (!existsSync(start)) continue;
+    const hit = (dir: string, rel: string): string | null => {
+      let entries: string[] = [];
+      try {
+        entries = readdirSync(dir, { withFileTypes: true })
+          .filter((e) => e.isDirectory())
+          .map((e) => e.name);
+      } catch {
+        return null;
+      }
+      for (const e of entries) {
+        const nextRel = `${rel}/${e}`;
+        if (e === pkgOrModName) return `${base}${nextRel}`;
+        const deeper = hit(join(dir, e), nextRel);
+        if (deeper) return deeper;
+      }
+      return null;
+    };
+    const found = hit(start, '');
+    if (found) return found;
+  }
+  return null;
+}
+
 function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number }>): CoreFacts {
   // 模块名可能是多级的（zod 的 packages/docs、packages/tsc）：只看整名，
   // 正则里的 ^docs$ 永远匹配不到 packages/docs，文档目录就被当成"主体"写进了卡。
@@ -1350,6 +1382,16 @@ export function collectFacts(
   }
   const { shape, evidence: shapeEvidence } = detectShape(map, pkg);
   const core = pickCore(map, ft.code);
+  // Java/Kotlin 的主体模块名是包名，补成真实相对路径（只动 main，foundation 与入口不受影响）
+  if (pkg?.ecosystem === 'java' || existsSync(join(root, 'src/main/java'))) {
+    core.main = core.main.map((m) => {
+      // repomap 给的 dir 带尾斜杠（owner/），不先削掉再判断，owner 会被当成"已经带路径"跳过
+      const bare = (m.dir ?? '').replace(/\/+$/, '');
+      if (!bare || bare.includes('/')) return m;
+      const real = javaRealDir(root, bare);
+      return real ? { ...m, dir: `${real}/` } : m;
+    });
+  }
   // 主体目录里最重的一份优先，但得够重（全仓最大的 35%），否则退回全仓最大。
   const readFirst = (() => {
     const mainDir = (core.main[0]?.dir ?? '').replace(/\/+$/, '');
