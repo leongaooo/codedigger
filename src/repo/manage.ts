@@ -24,6 +24,10 @@ export const DEFAULT_LIMITS: Limits = {
   maxSizeKb: 2 * 1024 * 1024,
   // 上限卡住的是真实热门仓库：rollup 13,685 文件、solid 44,710 块、biome 16,434 文件。
   // 与其把它们标成「暂不支持」，不如把闸门抬到能收纳它们的程度，超出的仍会明确报错。
+  //
+  // 但这里就是地板也是天花板：线上那台机器只有 3GB 内存 + 1GB swap（用户已定，不升配）。
+  // prisma（123,113 块）、pnpm（87,052）、biome（144,117）撞的不是这两个数字，是内存。
+  // 谁再想抬上限，先看 README「已知限制」——再往上抬，机器先 OOM，不是仓库先超限。
   maxFiles: 20000,
   maxChunks: 80000,
   maxBytesPerSid: 512 * 1024 * 1024,
