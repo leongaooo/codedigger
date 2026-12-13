@@ -40,12 +40,12 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch 等 30 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild 等 42 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 卡库之上还有两页：
 
 - **[对读](https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html)**：两份卡并排，同一序号的判断左右对照，回答「这两个，先读哪个」。
-- **[横向体检](https://codedigger.leongao.me/cards/report.html)**：36 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
+- **[横向体检](https://codedigger.leongao.me/cards/report.html)**：42 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
 - **[方法](https://codedigger.leongao.me/cards/method.html)**：五条判断各自读什么、按什么口径算、规则版本 v13→v19 的演进，以及它不可能知道什么。
 
 判定器也认**仓库自己的表态**：README 里写明「已弃用 / 进入维护模式」时，这条会顶掉 star 数排在健康度第一句（moment、got 都命中过）。版本级弃用（"Got v11 is no longer maintained"）不算，那句说的是某个大版本，不是这个仓库。
@@ -70,6 +70,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 | [抽检一张卡，改出五个版本，第五次是修第四次](https://juejin.cn/post/7718229355784978451) | 一次抽检牵出 v30→v34：模块层性能目录、多级模块名、根目录地基、主线去重、单包仓库回归；新增 `tools/audit-cards.mjs`，30 张卡 0 高危 |
 | [29 张卡都写「无法核实」，那就换一条路去拿](https://juejin.cn/post/7718336931616407571) | 第 4 条判断接发布节奏（npm/Go/crates/PyPI），29/31 拿到「最新版本 X，N 天前」 |
 | [扩到 36 个仓库，第一件事是有两张卡把人带去了官网](https://juejin.cn/post/7718342971971633193) | 卡库 31→36；v43–v45 把站点目录从主体候选、模块入度、文件池三层排除，trpc 主体从 `www/` 回到 `packages/server/` |
+| （筹备中）42 个仓库，第 4 条从 34/36 到 40/42 | v46 把「一年多没发版」拆成五档，288 天不再被说成一整年；v47 让 monorepo 认 `packages-presets`，unocss 回到 66.14.0 |
 
 索引页：<https://codedigger.leongao.me/writing/>
 

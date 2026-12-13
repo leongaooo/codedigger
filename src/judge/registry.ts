@@ -129,16 +129,46 @@ function daysAgo(iso: string | null | undefined): number | null {
 }
 
 /** npm：取 dist-tags.latest 对应版本的发布时间 */
-/** monorepo 根目录常常没有 package.json：按仓库名去 packages/ 下找同名子包 */
+/** monorepo 的分组目录：packages / packages-engine / packages-presets / apps ...
+ *  原先只认 packages|libs|modules|apps 四个字面名，unocss 那种 packages-engine / packages-presets
+ *  整个仓库都扫不到（根 package.json 还是 private），第 4 条直接空着。 */
+function groupDirs(root: string): string[] {
+  let entries: string[] = [];
+  try {
+    entries = readdirSync(root);
+  } catch {
+    return [];
+  }
+  return entries
+    .filter((e) => /^(packages?|libs?|modules?|apps?)([-_].*)?$/i.test(e))
+    .map((e) => join(root, e))
+    .filter((p) => {
+      try {
+        return readdirSync(p).length > 0;
+      } catch {
+        return false;
+      }
+    })
+    .sort();
+}
+
+function readAbs(p: string): string | null {
+  try {
+    return readFileSync(p, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
 function findPackageJson(root: string, hint: string | null): string | null {
   const direct = read(root, 'package.json');
   if (direct) return direct;
   if (!hint) return null;
   const key = hint.toLowerCase().replace(/[^a-z0-9]/g, '');
-  for (const group of ['packages', 'libs', 'modules', 'apps']) {
+  for (const group of groupDirs(root)) {
     let entries: string[];
     try {
-      entries = readdirSync(join(root, group));
+      entries = readdirSync(group);
     } catch {
       continue;
     }
@@ -152,7 +182,7 @@ function findPackageJson(root: string, hint: string | null): string | null {
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score);
     for (const { dir } of scored) {
-      const raw = read(join(root, group, dir), 'package.json');
+      const raw = readAbs(join(group, dir, 'package.json'));
       if (raw) return raw;
     }
   }
@@ -184,14 +214,14 @@ async function npm(root: string, hint: string | null): Promise<PublishingFacts |
     }
   };
   push(read(root, 'package.json'));
-  for (const group of ['packages', 'libs', 'modules', 'apps']) {
+  for (const group of groupDirs(root)) {
     let entries: string[] = [];
     try {
-      entries = readdirSync(join(root, group));
+      entries = readdirSync(group);
     } catch {
       continue;
     }
-    for (const dir of entries) push(read(join(root, group, dir), 'package.json'));
+    for (const dir of entries) push(readAbs(join(group, dir, 'package.json')));
   }
   // 私有的跳过；分数高的优先，同分取名字短的（vue 优于 vue-router）
   const pick = cands.sort((a, b) => b.score - a.score || a.name.length - b.name.length)[0];
