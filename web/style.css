@@ -885,3 +885,17 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   transition:color var(--t1) var(--ease), border-color var(--t1) var(--ease), background var(--t1) var(--ease);
 }
 .cards-link:hover { color:var(--text); border-color:var(--line); background:var(--panel2); text-decoration:none; }
+
+
+/* 判定卡库入口：空态里的"已经判过的仓库"，比一句链接更能证明它真的跑过 */
+.cardshelf{display:block;margin-top:16px;padding:14px 16px;border:1px solid var(--soft);border-radius:12px;text-decoration:none;color:inherit;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.006));transition:border-color .2s,background .2s}
+.cardshelf:hover{border-color:var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+.shelf-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.shelf-k{font-size:12px;letter-spacing:.08em;color:#7ce7c1;border:1px solid rgba(124,231,193,.28);border-radius:5px;padding:1px 7px;font-family:var(--mono)}
+.shelf-n{font-size:12.5px;color:var(--faint)}
+.shelf-go{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.shelf-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shelf-item{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--soft);border-radius:8px;min-width:170px;flex:1 1 170px}
+.shelf-item b{font-size:12.5px;color:var(--text);font-family:var(--mono)}
+.shelf-item i{font-style:normal;font-size:11.5px;color:var(--faint)}
+@media (max-width:560px){.shelf-item{flex-basis:100%}}
