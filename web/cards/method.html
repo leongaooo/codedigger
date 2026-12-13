@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="码探 CodeDigger">
 <meta property="og:title" content="五条判断是怎么算出来的 · 码探">
-<meta property="og:description" content="判定卡的口径与边界：每条判断读什么、按什么算、哪些东西它不可能知道；v1 到 v61 的演进也在这里。">
+<meta property="og:description" content="判定卡的口径与边界：每条判断读什么、按什么算、哪些东西它不可能知道；v1 到 v65 的演进也在这里。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/method.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 
-<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v61 的演进、以及"读完要多久"的算法也在这里。">
+<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v65 的演进、以及"读完要多久"的算法也在这里。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/method.html">
 <style>
 :root{
@@ -190,13 +190,16 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
       <tr><td class="v">v53 → v55</td><td>形状判定收窄：有 <code>bin</code> 但有 <code>main</code> 的按库算；脚本集合要求「没有单一主体」（最大模块占比 &lt; 60%）；根 <code>package.json</code> 是 private 壳但确实发到 npm 的，不许说「是应用不是库」</td><td>pino 有 bin 没有 exports，被判成「命令行工具，装完在终端用，不进你的代码」；graphql-js 的根 <code>package.json</code> 只有 name 和 private，被判成脚本集合——「能抄的是流程，不是 API」对 GraphQL 标准实现是纯错</td></tr>
       <tr><td class="v">v60 → v61</td><td><code>bin/</code> 在仓库有 <code>src|lib|source</code> 时不进主体与实现池；Deno 项目（有 <code>deno.json</code>）不再套「是应用不是库」；路线断言按「非边界步骤」对齐</td><td>clsx 展开到 65 个仓库时，主体一度是 <code>bin/</code>（72 行的打包脚本），而 <code>src/index.js</code> 只有 44 行；第 2 条说「先读 44 行的地基」，第 1 条说「主体在 bin/」——自己打自己。denoland/std 没有 package.json，被判成应用；<code>check-route</code> 又把「骨架 + 边界」的短路线算错 32 行</td></tr>
       <tr><td class="v">v61 → v62</td><td>Rust 的 <code>tests.rs</code> / <code>*_test.rs</code> 不再当实现；文件名带 <code>generated</code> 的生成文件也不当实现；npm 版本改打 <code>/latest</code> 轻量接口，分组目录往下多探一层，候选完全不沾边就承认查不到</td><td>索引通了之后，pnpm 的「先读」指向 <code>crates/lockfile/src/next_format/tests.rs</code>（测试夹具），biome 指向 <code>generated.rs</code>（1.3 万行生成代码）；pnpm 卡还说「最新版本 3.3.1，两年以上没发版」——3.3.1 是 2016 年的版本号，查的是 npm 上别人的同名包。biome 的根包叫 <code>biome</code>（private），真身是 <code>@biomejs/biome</code>，靠「无 scope 加分」这条规则正好选错了那个 0.3.3 的无关小包</td></tr>
+      <tr><td class="v">v62 → v63</td><td>「全仓最大的一份」先看内容形态：非空行里控制流（<code>return</code> / <code>if (</code> / <code>=&gt;</code>）不足 5% 的 TS 文件当类型表，不参与</td><td>prisma 的「先读」指向 <code>sql-orm-client/src/types.ts</code>——246 个 <code>interface</code>、3,386 行，读完只知道了字段长什么样。实测区分度：这份文件控制流行占 0.9%，同目录实现文件在 14%–20%</td></tr>
+      <tr><td class="v">v63 → v64</td><td>「先读」优先在主体目录里挑；主体里挑不到够重的，就当场说明它不在主体里</td><td>prisma 主体判在 <code>packages/3-targets/</code>（111,767 行），先读却在 <code>packages/2-sql-family/</code> 的 PSL 解释器——上一句说主体在 A，下一句让人先读 B，两句拆台。顺带发现模块目录名带尾斜杠（<code>packages/3-targets/</code>），拼 <code>/</code> 成双斜杠，<code>startsWith</code> 永远不成立，第一次改完毫无变化</td></tr>
+      <tr><td class="v">v64 → v65</td><td>主体内「最大的一份」要够重：低于全仓最大的 35% 就不算骨架，退回全仓最大</td><td>axios 主体是 <code>lib/</code>，但 <code>lib/</code> 里最重的一份只有 522 行（<code>shouldBypassProxy.js</code>），真正的入口在 <code>lib/adapters/http.js</code>；unocss 退回前指着一个 440 行的 <code>preset-wind4/utils/utilities.ts</code></td></tr>
       <tr><td class="v">v56 → v59</td><td><code>samples|examples|datasets</code> 只在浅层（前三级目录）才排除；Java 仓库的版本口径改成 pom.xml；超大的包文档改用搜索接口兜底</td><td>spring-petclinic 的 Java 包叫 <code>org/springframework/samples/petclinic</code>，一刀切把 50 个 .java 全判成「示例」→ 卡上写「54 个文件里 0 行源码」，还缺 route。drizzle-orm 的 npm 文档 64MB 超过读取上限，第 4 条写「活跃度无法核实」，其实它一周发三个版本</td></tr>
       <tr><td class="v">v50</td><td>第 2 条「先读哪个文件」在 0 引用时不再只说「全仓最大的一份」，要当场说明它为什么没人引用</td><td>solid 扩进来后，第 2 条写「先读 <code>packages/web/src/server.ts</code>：全仓最大的一份」，第 5 条写「同一个文件，静态引用数是 0」——两张判断自己打架。0 引用的最大文件几乎都是入口，措辞要把它讲成入口，而不是让读者去怀疑「先读一个没人用的文件」</td></tr>
       <tr><td class="v">v49</td><td>第 3 条不许有固定句式：多包仓库必须指名「根包是不是 private 壳、多少个子包对外发布、最大的发布包是谁」</td><td><code>npm</code> 的重复度统计里「多包仓库，按子包取用」出现在 27/50 张卡（54%），一半的卡第 3 条是同一句话。顺带撞出两件事：<code>code</code> 表是按模块聚合的，文件名前缀匹配一个都命不中；<code>packages-presets/</code> 这类容器目录不被认，unocss 43 个子包行数全 0</td></tr>
       <tr><td class="v">v48</td><td>第 4 条再补一个数据源：JSR（Deno 的包仓库）。<code>deno.json</code> 里的 <code>name</code> 就是包名，<code>meta.json</code> 带每个版本的 <code>createdAt</code></td><td>扩到 50 个仓库时，denoland/fresh 根目录没有 <code>package.json</code>，npm 那条路整条走不通，第 4 条又空着。它走的是 JSR 发布（<code>@fresh/core</code>），接上后回到 2.3.3（229 天前）</td></tr>
     </tbody>
   </table></div>
-  <p style="margin-top:14px"><b>现在的证据覆盖</b>：68 张卡里 52 张能给出具体版本与发布距今；另外 16 张给的是 star 与最近一次推送时间（axios 5 天前、trpc 昨天、lodash 93 天没推送）。「活跃度无法核实」这次是 0 张——GitHub 的匿名额度打完后，判定会改抓仓库页和 <code>commits.atom</code>，这条路不吃 API 额度。</p>
+  <p style="margin-top:14px"><b>现在的证据覆盖</b>：68 张卡里 57 张能给出具体版本与发布距今；另外 11 张给的是 star 与最近一次推送时间（axios 5 天前、trpc 昨天、lodash 93 天没推送）。「活跃度无法核实」这次是 0 张——GitHub 的匿名额度打完后，判定会改抓仓库页和 <code>commits.atom</code>，这条路不吃 API 额度。</p>
   <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
 
   <h2><span>08</span>读完要多久：投入预算怎么算</h2>
@@ -232,7 +235,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
     <a class="btn primary" href="./">看 68 张判定卡 →</a>
     <a class="btn" href="./report.html">横向体检：65 个仓库摆一起</a>
     <a class="btn" href="./facts.html">65 个仓库的数字</a>
-    <a class="btn" href="./compare/">16 组对读</a>
+    <a class="btn" href="./compare/">17 组对读</a>
     <a class="btn" href="../writing/">实战记录：每一版错在哪</a>
   </div>
 

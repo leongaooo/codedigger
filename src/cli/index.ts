@@ -715,7 +715,7 @@ async function cmdCards() {
 
   // 对读配对先算出来，只算不写：卡页下面就要落盘，而卡页要挂「和谁并排读」的入口。
   // 页面生成本身仍留在后面，顺序是"先配对 → 写卡页 → 写对读页"。
-  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery;zustand,mobx;hono,express;rollup,esbuild;solid,preact;zustand,valtio;dayjs,date-fns;express,fastapi;axios,ky;core,svelte;tailwindcss,unocss;ofetch,axios;fresh,nuxt').trim();
+  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery;zustand,mobx;hono,express;rollup,esbuild;solid,preact;zustand,valtio;dayjs,date-fns;express,fastapi;axios,ky;core,svelte;tailwindcss,unocss;ofetch,axios;fresh,nuxt;prisma,drizzle-orm').trim();
   const pairByName = new Map<string, { tag: string; side: CompareSide }>();
   for (const [tag, v] of packedByTag) pairByName.set(v.side.name, { tag, side: v.side });
   const pairSpecs = pairSpec

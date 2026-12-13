@@ -112,7 +112,26 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
 
   // 多包仓库与稀疏图里「被引用最多」往往是个共用小工具，不是骨架。
   // 这时指最重的文件，并把引用最多的那个降级成对照，免得跟标题打架
-  const bigEntry = facts.files.largest[0];
+  // 「全仓最大的一份」不一定在主线上：prisma 主体是 packages/3-targets/（111,767 行），
+  // 全仓最大的实现文件却在 packages/2-sql-family/ 的 PSL 解释器里。让读者先读一个
+  // 主体之外的文件，紧接着上一句「主体在 3-targets」，两句互相拆台。
+  // 所以优先在主体目录里挑最重的一份，挑不到才退回全仓最大。
+  // 目录名带尾斜杠（"packages/3-targets/"），拼 "/" 会变成双斜杠，startsWith 永远不成立——
+  // 第一次改完没变化，就是因为这一层。
+  const mainDir = (facts.core.main[0]?.dir ?? '').replace(/\/+$/, '');
+  // 主体里"最大的一份"也得够重：axios 的主体是 lib/，但 lib/ 里最重的一份只有 522 行
+  // （shouldBypassProxy.js），全仓最大在 adapters 里，那个才该先读；
+  // vitest 更极端，主体被判到 packages/browser，最大的一份只有 714 行。
+  // 门槛取全仓最大的 35%，低于它就不算"骨架"，退回全仓最大并说明不在主体里。
+  const mainFloor = Math.max(400, Math.round((facts.files.largest[0]?.lines ?? 0) * 0.35));
+  const inMain =
+    mainDir && mainDir !== '.'
+      ? facts.files.largest.find((f) => f.path.startsWith(mainDir + '/') && f.lines >= mainFloor)
+      : undefined;
+  const bigEntry = inMain ?? facts.files.largest[0];
+  const bigWhere = inMain && facts.files.largest[0] && inMain.path !== facts.files.largest[0].path
+    ? '主体里最大的一份'
+    : '全仓最大的一份';
   // 判据同 card：图没连上时才按体量兜底，图连得上就按引用走
   const graphThin = !key || key.inDegree <= 1
     || key.inDegree < Math.max(3, facts.size.files * 0.05) || facts.shape === 'app';
@@ -127,11 +146,18 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
     // 「先读最大的那份」和「它静态引用数是 0」并列会被读成自相矛盾（solid 的
     // server.ts 7,705 行、0 引用）。0 引用的最大文件几乎都是入口，得当场说清。
     const isolated = bigEntry.inDegree === 0;
+    // 主体目录里没有足够重的文件时（prisma 的 3-targets 有 803 个文件，最重的一份不到千行），
+    // 只能退回全仓最大——那份往往在另一个子系统里（prisma 是 2-sql-family 的 PSL 解释器，
+    // drizzle 是 drizzle-kit 的差异比对）。不点破，读者会觉得「主体在 A、先读 B」自相矛盾。
+    const outsideMain =
+      mainDir && mainDir !== '.' && !bigEntry.path.startsWith(mainDir + '/')
+        ? `；它不在主体目录 ${mainDir} 里，是另一个自成一体的子系统`
+        : '';
     return {
       key: 'entry',
       claim: isolated
-        ? `先读 ${bigEntry.path}：全仓最大的一份，独立入口`
-        : `先读 ${bigEntry.path}：全仓最大的一份`,
+        ? `先读 ${bigEntry.path}：${bigWhere}，独立入口`
+        : `先读 ${bigEntry.path}：${bigWhere}`,
       detail: isolated
         ? `${fmt(bigEntry.lines)} 行；仓库里没有文件引用它——${
             facts.shape === 'monorepo'
@@ -141,8 +167,8 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
                 : '入口由使用方或框架调起'
           }，从它往下读`
         : key && key.path !== bigEntry.path
-          ? `${fmt(bigEntry.lines)} 行；被引用最多的是 ${key.path}（${key.inDegree} 处），那是被复用的工具，不是骨架`
-          : `${fmt(bigEntry.lines)} 行，从它往下读`,
+          ? `${fmt(bigEntry.lines)} 行；被引用最多的是 ${key.path}（${key.inDegree} 处），那是被复用的工具，不是骨架${outsideMain}`
+          : `${fmt(bigEntry.lines)} 行，从它往下读${outsideMain}`,
       evidence: bigEntry.path,
       basis: 'code',
     };

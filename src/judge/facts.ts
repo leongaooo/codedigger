@@ -1245,10 +1245,46 @@ function fileTopology(
   const largestPool = impl.length
     ? impl
     : files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isGeneratedFile(f.path));
-  const largest = largestPool
-    .sort((a, b) => b.lines - a.lines)
-    .slice(0, limit)
-    .map((f) => fact(f.path));
+  // 「全仓最大的一份」常常不是实现，而是类型表：prisma 的「先读」一度指向
+  // packages/3-extensions/sql-orm-client/src/types.ts，一万多行的 interface 堆叠，
+  // 读完只知道了字段长什么样，不知道这个库怎么跑。drizzle 那边同理。
+  // 判据只看内容形态——非空行里大半是 type / interface / enum 的声明与字段行——
+  // 不看文件名，因为 types.ts 也可能是真正的中枢（那种文件通常行数不大）。
+  // 只检查行数最靠前的十几份，避免为了排序把整仓源码读一遍。
+  const looksLikeTypeTable = (p: string): boolean => {
+    if (!/\.[cm]?[jt]sx?$/.test(p) || /\.d\.[cm]?ts$/i.test(p)) return false;
+    let text = '';
+    try {
+      text = readFileSync(join(root, p), 'utf8').slice(0, 400_000);
+    } catch {
+      return false;
+    }
+    const lines = text.split('\n').filter((l) => l.trim() && !/^\s*(\/\/|\/\*|\*)/.test(l));
+    if (lines.length < 200) return false;
+    // 主判据：几乎没有控制流。签名、字段、注释堆起来的文件里，`return` / `if (` / `=>`
+    // 这类行极少；真正的实现文件不可能这么干净。prisma 的 types.ts 有 246 个 interface、
+    // 3,386 行，但函数体只有零星几个箭头类型。
+    // 实测区分度够用：prisma 的 types.ts 控制流行占 0.9%，
+    // 同目录的实现文件在 14%–20%（collection-methods 0.142、collection-dispatch 0.199）。
+    // 5% 这条线把它们分开，且不看文件名——叫 types.ts 的中枢文件只要有逻辑就不会被排掉。
+    let impl = 0;
+    for (const l of lines) {
+      if (/\b(function|return|if\s*\(|for\s*\(|while\s*\(|switch\s*\(|=>)/.test(l)) impl++;
+    }
+    return impl / lines.length < 0.05;
+  };
+  const rankedLargest = largestPool.slice().sort((a, b) => b.lines - a.lines);
+  const largestPick: typeof rankedLargest = [];
+  let inspectedBig = 0;
+  for (const f of rankedLargest) {
+    if (largestPick.length >= limit) break;
+    if (inspectedBig < 12 && f.lines >= 500) {
+      inspectedBig++;
+      if (looksLikeTypeTable(f.path)) continue;
+    }
+    largestPick.push(f);
+  }
+  const largest = largestPick.map((f) => fact(f.path));
 
   // 每模块的纯代码行数：锁文件、文档、配置都不算
   const code = new Map<string, { lines: number; files: number }>();
