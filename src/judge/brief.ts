@@ -112,26 +112,11 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
 
   // 多包仓库与稀疏图里「被引用最多」往往是个共用小工具，不是骨架。
   // 这时指最重的文件，并把引用最多的那个降级成对照，免得跟标题打架
-  // 「全仓最大的一份」不一定在主线上：prisma 主体是 packages/3-targets/（111,767 行），
-  // 全仓最大的实现文件却在 packages/2-sql-family/ 的 PSL 解释器里。让读者先读一个
-  // 主体之外的文件，紧接着上一句「主体在 3-targets」，两句互相拆台。
-  // 所以优先在主体目录里挑最重的一份，挑不到才退回全仓最大。
-  // 目录名带尾斜杠（"packages/3-targets/"），拼 "/" 会变成双斜杠，startsWith 永远不成立——
-  // 第一次改完没变化，就是因为这一层。
+  // 「先读哪一份」只认 facts.readFirst（facts.ts 里算好的唯一答案）：
+  // 主体目录里够重的优先，否则全仓最大。标题与正文共用它，避免两处口径打架。
   const mainDir = (facts.core.main[0]?.dir ?? '').replace(/\/+$/, '');
-  // 主体里"最大的一份"也得够重：axios 的主体是 lib/，但 lib/ 里最重的一份只有 522 行
-  // （shouldBypassProxy.js），全仓最大在 adapters 里，那个才该先读；
-  // vitest 更极端，主体被判到 packages/browser，最大的一份只有 714 行。
-  // 门槛取全仓最大的 35%，低于它就不算"骨架"，退回全仓最大并说明不在主体里。
-  const mainFloor = Math.max(400, Math.round((facts.files.largest[0]?.lines ?? 0) * 0.35));
-  const inMain =
-    mainDir && mainDir !== '.'
-      ? facts.files.largest.find((f) => f.path.startsWith(mainDir + '/') && f.lines >= mainFloor)
-      : undefined;
-  const bigEntry = inMain ?? facts.files.largest[0];
-  const bigWhere = inMain && facts.files.largest[0] && inMain.path !== facts.files.largest[0].path
-    ? '主体里最大的一份'
-    : '全仓最大的一份';
+  const bigEntry = facts.readFirst ?? facts.files.largest[0];
+  const bigWhere = facts.readFirst?.inMain ? '主体里最大的一份' : '全仓最大的一份';
   // 判据同 card：图没连上时才按体量兜底，图连得上就按引用走
   const graphThin = !key || key.inDegree <= 1
     || key.inDegree < Math.max(3, facts.size.files * 0.05) || facts.shape === 'app';

@@ -127,6 +127,11 @@ export interface JudgeFacts {
   core: CoreFacts;
   /** 文件级关键节点：模块图为空时（扁平 src/）唯一能回答"核心在哪"的证据 */
   files: { key: FileFact[]; largest: FileFact[] };
+  /**
+   * 「先读哪一份」的唯一答案：卡面标题、第 2 条判断都用它。
+   * 分开算过一次，结果标题说「最重的是 A」、正文说「先读 B」——两处口径必须同一个来源。
+   */
+  readFirst: { path: string; lines: number; inDegree: number; inMain: boolean } | null;
   pkg: PkgFacts | null;
   health: HealthFacts | null;
   readme: ReadmeFact | null;
@@ -1329,6 +1334,7 @@ export function collectFacts(
       core: { foundation: [], main: [], entries: [] },
       exportsTop: [],
       files: { key: [], largest: [] },
+      readFirst: null,
       pkg,
       health,
       readme,
@@ -1340,6 +1346,19 @@ export function collectFacts(
   }
   const { shape, evidence: shapeEvidence } = detectShape(map, pkg);
   const core = pickCore(map, ft.code);
+  // 主体目录里最重的一份优先，但得够重（全仓最大的 35%），否则退回全仓最大。
+  const readFirst = (() => {
+    const mainDir = (core.main[0]?.dir ?? '').replace(/\/+$/, '');
+    const top = ft.largest[0];
+    if (!top) return null;
+    const floor = Math.max(400, Math.round(top.lines * 0.35));
+    const cand =
+      mainDir && mainDir !== '.'
+        ? ft.largest.find((f) => f.path.startsWith(mainDir + '/') && f.lines >= floor)
+        : undefined;
+    const pick = cand ?? top;
+    return { path: pick.path, lines: pick.lines, inDegree: pick.inDegree, inMain: !!cand && cand.path !== top.path };
+  })();
   if (pkg && pkg.workspaces && (pkg.ecosystem ?? 'npm') === 'npm') {
     const subs = readSubPackages(root, ft.code, pkg.workspaceGlobs);
     if (subs.length >= 2) pkg.subPackages = subs;
@@ -1364,6 +1383,7 @@ export function collectFacts(
     core,
     exportsTop,
     files: { key: ft.key, largest: ft.largest },
+    readFirst,
     pkg,
     health,
     readme,

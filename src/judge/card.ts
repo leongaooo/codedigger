@@ -560,7 +560,9 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
       // 只占全仓 1% 的文件也说不上是"地基"：lodash 的 lib/common/util.js 41 行、占 19k 行的 0.2%，
       // 卡在 40 行阈值上方混了过去，把单文件库的主体讲成了一个小工具。
       const tooSmall = !!top && (top.lines < 40 || top.lines / Math.max(1, facts.size.lines) < 0.01);
-      if (sparse || tooSmall) return big ? `最重的是 ${big.path}` : null;
+      // 与第 2 条判断同一个来源（facts.readFirst）：标题说 A 最重、正文让人先读 B，
+      // 是最容易被读者抓到的不一致。
+      if (sparse || tooSmall) return facts.readFirst ? `最重的是 ${facts.readFirst.path}` : (big ? `最重的是 ${big.path}` : null);
       return top.inDegree >= 2 ? `地基是 ${top.path}` : null;
     })(),
   ].filter(Boolean);
