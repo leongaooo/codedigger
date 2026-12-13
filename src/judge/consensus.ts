@@ -54,7 +54,12 @@ function getJson(path: string, timeoutMs = 8000): Promise<Record<string, unknown
       {
         hostname: 'api.github.com',
         path,
-        headers: { 'user-agent': 'codedigger/0.1', accept: 'application/vnd.github+json' },
+        headers: {
+          'user-agent': 'codedigger/0.1',
+          accept: 'application/vnd.github+json',
+          // 有 token 就用：未认证每小时 60 次，18 个仓库批量重算两次就见底了
+          ...(process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
+        },
         timeout: timeoutMs,
       },
       (res: import('node:http').IncomingMessage) => {

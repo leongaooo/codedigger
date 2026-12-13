@@ -276,6 +276,23 @@ function sectionHealth(facts: JudgeFacts): CardSection {
   const h = facts.health;
   const lines: CardLine[] = [];
 
+  // 维护者自己的表态放在最前面：这句话能直接决定"要不要用"。
+  const stand = facts.readme?.standing;
+  if (stand) {
+    lines.push({
+      text: `${stand.kind === 'deprecated' ? '仓库声明已弃用' : '仓库已进入维护模式'}：${stand.quote}`,
+      basis: 'readme',
+      evidence: facts.readme?.path ?? 'README',
+    });
+  }
+  if (facts.consensus?.available && facts.consensus.archived) {
+    lines.push({
+      text: '仓库已被作者归档（只读）：不会再合入改动，依赖等于冻结',
+      basis: 'code',
+      evidence: 'GitHub archived',
+    });
+  }
+
   // 服务端存的是解压后的源码，没有 .git。这时别放弃——
   // GitHub 的 pushed_at 同样能回答"最近还在动吗"。
   const c = facts.consensus;

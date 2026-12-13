@@ -25,6 +25,7 @@ import { buildBrief } from '../judge/brief.js';
 import type { RepoBrief } from '../judge/brief.js';
 import { renderCardPage, renderIndexPage } from '../cards/page.js';
 import { renderComparePage } from '../cards/compare.js';
+import { renderReportPage } from '../cards/report.js';
 import type { CompareSide } from '../cards/compare.js';
 import type { IndexItem } from '../cards/page.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
@@ -546,7 +547,7 @@ async function cmdCards() {
 
   // 判定规则一改，旧缓存就是错的（sha 没变但结论应该变）。
   // 手动递增这个数字，等于宣布"以前生成的卡全部作废"。
-  const RULES_VERSION = 13;
+  const RULES_VERSION = 19;
 
   const generatedAt = new Date().toISOString().slice(0, 10);
   const indexItems: IndexItem[] = [];
@@ -595,7 +596,11 @@ async function cmdCards() {
         const card = buildCard(facts);
         const brief = buildBrief(facts, card);
         packed = { v: RULES_VERSION, sha: repo.sha, card, brief, size: facts.size };
-        writeFileSync(cacheFile, JSON.stringify(packed, null, 2));
+        // 拿不到外部元数据时不要把结果写进缓存：否则一次限流会把"活跃度无法核实"
+        // 钉死在这张卡上，直到仓库下一次提交才会重算。宁可下次再请求一次。
+        if (consensus && consensus.available) {
+          writeFileSync(cacheFile, JSON.stringify(packed, null, 2));
+        }
       } catch (error) {
         console.log(`跳过 ${tag}：${(error as Error).message}`);
         continue;
@@ -691,6 +696,24 @@ async function cmdCards() {
     console.log(`⇄ ${na} vs ${nb} → ${join(compareDir, `${slug}.html`)}`);
   }
 
+  // 横向体检：18 张卡放一起才看得出规律，单张卡看不出。
+  writeFileSync(
+    join(outDir, 'report.html'),
+    renderReportPage(
+      [...packedByTag.values()].map(({ side }) => ({
+        owner: side.owner,
+        name: side.name,
+        shape: side.shape,
+        files: side.size.files,
+        lines: side.size.lines,
+        modules: side.size.modules,
+        brief: side.brief,
+      })),
+      origin,
+      generatedAt,
+    ),
+  );
+
   writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt, compareLinks));
 
   // sitemap 跟着卡一起生成：卡是内容，sitemap 是让爬虫知道这些内容存在的那张纸。
@@ -700,6 +723,7 @@ async function cmdCards() {
     `  <url><loc>${origin}/cards/</loc><changefreq>weekly</changefreq></url>`,
     ...indexItems.map((r) => `  <url><loc>${origin}/cards/${r.owner}-${r.name}.html</loc></url>`),
     ...compareLinks.map((c) => `  <url><loc>${origin}/cards/compare/${c.slug}.html</loc></url>`),
+    `  <url><loc>${origin}/cards/report.html</loc></url>`,
     '</urlset>',
     '',
   ].join('\n');

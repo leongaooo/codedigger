@@ -52,6 +52,7 @@ const SHAPE_LABEL: Record<string, string> = {
 const BASIS_LABEL: Record<string, string> = {
   code: '代码事实',
   infer: '推断',
+  readme: '仓库自述',
   self: '仓库自述',
 };
 
@@ -493,6 +494,11 @@ export function renderIndexPage(
   <div class="sectitle">按收录顺序</div>
   <div class="list">${rows}</div>
   <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
+  <a class="duo" href="./report.html" style="margin:14px 0 22px">
+    <span class="dvs">横向体检</span>
+    <span class="dn">把 ${items.length} 个仓库摆在一起看</span>
+    <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
+  </a>
   <div class="cta">
     <p>想看自己的仓库？丢个地址进去，不用注册。</p>
     <a class="btn" href="${esc(origin)}/">打开码探 →</a>

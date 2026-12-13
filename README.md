@@ -40,7 +40,14 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod 等 18 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**——主张「能回指源码」，就把原文放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod 等 18 个，一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+
+卡库之上还有两页：
+
+- **[对读](https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html)**：两份卡并排，同一序号的判断左右对照，回答「这两个，先读哪个」。
+- **[横向体检](https://codedigger.leongao.me/cards/report.html)**：18 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
+
+判定器也认**仓库自己的表态**：README 里写明「已弃用 / 进入维护模式」时，这条会顶掉 star 数排在健康度第一句（moment、got 都命中过）。版本级弃用（"Got v11 is no longer maintained"）不算，那句说的是某个大版本，不是这个仓库。
 
 ## 写作记录
 
@@ -52,6 +59,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 | [线上 500，我在服务器上抓了 32 秒包，发现请求根本没进来](https://juejin.cn/post/7718018167830888482) | nginx 日志干净、应用无错，包在抵达网卡前就丢了 |
 | [让机器读 9 个开源仓库，它判错了 6 次，每次都错得很有道理](https://juejin.cn/post/7718204599928176674) | 九张判定卡逐条核对，六条是错的，以及每条错在哪 |
 | [它没报错，只是少读了一半文件](https://juejin.cn/post/7718217221273108522) | 卡库扩到 18 个仓库，判定器又错 3 次，这次错在喂给它的文件集里 |
+| 判定卡开始读仓库自己的"遗书"（待发） | moment 的 README 写着"now in maintenance mode"，判定器第一次把维护者的话排在 star 前面 |
 
 索引页：<https://codedigger.leongao.me/writing/>
 

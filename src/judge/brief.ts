@@ -275,6 +275,31 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
 function lineLife(facts: JudgeFacts): BriefLine | null {
   const h = facts.health;
   const c = facts.consensus;
+
+  // 维护者自己说"别用了"，这句话的分量高于任何 star 数和推送时间。
+  const stand = facts.readme?.standing;
+  if (stand) {
+    const stars = c?.available && c.stars !== null ? `${fmt(c.stars)} star` : '';
+    const push = c?.available && c.pushedDays !== null ? (c.pushedDays === 0 ? '今天有推送' : `${c.pushedDays} 天前有推送`) : '';
+    return {
+      key: 'life',
+      claim: stand.kind === 'deprecated' ? '仓库自己声明已弃用' : '仓库自己说明：已进入维护模式',
+      detail: `README 原话：「${stand.quote}」${[stars, push].filter(Boolean).length ? ` · 数据上${[stars, push].filter(Boolean).join('，')}` : ''}`,
+      evidence: facts.readme?.path ?? 'README',
+      basis: 'readme',
+    };
+  }
+  // 归档（只读）是比"多久没推送"更硬的事实：作者已经关掉这个项目了。
+  if (c?.available && c.archived) {
+    const stars = c.stars !== null ? `${fmt(c.stars)} star` : '';
+    return {
+      key: 'life',
+      claim: '仓库已被作者归档，只读',
+      detail: `${[stars, '归档后不会再合入改动，依赖它等于依赖一份冻结的代码'].filter(Boolean).join(' · ')}`,
+      evidence: 'GitHub archived',
+      basis: 'code',
+    };
+  }
   if (h?.available && h.lastCommitDays !== null) {
     const d = h.lastCommitDays;
     const word = d <= 30 ? '还在动' : d <= 180 ? '在动，但节奏慢' : '基本停了';

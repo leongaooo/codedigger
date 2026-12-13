@@ -4,7 +4,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { RepoMap } from '../schema/types.js';
 import type { ConsensusFacts } from './consensus.js';
 import type { StarGrowth } from './snapshots.js';
@@ -104,6 +104,11 @@ export interface ReadmeFact {
   title: string | null;
   /** 去掉徽章、图片、HTML 后的正文首段 */
   lead: string;
+  /**
+   * 仓库自己的表态：README 里明确写"已弃用 / 进入维护模式"。
+   * 这比 star 数和推送时间更能决定"敢不敢依赖"，而且是被维护者亲自说出口的。
+   */
+  standing: { kind: 'deprecated' | 'maintenance'; quote: string } | null;
 }
 
 export interface JudgeFacts {
@@ -658,8 +663,49 @@ function readExports(
   return [...names].slice(0, 12);
 }
 
+/**
+ * 从 README 里找"我们不再推荐用自己"的句子。
+ * 只认同时出现弃用措辞和主体指代的句子，避免把"某个 API 已弃用"当成项目弃用。
+ */
+function readStanding(
+  text: string,
+  projectName?: string,
+): { kind: 'deprecated' | 'maintenance'; quote: string } | null {
+  const flat = text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`>#|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,!?])/g, '$1');   // markdown 加粗留下的"mode ."要还原成"mode."
+
+  const sentences = flat
+    .split(/(?<=[.!?。])\s+/)
+    .map((x) => x.trim())
+    .filter((x) => x.length >= 20 && x.length <= 400);
+  const deprecated = /(no longer (maintained|supported|recommended))|(has been deprecated)|(is deprecated)|(reached (its )?end[- ]of[- ]life)|(end[- ]of[- ]life)|(no longer (be )?maintained)/i;
+  const maintenance = /(in maintenance mode)|(legacy (project|package|library))|(maintenance[- ]only)|(only (receiv|accept)s? (bug )?fixes)/i;
+  const aboutSelf = /(this|the)\s+(project|package|library|repo(sitory)?|framework|tool)|we (recommend|suggest|no longer)|you should (not|switch|migrate|use)/i;
+  // 项目名也算主体指代："Moment.js is a legacy project" 里没有"this project"，
+  // 但那句话说的就是它自己。
+  const nameRe =
+    projectName && projectName.length >= 3
+      ? new RegExp(`\\b${projectName.replace(/[^\w.-]/g, '')}\\b`, 'i')
+      : null;
+  const refersToSelf = (sen: string): boolean => aboutSelf.test(sen) || (nameRe ? nameRe.test(sen) : false);
+  // 「Got v11 is no longer maintained」说的是某个大版本，不是这个仓库；
+  // 拿它当项目弃用会把 v14 的用户吓跑，这是典型的错话。
+  const versionOnly = /\bv\d+(\.\d+)*\b|\bversion \d/i;
+  for (const sen of sentences) {
+    if (versionOnly.test(sen)) continue;
+    if (deprecated.test(sen) && refersToSelf(sen)) return { kind: 'deprecated', quote: sen.slice(0, 200) };
+    if (maintenance.test(sen) && refersToSelf(sen)) return { kind: 'maintenance', quote: sen.slice(0, 200) };
+  }
+  return null;
+}
+
 /** 取 README 的标题与首段正文；只做清洗，不做概括 */
-function readReadme(root: string): ReadmeFact | null {
+function readReadme(root: string, projectName?: string): ReadmeFact | null {
   const names = ['README.md', 'readme.md', 'README.MD', 'Readme.md', 'README.markdown', 'README.rst', 'README'];
   const hit = names.map((n) => join(root, n)).find((p) => existsSync(p));
   if (!hit) return null;
@@ -703,6 +749,7 @@ function readReadme(root: string): ReadmeFact | null {
     path: hit.slice(root.length + 1),
     title: titleMatch ? titleMatch[1].trim() : null,
     lead: lead.slice(0, 900),
+    standing: readStanding(text, projectName ?? basename(root)),
   };
 }
 
@@ -985,7 +1032,9 @@ export function collectFacts(
   if (!health) warnings.push('不是 git 仓库或 git 不可用，健康度无法评估');
 
   const ft = fileTopology(root);
-  const readme = readReadme(root);
+  // 项目名要的是仓库名（moment），不是目录名（src）：README 里那句
+  // "Moment.js is a legacy project" 靠项目名才认得出主语是它自己。
+  const readme = readReadme(root, consensus?.repo?.split('/')[1]);
   // 唯一无法出卡的情况：仓库里没有我们能读的源码。
   // lottie-ios 这种纯 Swift 仓库若照常出卡，会给"0 个代码模块"的废结论。
   if (ft.codeCount === 0) {
