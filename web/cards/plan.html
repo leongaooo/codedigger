@@ -83,6 +83,37 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
 .week td.n{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap;text-align:right}
 .mini{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;background:rgba(111,211,255,.04)}
 .mini .mt{font-size:14px;font-weight:700;margin-bottom:4px}
+.prog{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 22px;background:linear-gradient(180deg,rgba(61,220,151,.06),transparent 70%)}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px}
+.prog-l{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--faint)}
+.prog-v{color:var(--muted);font-family:var(--mono);font-size:12px}
+.prog-v b{color:var(--green);font-size:15px}
+.prog-bar{height:6px;border-radius:6px;background:var(--soft);margin:10px 0 8px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:linear-gradient(90deg,#3ddc97,#6fd3ff);transition:width .35s ease}
+.prog-hint{margin:0;font-size:12px;color:var(--faint)}
+.ckh{width:44px}
+td.ck{width:44px;padding-right:0}
+td.ck input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);background:var(--panel);display:block;cursor:pointer;position:relative;transition:border-color .15s,background .15s}
+td.ck input:checked{border-color:var(--green);background:rgba(61,220,151,.14)}
+td.ck input:checked::after{content:"";position:absolute;left:6px;top:2.5px;width:6px;height:11px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(42deg)}
+tr.done td:not(.ck) a{color:var(--faint);text-decoration:line-through}
+tr.done td{opacity:.62}
+@media(max-width:430px){td.ck input{width:24px;height:24px}}
+@media(max-width:560px){
+  .week{padding:16px 14px}
+  .week table,.week tbody,.week tr,.week td{display:block;width:auto}
+  .week thead{display:none}
+  .week tr{border:1px solid var(--line);border-radius:12px;padding:12px 14px 13px;margin:0 0 10px;position:relative;background:rgba(255,255,255,.012)}
+  .week td{border:0;padding:0;color:var(--muted)}
+  .week td.ck{position:absolute;right:12px;top:12px;width:auto;padding:0}
+  .week td:nth-child(2){padding-right:34px;font-size:15.5px;margin-bottom:2px}
+  .week td:nth-child(3),.week td:nth-child(4){display:inline-block;font-size:11.5px;color:var(--faint);margin-right:10px;text-align:left}
+  .week td:nth-child(3)::after{content:" 行"}
+  .week td:nth-child(5){margin-top:6px;font-size:13px;line-height:1.6;color:var(--muted)}
+  .week td:nth-child(5)::before{content:"读完写：";color:var(--faint);font-family:var(--mono);font-size:10.5px}
+  tr.done td{opacity:1}
+  tr.done td:nth-child(2) a{color:var(--faint);text-decoration:line-through}
+}
 </style>
 <style>.week td:first-child a{font-weight:600}</style>
 </head>
@@ -98,18 +129,24 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <h1>三周读完 10 个仓库，<br><em>每周 4 小时</em></h1>
   <p class="lede">顺序不是按热度排的，是按「你现在能不能读懂下一个」排的：先看一个 44 行的库，确认「读完一个库」是什么感觉；再看状态与请求怎么被组织；最后才碰多包的大工程。每个仓库配一个读完标准——<b>一句话，能指到文件</b>。写不出来，就是还没读懂。</p>
 
+  <div class="prog">
+    <div class="prog-top"><span class="prog-l">进度</span><span class="prog-v"><b id="pn">0</b> / 10 个读完</span></div>
+    <div class="prog-bar"><i id="pb" style="width:0%"></i></div>
+    <p class="prog-hint" id="ph">勾掉一格就打一个勾，存在你这台设备上，不联网、不上传。</p>
+  </div>
+
   <div class="note">三条规矩：① 不读整仓，只读卡上标的「够用线」；② 每一格的时间按 40 行/分钟精读算，你读得快就直接减半；③ 读完不写那句话，就当没读——这一页的产出是十句话，不是十次浏览。</div>
   <div class="week">
     <div class="wk"><span class="wn">WEEK 01</span><span class="budget">5 个 · 2,746 行 · 约 2 小时</span></div>
     <div class="wt">先看见「一个库能有多小」</div>
     <div class="tw"><table>
-      <thead><tr><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
+      <thead><tr><th class="ckh">读完</th><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
       <tbody>
-      <tr><td><a href="lukeed-clsx.html">clsx</a></td><td class="n">44</td><td class="n">3 分</td><td>参数里字符串、对象、数组三种形态，是在哪个函数的哪几行被拍平的</td></tr>
-      <tr><td><a href="ai-nanoid.html">nanoid</a></td><td class="n">264</td><td class="n">5 分</td><td>随机字节来自哪个 Web API，为什么不能用 Math.random</td></tr>
-      <tr><td><a href="unjs-ofetch.html">ofetch</a></td><td class="n">722</td><td class="n">20 分</td><td>一个请求从 ofetch() 到 window.fetch 之间经过几个钩子、按什么顺序</td></tr>
-      <tr><td><a href="sindresorhus-ky.html">ky</a></td><td class="n">2,012</td><td class="n">50 分</td><td>重试是谁触发的、在哪一步判定「这次算失败」</td></tr>
-      <tr><td><a href="immerjs-immer.html">immer</a></td><td class="n">1,745</td><td class="n">45 分</td><td>改草稿对象为什么不动原对象——Proxy 的哪个 trap 在挡</td></tr>
+      <tr data-key="lukeed-clsx"><td class="ck"><input type="checkbox" aria-label="标记 clsx 已读完"></td><td><a href="lukeed-clsx.html">clsx</a></td><td class="n">44</td><td class="n">3 分</td><td>参数里字符串、对象、数组三种形态，是在哪个函数的哪几行被拍平的</td></tr>
+      <tr data-key="ai-nanoid"><td class="ck"><input type="checkbox" aria-label="标记 nanoid 已读完"></td><td><a href="ai-nanoid.html">nanoid</a></td><td class="n">264</td><td class="n">5 分</td><td>随机字节来自哪个 Web API，为什么不能用 Math.random</td></tr>
+      <tr data-key="unjs-ofetch"><td class="ck"><input type="checkbox" aria-label="标记 ofetch 已读完"></td><td><a href="unjs-ofetch.html">ofetch</a></td><td class="n">722</td><td class="n">20 分</td><td>一个请求从 ofetch() 到 window.fetch 之间经过几个钩子、按什么顺序</td></tr>
+      <tr data-key="sindresorhus-ky"><td class="ck"><input type="checkbox" aria-label="标记 ky 已读完"></td><td><a href="sindresorhus-ky.html">ky</a></td><td class="n">2,012</td><td class="n">50 分</td><td>重试是谁触发的、在哪一步判定「这次算失败」</td></tr>
+      <tr data-key="immerjs-immer"><td class="ck"><input type="checkbox" aria-label="标记 immer 已读完"></td><td><a href="immerjs-immer.html">immer</a></td><td class="n">1,745</td><td class="n">45 分</td><td>改草稿对象为什么不动原对象——Proxy 的哪个 trap 在挡</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -117,12 +154,12 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
     <div class="wk"><span class="wn">WEEK 02</span><span class="budget">4 个 · 11,741 行 · 约 5 小时</span></div>
     <div class="wt">看结构：状态、渲染、请求怎么被组织</div>
     <div class="tw"><table>
-      <thead><tr><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
+      <thead><tr><th class="ckh">读完</th><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
       <tbody>
-      <tr><td><a href="preactjs-preact.html">preact</a></td><td class="n">1,643</td><td class="n">40 分</td><td>setState 之后到 DOM 变化之间，哪一步做了 diff</td></tr>
-      <tr><td><a href="vuejs-pinia.html">pinia</a></td><td class="n">2,448</td><td class="n">1 小时</td><td>store 定义之后值存在哪，组件靠什么读到它</td></tr>
-      <tr><td><a href="unjs-h3.html">h3</a></td><td class="n">2,074</td><td class="n">50 分</td><td>一个请求进来，事件对象由谁创建，中间件按什么顺序串</td></tr>
-      <tr><td><a href="honojs-hono.html">hono</a></td><td class="n">5,576</td><td class="n">2.3 小时</td><td>路由匹配和中间件执行为什么能在同一棵树里完成</td></tr>
+      <tr data-key="preactjs-preact"><td class="ck"><input type="checkbox" aria-label="标记 preact 已读完"></td><td><a href="preactjs-preact.html">preact</a></td><td class="n">1,643</td><td class="n">40 分</td><td>setState 之后到 DOM 变化之间，哪一步做了 diff</td></tr>
+      <tr data-key="vuejs-pinia"><td class="ck"><input type="checkbox" aria-label="标记 pinia 已读完"></td><td><a href="vuejs-pinia.html">pinia</a></td><td class="n">2,448</td><td class="n">1 小时</td><td>store 定义之后值存在哪，组件靠什么读到它</td></tr>
+      <tr data-key="unjs-h3"><td class="ck"><input type="checkbox" aria-label="标记 h3 已读完"></td><td><a href="unjs-h3.html">h3</a></td><td class="n">2,074</td><td class="n">50 分</td><td>一个请求进来，事件对象由谁创建，中间件按什么顺序串</td></tr>
+      <tr data-key="honojs-hono"><td class="ck"><input type="checkbox" aria-label="标记 hono 已读完"></td><td><a href="honojs-hono.html">hono</a></td><td class="n">5,576</td><td class="n">2.3 小时</td><td>路由匹配和中间件执行为什么能在同一棵树里完成</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -130,9 +167,9 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
     <div class="wk"><span class="wn">WEEK 03</span><span class="budget">1 个 · 11,017 行 · 约 4.6 小时</span></div>
     <div class="wt">看大工程：多包与插件系统</div>
     <div class="tw"><table>
-      <thead><tr><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
+      <thead><tr><th class="ckh">读完</th><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
       <tbody>
-      <tr><td><a href="vitejs-vite.html">vite</a></td><td class="n">11,017</td><td class="n">4.6 小时</td><td>dev 和 build 分别从哪个入口进，插件钩子在哪一步被调用</td></tr>
+      <tr data-key="vitejs-vite"><td class="ck"><input type="checkbox" aria-label="标记 vite 已读完"></td><td><a href="vitejs-vite.html">vite</a></td><td class="n">11,017</td><td class="n">4.6 小时</td><td>dev 和 build 分别从哪个入口进，插件钩子在哪一步被调用</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -164,5 +201,33 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script>
+(function(){
+  var KEY='cd.plan.v1';
+  var boxes=[].slice.call(document.querySelectorAll('tr[data-key] input[type=checkbox]'));
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
+  var n=document.getElementById('pn'), bar=document.getElementById('pb'), hint=document.getElementById('ph');
+  function render(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    n.textContent=done;
+    bar.style.width=(done/boxes.length*100)+'%';
+    boxes.forEach(function(b){b.closest('tr').classList.toggle('done',b.checked);});
+    hint.textContent = done===0 ? '勾掉一格就打一个勾，存在你这台设备上，不联网、不上传。'
+      : done===boxes.length ? '十个都读完了。现在回去看那张「数字」页，你会认得出哪些数字是坑。'
+      : '还差 '+(boxes.length-done)+' 个。别跳着勾——顺序是按「能不能读懂下一个」排的。';
+  }
+  boxes.forEach(function(b){
+    var k=b.closest('tr').getAttribute('data-key');
+    b.checked=!!saved[k];
+    b.addEventListener('change',function(){
+      saved[k]=b.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      render();
+    });
+  });
+  render();
+})();
+</script>
 </body>
 </html>
