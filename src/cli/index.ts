@@ -25,7 +25,7 @@ import { buildBrief } from '../judge/brief.js';
 import { RULES_VERSION } from '../judge/version.js';
 import type { RepoBrief } from '../judge/brief.js';
 import { renderCardPage, renderIndexPage } from '../cards/page.js';
-import { renderComparePage, readableName } from '../cards/compare.js';
+import { renderComparePage, renderCompareIndex, coreVerdict, readableName } from '../cards/compare.js';
 import { renderReportPage } from '../cards/report.js';
 import { renderHoursPage } from '../cards/hours.js';
 import type { CompareSide } from '../cards/compare.js';
@@ -686,7 +686,7 @@ async function cmdCards() {
   // 那会给人一种"我替你比过了"的错觉。
   // 对读只挑「同类、读者真会纠结」的组合：一个框架选型、一个工具取舍、一个老库对照、一个 DOM 操作方式
   const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery;zustand,mobx;hono,express;rollup,esbuild;solid,preact;zustand,valtio;dayjs,date-fns;express,fastapi;axios,ky').trim();
-  const compareLinks: { slug: string; a: string; b: string }[] = [];
+  const compareLinks: { slug: string; a: string; b: string; verdict: string }[] = [];
   const compareDir = join(outDir, 'compare');
   const byName = new Map<string, { tag: string; side: CompareSide }>();
   for (const [tag, v] of packedByTag) byName.set(v.side.name, { tag, side: v.side });
@@ -706,8 +706,15 @@ async function cmdCards() {
     }
     const slug = `${A.side.owner}-${A.side.name}-vs-${B.side.owner}-${B.side.name}`;
     writeFileSync(join(compareDir, `${slug}.html`), renderComparePage(A.side, B.side, origin, generatedAt));
-    compareLinks.push({ slug, a: readableName(A.side), b: readableName(B.side) });
+    compareLinks.push({ slug, a: readableName(A.side), b: readableName(B.side), verdict: coreVerdict(A.side, B.side) });
     console.log(`⇄ ${na} vs ${nb} → ${join(compareDir, `${slug}.html`)}`);
+  }
+
+  // 对读目录：12 组并排读的入口。之前只有首页散着几个链接，
+  // 想找"这两个是不是已经比过了"没有地方可查。
+  if (specs.length) {
+    writeFileSync(join(compareDir, 'index.html'), renderCompareIndex(compareLinks, origin, generatedAt));
+    console.log(`⇄ 对读目录 → ${join(compareDir, 'index.html')}（${compareLinks.length} 组）`);
   }
 
   // 横向体检：18 张卡放一起才看得出规律，单张卡看不出。
@@ -760,6 +767,7 @@ async function cmdCards() {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `  <url><loc>${origin}/cards/</loc><changefreq>weekly</changefreq></url>`,
     ...indexItems.map((r) => `  <url><loc>${origin}/cards/${r.owner}-${r.name}.html</loc></url>`),
+    ...(compareLinks.length ? [`  <url><loc>${origin}/cards/compare/</loc></url>`] : []),
     ...compareLinks.map((c) => `  <url><loc>${origin}/cards/compare/${c.slug}.html</loc></url>`),
     `  <url><loc>${origin}/cards/report.html</loc></url>`,
     `  <url><loc>${origin}/cards/method.html</loc></url>`,

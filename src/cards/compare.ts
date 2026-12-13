@@ -190,7 +190,7 @@ function coreRow(side: CompareSide, coreMax: number): string {
 }
 
 /** 一句话：谁的投入更小；两边都读不了时明说 */
-function coreVerdict(a: CompareSide, b: CompareSide): string {
+export function coreVerdict(a: CompareSide, b: CompareSide): string {
   if (!a.route || !b.route) return '有一侧给不出阅读路线，这一项不比较。';
   const ma = a.route.coreMinutes;
   const mb = b.route.coreMinutes;
@@ -310,6 +310,66 @@ export function renderComparePage(
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
     <a href="../">全部判定卡</a>
   </footer>
+</div>
+</body>
+</html>`;
+}
+export interface CompareIndexItem {
+  slug: string;
+  a: string;
+  b: string;
+  verdict: string;
+}
+
+/**
+ * 对读目录：12 组并排读的入口。
+ * 单张卡回答"它怎么样"，对读页回答"这两个先读哪个"，而这一页回答
+ * "我手上这个问题，卡库里是不是已经有人并排比过了"。
+ */
+export function renderCompareIndex(items: CompareIndexItem[], origin: string, generatedAt: string): string {
+  const rows = items
+    .map(
+      (it) => `
+      <a class="crow" href="./${esc(it.slug)}.html">
+        <span class="cnm">${esc(it.a)} <i>vs</i> ${esc(it.b)}</span>
+        <span class="cv">${it.verdict}</span>
+        <span class="cgo">并排读 →</span>
+      </a>`,
+    )
+    .join('');
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对读目录：${items.length} 组该并排看的仓库 — 码探</title>
+<meta name="description" content="码探卡库的对读索引：${items.length} 组仓库并排比较，每组一句话说清谁的投入更小、该先读哪个。">
+<link rel="canonical" href="${origin}/cards/compare/">
+<link rel="stylesheet" href="../card.css">
+<style>${BASE_CSS}
+.cmp{max-width:820px;margin:0 auto;padding:48px 22px 80px}
+.back{color:var(--faint);text-decoration:none;font-size:13px}
+.back:hover{color:var(--green)}
+h1{font-size:clamp(26px,4.8vw,38px);line-height:1.24;letter-spacing:-.02em;margin:22px 0 12px;font-weight:700}
+h1 em{font-style:normal;color:var(--green)}
+.lede{color:var(--muted);margin:0 0 30px;max-width:60ch;font-size:14.5px;line-height:1.72}
+.crow{display:block;padding:15px 0;border-top:1px solid var(--soft);text-decoration:none;color:inherit}
+.crow:hover{background:rgba(255,255,255,.02)}
+.cnm{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+.cnm i{font-style:normal;color:var(--faint);font-weight:400;padding:0 3px}
+.cv{display:block;font-size:13px;color:var(--muted);line-height:1.7}
+.cgo{display:inline-block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--green)}
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--soft);color:var(--faint);font-size:12px;line-height:1.8}
+@media(max-width:560px){.cmp{padding:32px 16px 64px}}
+</style>
+</head>
+<body>
+<div class="cmp">
+  <a class="back" href="../">← 卡库</a>
+  <h1>${items.length} 组该<em>并排看</em>的仓库</h1>
+  <p class="lede">单张卡告诉你一个仓库怎么样，这一页告诉你哪两个值得放在一起比。每组都按同一套口径算了「读完够用」的投入，所以下面那句话是可以拿来决定的，不是形容词。</p>
+  ${rows}
+  <p class="foot">生成于 ${esc(generatedAt)} · <a href="../method.html" style="color:var(--faint)">五条判断怎么算出来的 →</a></p>
 </div>
 </body>
 </html>`;
