@@ -848,7 +848,10 @@ export function readHealth(root: string): HealthFacts | null {
 // GSAP 这类仓库会把 esm/ 和 types/ 一起提交，26589 行全是编译输出——
 // 不排掉就会把"编译结果"当成"核心代码"，结论整个错。
 const BUILD_OUTPUT_MODULE = /^(dist|build|builds|esm|cjs|umd|iife|bundle|bundles|compiled|generated|output|coverage|types|typings|lib-?esm|lib-?cjs)$/i;
-const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|testdata|__performance_tests__|perf|perf-testing|performance|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|art|assets?|vendor|third[_-]?party|mocks?|scripts?)$/i;
+// 官网 / 文档站 / 演示页不是实现。trpc 的主体检出 www/（17,493 行 Next.js 站点），
+// jotai 的"被引用最多"指向 website/src/——都会把读者带进文档站而不是库本身。
+// 这类目录一律不进"主体"候选，也不参与引用统计。
+const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|testdata|__performance_tests__|perf|perf-testing|performance|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|www|website|web-?site|site|landing|landing-?page|homepage|blog|art|assets?|vendor|third[_-]?party|mocks?|scripts?)$/i;
 
 /**
  * 从 repo map 里挑"骨架"，输出的是阅读顺序而不是排行榜：
@@ -859,15 +862,29 @@ const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|testdata|__performanc
  * pnpm-lock.yaml 五千行会直接冒充最核心的模块。
  */
 function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number }>): CoreFacts {
-  const inDegree = new Map<string, number>();
-  for (const e of map.edges) {
-    if (e.from === e.to) continue;
-    inDegree.set(e.to, (inDegree.get(e.to) ?? 0) + 1);
-  }
-
   // 模块名可能是多级的（zod 的 packages/docs、packages/tsc）：只看整名，
   // 正则里的 ^docs$ 永远匹配不到 packages/docs，文档目录就被当成"主体"写进了卡。
   const lastSeg = (name: string) => name.split('/').filter(Boolean).pop() || name;
+  // 引用统计也要排除非实现目录：jotai 的卡写着"被引用最多的是 website/src/atoms/index.js"，
+  // 那是官网 demo，跟"先读哪份源码"无关。官网 import 库再正常不过，它会污染入度。
+  const nonCore = new Set(
+    map.modules
+      .filter(
+        (m) =>
+          m.layer === 'docs' ||
+          m.layer === 'asset' ||
+          NON_CORE_MODULE.test(m.name) ||
+          NON_CORE_MODULE.test(lastSeg(m.name)),
+      )
+      .map((m) => m.name),
+  );
+  const inDegree = new Map<string, number>();
+  for (const e of map.edges) {
+    if (e.from === e.to) continue;
+    if (nonCore.has(e.from) || nonCore.has(e.to)) continue;
+    inDegree.set(e.to, (inDegree.get(e.to) ?? 0) + 1);
+  }
+
   const pool = map.modules
     .filter((m) => m.layer !== 'docs' && m.layer !== 'asset')
     // 根目录本身（名字是 "."）不是一个模块，排除；但"名字叫 root、dir 是 ."的
@@ -998,7 +1015,13 @@ function fileTopology(
     || /(^|\/)(jest|vitest)(\.[\w-]+)+\.[cm]?[jt]sx?$/i.test(p)
     || /(^|\/)(setupTests?|setup-tests?|test-setup|testSetup|test-?utils?|test-?helpers?|__mocks__)\.[cm]?[jt]sx?$/i.test(p)
     || /(^|\/)[^/]*\.stories\.[cm]?[jt]sx?$/i.test(p);
+  // 官网 / 文档站 / 演示页不是实现：jotai 的"被引用最多的文件"一度是
+  // website/src/atoms/index.js，trpc 的"主体"一度是 www/（Next.js 站点）。
+  // 这里只排明显的站点目录，不动 scripts/、bin/——工具型仓库的实现常常就在那儿。
+  const isSiteDir = (p: string) =>
+    /(^|\/)(www|website|web-?site|site|landing|landing-?page|homepage|blog|docs?|playground)\//i.test(p);
   const isTest = (p: string) => isTestInfra(p)
+    || isSiteDir(p)
     || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?|testdata)\//.test(p)
     // 性能测试/基准目录也是测试：immer 的 perf-testing/immutability-benchmarks.mjs
     // 有 1,432 行，一度被当成"全仓最大的一份"选成骨架——读者会先读一堆 benchmark。

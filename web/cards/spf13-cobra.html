@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>spf13/cobra 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 88%（分母 6,974 行，只算代码，不含测试与文档）">
+<meta name="description" content="主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/spf13-cobra.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="spf13/cobra 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 88%（分母 6,974 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/spf13-cobra.html">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"spf13/cobra 值不值得读","about":{"@type":"SoftwareSourceCode","name":"spf13/cobra","codeRepository":"https://github.com/spf13/cobra"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
@@ -190,7 +190,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">Cobra is a library for creating powerful modern CLI applications.</p>
     <div class="stats">
       <span class="stat"><b>53</b> 文件</span>
-      <span class="stat"><b>6,974</b> 行代码</span>
+      <span class="stat"><b>6,152</b> 行代码</span>
       <span class="stat"><b>3</b> 模块</span>
       <span class="stat">修订 <b>adbc881</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -203,7 +203,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 仓库根目录，6,152 行</h2>
-          <p class="detail">14 个文件 · 占全仓 88%（分母 6,974 行，只算代码，不含测试与文档）</p>
+          <p class="detail">14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">仓库根目录</span>
@@ -214,7 +214,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
           <h2 class="claim">先读 command.go：全仓最大的一份</h2>
-          <p class="detail">2,073 行；被引用最多的是 doc/man_docs.go（1 处），那是被复用的工具，不是骨架</p>
+          <p class="detail">2,073 行，从它往下读</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/spf13/cobra/blob/adbc881/command.go#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">command.go ↗</a>
@@ -313,15 +313,15 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>2,681</b> 行<br>按需</div>
+      <div class="route-meta"><b>1,859</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，4,293 行、占全仓 62%，约 1.8 小时——就够回答&quot;它怎么工作&quot;。剩下 2,681 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 2.9 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，4,293 行、占全仓 70%，约 1.8 小时——就够回答&quot;它怎么工作&quot;。剩下 1,859 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 2.6 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 go 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li><li>没有识别出入口或地基文件，这份报告偏薄</li></ul></div>
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>

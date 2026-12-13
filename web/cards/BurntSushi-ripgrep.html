@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BurntSushi/ripgrep 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 crates/core/，13,940 行。21 个文件 · 占全仓 27%（分母 52,150 行，只算代码，不含测试与文档）">
+<meta name="description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,563 行，只算代码，不含测试与文档）">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="BurntSushi/ripgrep 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 crates/core/，13,940 行。21 个文件 · 占全仓 27%（分母 52,150 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,563 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"BurntSushi/ripgrep 值不值得读","about":{"@type":"SoftwareSourceCode","name":"BurntSushi/ripgrep","codeRepository":"https://github.com/BurntSushi/ripgrep"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
@@ -190,7 +190,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">ripgrep (rg) ripgrep is a line-oriented search tool that recursively searches the current directory for a regex pattern.</p>
     <div class="stats">
       <span class="stat"><b>146</b> 文件</span>
-      <span class="stat"><b>52,150</b> 行代码</span>
+      <span class="stat"><b>51,563</b> 行代码</span>
       <span class="stat"><b>17</b> 模块</span>
       <span class="stat">修订 <b>0856f39</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -202,8 +202,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
-          <h2 class="claim">主体在 crates/core/，13,940 行</h2>
-          <p class="detail">21 个文件 · 占全仓 27%（分母 52,150 行，只算代码，不含测试与文档）</p>
+          <h2 class="claim">主体在 crates/core/，13,353 行</h2>
+          <p class="detail">17 个文件 · 占全仓 26%（分母 51,563 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">crates/core/</span>
@@ -303,7 +303,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">crates/core/</div>
-        <p class="route-note">这一层 21 个文件、13,940 行，先啃最重的 3 份：flags/defs.rs（8149）、flags/hiargs.rs（1624）、flags/lowargs.rs（787）</p>
+        <p class="route-note">这一层 17 个文件、13,353 行，先啃最重的 3 份：flags/defs.rs（8149）、flags/hiargs.rs（1624）、flags/lowargs.rs（787）</p>
       </div>
       <div class="route-meta"><b>10,560</b> 行<br>约 4.4 小时</div>
     </div><div class="route-step" data-k="边界">
@@ -313,15 +313,15 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>39,653</b> 行<br>按需</div>
+      <div class="route-meta"><b>39,066</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，12,497 行、占全仓 24%，约 5.2 小时——就够回答&quot;它怎么工作&quot;。剩下 39,653 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 22 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，12,497 行、占全仓 24%，约 5.2 小时——就够回答&quot;它怎么工作&quot;。剩下 39,066 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 21 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 crates 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
