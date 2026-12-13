@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 四篇全是自己撞出来的问题 · 码探</title>
-<meta name="description" content="码探背后的四篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错。每条结论都有真实输出作证据。">
+<title>实战记录 · 五篇全是自己撞出来的问题 · 码探</title>
+<meta name="description" content="码探背后的五篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、以及一次被缓存钉死的限流。每条结论都有真实输出作证据。">
 <link rel="canonical" href="https://codedigger.leongao.me/writing/">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -116,7 +116,7 @@ footer.foot a{color:var(--muted)}
 
   <header class="hero">
     <span class="kicker">实战记录 · 3 篇</span>
-    <h1 class="headline">四篇，全是自己撞出来的问题</h1>
+    <h1 class="headline">五篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
@@ -166,8 +166,19 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
+  <a class="post" href="https://juejin.cn/post/7718217221273337898">
+    <p class="post-meta"><span class="no">05</span><span class="date">2026-12-13</span><span>·</span><span>判定器开始读"人话"</span></p>
+    <h2 class="post-title">判定器第一次读懂了仓库自己写的「遗书」</h2>
+    <p class="post-hook">18 张卡上有 16 张写着"活跃度无法核实"。查下来不是网络，是我把一次 GitHub 限流写进了缓存，永久钉在卡上。修完之后顺手加了一层能力：让判定器读维护者自己说的话——然后就差点被 got 的"v11 不再维护"骗到。</p>
+    <div class="post-stats">
+      <span class="stat"><b>1</b> 个缓存 bug</span>
+      <span class="stat"><b>1</b> 次误报</span>
+      <span class="stat"><b>v13 → v19</b> 规则</span>
+    </div>
+  </a>
+
   <div class="closing">
-    <p>四篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
+    <p>五篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
     <div class="acts">
       <a class="btn primary" href="../">试一个仓库</a>
       <a class="btn" href="../cards/">看 18 张判定卡</a>
