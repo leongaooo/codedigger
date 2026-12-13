@@ -264,9 +264,11 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
     // graphql-js 这种仓库根 package.json 是 private 壳（发布目录另算），
     // 但它实实在在发到了 npm。光凭 package.json 说"是应用不是库"会被人在评论区打脸。
     const pubName = facts.consensus?.publishing?.name ?? null;
-    claim = pubName && pubName === pkg?.name && pkg?.private === true
-      ? `源码就是 npm 上 ${pubName} 的发布源，不用另找库`
-      : '是应用不是库，要用得先把它跑起来';
+    claim = facts.hasDeno && !pkg
+      ? 'Deno 项目：按模块分包，没有统一入口'
+      : pubName && pubName === pkg?.name && pkg?.private === true
+        ? `源码就是 npm 上 ${pubName} 的发布源，不用另找库`
+        : '是应用不是库，要用得先把它跑起来';
   }
 
   const bits: string[] = [];
@@ -458,7 +460,7 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
 // 抓取环境导致的缺失（没有 .git、不是 TS/JS）不进风险条目：
 // 那是我们的数据缺口，不是仓库的毛病，而且这些问题已经在 unknowns 里说过了。
 // 只留下"仓库本身就有问题"这类警告。
-const isRepoFault = (w: string) => !/git 仓库|git 不可用|不是 TS\/JS/.test(w);
+const isRepoFault = (w: string) => !/git 仓库|git 不可用|不是 TS\/JS|没找到包定义/.test(w);
 
 function lineRisk(facts: JudgeFacts): BriefLine | null {
   const warn = facts.warnings.find(isRepoFault);

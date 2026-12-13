@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>express 和 fastapi，先读哪个？— 码探对读</title>
+<meta name="description" content="expressjs/express 与 tiangolo/fastapi 的判定卡并排对照：文件数、行数、主体路径与五条判断，口径一致。">
+<link rel="canonical" href="https://codedigger.leongao.me/cards/compare/expressjs-express-vs-tiangolo-fastapi.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="express 和 fastapi，先读哪个？— 码探对读">
+<meta property="og:url" content="https://codedigger.leongao.me/cards/compare/expressjs-express-vs-tiangolo-fastapi.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"express 和 fastapi，先读哪个？— 码探对读","datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"about":["expressjs/express","tiangolo/fastapi"]}</script>
+<style>:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
+  --line:#243138;--soft:#1a242a;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.7;
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(61,220,151,.10), transparent 62%),
+    radial-gradient(700px 420px at 8% 0%, rgba(111,211,255,.06), transparent 58%),
+    linear-gradient(180deg,#0a0f12,#070a0c 46%);
+  background-repeat:no-repeat;background-attachment:fixed;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* 顶部细线：一条会呼吸的绿线，给整页一个"活着"的暗示 */
+.edge{height:2px;background:linear-gradient(90deg,transparent,#3ddc97,#6fd3ff,transparent);opacity:.55}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0;font-size:13px;color:var(--faint)}
+.bar .home{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.bar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.8)}
+
+header.hero{padding:34px 0 26px}
+.reponame{
+  font-family:var(--mono);font-size:13px;letter-spacing:.4px;color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;padding:5px 11px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);
+}
+.reponame b{color:var(--text);font-weight:600}
+h1.headline{
+  margin:18px 0 0;font-size:clamp(26px,6.2vw,40px);line-height:1.28;
+  letter-spacing:-.3px;font-weight:800;text-wrap:balance;
+}
+.verdict{
+  margin:16px 0 0;padding-left:14px;border-left:3px solid var(--green);
+  font-size:clamp(15px,2.9vw,18px);line-height:1.55;color:var(--text);font-weight:600;
+  max-width:62ch;opacity:.95;
+}
+.about{margin:14px 0 0;color:var(--muted);font-size:15px;max-width:64ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.stat{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border:1px solid var(--soft);border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.015);
+}
+.stat b{color:var(--text);font-weight:600}
+
+.sectitle{
+  margin:40px 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--faint);font-family:var(--mono);display:flex;align-items:center;gap:10px;
+}
+.sectitle:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--soft),transparent)}
+
+/* 一条判断 = 一个决策单元：左边一条色条，说明这条结论的成色 */
+.judge{
+  display:grid;grid-template-columns:52px 1fr;gap:14px;
+  padding:18px 18px 18px 0;margin:0 0 12px;
+  border:1px solid var(--soft);border-left:3px solid var(--line);
+  border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.008));
+  transition:border-color .2s,border-left-color .2s,background .2s;
+}
+.judge:hover{border-color:var(--line);border-left-color:currentColor;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))}
+.judge.b-code{color:var(--green)}
+.judge.b-infer{color:var(--amber)}
+.judge.b-self{color:var(--cyan)}
+.num{
+  font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;
+  text-align:center;padding-top:3px;opacity:.30;
+}
+.claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
+.detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.src{margin-top:12px;border:1px solid var(--soft);border-radius:9px;background:rgba(0,0,0,.26);overflow:hidden}
+.src summary{cursor:pointer;list-style:none;padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .18s}
+.src summary::-webkit-details-marker{display:none}
+.src summary::before{content:"▸  ";color:#7ce7c1}
+.src[open] summary::before{content:"▾  "}
+.src summary:hover{color:var(--text)}
+.src pre{margin:0;padding:0 13px 13px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.66;color:#b9c6c1}
+.src pre code{font-family:inherit}
+.src .ln{display:inline-block;width:2.2em;margin-right:9px;text-align:right;color:rgba(255,255,255,.2);user-select:none}
+.basis{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
+}
+.ev{
+  font-family:var(--mono);font-size:11.5px;color:var(--faint);
+  background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+a.ev{text-decoration:none;transition:color .18s,border-color .18s}
+a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
+
+/* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
+.unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
+.unknowns h3{margin:0 0 8px;font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.unknowns ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.unknowns li{margin:4px 0}
+
+/* 读完要多久：三级台阶。左侧竖线把「骨架→主线→边界」串成一条路，
+   最后一个台阶故意压暗——它不该抢走读者的注意力。 */
+.route{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.026),rgba(255,255,255,.008))}
+.route-step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  padding:15px 18px 15px 14px;border-top:1px solid var(--soft);position:relative}
+.route-step:first-child{border-top:0}
+.route-step::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(61,220,151,.42),rgba(61,220,151,.06))}
+.route-step:first-child::before{top:18px}
+.route-step:last-of-type::before{bottom:auto;height:26px}
+.route-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);
+  padding-top:4px;background:var(--page);position:relative;z-index:1;text-align:center}
+.route-step[data-k="骨架"] .route-n{color:var(--green)}
+.route-step[data-k="主线"] .route-n{color:var(--cyan)}
+.route-body{min-width:0}
+.route-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.route-path{font-family:var(--mono);font-size:13.5px;color:var(--text);word-break:break-all;margin-top:2px}
+.route-note{color:var(--muted);font-size:13.5px;margin:5px 0 0;line-height:1.6}
+.route-meta{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;padding-top:3px}
+.route-meta b{color:var(--cyan);font-weight:600}
+.route-step[data-k="边界"]{opacity:.62}
+.route-enough{margin:0;padding:14px 18px;border-top:1px solid var(--soft);
+  background:rgba(61,220,151,.07);color:var(--text);font-size:14px;line-height:1.65}
+.route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
+  color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+
+.cta{
+  margin:44px 0 0;padding:24px;border-radius:14px;
+  border:1px solid var(--line);
+  background:radial-gradient(600px 200px at 20% 0%,rgba(61,220,151,.10),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+}
+.cta p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green);color:#06231a;font-weight:700;font-size:14px;
+  padding:10px 18px;border-radius:999px;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 6px 22px rgba(61,220,151,.22);
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(61,220,151,.3);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;margin-left:10px}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+
+footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:var(--faint);font-size:12.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+
+@media (max-width:520px){
+  .judge{grid-template-columns:38px 1fr;gap:10px;padding:16px 14px 16px 0}
+  .num{font-size:20px}
+  .btn.ghost{margin-left:0;margin-top:10px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
+  a{color:#111}
+}
+.cmp .bar{margin-bottom:26px}
+.kicker{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 10px;
+}
+.cmp h1{
+  font-size:clamp(28px,5.2vw,42px);line-height:1.22;letter-spacing:-.02em;
+  margin:0 0 14px;font-weight:700;
+}
+.cmp h1 em{font-style:normal;color:var(--green)}
+.lede{color:var(--muted);margin:0 0 30px;max-width:56ch;font-size:14.5px}
+
+/* 体量尺：两条等宽轨道，长度就是行数比例。看一眼就知道差多少 */
+.ruler{
+  border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.014);
+  padding:16px 18px;margin-bottom:26px;
+}
+.ruler h2{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);font-weight:500;margin:0 0 12px;
+}
+.rrow{display:grid;grid-template-columns:104px 1fr 132px;gap:12px;align-items:center;margin:9px 0}
+.rrow .who{font-family:var(--mono);font-size:12.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .track{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;position:relative}
+.rrow .fill{display:block;height:100%;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.rrow.a .fill{background:linear-gradient(90deg,#3ddc97,#6fd3ff)}
+.rrow.b .fill{background:linear-gradient(90deg,#f5b453,#3ddc97);opacity:.75}
+.rrow .num{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap}
+
+/* 两侧事实卡 */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:30px}
+.side{
+  border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.022),transparent 60%);
+}
+.side .nm{font-family:var(--mono);font-size:13px;color:var(--text);word-break:break-all}
+.side .nm b{color:#fff}
+.side .shp{font-size:11.5px;color:var(--faint);margin:3px 0 12px;font-family:var(--mono)}
+.side dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:12.5px}
+.side dt{color:var(--faint);font-family:var(--mono);font-size:11.5px}
+.side dd{margin:0;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.side .first{
+  margin:12px 0 0;padding-top:11px;border-top:1px solid var(--soft);
+  font-size:13px;color:var(--text);line-height:1.6;
+}
+.side .first span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.1em;margin-bottom:4px}
+
+/* 五条判断并排：同一个序号，两个答案 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 12px}
+.pair .cell{
+  border:1px solid var(--soft);border-radius:12px;padding:13px 14px;background:rgba(255,255,255,.012);
+}
+.pair .idx{
+  font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.1em;
+  display:flex;gap:8px;align-items:center;margin-bottom:7px;
+}
+.pair .idx b{color:var(--green);font-weight:600}
+.pair .claim{font-size:13.5px;line-height:1.6;margin:0 0 7px;color:var(--text);font-weight:600}
+.pair .ev{
+  font-family:var(--mono);font-size:11px;color:var(--faint);
+  background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
+  display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.pair .empty{color:var(--faint);font-size:12.5px;font-style:italic}
+
+.note{
+  border-left:2px solid var(--line);padding:2px 0 2px 14px;margin:26px 0;
+  color:var(--muted);font-size:13.5px;max-width:60ch;
+}
+.duo-cta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 30px}
+.duo-cta a{
+  flex:1 1 220px;border:1px solid var(--line);border-radius:12px;padding:13px 16px;
+  font-size:13.5px;color:var(--text);text-decoration:none;background:var(--panel);
+  transition:border-color .2s,transform .2s,color .2s;
+}
+.duo-cta a:hover{border-color:rgba(61,220,151,.5);color:#fff;transform:translateY(-1px);text-decoration:none}
+.duo-cta a span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:3px}
+
+@media (max-width:560px){
+  .duo,.pair{grid-template-columns:1fr}
+  .rrow{grid-template-columns:84px 1fr;row-gap:2px}
+  .rrow .num{grid-column:1/-1;text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap cmp">
+
+  <div class="bar">
+    <a class="home" href="../../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="../">全部判定卡</a>
+  </div>
+
+  <p class="kicker">对读 · 两份卡，一套口径</p>
+  <h1>express 和 fastapi，<br><em>先读哪个？</em></h1>
+  <p class="lede">这一页不给排名。它只是把两份判定卡摆在一起：数字同口径、判断同顺序，读哪个由你的目的决定。</p>
+
+  <section class="ruler">
+    <h2>体量 · 行代码</h2>
+    <div class="rrow a">
+      <span class="who">express</span>
+      <span class="track"><i class="fill" style="width:8%"></i></span>
+      <span class="num">2,783 行 · 101 文件</span>
+    </div>
+    <div class="rrow b">
+      <span class="who">fastapi</span>
+      <span class="track"><i class="fill" style="width:100%"></i></span>
+      <span class="num">36,779 行 · 2,997 文件</span>
+    </div>
+  </section>
+
+  <section class="ruler">
+    <h2>投入 · 读完要多久</h2>
+    
+    <div class="rrow">
+      <span class="who">express</span>
+      <span class="track"><i class="fill" style="width:15%"></i></span>
+      <span class="num">约 1 小时 · 2,483 行</span>
+    </div>
+    
+    <div class="rrow">
+      <span class="who">fastapi</span>
+      <span class="track"><i class="fill" style="width:100%"></i></span>
+      <span class="num">约 6.8 小时 · 16,297 行</span>
+    </div>
+    <p class="note" style="margin:10px 0 0">express 更省时间：约 1 小时 就能回答"它怎么工作"，fastapi 要 约 6.8 小时，约 6.6 倍。时间只是成本的一半，另一半是它能不能解决你的问题。</p>
+  </section>
+
+  <section class="duo">
+      <div class="side">
+        <div class="nm"><b>expressjs</b>/express</div>
+        <div class="shp">可安装的库 · 修订 a419aa7</div>
+        <dl>
+          <dt>文件</dt><dd>101</dd>
+          <dt>行代码</dt><dd>2,783</dd>
+          <dt>模块</dt><dd>3</dd>
+          <dt>主体</dt><dd style="font-family:var(--mono);font-size:11.5px">lib/</dd>
+          <dt>读完够用</dt><dd>约 1 小时 · 2,483 行 · 占 89%</dd>
+        </dl>
+        <p class="first"><span>第 1 条判断</span>主体在 lib/，2,771 行</p>
+      </div>
+      <div class="side">
+        <div class="nm"><b>tiangolo</b>/fastapi</div>
+        <div class="shp">可安装的库 · 修订 a11076c</div>
+        <dl>
+          <dt>文件</dt><dd>2,997</dd>
+          <dt>行代码</dt><dd>36,779</dd>
+          <dt>模块</dt><dd>6</dd>
+          <dt>主体</dt><dd style="font-family:var(--mono);font-size:11.5px">fastapi/</dd>
+          <dt>读完够用</dt><dd>约 6.8 小时 · 16,297 行 · 占 44%</dd>
+        </dl>
+        <p class="first"><span>第 1 条判断</span>主体在 fastapi/，24,002 行</p>
+      </div></section>
+
+  <div class="sectitle">五条判断 · 同一个问题，两个答案</div>
+        <div class="pair">
+      <div class="cell">
+        <div class="idx"><b>01</b>expressjs/express</div>
+        <p class="claim">主体在 lib/，2,771 行</p><span class="ev">lib/</span>
+      </div>
+      <div class="cell">
+        <div class="idx"><b>01</b>tiangolo/fastapi</div>
+        <p class="claim">主体在 fastapi/，24,002 行</p><span class="ev">fastapi/</span>
+      </div></div>
+      <div class="pair">
+      <div class="cell">
+        <div class="idx"><b>02</b>expressjs/express</div>
+        <p class="claim">先读 lib/utils.js：272 行的地基</p><span class="ev">lib/utils.js</span>
+      </div>
+      <div class="cell">
+        <div class="idx"><b>02</b>tiangolo/fastapi</div>
+        <p class="claim">先读 fastapi/routing.py：全仓最大的一份</p><span class="ev">fastapi/routing.py</span>
+      </div></div>
+      <div class="pair">
+      <div class="cell">
+        <div class="idx"><b>03</b>expressjs/express</div>
+        <p class="claim">直接装就行，会带进 28 个运行时依赖</p><span class="ev">package.json</span>
+      </div>
+      <div class="cell">
+        <div class="idx"><b>03</b>tiangolo/fastapi</div>
+        <p class="claim">pip install fastapi，同时装上 7 个 install_requires</p><span class="ev">pyproject.toml</span>
+      </div></div>
+      <div class="pair">
+      <div class="cell">
+        <div class="idx"><b>04</b>expressjs/express</div>
+        <p class="claim">最新版本 5.3.0，还在发版（65 天前）</p><span class="ev">https://www.npmjs.com/package/express</span>
+      </div>
+      <div class="cell">
+        <div class="idx"><b>04</b>tiangolo/fastapi</div>
+        <p class="claim">最新版本 0.168.0，还在发版（1 天前）</p><span class="ev">https://pypi.org/project/fastapi/</span>
+      </div></div>
+      <div class="pair">
+      <div class="cell">
+        <div class="idx"><b>05</b>expressjs/express</div>
+        <p class="claim">全仓最大的 lib/response.js，静态引用只有 1 处</p><span class="ev">lib/response.js</span>
+      </div>
+      <div class="cell">
+        <div class="idx"><b>05</b>tiangolo/fastapi</div>
+        <p class="claim">改 fastapi/routing.py 会连累 19 处</p><span class="ev">fastapi/routing.py</span>
+      </div></div>
+
+  <p class="note">两边都是可安装的库，判定器用的是同一套规则、同一个规则版本，所以这些数字可以直接比较。</p>
+
+  <div class="duo-cta">
+    <a href="../expressjs-express.html">看 express 的完整判定卡 <span>expressjs/express · 五条判断 + 可展开原文</span></a>
+    <a href="../tiangolo-fastapi.html">看 fastapi 的完整判定卡 <span>tiangolo/fastapi · 五条判断 + 可展开原文</span></a>
+  </div>
+
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="../">全部判定卡</a>
+  </footer>
+</div>
+</body>
+</html>

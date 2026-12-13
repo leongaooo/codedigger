@@ -106,8 +106,11 @@ for (const dir of dirs) {
   }
   if (main != null && main > facts.size.lines) fail(name, `主线 ${main} 行 > 全仓 ${facts.size.lines} 行`);
 
-  const firstTwo = steps.slice(0, 2).reduce((a, s) => a + s.lines, 0);
-  const expectCore = steps.length > 2 ? firstTwo : steps.reduce((a, s) => a + s.lines, 0);
+  // 「边界」不是要读的台阶，route.ts 算核心投入时本来就把这一步排除。
+  // 这里若照 steps 顺序取前两个，遇到「骨架 + 边界」的短路线（clsx）就永远对不上。
+  const core = steps.filter((s) => s.label !== '边界');
+  const firstTwo = core.slice(0, 2).reduce((a, s) => a + s.lines, 0);
+  const expectCore = core.length > 2 ? firstTwo : core.reduce((a, s) => a + s.lines, 0);
   if (route.coreLines !== expectCore) {
     fail(name, `coreLines ${route.coreLines} ≠ 逐步相加 ${expectCore}`);
   }

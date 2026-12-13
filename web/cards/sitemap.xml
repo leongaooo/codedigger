@@ -61,6 +61,11 @@
   <url><loc>https://codedigger.leongao.me/cards/pmndrs-valtio.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/drizzle-team-drizzle-orm.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/tiangolo-fastapi.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/vueuse-vueuse.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/statelyai-xstate.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/denoland-std.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/sindresorhus-ky.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/lukeed-clsx.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/lodash-lodash-vs-moment-moment.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/preactjs-preact-vs-vuejs-core.html</loc></url>
@@ -69,6 +74,10 @@
   <url><loc>https://codedigger.leongao.me/cards/compare/honojs-hono-vs-expressjs-express.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/rollup-rollup-vs-evanw-esbuild.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/compare/solidjs-solid-vs-preactjs-preact.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/pmndrs-zustand-vs-pmndrs-valtio.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/iamkun-dayjs-vs-date-fns-date-fns.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/expressjs-express-vs-tiangolo-fastapi.html</loc></url>
+  <url><loc>https://codedigger.leongao.me/cards/compare/axios-axios-vs-sindresorhus-ky.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/report.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/method.html</loc></url>
   <url><loc>https://codedigger.leongao.me/cards/hours.html</loc></url>

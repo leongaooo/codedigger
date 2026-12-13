@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>60 个开源仓库的横向体检 · 码探</title>
-<meta name="description" content="把 60 张判定卡的数字放在一起：类型分布、主体占比、依赖数量、单文件被引用次数。每条都能点回对应判定的卡。">
+<title>65 个开源仓库的横向体检 · 码探</title>
+<meta name="description" content="把 65 张判定卡的数字放在一起：类型分布、主体占比、依赖数量、单文件被引用次数。每条都能点回对应判定的卡。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/report.html">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -216,35 +216,35 @@ tr:hover td{background:rgba(255,255,255,.02)}
     <a href="./">全部判定卡</a>
   </div>
 
-  <p class="kicker">横向体检 · 60 个仓库 · 2026-12-13</p>
-  <h1>把 60 个开源仓库摆在一起，<br><em>骨架长什么样？</em></h1>
-  <p class="lede">这一页不评价谁好谁坏。它只把 60 张判定卡里已经算出来的数字放在一张表上，看结构上的规律。</p>
+  <p class="kicker">横向体检 · 65 个仓库 · 2026-12-13</p>
+  <h1>把 65 个开源仓库摆在一起，<br><em>骨架长什么样？</em></h1>
+  <p class="lede">这一页不评价谁好谁坏。它只把 65 张判定卡里已经算出来的数字放在一张表上，看结构上的规律。</p>
 
   <div class="tiles">
-    <div class="tile"><b>60</b><span>个仓库</span></div>
-    <div class="tile"><b>1,916,917</b><span>行代码合计</span></div>
-    <div class="tile"><b>83%</b><span>主体占比中位</span></div>
-    <div class="tile"><b>10</b><span>个零运行时依赖</span></div>
+    <div class="tile"><b>65</b><span>个仓库</span></div>
+    <div class="tile"><b>2,227,282</b><span>行代码合计</span></div>
+    <div class="tile"><b>76%</b><span>主体占比中位</span></div>
+    <div class="tile"><b>12</b><span>个零运行时依赖</span></div>
   </div>
 
   <section class="bars">
     <h2>类型分布</h2>
-    <div class="bar"><span class="k">库</span><span><i style="width:59%"></i></span><span class="n">20</span></div><div class="bar"><span class="k">多包</span><span><i style="width:100%"></i></span><span class="n">34</span></div><div class="bar"><span class="k">应用</span><span><i style="width:12%"></i></span><span class="n">4</span></div><div class="bar"><span class="k">命令行</span><span><i style="width:3%"></i></span><span class="n">1</span></div><div class="bar"><span class="k">脚本</span><span><i style="width:3%"></i></span><span class="n">1</span></div>
+    <div class="bar"><span class="k">库</span><span><i style="width:61%"></i></span><span class="n">22</span></div><div class="bar"><span class="k">多包</span><span><i style="width:100%"></i></span><span class="n">36</span></div><div class="bar"><span class="k">应用</span><span><i style="width:14%"></i></span><span class="n">5</span></div><div class="bar"><span class="k">命令行</span><span><i style="width:3%"></i></span><span class="n">1</span></div><div class="bar"><span class="k">脚本</span><span><i style="width:3%"></i></span><span class="n">1</span></div>
   </section>
 
   <section class="find">
     <h3>最重的不是最强的</h3>
-    <p>最大的仓库是 <b>solid</b>（<b>160,730</b> 行），最小的是 <b>slugify</b>（<b>498</b> 行），相差 <b>323</b> 倍。行数只说明阅读成本，不说明质量。</p>
+    <p>最大的仓库是 <b>std</b>（<b>206,375</b> 行），最小的是 <b>clsx</b>（<b>76</b> 行），相差 <b>2,715</b> 倍。行数只说明阅读成本，不说明质量。</p>
   </section>
 
   <section class="find">
     <h3>主体往往只占一小块</h3>
-    <p>31 个仓库的主体模块占到全仓 <b>80% 以上</b>，其余仓库的主体只是全仓的一部分，中位数是 <b>83%</b>。要读懂一个仓库，先找到那几十个文件比按目录翻有效得多。</p>
+    <p>32 个仓库的主体模块占到全仓 <b>80% 以上</b>，其余仓库的主体只是全仓的一部分，中位数是 <b>76%</b>。要读懂一个仓库，先找到那几十个文件比按目录翻有效得多。</p>
   </section>
 
   <section class="find">
     <h3>零依赖是一种选择，不是优点</h3>
-    <p>19 个仓库能算出运行时依赖，其中 <b>10</b> 个是 0 依赖。零依赖意味着装下来不会带一串包，但也意味着它自己得把功能写完，行数往往不低。</p>
+    <p>21 个仓库能算出运行时依赖，其中 <b>12</b> 个是 0 依赖。零依赖意味着装下来不会带一串包，但也意味着它自己得把功能写完，行数往往不低。</p>
   </section>
 
   <section class="find">
@@ -264,6 +264,18 @@ tr:hover td{background:rgba(255,255,255,.02)}
       <thead><tr><th>仓库</th><th>类型</th><th>行</th><th>文件</th><th>主体占比</th><th>读完够用</th><th>运行时依赖</th><th>star</th><th>最近推送</th><th></th></tr></thead>
       <tbody>
       <tr>
+        <td class="nm"><a href="./denoland-std.html">denoland/std</a></td>
+        <td><span class="tag">应用</span></td>
+        <td>206,375</td>
+        <td>1,226</td>
+        <td>9%</td>
+        <td>约 2.1 小时 · 2%</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td></td>
+      </tr>
+      <tr>
         <td class="nm"><a href="./solidjs-solid.html">solidjs/solid</a></td>
         <td><span class="tag">多包</span></td>
         <td>160,730</td>
@@ -271,8 +283,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>31%</td>
         <td>约 7.1 小时 · 11%</td>
         <td>—</td>
-        <td>37,084</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -283,7 +295,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>8%</td>
         <td>约 6 小时 · 12%</td>
         <td>—</td>
-        <td>40,329</td>
+        <td>—</td>
         <td>—</td>
         <td></td>
       </tr>
@@ -295,8 +307,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>53%</td>
         <td>约 1.9 小时 · 4%</td>
         <td>—</td>
-        <td>36,597</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -307,8 +319,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>46%</td>
         <td>约 5.8 小时 · 12%</td>
         <td>—</td>
-        <td>56,668</td>
-        <td>4 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -319,8 +331,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>50%</td>
         <td>约 1.7 小时 · 4%</td>
         <td>—</td>
-        <td>61,136</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -331,8 +343,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>97%</td>
         <td>约 2.8 小时 · 8%</td>
         <td>—</td>
-        <td>90,217</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -343,8 +355,20 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>97%</td>
         <td>约 55 分钟 · 3%</td>
         <td>—</td>
-        <td>36,657</td>
-        <td>48 天前</td>
+        <td>—</td>
+        <td>—</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="nm"><a href="./statelyai-xstate.html">statelyai/xstate</a></td>
+        <td><span class="tag">多包</span></td>
+        <td>70,359</td>
+        <td>945</td>
+        <td>60%</td>
+        <td>约 5.7 小时 · 19%</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -355,8 +379,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>46%</td>
         <td>约 5.5 小时 · 20%</td>
         <td>—</td>
-        <td>99,153</td>
-        <td>4 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -367,8 +391,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>18%</td>
         <td>约 2.3 小时 · 9%</td>
         <td>—</td>
-        <td>50,800</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -379,8 +403,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>35%</td>
         <td>约 2.7 小时 · 11%</td>
         <td>—</td>
-        <td>55,153</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -391,8 +415,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>91%</td>
         <td>约 4.6 小时 · 20%</td>
         <td>—</td>
-        <td>84,532</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -403,8 +427,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>26%</td>
         <td>约 5.2 小时 · 24%</td>
         <td>—</td>
-        <td>71,016</td>
-        <td>19 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -415,8 +439,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>74%</td>
         <td>约 2.1 小时 · 10%</td>
         <td>1</td>
-        <td>26,312</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -427,8 +451,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>84%</td>
         <td>约 3.2 小时 · 15%</td>
         <td>—</td>
-        <td>20,945</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -439,8 +463,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>92%</td>
         <td>约 4.4 小时 · 22%</td>
         <td>—</td>
-        <td>20,357</td>
-        <td>9 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -451,8 +475,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>26%</td>
         <td>约 1.3 小时 · 6%</td>
         <td>—</td>
-        <td>41,014</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -463,8 +487,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>18%</td>
         <td>约 1.8 小时 · 10%</td>
         <td>—</td>
-        <td>18,999</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -475,8 +499,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>39%</td>
         <td>约 2.1 小时 · 12%</td>
         <td>—</td>
-        <td>7,829</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -487,8 +511,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>32%</td>
         <td>约 1.1 小时 · 6%</td>
         <td>—</td>
-        <td>17,669</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -499,8 +523,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>94%</td>
         <td>约 6.6 小时 · 39%</td>
         <td>—</td>
-        <td>44,604</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -511,7 +535,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>53%</td>
         <td>约 2 小时 · 12%</td>
         <td>—</td>
-        <td>28,863</td>
+        <td>—</td>
         <td>—</td>
         <td></td>
       </tr>
@@ -523,8 +547,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>54%</td>
         <td>约 30 分钟 · 3%</td>
         <td>0</td>
-        <td>47,851</td>
-        <td>66 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td><span class="tag warn">作者已声明</span></td>
       </tr>
       <tr>
@@ -547,8 +571,20 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>87%</td>
         <td>约 2.5 小时 · 18%</td>
         <td>—</td>
-        <td>11,246</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="nm"><a href="./vueuse-vueuse.html">vueuse/vueuse</a></td>
+        <td><span class="tag">多包</span></td>
+        <td>30,744</td>
+        <td>1,295</td>
+        <td>68%</td>
+        <td>约 45 分钟 · 6%</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -559,8 +595,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>84%</td>
         <td>约 2 小时 · 17%</td>
         <td>—</td>
-        <td>4,721</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -571,8 +607,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>91%</td>
         <td>约 2.3 小时 · 20%</td>
         <td>—</td>
-        <td>33,456</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -607,8 +643,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>24%</td>
         <td>约 1.4 小时 · 17%</td>
         <td>—</td>
-        <td>63,295</td>
-        <td>2 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -619,8 +655,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>90%</td>
         <td>约 7.2 小时 · 91%</td>
         <td>0</td>
-        <td>61,290</td>
-        <td>72 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -631,14 +667,14 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>53%</td>
         <td>约 20 分钟 · 5%</td>
         <td>—</td>
-        <td>31,738</td>
-        <td>24 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
         <td class="nm"><a href="./unjs-h3.html">unjs/h3</a></td>
         <td><span class="tag">多包</span></td>
-        <td>14,961</td>
+        <td>14,916</td>
         <td>239</td>
         <td>100%</td>
         <td>约 50 分钟 · 14%</td>
@@ -655,8 +691,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 4.1 小时 · 77%</td>
         <td>10</td>
-        <td>14,976</td>
-        <td>3 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -667,8 +703,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>26%</td>
         <td>约 25 分钟 · 9%</td>
         <td>3</td>
-        <td>109,390</td>
-        <td>5 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -679,8 +715,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>97%</td>
         <td>约 1.2 小时 · 23%</td>
         <td>—</td>
-        <td>35</td>
-        <td>6 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -691,8 +727,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>57%</td>
         <td>约 40 分钟 · 15%</td>
         <td>—</td>
-        <td>39,049</td>
-        <td>6 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -703,8 +739,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 1.5 小时 · 33%</td>
         <td>0</td>
-        <td>60,057</td>
-        <td>5 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -715,8 +751,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>85%</td>
         <td>约 1.7 小时 · 40%</td>
         <td>15</td>
-        <td>37,492</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -727,8 +763,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>99%</td>
         <td>约 30 分钟 · 13%</td>
         <td>0</td>
-        <td>48,625</td>
-        <td>3 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -739,8 +775,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>81%</td>
         <td>约 1.8 小时 · 46%</td>
         <td>—</td>
-        <td>0</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -751,8 +787,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>43%</td>
         <td>约 25 分钟 · 13%</td>
         <td>—</td>
-        <td>32,061</td>
-        <td>12 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -763,8 +799,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 45 分钟 · 21%</td>
         <td>—</td>
-        <td>28,978</td>
-        <td>2 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -775,8 +811,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>56%</td>
         <td>约 25 分钟 · 13%</td>
         <td>—</td>
-        <td>28,204</td>
-        <td>7 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -787,8 +823,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>67%</td>
         <td>约 1.5 小时 · 46%</td>
         <td>15</td>
-        <td>89,769</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -799,8 +835,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 1.8 小时 · 70%</td>
         <td>4</td>
-        <td>45,020</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -811,8 +847,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>74%</td>
         <td>约 1 小时 · 42%</td>
         <td>—</td>
-        <td>14,785</td>
-        <td>5 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -823,8 +859,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>99%</td>
         <td>约 1.7 小时 · 96%</td>
         <td>0</td>
-        <td>28,469</td>
-        <td>今天</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -835,8 +871,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>53%</td>
         <td>约 30 分钟 · 33%</td>
         <td>11</td>
-        <td>18,338</td>
-        <td>16 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -847,8 +883,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>86%</td>
         <td>约 45 分钟 · 48%</td>
         <td>0</td>
-        <td>29,000</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -859,8 +895,20 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 50 分钟 · 63%</td>
         <td>—</td>
-        <td>21,474</td>
-        <td>12 天前</td>
+        <td>—</td>
+        <td>—</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="nm"><a href="./sindresorhus-ky.html">sindresorhus/ky</a></td>
+        <td><span class="tag">库</span></td>
+        <td>2,856</td>
+        <td>59</td>
+        <td>98%</td>
+        <td>约 50 分钟 · 70%</td>
+        <td>0</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -871,8 +919,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 1 小时 · 89%</td>
         <td>28</td>
-        <td>69,709</td>
-        <td>12 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -883,8 +931,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 55 分钟 · 100%</td>
         <td>0</td>
-        <td>1,804</td>
-        <td>86 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -895,8 +943,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>59%</td>
         <td>约 30 分钟 · 62%</td>
         <td>—</td>
-        <td>9,712</td>
-        <td>10 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -907,8 +955,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 35 分钟 · 75%</td>
         <td>—</td>
-        <td>59,183</td>
-        <td>6 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -919,8 +967,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 30 分钟 · 69%</td>
         <td>—</td>
-        <td>10,252</td>
-        <td>2 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -931,8 +979,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 20 分钟 · 65%</td>
         <td>0</td>
-        <td>1,523</td>
-        <td>8 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -943,8 +991,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 20 分钟 · 89%</td>
         <td>0</td>
-        <td>5,530</td>
-        <td>6 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -955,8 +1003,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>92%</td>
         <td>约 20 分钟 · 92%</td>
         <td>0</td>
-        <td>23,348</td>
-        <td>51 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -967,8 +1015,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>70%</td>
         <td>约 5 分钟 · 50%</td>
         <td>—</td>
-        <td>27,150</td>
-        <td>1 天前</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr>
       <tr>
@@ -979,8 +1027,20 @@ tr:hover td{background:rgba(255,255,255,.02)}
         <td>100%</td>
         <td>约 10 分钟 · 100%</td>
         <td>2</td>
-        <td>2,711</td>
-        <td>35 天前</td>
+        <td>—</td>
+        <td>—</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="nm"><a href="./lukeed-clsx.html">lukeed/clsx</a></td>
+        <td><span class="tag">库</span></td>
+        <td>76</td>
+        <td>10</td>
+        <td>76%</td>
+        <td>约 3 分钟 · 58%</td>
+        <td>0</td>
+        <td>—</td>
+        <td>—</td>
         <td></td>
       </tr></tbody>
     </table>
@@ -989,7 +1049,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
   <div class="cta">
     <p>每个数字都能点回它所在的那张判定卡，卡上的每条判断都能点回源码。</p>
-    <a class="btn" href="./">看 60 张判定卡 →</a>
+    <a class="btn" href="./">看 65 张判定卡 →</a>
   </div>
 
   <footer>

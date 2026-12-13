@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>判定卡库 · 60 个仓库，每个都给五条判断 · 码探</title>
-<meta name="description" content="60 个真实开源仓库的代码结构判定：值不值得读、从哪读起、引入代价、维护活跃度、改哪里会疼。每条结论回指源码。">
+<title>判定卡库 · 65 个仓库，每个都给五条判断 · 码探</title>
+<meta name="description" content="65 个真实开源仓库的代码结构判定：值不值得读、从哪读起、引入代价、维护活跃度、改哪里会疼。每条结论回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -223,7 +223,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   </div>
   <header class="hero">
     <h1 class="headline">判定卡库</h1>
-    <p class="about">60 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。每张卡后面还有一份投入预算：骨架 → 主线 → 边界，估到分钟，并画出"读到哪算够"的那条线。</p>
+    <p class="about">65 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。每张卡后面还有一份投入预算：骨架 → 主线 → 边界，估到分钟，并画出"读到哪算够"的那条线。</p>
   </header>
   <div class="sectitle">对读 · 同类两个，先看哪个</div>
   <div class="duos"><a class="duo" href="./compare/expressjs-express-vs-fastify-fastify.html">
@@ -258,8 +258,24 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <span class="dvs">并排对照</span>
     <span class="dn">solid<em>vs</em>Preact</span>
     <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a><a class="duo" href="./compare/pmndrs-zustand-vs-pmndrs-valtio.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">zustand<em>vs</em>valtio</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a><a class="duo" href="./compare/iamkun-dayjs-vs-date-fns-date-fns.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">dayjs<em>vs</em>date-fns</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a><a class="duo" href="./compare/expressjs-express-vs-tiangolo-fastapi.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">express<em>vs</em>fastapi</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a><a class="duo" href="./compare/axios-axios-vs-sindresorhus-ky.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">axios<em>vs</em>ky</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
   </a></div>
-  <div class="filters"><button type="button" class="chip on" data-k="all">全部<b>60</b></button><button type="button" class="chip" data-k="library">库<b>20</b></button><button type="button" class="chip" data-k="monorepo">多包<b>34</b></button><button type="button" class="chip" data-k="app">应用<b>4</b></button><button type="button" class="chip" data-k="cli">命令行<b>1</b></button><button type="button" class="chip" data-k="script-collection">脚本<b>1</b></button><input class="search" id="q" type="search" placeholder="搜仓库名或结论" aria-label="搜索"></div>
+  <div class="filters"><button type="button" class="chip on" data-k="all">全部<b>65</b></button><button type="button" class="chip" data-k="library">库<b>22</b></button><button type="button" class="chip" data-k="monorepo">多包<b>36</b></button><button type="button" class="chip" data-k="app">应用<b>5</b></button><button type="button" class="chip" data-k="cli">命令行<b>1</b></button><button type="button" class="chip" data-k="script-collection">脚本<b>1</b></button><input class="search" id="q" type="search" placeholder="搜仓库名或结论" aria-label="搜索"></div>
   <div class="sectitle">按收录顺序</div>
   <div class="list">
     <a class="row" data-shape="monorepo" data-q="vitejs/vite vitejs/vite 是多包仓库，主体在 packages/vite/，最重的是 packages/vite/src/node/plugins/css.ts" href="./vitejs-vite.html">
@@ -510,7 +526,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a class="row" data-shape="monorepo" data-q="unjs/h3 unjs/h3 是多包仓库，主体在 src/，地基是 src/index.ts" href="./unjs-h3.html">
       <div class="rowhead">
         <span class="rn">unjs/<b>h3</b></span>
-        <span class="rside"><span class="rk">多包</span><span class="rf">239 文件 · 14,961 行</span></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">239 文件 · 14,916 行</span></span>
       </div>
       <div class="rh">unjs/h3 是多包仓库，主体在 src/，地基是 src/index.ts</div>
     </a>
@@ -681,6 +697,41 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <span class="rside"><span class="rk">库</span><span class="rf">2997 文件 · 36,779 行</span></span>
       </div>
       <div class="rh">tiangolo/fastapi 是可安装的库，主体在 fastapi/，最重的是 fastapi/routing.py</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="vueuse/vueuse vueuse/vueuse 是多包仓库，主体在 packages/core/，最重的是 packages/core/usefetch/index.ts" href="./vueuse-vueuse.html">
+      <div class="rowhead">
+        <span class="rn">vueuse/<b>vueuse</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">1295 文件 · 30,744 行</span></span>
+      </div>
+      <div class="rh">vueuse/vueuse 是多包仓库，主体在 packages/core/，最重的是 packages/core/useFetch/index.ts</div>
+    </a>
+    <a class="row" data-shape="monorepo" data-q="statelyai/xstate statelyai/xstate 是多包仓库，主体在 packages/core/，最重的是 packages/core/src/setup.ts" href="./statelyai-xstate.html">
+      <div class="rowhead">
+        <span class="rn">statelyai/<b>xstate</b></span>
+        <span class="rside"><span class="rk">多包</span><span class="rf">945 文件 · 70,359 行</span></span>
+      </div>
+      <div class="rh">statelyai/xstate 是多包仓库，主体在 packages/core/，最重的是 packages/core/src/setup.ts</div>
+    </a>
+    <a class="row" data-shape="app" data-q="denoland/std denoland/std 是应用，主体在 http/，最重的是 xml/_tokenizer.ts" href="./denoland-std.html">
+      <div class="rowhead">
+        <span class="rn">denoland/<b>std</b></span>
+        <span class="rside"><span class="rk">应用</span><span class="rf">1226 文件 · 206,375 行</span></span>
+      </div>
+      <div class="rh">denoland/std 是应用，主体在 http/，最重的是 xml/_tokenizer.ts</div>
+    </a>
+    <a class="row" data-shape="library" data-q="sindresorhus/ky sindresorhus/ky 是可安装的库，主体在 source/，最重的是 source/core/ky.ts" href="./sindresorhus-ky.html">
+      <div class="rowhead">
+        <span class="rn">sindresorhus/<b>ky</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">59 文件 · 2,856 行</span></span>
+      </div>
+      <div class="rh">sindresorhus/ky 是可安装的库，主体在 source/，最重的是 source/core/Ky.ts</div>
+    </a>
+    <a class="row" data-shape="library" data-q="lukeed/clsx lukeed/clsx 是可安装的库，主体在 src/，最重的是 src/index.js" href="./lukeed-clsx.html">
+      <div class="rowhead">
+        <span class="rn">lukeed/<b>clsx</b></span>
+        <span class="rside"><span class="rk">库</span><span class="rf">10 文件 · 76 行</span></span>
+      </div>
+      <div class="rh">lukeed/clsx 是可安装的库，主体在 src/，最重的是 src/index.js</div>
     </a></div>
   <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
   <div class="duos" style="margin:14px 0 22px">
@@ -691,7 +742,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   </a>
   <a class="duo" href="./report.html">
     <span class="dvs">横向体检</span>
-    <span class="dn">把 60 个仓库摆在一起看</span>
+    <span class="dn">把 65 个仓库摆在一起看</span>
     <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
   </a>
   <a class="duo" href="./method.html">
@@ -702,7 +753,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   </div>
   <a class="duo" href="./report.html" style="display:none">
     <span class="dvs">横向体检</span>
-    <span class="dn">把 60 个仓库摆在一起看</span>
+    <span class="dn">把 65 个仓库摆在一起看</span>
     <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
   </a>
   <div class="cta">

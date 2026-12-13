@@ -257,7 +257,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-infer">
         <div class="num" aria-hidden="true">03</div>
         <div class="body">
-          <h2 class="claim">是应用不是库，要用得先把它跑起来</h2>
+          <h2 class="claim">Deno 项目：按模块分包，没有统一入口</h2>
           <p class="detail">没找到 package.json，依赖和安装方式都无从核对；先读 README 或找子目录里的包定义</p>
           <div class="meta">
             <span class="basis">推断</span>
@@ -276,14 +276,14 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           </div>
         </div>
       </article>
-      <article class="judge b-code">
+      <article class="judge b-infer">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">有一处会绊住你，先说在前面</h2>
-          <p class="detail">没找到包定义（package.json / go.mod / pyproject.toml / Cargo.toml），依赖与安装成本无法判断</p>
+          <h2 class="claim">全仓最大的 packages/fresh/src/fs_routes_test.tsx，静态引用数是 0</h2>
+          <p class="detail">1,711 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调</p>
           <div class="meta">
-            <span class="basis">代码事实</span>
-            
+            <span class="basis">推断</span>
+            <a class="ev ev-go" href="https://github.com/denoland/fresh/blob/56faed1/packages/fresh/src/fs_routes_test.tsx#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/fresh/src/fs_routes_test.tsx ↗</a>
           </div>
         </div>
       </article>

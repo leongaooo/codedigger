@@ -130,6 +130,8 @@ export interface JudgeFacts {
   pkg: PkgFacts | null;
   health: HealthFacts | null;
   readme: ReadmeFact | null;
+  /** 有 deno.json：Deno / JSR 项目，按模块分包，npm 那套单一入口口径不适用 */
+  hasDeno?: boolean;
   /** 外部共识（star/fork/归档状态），拿不到时为 null，不做补偿性推测 */
   consensus: ConsensusFacts | null;
   /** star 增速：需要至少两天的快照，否则为 null */
@@ -1213,8 +1215,14 @@ function fileTopology(
     .slice(0, limit)
     .map(([p]) => fact(p));
 
+  // clsx 的 bin/index.js 有 72 行（它是打包脚本），src/index.js 只有 44 行——
+  // 于是「主体在 bin/」这种胡说就出去了。只要仓库里有 src/ lib/ source/，
+  // bin/ 就是发版用的壳，不是实现。
+  const hasLibDir = files.some((f) => /^(src|lib|source)\//.test(f.path));
+  const isBinShell = (p: string) => hasLibDir && /^bin\//.test(p);
   const impl = files.filter(
-    (f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isTypeDecl(f.path) && !isBuildConfig(f.path),
+    (f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path) && !isTypeDecl(f.path) && !isBuildConfig(f.path)
+      && !isBinShell(f.path),
   );
   // 纯类型库（只有 .d.ts）排完就空了，那就退回不过滤的那一版，别把主体判成不存在
   const largestPool = impl.length ? impl : files.filter((f) => f.kind === 'code' && !isTest(f.path) && !isBuilt(f.path));
@@ -1226,7 +1234,7 @@ function fileTopology(
   // 每模块的纯代码行数：锁文件、文档、配置都不算
   const code = new Map<string, { lines: number; files: number }>();
   for (const f of files) {
-    if (f.kind !== 'code' || isTest(f.path) || isBuilt(f.path) || isBuildConfig(f.path)) continue;
+    if (f.kind !== 'code' || isTest(f.path) || isBuilt(f.path) || isBuildConfig(f.path) || isBinShell(f.path)) continue;
     const mod = f.path.includes('/') ? (moduleOf(f.path) as string) : 'root';
     const cur = code.get(mod) ?? { lines: 0, files: 0 };
     code.set(mod, { lines: cur.lines + f.lines, files: cur.files + 1 });
@@ -1248,6 +1256,7 @@ export function collectFacts(
   if (!pkg) warnings.push('没找到包定义（package.json / go.mod / pyproject.toml / Cargo.toml），依赖与安装成本无法判断');
   if (!health) warnings.push('不是 git 仓库或 git 不可用，健康度无法评估');
 
+  const hasDeno = existsSync(join(root, 'deno.json')) || existsSync(join(root, 'deno.jsonc'));
   const ft = fileTopology(root, 40, pkg?.name ?? null);
   // 项目名要的是仓库名（moment），不是目录名（src）：README 里那句
   // "Moment.js is a legacy project" 靠项目名才认得出主语是它自己。
@@ -1288,6 +1297,7 @@ export function collectFacts(
     shape,
     shapeEvidence,
     root,
+    hasDeno,
     size: {
       files: map.stats.files,
       chunks: map.stats.chunks,
