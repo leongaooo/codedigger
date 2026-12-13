@@ -210,7 +210,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>prisma/prisma</b> · 多包仓库</div>
     <h1 class="headline">prisma 值不值得读？</h1>
-    <p class="verdict">prisma/prisma 是多包仓库，主体在 packages/3-targets/，最重的是 packages/3-extensions/sql-orm-client/src/types.ts</p>
+    <p class="verdict">prisma/prisma 是多包仓库，主体在 packages/3-targets/，最重的是 packages/2-sql-family/2-authoring/contract-psl/src/interpreter.ts</p>
     <p class="about">Prisma 8 is a release candidate.</p>
     <div class="stats">
       <span class="stat"><b>12913</b> 文件</span>
@@ -237,44 +237,44 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/3-extensions/sql-orm-client/src/types.ts：全仓最大的一份</h2>
-          <p class="detail">3,387 行，从它往下读</p>
+          <h2 class="claim">先读 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts：主体里最大的一份</h2>
+          <p class="detail">3,263 行；被引用最多的是 packages/3-extensions/sql-orm-client/src/types.ts（119 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/prisma/prisma/blob/c0b7668/packages/3-extensions/sql-orm-client/src/types.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/3-extensions/sql-orm-client/src/types.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/prisma/prisma/blob/c0b7668/packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · packages/3-extensions/sql-orm-client/src/types.ts</summary>
-              <pre><code><span class="ln"> 1</span>import type { Contract } from &#39;@internal/contract/types&#39;;
-<span class="ln"> 2</span>import type {
-<span class="ln"> 3</span>  ExtractAggregateTypes,
-<span class="ln"> 4</span>  ExtractCodecTypes,
-<span class="ln"> 5</span>  ExtractFieldInputTypes,
-<span class="ln"> 6</span>  ExtractFieldOutputTypes,
-<span class="ln"> 7</span>  ExtractQueryOperationTypes,
-<span class="ln"> 8</span>  HasExecutionCreateDefault,
-<span class="ln"> 9</span>  IsOptionalCreateColumn,
-<span class="ln">10</span>  QueryOperationNames,
-<span class="ln">11</span>  QueryOperationOverloads,
-<span class="ln">12</span>  QueryOperationsNamed,
-<span class="ln">13</span>  QueryOperationTypesBase,
-<span class="ln">14</span>  SqlStorage,
-<span class="ln">15</span>  StorageColumn,
-<span class="ln">16</span>} from &#39;@internal/sql-contract/types&#39;;
-<span class="ln">17</span>import {
-<span class="ln">18</span>  type AnyExpression,
-<span class="ln">19</span>  type BinaryOp,
-<span class="ln">20</span>  type CodecRef,
-<span class="ln">21</span>  type CodecTrait,
-<span class="ln">22</span>  type LimitOffsetValue,
-<span class="ln">23</span>  ListExpression,
-<span class="ln">24</span>  type LockingClause,
-<span class="ln">25</span>  NullCheckExpr,
-<span class="ln">26</span>  type OrderByItem,
-<span class="ln">27</span>  type OrderByNulls,
-<span class="ln">28</span>  ParamRef,
-<span class="ln">29</span>  type AggregateFn as SqlAggregateFn,
-<span class="ln">30</span>  type SqlTransactionOptions,</code></pre>
+              <summary>看它读到的原文 · packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts</summary>
+              <pre><code><span class="ln"> 1</span>/**
+<span class="ln"> 2</span> * Postgres migration IR: one concrete `*Call` class per pure factory under
+<span class="ln"> 3</span> * `operations/`, plus a shared `PostgresOpFactoryCallNode` abstract base.
+<span class="ln"> 4</span> *
+<span class="ln"> 5</span> * Every call class carries the literal arguments its backing factory would
+<span class="ln"> 6</span> * receive, computes a human-readable `label` in its constructor, and
+<span class="ln"> 7</span> * implements these polymorphic hooks:
+<span class="ln"> 8</span> *
+<span class="ln"> 9</span> * - `toOp()` — converts the IR node to a runtime
+<span class="ln">10</span> *   `SqlMigrationPlanOperation` by delegating to the matching pure factory
+<span class="ln">11</span> *   under `operations/`. `DataTransformCall.toOp()` always rejects with
+<span class="ln">12</span> *   `MIGRATION.UNFILLED_PLACEHOLDER` because a planner-generated data transform is an
+<span class="ln">13</span> *   unfilled authoring stub by construction.
+<span class="ln">14</span> * - `renderTypeScript()` / `importRequirements()` — inherited from
+<span class="ln">15</span> *   `TsExpression`. Used by `renderCallsToTypeScript` to emit the call as
+<span class="ln">16</span> *   a TypeScript expression inside the scaffolded `migration.ts`.
+<span class="ln">17</span> * - `rlsIdentity()` — the id, class and target of the row-level-security operation
+<span class="ln">18</span> *   the call lowers to, which `access-changes.ts` reads to decide whether the
+<span class="ln">19</span> *   call changes who can read or write rows. The base returns `undefined`.
+<span class="ln">20</span> *   A call whose operation enables or disables row-level security, or
+<span class="ln">21</span> *   creates, drops or renames a policy, must override it, or the data
+<span class="ln">22</span> *   protection policy cannot see the change.
+<span class="ln">23</span> *
+<span class="ln">24</span> * The abstract base and all concrete classes are package-private. External
+<span class="ln">25</span> * consumers see only the framework-level `OpFactoryCall` interface and the
+<span class="ln">26</span> * `PostgresOpFactoryCall` union.
+<span class="ln">27</span> */
+<span class="ln">28</span>
+<span class="ln">29</span>import type { JsonValue } from &#39;@internal/contract/types&#39;;
+<span class="ln">30</span>import { CliStructuredError } from &#39;@internal/errors/control&#39;;</code></pre>
             </details>
         </div>
       </article>
@@ -303,12 +303,45 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">改 packages/3-extensions/sql-orm-client/src/types.ts 会连累 119 处</h2>
-          <p class="detail">3,387 行，是全仓最大的单文件；它被 119 个文件引用，动之前先看这 119 处能不能一起改</p>
+          <h2 class="claim">改 packages/2-sql-family/2-authoring/contract-psl/src/interpreter.ts 会连累 13 处</h2>
+          <p class="detail">3,270 行，是全仓最大的单文件；它被 13 个文件引用，动之前先看这 13 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/prisma/prisma/blob/c0b7668/packages/3-extensions/sql-orm-client/src/types.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/3-extensions/sql-orm-client/src/types.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/prisma/prisma/blob/c0b7668/packages/2-sql-family/2-authoring/contract-psl/src/interpreter.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/2-sql-family/2-authoring/contract-psl/src/interpreter.ts ↗</a>
           </div>
+            <details class="src">
+              <summary>看它读到的原文 · packages/2-sql-family/2-authoring/contract-psl/src/interpreter.ts</summary>
+              <pre><code><span class="ln"> 1</span>import type {
+<span class="ln"> 2</span>  ContractSourceDiagnostic,
+<span class="ln"> 3</span>  ContractSourceDiagnosticSpan,
+<span class="ln"> 4</span>  ContractSourceDiagnostics,
+<span class="ln"> 5</span>} from &#39;@internal/config/config-types&#39;;
+<span class="ln"> 6</span>import type {
+<span class="ln"> 7</span>  Contract,
+<span class="ln"> 8</span>  ContractDiscriminator,
+<span class="ln"> 9</span>  ContractModel,
+<span class="ln">10</span>  ControlPolicy,
+<span class="ln">11</span>  CrossReference,
+<span class="ln">12</span>  JsonValue,
+<span class="ln">13</span>} from &#39;@internal/contract/types&#39;;
+<span class="ln">14</span>import { crossRef } from &#39;@internal/contract/types&#39;;
+<span class="ln">15</span>import { resolveToOneRelationNullable } from &#39;@internal/contract-authoring&#39;;
+<span class="ln">16</span>import type {
+<span class="ln">17</span>  AuthoringContributions,
+<span class="ln">18</span>  AuthoringEntityContext,
+<span class="ln">19</span>  AuthoringEntityTypeDescriptor,
+<span class="ln">20</span>  AuthoringEntityTypeNamespace,
+<span class="ln">21</span>  AuthoringModelAttributeContext,
+<span class="ln">22</span>  AuthoringModelAttributeDescriptor,
+<span class="ln">23</span>  AuthoringModelAttributeDescriptorNamespace,
+<span class="ln">24</span>  AuthoringModelAttributeLoweringOutput,
+<span class="ln">25</span>  AuthoringPslBlockDescriptorNamespace,
+<span class="ln">26</span>  AuthoringWarning,
+<span class="ln">27</span>  DataTypeSupport,
+<span class="ln">28</span>  DiscriminatorField,
+<span class="ln">29</span>  ParsedPslExtensionBlock,
+<span class="ln">30</span>  WrittenValue,</code></pre>
+            </details>
         </div>
       </article>
 
@@ -347,7 +380,14 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <h3>这里我不知道</h3>
       <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
 
-  
+  <div class="sectitle">并排读</div>
+  <div class="nexts">
+    <p>同一类东西摆在两张卡上，比单看一张更能判断差在哪：</p>
+    <a class="nx" href="./compare/prisma-prisma-vs-drizzle-team-drizzle-orm.html">
+      <span class="nxh">和 drizzle-orm 并排</span>
+      <span class="nxm">对读 →</span>
+    </a>
+  </div>
 
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">

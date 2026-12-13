@@ -238,7 +238,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
           <h2 class="claim">先读 packages/mobx-react-plugin/src/transform.ts：全仓最大的一份</h2>
-          <p class="detail">1,011 行；被引用最多的是 packages/mobx/src/internal.ts（52 处），那是被复用的工具，不是骨架</p>
+          <p class="detail">1,011 行；被引用最多的是 packages/mobx/src/internal.ts（52 处），那是被复用的工具，不是骨架；它不在主体目录 packages/mobx 里，是另一个自成一体的子系统</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/mobxjs/mobx/blob/8e70a7c/packages/mobx-react-plugin/src/transform.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/mobx-react-plugin/src/transform.ts ↗</a>
@@ -281,7 +281,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">03</div>
         <div class="body">
-          <h2 class="claim">根包是 private 壳；5 个子包里 5 个对外发布，最大的是 mobx</h2>
+          <h2 class="claim">根包是 private 壳；对外发的是 mobx 7.1.8，装它就行</h2>
           <p class="detail">带 prepare: npm install --prefix website 安装期脚本</p>
           <div class="meta">
             <span class="basis">代码事实</span>

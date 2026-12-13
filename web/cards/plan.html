@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>三周读完 10 个仓库 · 码探</title>
+<title>三周读完 10 个仓库 · 68 张卡 · 码探</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="码探 CodeDigger">
 <meta property="og:title" content="三周读完 10 个仓库 · 码探">
@@ -136,7 +136,7 @@ tr.done td{opacity:.62}
     <a href="./">全部判定卡</a>
   </div>
 
-  <p class="kicker">路线 · 从 65 张卡里挑 10 个，排成三周</p>
+  <p class="kicker">路线 · 从 68 张卡里挑 10 个，排成三周</p>
   <h1>三周读完 10 个仓库，<br><em>每周 4 小时</em></h1>
   <p class="lede">顺序不是按热度排的，是按「你现在能不能读懂下一个」排的：先看一个 44 行的库，确认「读完一个库」是什么感觉；再看状态与请求怎么被组织；最后才碰多包的大工程。每个仓库配一个读完标准——<b>一句话，能指到文件</b>。写不出来，就是还没读懂。</p>
 
@@ -194,6 +194,11 @@ tr.done td{opacity:.62}
   <p><b>第二档是「有状态」的库</b>：preact 的 diff、pinia 的响应式存储、h3 的中间件链、hono 的路由树——它们都有一个「东西在流动」的主线，读的时候要跟着一次调用走完整条路，而不是按目录读。</p>
   <p><b>第三档只放一个</b>：vite 有 11,017 行够用线、4.6 小时，还要跨多个包。放两个就变成「计划完成后半段必然拖延」，那比不排计划更糟。读完它，你就有了读任何多包仓库的模板。</p>
 
+  <h2><span>三个大仓</span>prisma、pnpm、biome 为什么一个都不进</h2>
+  <p>它们这周刚被收进卡库，体量分别是 <b>prisma 44.7 万行、pnpm 72.6 万行、biome 100.6 万行</b>。够用线：prisma 5 小时、biome 7.5 小时——都超过一周 4 小时的预算，跟 zod、tailwind 一样归到「第二遍」。</p>
+  <p>pnpm 是个例外：它只要 1.7 小时（4,144 行）。但那 4,144 行回答的是「配置怎么读」，不是「依赖怎么装」——三周路线的验收标准是读完能复述它怎么工作，这一档不够，所以也先不放。</p>
+  <p>不过 prisma 和 drizzle-orm 已经排了一组<a href="./compare/prisma-prisma-vs-drizzle-team-drizzle-orm.html">对读</a>：一个是 44.7 万行的多包巨物、主体 111,767 行，一个是 11.8 万行、主体占 53% 的单包。要选 ORM 的时候，先看这一页比看两张卡快。</p>
+
   <h2><span>没选的</span>为什么 zod、tailwind、esbuild 不在里面</h2>
   <p>它们不是不重要，是<b>不够「一周内能读完」</b>：zod 够用线 15,803 行（6.6 小时）、tailwindcss 13,107 行（5.5 小时）、esbuild 14,515 行（6 小时）。三个都放进三周，每周就要 8 小时以上，计划会在第 10 天死掉。它们适合当成「第二遍」——等你读完 vite、知道多包仓库长什么样，再回头挑其中一个按模块拆着读。</p>
 
@@ -203,7 +208,7 @@ tr.done td{opacity:.62}
   <div class="cta">
     <a class="btn primary" href="./">挑一个开始 →</a>
     <a class="btn" href="./hours.html">按投入筛：一杯咖啡能读完的</a>
-    <a class="btn" href="./facts.html">65 个仓库的数字</a>
+    <a class="btn" href="./facts.html">68 个仓库的数字</a>
     <a class="btn" href="./method.html">这些数字怎么算的</a>
   </div>
 

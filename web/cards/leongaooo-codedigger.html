@@ -237,10 +237,76 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 web/app.js：全仓最大的一份，独立入口</h2>
-          <p class="detail">1,760 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读</p>
+          <h2 class="claim">先读 src/judge/facts.ts：主体里最大的一份，独立入口</h2>
+          <p class="detail">1,039 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读</p>
           <div class="meta">
             <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/leongaooo/codedigger/blob/d8cffa1/src/judge/facts.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/judge/facts.ts ↗</a>
+          </div>
+            <details class="src">
+              <summary>看它读到的原文 · src/judge/facts.ts</summary>
+              <pre><code><span class="ln"> 1</span>/**
+<span class="ln"> 2</span> * 判定卡的事实层：只产出可核查的硬数据，不做任何解读。
+<span class="ln"> 3</span> * 解读在 judge/index.ts 里由模型完成，且必须受这里的事实约束。
+<span class="ln"> 4</span> */
+<span class="ln"> 5</span>import { execFileSync } from &#39;node:child_process&#39;;
+<span class="ln"> 6</span>import { existsSync, readFileSync, readdirSync, statSync } from &#39;node:fs&#39;;
+<span class="ln"> 7</span>import { join } from &#39;node:path&#39;;
+<span class="ln"> 8</span>import type { RepoMap } from &#39;../schema/types.js&#39;;
+<span class="ln"> 9</span>import type { ConsensusFacts } from &#39;./consensus.js&#39;;
+<span class="ln">10</span>import type { StarGrowth } from &#39;./snapshots.js&#39;;
+<span class="ln">11</span>import { walkRepo, moduleOf, countOtherLangs } from &#39;../index/walk.js&#39;;
+<span class="ln">12</span>import { importsOf, resolveToFile, readGoModule } from &#39;../index/repoMap.js&#39;;
+<span class="ln">13</span>import { resolveAny, javaPackageIndex } from &#39;../index/lang.js&#39;;
+<span class="ln">14</span>
+<span class="ln">15</span>/** 会引入安装期副作用的脚本名 */
+<span class="ln">16</span>const RISKY_SCRIPTS = [&#39;preinstall&#39;, &#39;install&#39;, &#39;postinstall&#39;, &#39;prepare&#39;, &#39;prepublish&#39;];
+<span class="ln">17</span>
+<span class="ln">18</span>/** 这些依赖一律视为运行时依赖（即使写在 devDependencies） */
+<span class="ln">19</span>const IGNORED_DEPS = new Set([&#39;typescript&#39;, &#39;@types/node&#39;]);
+<span class="ln">20</span>
+<span class="ln">21</span>export interface PkgFacts {
+<span class="ln">22</span>  name: string | null;
+<span class="ln">23</span>  /** package.json 所在目录，相对仓库根；根目录为 null。前后端分离仓库里它常在 src/ 下 */
+<span class="ln">24</span>  dir: string | null;
+<span class="ln">25</span>  /** bin 字段里真实存在的可执行文件（相对仓库根）。CLI 的真正入口在这里，不在 src/index */
+<span class="ln">26</span>  binPaths: string[];
+<span class="ln">27</span>  version: string | null;
+<span class="ln">28</span>  license: string | null;
+<span class="ln">29</span>  kind: &#39;library&#39; | &#39;cli&#39; | &#39;app&#39; | &#39;unknown&#39;;
+<span class="ln">30</span>  runtimeDeps: string[];</code></pre>
+            </details>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <h2 class="claim">是应用不是库，要用得先把它跑起来</h2>
+          <p class="detail">运行环境 node &gt;=22.5</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/leongaooo/codedigger/blob/d8cffa1/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">04</div>
+        <div class="body">
+          <h2 class="claim">0 star，今天有推送</h2>
+          <p class="detail">0 fork · 已存在 0.0 年 · 提交频率要完整 git 历史才算得出</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-infer">
+        <div class="num" aria-hidden="true">05</div>
+        <div class="body">
+          <h2 class="claim">全仓最大的 web/app.js，静态引用数是 0</h2>
+          <p class="detail">1,760 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调</p>
+          <div class="meta">
+            <span class="basis">推断</span>
             <a class="ev ev-go" href="https://github.com/leongaooo/codedigger/blob/d8cffa1/web/app.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">web/app.js ↗</a>
           </div>
             <details class="src">
@@ -276,39 +342,6 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 <span class="ln">29</span>const stream = $(&#39;stream&#39;);
 <span class="ln">30</span>const input = $(&#39;question&#39;);</code></pre>
             </details>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">03</div>
-        <div class="body">
-          <h2 class="claim">是应用不是库，要用得先把它跑起来</h2>
-          <p class="detail">运行环境 node &gt;=22.5</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/leongaooo/codedigger/blob/d8cffa1/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">04</div>
-        <div class="body">
-          <h2 class="claim">0 star，今天有推送</h2>
-          <p class="detail">0 fork · 已存在 0.0 年 · 提交频率要完整 git 历史才算得出</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <span class="ev">GitHub 元数据</span>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-infer">
-        <div class="num" aria-hidden="true">05</div>
-        <div class="body">
-          <h2 class="claim">全仓最大的 web/app.js，静态引用数是 0</h2>
-          <p class="detail">1,760 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调</p>
-          <div class="meta">
-            <span class="basis">推断</span>
-            <a class="ev ev-go" href="https://github.com/leongaooo/codedigger/blob/d8cffa1/web/app.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">web/app.js ↗</a>
-          </div>
         </div>
       </article>
 

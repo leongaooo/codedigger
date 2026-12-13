@@ -237,8 +237,74 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 xml/_tokenizer.ts：全仓最大的一份</h2>
-          <p class="detail">2,658 行；被引用最多的是 expect/expect.ts（47 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 http/unstable_message_signatures_test.ts：主体里最大的一份，独立入口</h2>
+          <p class="detail">1,435 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/denoland/std/blob/f834d02/http/unstable_message_signatures_test.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">http/unstable_message_signatures_test.ts ↗</a>
+          </div>
+            <details class="src">
+              <summary>看它读到的原文 · http/unstable_message_signatures_test.ts</summary>
+              <pre><code><span class="ln"> 1</span>// Copyright 2018-2026 the Deno authors. MIT license.
+<span class="ln"> 2</span>
+<span class="ln"> 3</span>import { assertEquals, assertRejects, assertThrows } from &quot;@std/assert&quot;;
+<span class="ln"> 4</span>import {
+<span class="ln"> 5</span>  createSignatureBase,
+<span class="ln"> 6</span>  signMessage,
+<span class="ln"> 7</span>  verifyMessage,
+<span class="ln"> 8</span>} from &quot;./unstable_message_signatures.ts&quot;;
+<span class="ln"> 9</span>import type { SignatureAlgorithm } from &quot;./unstable_message_signatures.ts&quot;;
+<span class="ln">10</span>
+<span class="ln">11</span>// =============================================================================
+<span class="ln">12</span>// Helpers
+<span class="ln">13</span>// =============================================================================
+<span class="ln">14</span>
+<span class="ln">15</span>const NOW = Math.floor(Date.now() / 1000);
+<span class="ln">16</span>
+<span class="ln">17</span>function makeRequest(
+<span class="ln">18</span>  url = &quot;https://example.com/foo?param=Value&amp;Pet=dog&quot;,
+<span class="ln">19</span>  init?: RequestInit,
+<span class="ln">20</span>): Request {
+<span class="ln">21</span>  return new Request(url, {
+<span class="ln">22</span>    method: &quot;POST&quot;,
+<span class="ln">23</span>    headers: {
+<span class="ln">24</span>      &quot;Host&quot;: &quot;example.com&quot;,
+<span class="ln">25</span>      &quot;Date&quot;: &quot;Tue, 20 Apr 2021 02:07:55 GMT&quot;,
+<span class="ln">26</span>      &quot;Content-Type&quot;: &quot;application/json&quot;,
+<span class="ln">27</span>      &quot;Content-Digest&quot;:
+<span class="ln">28</span>        &quot;sha-512=:WZDPaVn/7XgHaAy8pmojAkGWoRx2UFChF41A2svX+TaPm+AbwAgBWnrIiYllu7BNNyealdVLvRwEmTHWXvJwew==:&quot;,
+<span class="ln">29</span>      &quot;Content-Length&quot;: &quot;18&quot;,
+<span class="ln">30</span>    },</code></pre>
+            </details>
+        </div>
+      </article>
+      <article class="judge b-infer">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <h2 class="claim">Deno 项目：按模块分包，没有统一入口</h2>
+          <p class="detail">没找到 package.json，依赖和安装方式都无从核对；先读 README 或找子目录里的包定义</p>
+          <div class="meta">
+            <span class="basis">推断</span>
+            <a class="ev ev-go" href="https://github.com/denoland/std/blob/f834d02/README.md#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">README.md ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">04</div>
+        <div class="body">
+          <h2 class="claim">3,558 star，79 天前有推送</h2>
+          <p class="detail">712 fork · 已存在 8.1 年 · 提交频率要完整 git 历史才算得出</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">05</div>
+        <div class="body">
+          <h2 class="claim">改 xml/_tokenizer.ts 会连累 4 处</h2>
+          <p class="detail">2,658 行，是全仓最大的单文件；它被 4 个文件引用，动之前先看这 4 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/denoland/std/blob/f834d02/xml/_tokenizer.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">xml/_tokenizer.ts ↗</a>
@@ -276,39 +342,6 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 <span class="ln">29</span>
 <span class="ln">30</span>/**</code></pre>
             </details>
-        </div>
-      </article>
-      <article class="judge b-infer">
-        <div class="num" aria-hidden="true">03</div>
-        <div class="body">
-          <h2 class="claim">Deno 项目：按模块分包，没有统一入口</h2>
-          <p class="detail">没找到 package.json，依赖和安装方式都无从核对；先读 README 或找子目录里的包定义</p>
-          <div class="meta">
-            <span class="basis">推断</span>
-            <a class="ev ev-go" href="https://github.com/denoland/std/blob/f834d02/README.md#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">README.md ↗</a>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">04</div>
-        <div class="body">
-          <h2 class="claim">3,558 star，79 天前有推送</h2>
-          <p class="detail">712 fork · 已存在 8.1 年 · 提交频率要完整 git 历史才算得出</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <span class="ev">GitHub 元数据</span>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">05</div>
-        <div class="body">
-          <h2 class="claim">改 xml/_tokenizer.ts 会连累 4 处</h2>
-          <p class="detail">2,658 行，是全仓最大的单文件；它被 4 个文件引用，动之前先看这 4 处能不能一起改</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/denoland/std/blob/f834d02/xml/_tokenizer.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">xml/_tokenizer.ts ↗</a>
-          </div>
         </div>
       </article>
 

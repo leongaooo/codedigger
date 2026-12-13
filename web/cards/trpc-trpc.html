@@ -237,8 +237,74 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/openapi/src/generate.ts：全仓最大的一份</h2>
-          <p class="detail">2,225 行；被引用最多的是 packages/server/src/@trpc/server/index.ts（25 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 packages/server/src/adapters/ws.ts：主体里最大的一份</h2>
+          <p class="detail">1,098 行；被引用最多的是 packages/server/src/@trpc/server/index.ts（25 处），那是被复用的工具，不是骨架</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/trpc/trpc/blob/a2f63c8/packages/server/src/adapters/ws.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/server/src/adapters/ws.ts ↗</a>
+          </div>
+            <details class="src">
+              <summary>看它读到的原文 · packages/server/src/adapters/ws.ts</summary>
+              <pre><code><span class="ln"> 1</span>import type { IncomingMessage } from &#39;http&#39;;
+<span class="ln"> 2</span>import type { RawData, WebSocket, WebSocketServer } from &#39;ws&#39;;
+<span class="ln"> 3</span>import type {
+<span class="ln"> 4</span>  AnyRouter,
+<span class="ln"> 5</span>  CreateContextCallback,
+<span class="ln"> 6</span>  inferRouterContext,
+<span class="ln"> 7</span>} from &#39;../@trpc/server&#39;;
+<span class="ln"> 8</span>import {
+<span class="ln"> 9</span>  callTRPCProcedure,
+<span class="ln">10</span>  getErrorShape,
+<span class="ln">11</span>  getTRPCErrorFromUnknown,
+<span class="ln">12</span>  transformTRPCResponse,
+<span class="ln">13</span>  TRPCError,
+<span class="ln">14</span>} from &#39;../@trpc/server&#39;;
+<span class="ln">15</span>import type { TRPCRequestInfo } from &#39;../@trpc/server/http&#39;;
+<span class="ln">16</span>import { type BaseHandlerOptions } from &#39;../@trpc/server/http&#39;;
+<span class="ln">17</span>import { parseTRPCMessage, TRPC_ERROR_CODES_BY_KEY } from &#39;../@trpc/server/rpc&#39;;
+<span class="ln">18</span>// @trpc/server/rpc
+<span class="ln">19</span>import type {
+<span class="ln">20</span>  TRPCClientOutgoingMessage,
+<span class="ln">21</span>  TRPCConnectionParamsMessage,
+<span class="ln">22</span>  TRPCErrorShape,
+<span class="ln">23</span>  TRPCReconnectNotification,
+<span class="ln">24</span>  TRPCResponseMessage,
+<span class="ln">25</span>  TRPCResultMessage,
+<span class="ln">26</span>} from &#39;../@trpc/server/rpc&#39;;
+<span class="ln">27</span>import { parseConnectionParamsFromUnknown } from &#39;../http&#39;;
+<span class="ln">28</span>import { isObservable, observableToAsyncIterable } from &#39;../observable&#39;;
+<span class="ln">29</span>// oxlint-disable-next-line no-restricted-imports
+<span class="ln">30</span>import {</code></pre>
+            </details>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <h2 class="claim">根包是 private 壳；38 个子包里 7 个对外发布，最大的是 @trpc/server</h2>
+          <p class="detail">运行环境 node ^24.0.0,pnpm ^12.0.0</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/trpc/trpc/blob/a2f63c8/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">04</div>
+        <div class="body">
+          <h2 class="claim">41,014 star，昨天有推送</h2>
+          <p class="detail">1786 fork · 已存在 6.4 年 · 提交频率要完整 git 历史才算得出</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">05</div>
+        <div class="body">
+          <h2 class="claim">改 packages/openapi/src/generate.ts 会连累 7 处</h2>
+          <p class="detail">2,225 行，是全仓最大的单文件；它被 7 个文件引用，动之前先看这 7 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/trpc/trpc/blob/a2f63c8/packages/openapi/src/generate.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/openapi/src/generate.ts ↗</a>
@@ -276,39 +342,6 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 <span class="ln">29</span>  type UnionType,
 <span class="ln">30</span>} from &#39;typescript/sync&#39;;</code></pre>
             </details>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">03</div>
-        <div class="body">
-          <h2 class="claim">根包是 private 壳；38 个子包里 7 个对外发布，最大的是 @trpc/server</h2>
-          <p class="detail">运行环境 node ^24.0.0,pnpm ^12.0.0</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/trpc/trpc/blob/a2f63c8/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">04</div>
-        <div class="body">
-          <h2 class="claim">41,015 star，昨天有推送</h2>
-          <p class="detail">1786 fork · 已存在 6.4 年 · 提交频率要完整 git 历史才算得出</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <span class="ev">GitHub 元数据</span>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">05</div>
-        <div class="body">
-          <h2 class="claim">改 packages/openapi/src/generate.ts 会连累 7 处</h2>
-          <p class="detail">2,225 行，是全仓最大的单文件；它被 7 个文件引用，动之前先看这 7 处能不能一起改</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/trpc/trpc/blob/a2f63c8/packages/openapi/src/generate.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/openapi/src/generate.ts ↗</a>
-          </div>
         </div>
       </article>
 
@@ -352,11 +385,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./vitest-dev-vitest.html">
-      <span class="nxh">vitest-dev/vitest</span>
-      <span class="nxm">约 1.1 小时</span>
-    </a><a class="nx" href="./leongaooo-ai-graph.html">
+    <a class="nx" href="./leongaooo-ai-graph.html">
       <span class="nxh">leongaooo/ai-graph</span>
+      <span class="nxm">约 1.2 小时</span>
+    </a><a class="nx" href="./honojs-hono.html">
+      <span class="nxh">honojs/hono</span>
       <span class="nxm">约 1.2 小时</span>
     </a><a class="nx" href="./socketio-socket.io.html">
       <span class="nxh">socketio/socket.io</span>

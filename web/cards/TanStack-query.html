@@ -210,7 +210,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>TanStack/query</b> · 多包仓库</div>
     <h1 class="headline">query 值不值得读？</h1>
-    <p class="verdict">TanStack/query 是多包仓库，主体在 packages/query-core/，最重的是 packages/query-core/src/types.ts</p>
+    <p class="verdict">TanStack/query 是多包仓库，主体在 packages/query-core/，最重的是 packages/query-core/src/queryClient.ts</p>
     <p class="about">An async state management library built to simplify fetching, caching, synchronizing, and updating server state.</p>
     <div class="stats">
       <span class="stat"><b>2781</b> 文件</span>
@@ -237,51 +237,51 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/query-core/src/types.ts：全仓最大的一份</h2>
-          <p class="detail">2,441 行；被引用最多的是 packages/query-core/src/utils.ts（28 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 packages/query-core/src/queryClient.ts：全仓最大的一份</h2>
+          <p class="detail">1,184 行；被引用最多的是 packages/query-core/src/utils.ts（28 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/TanStack/query/blob/fa0f5a9/packages/query-core/src/types.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/query-core/src/types.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/TanStack/query/blob/fa0f5a9/packages/query-core/src/queryClient.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/query-core/src/queryClient.ts ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · packages/query-core/src/types.ts</summary>
-              <pre><code><span class="ln"> 1</span>/* istanbul ignore file */
-<span class="ln"> 2</span>
-<span class="ln"> 3</span>import type { DehydrateOptions, HydrateOptions } from &#39;./hydration&#39;
-<span class="ln"> 4</span>import type { MutationState } from &#39;./mutation&#39;
-<span class="ln"> 5</span>import type { MutationCache } from &#39;./mutationCache&#39;
-<span class="ln"> 6</span>import type { FetchDirection, Query, QueryBehavior } from &#39;./query&#39;
-<span class="ln"> 7</span>import type { QueryCache } from &#39;./queryCache&#39;
-<span class="ln"> 8</span>import type { QueryClient } from &#39;./queryClient&#39;
-<span class="ln"> 9</span>import type { RetryDelayValue, RetryValue } from &#39;./retryer&#39;
-<span class="ln">10</span>import type { QueryFilters, QueryTypeFilter, SkipToken } from &#39;./utils&#39;
-<span class="ln">11</span>
-<span class="ln">12</span>/**
-<span class="ln">13</span> * Excludes `undefined` from `T`. Used where a value must be defined, such as the data type that a
-<span class="ln">14</span> * defined `initialData` resolves to.
-<span class="ln">15</span> */
-<span class="ln">16</span>export type NonUndefinedGuard&lt;T&gt; = T extends undefined ? never : T
-<span class="ln">17</span>
-<span class="ln">18</span>/**
-<span class="ln">19</span> * Like `Omit`, but applied to each member of a union separately, so each member keeps its own keys.
-<span class="ln">20</span> */
-<span class="ln">21</span>export type DistributiveOmit&lt;
-<span class="ln">22</span>  TObject,
-<span class="ln">23</span>  TKey extends keyof TObject,
-<span class="ln">24</span>&gt; = TObject extends any ? Omit&lt;TObject, TKey&gt; : never
-<span class="ln">25</span>
-<span class="ln">26</span>/**
-<span class="ln">27</span> * Like `Omit`, but by default (`&#39;strictly&#39;`) `TKey` must be a key of `TObject`, so omitting a key
-<span class="ln">28</span> * that doesn&#39;t exist is a type error. Pass `&#39;safely&#39;` to allow other keys too.
-<span class="ln">29</span> */
-<span class="ln">30</span>export type OmitKeyof&lt;</code></pre>
+              <summary>看它读到的原文 · packages/query-core/src/queryClient.ts</summary>
+              <pre><code><span class="ln"> 1</span>import { focusManager } from &#39;./focusManager&#39;
+<span class="ln"> 2</span>import { MutationCache } from &#39;./mutationCache&#39;
+<span class="ln"> 3</span>import { notifyManager } from &#39;./notifyManager&#39;
+<span class="ln"> 4</span>import { onlineManager } from &#39;./onlineManager&#39;
+<span class="ln"> 5</span>import { QueryCache } from &#39;./queryCache&#39;
+<span class="ln"> 6</span>import {
+<span class="ln"> 7</span>  functionalUpdate,
+<span class="ln"> 8</span>  hashKey,
+<span class="ln"> 9</span>  hashQueryKeyByOptions,
+<span class="ln">10</span>  noop,
+<span class="ln">11</span>  partialMatchKey,
+<span class="ln">12</span>  resolveQueryValue,
+<span class="ln">13</span>  skipToken,
+<span class="ln">14</span>} from &#39;./utils&#39;
+<span class="ln">15</span>import type { QueryState } from &#39;./query&#39;
+<span class="ln">16</span>import type {
+<span class="ln">17</span>  CancelOptions,
+<span class="ln">18</span>  DefaultError,
+<span class="ln">19</span>  DefaultOptions,
+<span class="ln">20</span>  DefaultedQueryObserverOptions,
+<span class="ln">21</span>  EnsureInfiniteQueryDataOptions,
+<span class="ln">22</span>  EnsureQueryDataOptions,
+<span class="ln">23</span>  FetchInfiniteQueryOptions,
+<span class="ln">24</span>  FetchQueryOptions,
+<span class="ln">25</span>  InferDataFromTag,
+<span class="ln">26</span>  InferErrorFromTag,
+<span class="ln">27</span>  InfiniteData,
+<span class="ln">28</span>  InfiniteQueryExecuteOptions,
+<span class="ln">29</span>  InvalidateOptions,
+<span class="ln">30</span>  InvalidateQueryFilters,</code></pre>
             </details>
         </div>
       </article>
       <article class="judge b-code">
         <div class="num" aria-hidden="true">03</div>
         <div class="body">
-          <h2 class="claim">根包是 private 壳；28 个子包里 26 个对外发布，最大的是 @tanstack/query-core</h2>
+          <h2 class="claim">根包是 private 壳；对外发的是 @tanstack/lit-query 0.2.46，装它就行</h2>
           <p class="detail">运行环境 pnpm &gt;=12.18.0</p>
           <div class="meta">
             <span class="basis">代码事实</span>
@@ -303,11 +303,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">改 packages/query-core/src/types.ts 会连累 20 处</h2>
-          <p class="detail">2,441 行，是全仓最大的单文件；它被 20 个文件引用，动之前先看这 20 处能不能一起改</p>
+          <h2 class="claim">改 packages/query-core/src/queryClient.ts 会连累 15 处</h2>
+          <p class="detail">1,184 行，是全仓最大的单文件；它被 15 个文件引用，动之前先看这 15 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/TanStack/query/blob/fa0f5a9/packages/query-core/src/types.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/query-core/src/types.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/TanStack/query/blob/fa0f5a9/packages/query-core/src/queryClient.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/query-core/src/queryClient.ts ↗</a>
           </div>
         </div>
       </article>
@@ -327,9 +327,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">packages/query-core/</div>
-        <p class="route-note">这一层 23 个文件、11,036 行，先啃最重的 3 份：src/types.ts（2441）、src/queryClient.ts（1184）、src/query.ts（1135）</p>
+        <p class="route-note">这一层 23 个文件、11,036 行，先啃最重的 3 份：src/queryClient.ts（1184）、src/query.ts（1135）、src/queryObserver.ts（974）</p>
       </div>
-      <div class="route-meta"><b>4,760</b> 行<br>约 2 小时</div>
+      <div class="route-meta"><b>3,293</b> 行<br>约 1.4 小时</div>
     </div><div class="route-step" data-k="边界">
       <div class="route-n">03</div>
       <div class="route-body">
@@ -337,9 +337,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>56,295</b> 行<br>按需</div>
+      <div class="route-meta"><b>57,762</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，5,516 行、占全仓 9%，约 2.3 小时——就够回答&quot;它怎么工作&quot;。剩下 56,295 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-enough">读完前两步，4,049 行、占全仓 7%，约 1.7 小时——就够回答&quot;它怎么工作&quot;。剩下 57,762 行不影响这个答案，只在你要改它的时候才需要。</p>
     <p class="route-foot">全仓读完 约 26 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
@@ -352,18 +352,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./rollup-rollup.html">
-      <span class="nxh">rollup/rollup</span>
-      <span class="nxm">约 2.1 小时</span>
-    </a><a class="nx" href="./nodejs-undici.html">
-      <span class="nxh">nodejs/undici</span>
-      <span class="nxm">约 2.1 小时</span>
-    </a><a class="nx" href="./honojs-hono.html">
-      <span class="nxh">honojs/hono</span>
-      <span class="nxm">约 2.3 小时</span>
-    </a><a class="nx" href="./reduxjs-redux-toolkit.html">
-      <span class="nxh">reduxjs/redux-toolkit</span>
-      <span class="nxm">约 2.5 小时</span>
+    <a class="nx" href="./denoland-fresh.html">
+      <span class="nxh">denoland/fresh</span>
+      <span class="nxm">约 1.6 小时</span>
+    </a><a class="nx" href="./nuxt-nuxt.html">
+      <span class="nxh">nuxt/nuxt</span>
+      <span class="nxm">约 1.7 小时</span>
+    </a><a class="nx" href="./tj-commander.js.html">
+      <span class="nxh">tj/commander.js</span>
+      <span class="nxm">约 1.7 小时</span>
+    </a><a class="nx" href="./fastify-fastify.html">
+      <span class="nxh">fastify/fastify</span>
+      <span class="nxm">约 1.7 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

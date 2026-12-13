@@ -292,7 +292,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">33,457 star，昨天有推送</h2>
+          <h2 class="claim">33,456 star，昨天有推送</h2>
           <p class="detail">1580 fork · 已存在 5.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.0.2（1 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
@@ -303,44 +303,44 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">改 src/types.ts 会连累 57 处</h2>
-          <p class="detail">2,783 行，是全仓最大的单文件；它被 57 个文件引用，动之前先看这 57 处能不能一起改</p>
+          <h2 class="claim">改 src/jsx/dom/render.ts 会连累 14 处</h2>
+          <p class="detail">986 行，是全仓最大的单文件；它被 14 个文件引用，动之前先看这 14 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/honojs/hono/blob/292f746/src/types.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/types.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/honojs/hono/blob/292f746/src/jsx/dom/render.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/jsx/dom/render.ts ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · src/types.ts</summary>
-              <pre><code><span class="ln"> 1</span>/**
-<span class="ln"> 2</span> * @module
-<span class="ln"> 3</span> * This module contains some type definitions for the Hono modules.
-<span class="ln"> 4</span> */
-<span class="ln"> 5</span>
-<span class="ln"> 6</span>/* eslint-disable @typescript-eslint/no-explicit-any */
-<span class="ln"> 7</span>import type { Context } from &#39;./context&#39;
-<span class="ln"> 8</span>import type { HonoBase } from &#39;./hono-base&#39;
-<span class="ln"> 9</span>import type { CustomHeader, RequestHeader } from &#39;./utils/headers&#39;
-<span class="ln">10</span>import type { StatusCode } from &#39;./utils/http-status&#39;
-<span class="ln">11</span>import type {
-<span class="ln">12</span>  IfAnyThenEmptyObject,
-<span class="ln">13</span>  IsAny,
-<span class="ln">14</span>  JSONValue,
-<span class="ln">15</span>  RemoveBlankRecord,
-<span class="ln">16</span>  Simplify,
-<span class="ln">17</span>  UnionToIntersection,
-<span class="ln">18</span>} from &#39;./utils/types&#39;
+              <summary>看它读到的原文 · src/jsx/dom/render.ts</summary>
+              <pre><code><span class="ln"> 1</span>import type { Child, FC, JSXNode, Props, MemorableFC, SignalLike } from &#39;../base&#39;
+<span class="ln"> 2</span>import { toArray } from &#39;../children&#39;
+<span class="ln"> 3</span>import {
+<span class="ln"> 4</span>  DOM_ERROR_HANDLER,
+<span class="ln"> 5</span>  DOM_INTERNAL_TAG,
+<span class="ln"> 6</span>  DOM_MEMO,
+<span class="ln"> 7</span>  DOM_RENDERER,
+<span class="ln"> 8</span>  DOM_STASH,
+<span class="ln"> 9</span>  SIGNAL,
+<span class="ln">10</span>  signalHook,
+<span class="ln">11</span>} from &#39;../constants&#39;
+<span class="ln">12</span>import type { SignalScope } from &#39;../constants&#39;
+<span class="ln">13</span>import type { Context as JSXContext } from &#39;../context&#39;
+<span class="ln">14</span>import { globalContexts as globalJSXContexts, useContext } from &#39;../context&#39;
+<span class="ln">15</span>import type { EffectData } from &#39;../hooks&#39;
+<span class="ln">16</span>import { STASH_EFFECT } from &#39;../hooks&#39;
+<span class="ln">17</span>import { normalizeIntrinsicElementKey, styleObjectForEach } from &#39;../utils&#39;
+<span class="ln">18</span>import { createContext } from &#39;./context&#39; // import dom-specific versions
 <span class="ln">19</span>
-<span class="ln">20</span>////////////////////////////////////////
-<span class="ln">21</span>//////                            //////
-<span class="ln">22</span>//////           Values           //////
-<span class="ln">23</span>//////                            //////
-<span class="ln">24</span>////////////////////////////////////////
-<span class="ln">25</span>
-<span class="ln">26</span>export type Bindings = object
-<span class="ln">27</span>export type Variables = object
-<span class="ln">28</span>
-<span class="ln">29</span>export type BlankEnv = {}
-<span class="ln">30</span>export type Env = {</code></pre>
+<span class="ln">20</span>const HONO_PORTAL_ELEMENT = &#39;_hp&#39;
+<span class="ln">21</span>
+<span class="ln">22</span>const eventAliasMap: Record&lt;string, string&gt; = {
+<span class="ln">23</span>  Change: &#39;Input&#39;,
+<span class="ln">24</span>  DoubleClick: &#39;DblClick&#39;,
+<span class="ln">25</span>} as const
+<span class="ln">26</span>
+<span class="ln">27</span>const nameSpaceMap: Record&lt;string, string&gt; = {
+<span class="ln">28</span>  svg: &#39;2000/svg&#39;,
+<span class="ln">29</span>  math: &#39;1998/Math/MathML&#39;,
+<span class="ln">30</span>} as const</code></pre>
             </details>
         </div>
       </article>
@@ -360,9 +360,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">src/</div>
-        <p class="route-note">这一层 157 个文件、25,663 行，先啃最重的 3 份：src/types.ts（2783）、dom/render.ts（986）、jsx/intrinsic-elements.ts（925）</p>
+        <p class="route-note">这一层 157 个文件、25,663 行，先啃最重的 3 份：dom/render.ts（986）、jsx/base.ts（569）、signal/index.ts（493）</p>
       </div>
-      <div class="route-meta"><b>4,694</b> 行<br>约 2 小时</div>
+      <div class="route-meta"><b>2,048</b> 行<br>约 50 分钟</div>
     </div><div class="route-step" data-k="边界">
       <div class="route-n">03</div>
       <div class="route-body">
@@ -370,9 +370,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>22,538</b> 行<br>按需</div>
+      <div class="route-meta"><b>25,184</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，5,576 行、占全仓 20%，约 2.3 小时——就够回答&quot;它怎么工作&quot;。剩下 22,538 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-enough">读完前两步，2,930 行、占全仓 10%，约 1.2 小时——就够回答&quot;它怎么工作&quot;。剩下 25,184 行不影响这个答案，只在你要改它的时候才需要。</p>
     <p class="route-foot">全仓读完 约 12 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
@@ -392,18 +392,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./nodejs-undici.html">
-      <span class="nxh">nodejs/undici</span>
-      <span class="nxm">约 2.1 小时</span>
-    </a><a class="nx" href="./TanStack-query.html">
-      <span class="nxh">TanStack/query</span>
-      <span class="nxm">约 2.3 小时</span>
-    </a><a class="nx" href="./reduxjs-redux-toolkit.html">
-      <span class="nxh">reduxjs/redux-toolkit</span>
-      <span class="nxm">约 2.5 小时</span>
-    </a><a class="nx" href="./vuejs-core.html">
-      <span class="nxh">vuejs/core</span>
-      <span class="nxm">约 2.7 小时</span>
+    <a class="nx" href="./vitest-dev-vitest.html">
+      <span class="nxh">vitest-dev/vitest</span>
+      <span class="nxm">约 1.1 小时</span>
+    </a><a class="nx" href="./leongaooo-ai-graph.html">
+      <span class="nxh">leongaooo/ai-graph</span>
+      <span class="nxm">约 1.2 小时</span>
+    </a><a class="nx" href="./trpc-trpc.html">
+      <span class="nxh">trpc/trpc</span>
+      <span class="nxm">约 1.3 小时</span>
+    </a><a class="nx" href="./socketio-socket.io.html">
+      <span class="nxh">socketio/socket.io</span>
+      <span class="nxm">约 1.4 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

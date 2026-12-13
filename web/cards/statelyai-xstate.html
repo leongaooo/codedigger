@@ -210,7 +210,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>statelyai/xstate</b> · 多包仓库</div>
     <h1 class="headline">xstate 值不值得读？</h1>
-    <p class="verdict">statelyai/xstate 是多包仓库，主体在 packages/core/，最重的是 packages/core/src/setup.ts</p>
+    <p class="verdict">statelyai/xstate 是多包仓库，主体在 packages/core/，最重的是 packages/core/src/stateUtils.ts</p>
     <p class="about">→ Documentation XState is a state management and orchestration solution for JavaScript and TypeScript apps.</p>
     <div class="stats">
       <span class="stat"><b>945</b> 文件</span>
@@ -237,51 +237,51 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/core/src/setup.ts：全仓最大的一份</h2>
-          <p class="detail">6,563 行；被引用最多的是 packages/core/src/index.ts（241 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 packages/core/src/stateUtils.ts：全仓最大的一份</h2>
+          <p class="detail">3,006 行；被引用最多的是 packages/core/src/index.ts（241 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/packages/core/src/setup.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/core/src/setup.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/packages/core/src/stateUtils.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/core/src/stateUtils.ts ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · packages/core/src/setup.ts</summary>
-              <pre><code><span class="ln"> 1</span>import type { WithReplyTo } from &#39;./ask.ts&#39;;
-<span class="ln"> 2</span>import type { TransitionEnsures } from &#39;./contracts.ts&#39;;
-<span class="ln"> 3</span>import type {
-<span class="ln"> 4</span>  Reject,
-<span class="ln"> 5</span>  RejectionFromLogic,
-<span class="ln"> 6</span>  RejectionResult,
-<span class="ln"> 7</span>  RejectionsFromConfig
-<span class="ln"> 8</span>} from &#39;./rejections.ts&#39;;
-<span class="ln"> 9</span>import isDevelopment from &#39;#is-development&#39;;
-<span class="ln">10</span>import { diagnoseAuthorConfig, diagnoseSetupConfig } from &#39;./devDiagnostics.ts&#39;;
-<span class="ln">11</span>import { xstateError } from &#39;./xstateError.ts&#39;;
-<span class="ln">12</span>import { SetupStateSchemas, StandardSchemaV1 } from &#39;./schema.types.ts&#39;;
-<span class="ln">13</span>import type {
-<span class="ln">14</span>  SetupSchemas,
-<span class="ln">15</span>  SetupStateSchema,
-<span class="ln">16</span>  SetupStateType
-<span class="ln">17</span>} from &#39;./base.types.ts&#39;;
-<span class="ln">18</span>import type { ActorLogicValidator } from &#39;./validation.types.ts&#39;;
-<span class="ln">19</span>import {
-<span class="ln">20</span>  StateMachine,
-<span class="ln">21</span>  type CompatibleProvidedActorSource,
-<span class="ln">22</span>  type ProvidedActionContracts
-<span class="ln">23</span>} from &#39;./StateMachine.ts&#39;;
+              <summary>看它读到的原文 · packages/core/src/stateUtils.ts</summary>
+              <pre><code><span class="ln"> 1</span>import {
+<span class="ln"> 2</span>  assertMachineInvariants,
+<span class="ln"> 3</span>  assertTransitionEnsures,
+<span class="ln"> 4</span>  type TransitionEnsures
+<span class="ln"> 5</span>} from &#39;./contracts.ts&#39;;
+<span class="ln"> 6</span>import { reject, isRejection, assertRejectionResult } from &#39;./rejections.ts&#39;;
+<span class="ln"> 7</span>import type { TransitionRejection } from &#39;./rejections.ts&#39;;
+<span class="ln"> 8</span>import isDevelopment from &#39;#is-development&#39;;
+<span class="ln"> 9</span>import { xstateError } from &#39;./xstateError.ts&#39;;
+<span class="ln">10</span>import { cloneMachineSnapshot } from &#39;./State.ts&#39;;
+<span class="ln">11</span>import type { StateNode } from &#39;./StateNode.ts&#39;;
+<span class="ln">12</span>import {
+<span class="ln">13</span>  createAfterEvent,
+<span class="ln">14</span>  createDoneStateEvent,
+<span class="ln">15</span>  createInvokeTimeoutEvent,
+<span class="ln">16</span>  createTimeoutEvent
+<span class="ln">17</span>} from &#39;./eventUtils.ts&#39;;
+<span class="ln">18</span>import {
+<span class="ln">19</span>  getBuiltInTimerIdentity,
+<span class="ln">20</span>  getTimerKey,
+<span class="ln">21</span>  matchesTimerKey,
+<span class="ln">22</span>  readTimerKey
+<span class="ln">23</span>} from &#39;./timerKey.ts&#39;;
 <span class="ln">24</span>import {
-<span class="ln">25</span>  createActor as createActorFromLogic,
-<span class="ln">26</span>  type Actor,
-<span class="ln">27</span>  type RequiredActorOptionsFor,
-<span class="ln">28</span>  type RequiredActorOptionsKeys
-<span class="ln">29</span>} from &#39;./createActor.ts&#39;;
-<span class="ln">30</span>import {</code></pre>
+<span class="ln">25</span>  XSTATE_INIT,
+<span class="ln">26</span>  STATE_DELIMITER,
+<span class="ln">27</span>  STATE_IDENTIFIER,
+<span class="ln">28</span>  XSTATE_REJECTION,
+<span class="ln">29</span>  XSTATE_STOP,
+<span class="ln">30</span>  XSTATE_TIMER</code></pre>
             </details>
         </div>
       </article>
       <article class="judge b-code">
         <div class="num" aria-hidden="true">03</div>
         <div class="body">
-          <h2 class="claim">根包是 private 壳；128 个子包里 17 个对外发布，最大的是 xstate</h2>
+          <h2 class="claim">根包是 private 壳；对外发的是 xstate 5.33.5，装它就行</h2>
           <p class="detail">带 preinstall: node ./scripts/ensure-pnpm.js/postinstall: manypkg check &amp;&amp; preconstruct dev 安装期脚本 · 主要是 @babel/core / @babel/plugin-proposal-class-properties / @babel/plugin-transform-class-static-block 等 29 个</p>
           <div class="meta">
             <span class="basis">代码事实</span>
@@ -292,22 +292,22 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">30,643 star，昨天有推送</h2>
-          <p class="detail">1441 fork · 已存在 11.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.33.5（7 天前发布）</p>
+          <h2 class="claim">最新版本 5.33.5，还在发版（7 天前）</h2>
+          <p class="detail">npm 上的发布时间（2026-12-06） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">GitHub 元数据</span>
+            <span class="ev">https://www.npmjs.com/package/xstate</span>
           </div>
         </div>
       </article>
       <article class="judge b-code">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">全仓最大的 packages/core/src/setup.ts，静态引用只有 3 处</h2>
-          <p class="detail">6,563 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点</p>
+          <h2 class="claim">改 packages/core/src/stateUtils.ts 会连累 12 处</h2>
+          <p class="detail">3,006 行，是全仓最大的单文件；它被 12 个文件引用，动之前先看这 12 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/packages/core/src/setup.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/core/src/setup.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/packages/core/src/stateUtils.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/core/src/stateUtils.ts ↗</a>
           </div>
         </div>
       </article>
@@ -327,9 +327,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">packages/core/</div>
-        <p class="route-note">这一层 93 个文件、41,995 行，先啃最重的 3 份：src/setup.ts（6563）、src/types.ts（3827）、src/stateUtils.ts（3006）</p>
+        <p class="route-note">这一层 93 个文件、41,995 行，先啃最重的 3 份：src/stateUtils.ts（3006）、src/createActor.ts（1631）、src/machineFromJSON.ts（1401）</p>
       </div>
-      <div class="route-meta"><b>13,396</b> 行<br>约 5.6 小时</div>
+      <div class="route-meta"><b>6,038</b> 行<br>约 2.5 小时</div>
     </div><div class="route-step" data-k="边界">
       <div class="route-n">03</div>
       <div class="route-body">
@@ -337,33 +337,33 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>56,712</b> 行<br>按需</div>
+      <div class="route-meta"><b>64,070</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，13,647 行、占全仓 19%，约 5.7 小时——就够回答&quot;它怎么工作&quot;。剩下 56,712 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-enough">读完前两步，6,289 行、占全仓 9%，约 2.6 小时——就够回答&quot;它怎么工作&quot;。剩下 64,070 行不影响这个答案，只在你要改它的时候才需要。</p>
     <p class="route-foot">全仓读完 约 29 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
 
   
 
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./BurntSushi-ripgrep.html">
-      <span class="nxh">BurntSushi/ripgrep</span>
-      <span class="nxm">约 5.2 小时</span>
-    </a><a class="nx" href="./tailwindlabs-tailwindcss.html">
-      <span class="nxh">tailwindlabs/tailwindcss</span>
-      <span class="nxm">约 5.5 小时</span>
-    </a><a class="nx" href="./remix-run-react-router.html">
-      <span class="nxh">remix-run/react-router</span>
-      <span class="nxm">约 5.8 小时</span>
-    </a><a class="nx" href="./evanw-esbuild.html">
-      <span class="nxh">evanw/esbuild</span>
-      <span class="nxm">约 6 小时</span>
+    <a class="nx" href="./nodejs-undici.html">
+      <span class="nxh">nodejs/undici</span>
+      <span class="nxm">约 2.1 小时</span>
+    </a><a class="nx" href="./reduxjs-redux-toolkit.html">
+      <span class="nxh">reduxjs/redux-toolkit</span>
+      <span class="nxm">约 2.2 小时</span>
+    </a><a class="nx" href="./sveltejs-svelte.html">
+      <span class="nxh">sveltejs/svelte</span>
+      <span class="nxm">约 2.7 小时</span>
+    </a><a class="nx" href="./sveltejs-kit.html">
+      <span class="nxh">sveltejs/kit</span>
+      <span class="nxm">约 2.7 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>
