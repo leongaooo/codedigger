@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { get as httpsGet } from 'node:https';
 
 export interface PublishingFacts {
-  ecosystem: 'npm' | 'go' | 'crates' | 'pypi';
+  ecosystem: 'npm' | 'go' | 'crates' | 'pypi' | 'jsr';
   name: string;
   latest: string | null;
   publishedAt: string | null;
@@ -311,12 +311,64 @@ async function pypi(root: string, _hint: string | null): Promise<PublishingFacts
  * 顺序有讲究：monorepo 根目录常常没有 package.json（zod 的根只有 pnpm 配置），
  * 这时 go/crates/pypi 也不会命中，返回 null——不要为了"有数据"随便找一个子包冒充。
  */
+/** JSR（Deno 的包仓库）：deno.json 里的 name 就是包名，meta.json 带每个版本的 createdAt。
+ *  denoland/fresh 这类仓库根目录没有 package.json，npm 那条路整条走不通。 */
+async function jsr(root: string, hint: string | null): Promise<PublishingFacts | null> {
+  const cands: { name: string; score: number }[] = [];
+  const push = (raw: string | null) => {
+    if (!raw) return;
+    try {
+      const cfg = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, '')) as { name?: string };
+      const name = cfg.name;
+      if (!name || !/^@[\w.-]+\/[\w.-]+$/.test(name)) return;
+      const bare = name.replace(/^@[\w.-]+\//, '');
+      const key = (hint ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const n = bare.toLowerCase().replace(/[^a-z0-9]/g, '');
+      let score = 0;
+      if (key && n === key) score += 6;
+      else if (key && (n.includes(key) || key.includes(n))) score += 4;
+      cands.push({ name, score });
+    } catch {
+      /* 带注释或坏 JSON 的配置直接跳过 */
+    }
+  };
+  push(read(root, 'deno.json'));
+  push(read(root, 'jsr.json'));
+  for (const group of groupDirs(root)) {
+    let entries: string[] = [];
+    try {
+      entries = readdirSync(group);
+    } catch {
+      continue;
+    }
+    for (const dir of entries) {
+      push(readAbs(join(group, dir, 'deno.json')));
+      push(readAbs(join(group, dir, 'jsr.json')));
+    }
+  }
+  const pick = cands.sort((a, b) => b.score - a.score || a.name.length - b.name.length)[0];
+  if (!pick) return null;
+  const doc = await getJson('jsr.io', `/${pick.name}/meta.json`, 12000);
+  if (!doc) return null;
+  const latest = typeof doc['latest'] === 'string' ? (doc['latest'] as string) : null;
+  const versions = doc['versions'] as Record<string, { createdAt?: string }> | undefined;
+  const publishedAt = latest && versions && versions[latest] ? versions[latest].createdAt ?? null : null;
+  return {
+    ecosystem: 'jsr',
+    name: pick.name,
+    latest,
+    publishedAt,
+    publishedDays: daysAgo(publishedAt),
+    url: `https://jsr.io/${pick.name}`,
+  };
+}
+
 export async function collectPublishing(root: string, pkgHint: string | null = null): Promise<PublishingFacts | null> {
   const hit = cache.get(root);
   if (hit && Date.now() - hit.at < TTL) return hit.value;
 
   let value: PublishingFacts | null = null;
-  for (const probe of [npm, go, crates, pypi]) {
+  for (const probe of [npm, go, crates, pypi, jsr]) {
     try {
       value = await probe(root, pkgHint);
     } catch {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>码探 CodeDigger</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iLjUiIHk9Ii41IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2LjUiIGZpbGw9IiMwYzE3MTMiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiwxMikgc2NhbGUoMS4xKSB0cmFuc2xhdGUoLTEyLC0xMikiPjxwYXRoIGQ9Ik0yLjIgMTloMTEuNCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjYgMTlxMy42IDIuOSA3LjIgMCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjIgMTlxLjk1LTEuNiAyIDBaIiBmaWxsPSIjM0FBMTg0Ii8+PHBhdGggZD0iTTUuNCAxMy4zIDkuMiAxMy4zIDguNzUgMTkgOCAxNy4xIDcuMiAxOSA1LjkgMTlaIiBmaWxsPSIjM0REQzk3Ii8+PGNpcmNsZSBjeD0iNy4zIiBjeT0iMTEuNCIgcj0iMi4zIiBmaWxsPSIjRkZEOUE4Ii8+PHBhdGggZD0iTTQuMSA5LjI1YTMuMTUgMy4xNSAwIDAgMSA2LjMgMFpNMy44NSA5LjE1aDYuOHYxLjNoLTYuOFoiIGZpbGw9IiNGRkM5M0MiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgyNCA4LjggMTQuOCkiPjxsaW5lIHgxPSI4LjgiIHkxPSIxNC44IiB4Mj0iMTYuMiIgeTI9IjE0LjgiIHN0cm9rZT0iI0RDRThFMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNS45IDEzLjc1IDE5LjggMTIuNTVRMjAuNzUgMTQuOCAxOS44IDE3LjA1TDE1LjkgMTUuODVaIiBmaWxsPSIjQ0RERUQ4Ii8+PHBhdGggZD0iTTE2LjggMTQuMTUgMTkuMTUgMTMuNFExOS43NSAxNC44IDE5LjE1IDE2LjJMMTYuOCAxNS40NVoiIGZpbGw9IiM4RkE4QTAiLz48L2c+PGNpcmNsZSBjeD0iOC44IiBjeT0iMTQuOCIgcj0iMS41IiBmaWxsPSIjRkZEOUE4Ii8+PC9nPjwvc3ZnPg==">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
 <header class="top">
@@ -86,7 +86,7 @@
         <button type="submit">出一张卡</button>
         <span class="hero-err" id="hero-err"></span>
       </form>
-      <p class="hero-note" id="hero-note">公开仓库都行，不用注册。42 个主流仓库已经判过，也可以先看<a href="./cards/">判定卡库</a>。</p>
+      <p class="hero-note" id="hero-note">公开仓库都行，不用注册。50 个主流仓库已经判过，也可以先看<a href="./cards/">判定卡库</a>。</p>
       <div class="report" id="report" hidden></div>
       <div class="jcard" id="jcard">
         <div class="jcard-top">
@@ -110,7 +110,7 @@
       <a class="cardshelf" href="./cards/">
         <div class="shelf-head">
           <span class="shelf-k">判定卡库</span>
-          <span class="shelf-n">42 个仓库，每个先出五条判断</span>
+          <span class="shelf-n">50 个仓库，每个先出五条判断</span>
           <span class="shelf-go">全部 →</span>
         </div>
         <div class="shelf-list">
@@ -119,11 +119,11 @@
           <span class="shelf-item"><b>spring-petclinic</b><i>应用 · 先从 owner/ 读起</i></span>
         </div>
       </a>
-      <p class="shelf-proof">每一版规则都在线上跑过断言：<b>43 仓 0 失败</b>（路径与行数逐项核对）· <b>42 卡 0 高危</b>（该不该这么写的独立审计）· <b>40/42</b> 能回答「它还在发版吗」。缺的两张写在卡上，不假装有。</p>
+      <p class="shelf-proof">每一版规则都在线上跑过断言：<b>51 仓 0 失败</b>（路径与行数逐项核对）· <b>50 卡 0 高危</b>（该不该这么写的独立审计）· <b>48/50</b> 能回答「它还在发版吗」。缺的两张写在卡上，不假装有。</p>
       <div class="shelf-extra">
         <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">对读：express 和 fastify 先读哪个 →</a>
         <a href="./cards/hours.html">按时间挑：你现在有多少时间，就读哪个 →</a>
-        <a href="./cards/report.html">横向体检：42 个仓库摆在一起看 →</a>
+        <a href="./cards/report.html">横向体检：50 个仓库摆在一起看 →</a>
         <a href="./cards/method.html">方法：五条判断怎么算出来的 →</a>
       </div>
     </div>
