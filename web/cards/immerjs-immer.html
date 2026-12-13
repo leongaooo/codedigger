@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>immerjs/immer 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 src/，3,171 行。14 个文件 · 被 1 个模块引用 · 占全仓 51%（分母 6,270 行，只算代码，不含测试与文档）">
+<meta name="description" content="主体在 src/，3,171 行。14 个文件 · 被 1 个模块引用 · 占全仓 86%（分母 3,704 行，只算代码，不含测试与文档）">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/immerjs-immer.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="immerjs/immer 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，3,171 行。14 个文件 · 被 1 个模块引用 · 占全仓 51%（分母 6,270 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 src/，3,171 行。14 个文件 · 被 1 个模块引用 · 占全仓 86%（分母 3,704 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/immerjs-immer.html">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"immerjs/immer 值不值得读","about":{"@type":"SoftwareSourceCode","name":"immerjs/immer","codeRepository":"https://github.com/immerjs/immer"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
@@ -186,11 +186,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>immerjs/immer</b> · 可安装的库</div>
     <h1 class="headline">immer 值不值得读？</h1>
-    <p class="verdict">immerjs/immer 是可安装的库，主体在 src/，最重的是 perf-testing/immutability-benchmarks.mjs</p>
+    <p class="verdict">immerjs/immer 是可安装的库，主体在 src/，最重的是 src/plugins/arrayMethods.ts</p>
     <p class="about">Create the next immutable state tree by simply modifying the current tree Winner of the &quot;Breakthrough of the year&quot;…</p>
     <div class="stats">
       <span class="stat"><b>121</b> 文件</span>
-      <span class="stat"><b>6,270</b> 行代码</span>
+      <span class="stat"><b>3,704</b> 行代码</span>
       <span class="stat"><b>6</b> 模块</span>
       <span class="stat">修订 <b>b80ac34</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -203,7 +203,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 src/，3,171 行</h2>
-          <p class="detail">14 个文件 · 被 1 个模块引用 · 占全仓 51%（分母 6,270 行，只算代码，不含测试与文档）</p>
+          <p class="detail">14 个文件 · 被 1 个模块引用 · 占全仓 86%（分母 3,704 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">src/</span>
@@ -213,44 +213,44 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 perf-testing/immutability-benchmarks.mjs：全仓最大的一份</h2>
-          <p class="detail">1,432 行；被引用最多的是 src/internal.ts（16 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 src/plugins/arrayMethods.ts：全仓最大的一份</h2>
+          <p class="detail">512 行；被引用最多的是 src/internal.ts（16 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/immerjs/immer/blob/b80ac34/perf-testing/immutability-benchmarks.mjs#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">perf-testing/immutability-benchmarks.mjs ↗</a>
+            <a class="ev ev-go" href="https://github.com/immerjs/immer/blob/b80ac34/src/plugins/arrayMethods.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/plugins/arrayMethods.ts ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · perf-testing/immutability-benchmarks.mjs</summary>
-              <pre><code><span class="ln"> 1</span>/* eslint-disable no-inner-declarations */
-<span class="ln"> 2</span>import &quot;source-map-support/register&quot;
-<span class="ln"> 3</span>
-<span class="ln"> 4</span>import {produce as produce5, setAutoFreeze as setAutoFreeze5} from &quot;immer5&quot;
-<span class="ln"> 5</span>import {produce as produce6, setAutoFreeze as setAutoFreeze6} from &quot;immer6&quot;
-<span class="ln"> 6</span>import {produce as produce7, setAutoFreeze as setAutoFreeze7} from &quot;immer7&quot;
-<span class="ln"> 7</span>import {produce as produce8, setAutoFreeze as setAutoFreeze8} from &quot;immer8&quot;
-<span class="ln"> 8</span>import {produce as produce9, setAutoFreeze as setAutoFreeze9} from &quot;immer9&quot;
-<span class="ln"> 9</span>import {produce as produce10, setAutoFreeze as setAutoFreeze10} from &quot;immer10&quot;
-<span class="ln">10</span>import {
-<span class="ln">11</span>	produce as produce10Perf,
-<span class="ln">12</span>	setAutoFreeze as setAutoFreeze10Perf
-<span class="ln">13</span>} from &quot;immer10Perf&quot;
-<span class="ln">14</span>import {
-<span class="ln">15</span>	produce as produce10PerfAM,
-<span class="ln">16</span>	setAutoFreeze as setAutoFreeze10PerfAM,
-<span class="ln">17</span>	enableArrayMethods as enableArrayMethods10PerfAM
-<span class="ln">18</span>} from &quot;immer10PerfAM&quot;
-<span class="ln">19</span>import {produce as produce11, setAutoFreeze as setAutoFreeze11} from &quot;immer11&quot;
-<span class="ln">20</span>import {
-<span class="ln">21</span>	produce as produce11AM,
-<span class="ln">22</span>	setAutoFreeze as setAutoFreeze11AM,
-<span class="ln">23</span>	enableArrayMethods as enableArrayMethods11AM
-<span class="ln">24</span>} from &quot;immer11AM&quot;
-<span class="ln">25</span>import {create as createMutative} from &quot;mutative&quot;
-<span class="ln">26</span>import {writeFileSync} from &quot;node:fs&quot;
-<span class="ln">27</span>import {
-<span class="ln">28</span>	produce as produceMutativeCompat,
-<span class="ln">29</span>	setAutoFreeze as setAutoFreezeMutativeCompat
-<span class="ln">30</span>} from &quot;mutative-compat&quot;</code></pre>
+              <summary>看它读到的原文 · src/plugins/arrayMethods.ts</summary>
+              <pre><code><span class="ln"> 1</span>import {
+<span class="ln"> 2</span>	PluginArrayMethods,
+<span class="ln"> 3</span>	latest,
+<span class="ln"> 4</span>	loadPlugin,
+<span class="ln"> 5</span>	markChanged,
+<span class="ln"> 6</span>	prepareCopy,
+<span class="ln"> 7</span>	handleCrossReference,
+<span class="ln"> 8</span>	ProxyArrayState
+<span class="ln"> 9</span>} from &quot;../internal&quot;
+<span class="ln">10</span>
+<span class="ln">11</span>/**
+<span class="ln">12</span> * Methods that directly modify the array in place.
+<span class="ln">13</span> * These operate on the copy without creating per-element proxies:
+<span class="ln">14</span> * - `push`, `pop`: Add/remove from end
+<span class="ln">15</span> * - `shift`, `unshift`: Add/remove from start (marks all indices reassigned)
+<span class="ln">16</span> * - `splice`: Add/remove at arbitrary position (marks all indices reassigned)
+<span class="ln">17</span> * - `reverse`, `sort`: Reorder elements (marks all indices reassigned)
+<span class="ln">18</span> */
+<span class="ln">19</span>type MutatingArrayMethod =
+<span class="ln">20</span>	| &quot;push&quot;
+<span class="ln">21</span>	| &quot;pop&quot;
+<span class="ln">22</span>	| &quot;shift&quot;
+<span class="ln">23</span>	| &quot;unshift&quot;
+<span class="ln">24</span>	| &quot;splice&quot;
+<span class="ln">25</span>	| &quot;reverse&quot;
+<span class="ln">26</span>	| &quot;sort&quot;
+<span class="ln">27</span>
+<span class="ln">28</span>/**
+<span class="ln">29</span> * Methods that read from the array without modifying it.
+<span class="ln">30</span> * These fall into distinct categories based on return semantics:</code></pre>
             </details>
         </div>
       </article>
@@ -276,14 +276,14 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           </div>
         </div>
       </article>
-      <article class="judge b-infer">
+      <article class="judge b-code">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">全仓最大的 perf-testing/immutability-benchmarks.mjs，静态引用数是 0</h2>
-          <p class="detail">1,432 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调</p>
+          <h2 class="claim">全仓最大的 src/plugins/arrayMethods.ts，静态引用只有 1 处</h2>
+          <p class="detail">512 行，是最大的单文件；引用少不等于不重要——库的入口是给使用方 require 的，仓内静态图看不到外部引用，改前先 grep 一遍调用点</p>
           <div class="meta">
-            <span class="basis">推断</span>
-            <a class="ev ev-go" href="https://github.com/immerjs/immer/blob/b80ac34/perf-testing/immutability-benchmarks.mjs#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">perf-testing/immutability-benchmarks.mjs ↗</a>
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/immerjs/immer/blob/b80ac34/src/plugins/arrayMethods.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/plugins/arrayMethods.ts ↗</a>
           </div>
         </div>
       </article>
@@ -294,18 +294,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-n">01</div>
       <div class="route-body">
         <div class="route-label">骨架</div>
-        <div class="route-path">perf-testing/immutability-benchmarks.mjs</div>
-        <p class="route-note">全仓最重的一份（0 处引用）：这个仓库没有集中的地基文件，只能从它切进去</p>
+        <div class="route-path">src/plugins/arrayMethods.ts</div>
+        <p class="route-note">全仓最重的一份（1 处引用）：这个仓库没有集中的地基文件，只能从它切进去</p>
       </div>
-      <div class="route-meta"><b>1,432</b> 行<br>约 35 分钟</div>
+      <div class="route-meta"><b>512</b> 行<br>约 15 分钟</div>
     </div><div class="route-step" data-k="主线">
       <div class="route-n">02</div>
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">src/</div>
-        <p class="route-note">这一层 14 个文件、3,171 行，先啃最重的 3 份：arrayMethods.ts（512）、patches.ts（447）、finalize.ts（394）</p>
+        <p class="route-note">这一层 14 个文件、3,171 行，先啃最重的 3 份：patches.ts（447）、finalize.ts（394）、proxy.ts（392）</p>
       </div>
-      <div class="route-meta"><b>1,353</b> 行<br>约 35 分钟</div>
+      <div class="route-meta"><b>1,233</b> 行<br>约 30 分钟</div>
     </div><div class="route-step" data-k="边界">
       <div class="route-n">03</div>
       <div class="route-body">
@@ -313,10 +313,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>3,485</b> 行<br>按需</div>
+      <div class="route-meta"><b>1,959</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，2,785 行、占全仓 44%，约 1.2 小时——就够回答&quot;它怎么工作&quot;。剩下 3,485 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 2.6 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，1,745 行、占全仓 47%，约 45 分钟——就够回答&quot;它怎么工作&quot;。剩下 1,959 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 1.5 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">

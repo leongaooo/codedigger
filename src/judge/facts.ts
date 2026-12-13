@@ -986,6 +986,9 @@ function fileTopology(
     || /(^|\/)[^/]*\.stories\.[cm]?[jt]sx?$/i.test(p);
   const isTest = (p: string) => isTestInfra(p)
     || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?|testdata)\//.test(p)
+    // 性能测试/基准目录也是测试：immer 的 perf-testing/immutability-benchmarks.mjs
+    // 有 1,432 行，一度被当成"全仓最大的一份"选成骨架——读者会先读一堆 benchmark。
+    || /(^|\/)(perf|perf-tests?|perf-testing|bench|benches|benchmarks?)\//i.test(p)
     || /(^|\/)[\w.-]*tests?\//i.test(p)
     || /\.(test|spec)\.[cm]?[jt]sx?$/.test(p)
     // tsd 的类型测试叫 index.test-d.ts，不是 .test.ts：p-map 的 551 行类型断言
