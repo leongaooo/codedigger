@@ -599,6 +599,30 @@ async function cmdCards() {
       }
     }
 
+    // 把判定依据里出现过的文件开头若干行读出来，卡片上就能展开"它读到的原文"。
+    // 只读前 30 行：够看出这是什么文件，又不会让页面变成源码阅读器。
+    const snippetPaths = Array.from(
+      new Set(
+        [...packed.brief.lines, ...packed.card.sections.flatMap((sec) => sec.lines)]
+          .map((l) => l.evidence)
+          .filter(
+            (e): e is string =>
+              !!e && /\.(ts|tsx|js|jsx|mjs|cjs|go|rs|java|py|kt|kts|rb|php|cs|c|h|cpp|hpp|swift)$/i.test(e),
+          ),
+      ),
+    ).slice(0, 6);
+    const repoRoot = existsSync(join(repo.dir, 'src')) ? join(repo.dir, 'src') : repo.dir;
+    const snippets: Record<string, string[]> = {};
+    for (const rel of snippetPaths) {
+      try {
+        const text = readFileSync(join(repoRoot, rel), 'utf8');
+        const head = text.split(/\r?\n/).slice(0, 30);
+        if (head.join('').trim()) snippets[rel] = head;
+      } catch {
+        /* 读不到就不展开，页面不编造内容 */
+      }
+    }
+
     const file = join(outDir, `${repo.owner}-${repo.name}.html`);
     writeFileSync(
       file,
@@ -608,6 +632,7 @@ async function cmdCards() {
         brief: packed.brief,
         card: packed.card,
         size: packed.size,
+        snippets,
         origin,
         generatedAt,
         revision: repo.sha,

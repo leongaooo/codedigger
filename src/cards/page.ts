@@ -52,7 +52,27 @@ const BASIS_CLASS: Record<string, string> = {
   self: 'b-self',
 };
 
-function lineHtml(line: BriefLine, idx: number): string {
+/** 把判定时真正读到的那几行原文折叠在出处下面：产品主张是"能回指源码"，那就让读者一步点到 */
+function snippetHtml(path: string | undefined, snippets: Record<string, string[]> | undefined): string {
+  if (!path || !snippets) return '';
+  const lines = snippets[path];
+  if (!lines || !lines.length) return '';
+  const body = lines
+    .map((l, i) => `<span class="ln">${String(i + 1).padStart(2, ' ')}</span>${esc(l)}`)
+    .join('\n');
+  return `
+            <details class="src">
+              <summary>看它读到的原文 · ${esc(path)}</summary>
+              <pre><code>${body}</code></pre>
+            </details>`;
+}
+
+function lineHtml(
+  line: BriefLine,
+  idx: number,
+  snippets?: Record<string, string[]>,
+  allowSnippet = true,
+): string {
   const n = String(idx + 1).padStart(2, '0');
   const cls = BASIS_CLASS[line.basis] ?? 'b-code';
   return `
@@ -64,7 +84,7 @@ function lineHtml(line: BriefLine, idx: number): string {
           <div class="meta">
             <span class="basis">${esc(BASIS_LABEL[line.basis] ?? line.basis)}</span>
             ${evidenceHtml(line.evidence)}
-          </div>
+          </div>${allowSnippet ? snippetHtml(line.evidence, snippets) : ''}
         </div>
       </article>`;
 }
@@ -75,6 +95,8 @@ export interface CardPageInput {
   brief: RepoBrief;
   card: JudgeCard;
   size: { files: number; lines: number; modules: number };
+  /** 关键文件的开头若干行，渲染成折叠的"它读到的原文" */
+  snippets?: Record<string, string[]>;
   origin: string;
   generatedAt: string;
   /** registry 里的提交号：镜像 clone 没有 .git，brief.revision 会是 no-git */
@@ -161,6 +183,15 @@ h1.headline{
 .claim{margin:0;font-size:clamp(18px,3.7vw,23px);line-height:1.45;font-weight:700;color:var(--text)}
 .detail{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px}
+.src{margin-top:12px;border:1px solid var(--soft);border-radius:9px;background:rgba(0,0,0,.26);overflow:hidden}
+.src summary{cursor:pointer;list-style:none;padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--faint);transition:color .18s}
+.src summary::-webkit-details-marker{display:none}
+.src summary::before{content:"▸  ";color:#7ce7c1}
+.src[open] summary::before{content:"▾  "}
+.src summary:hover{color:var(--text)}
+.src pre{margin:0;padding:0 13px 13px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.66;color:#b9c6c1}
+.src pre code{font-family:inherit}
+.src .ln{display:inline-block;width:2.2em;margin-right:9px;text-align:right;color:rgba(255,255,255,.2);user-select:none}
 .basis{
   font-family:var(--mono);font-size:11px;letter-spacing:.04em;
   padding:2px 7px;border-radius:5px;border:1px solid currentColor;opacity:.9;
@@ -219,7 +250,16 @@ export function renderCardPage(input: CardPageInput): string {
     ? `${first.claim}。${first.detail}`
     : `${owner}/${name} 的代码结构判定：${card.headline}`;
 
-  const judges = brief.lines.map(lineHtml).join('');
+  // 同一份文件只展开一次：两条判断指向同一个文件时，第二次不再重复贴同一段代码
+  const seenSrc = new Set<string>();
+  const judges = brief.lines
+    .map((l, i) => {
+      const key = l.evidence ?? '';
+      const first = !!key && !seenSrc.has(key);
+      if (first) seenSrc.add(key);
+      return lineHtml(l, i, input.snippets, first);
+    })
+    .join('');
 
   const unknowns = brief.unknowns.length
     ? `
