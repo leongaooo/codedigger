@@ -18,7 +18,26 @@ import { recordSnapshot, readSnapshots, starGrowth } from '../judge/snapshots.js
 import { BOARD_TTL, buildBoard, loadIndexed, readCachedBoard, writeCachedBoard } from '../board/build.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import { buildBrief } from '../judge/brief.js';
+import { RULES_VERSION } from '../judge/version.js';
 import type { JudgeCard } from '../judge/card.js';
+
+/**
+ * 卡库缓存：CLI 生成静态卡时留下的同一份结论（含 GitHub 元数据与 sha 校验）。
+ * 命中它就不再请求 GitHub——既省限额，也保证"工具里的判定"和"卡库里的卡"一字不差。
+ */
+function readCardCache(dataDir: string, id: string, sha: string | null | undefined) {
+  const file = join(dataDir, 'cards-cache', `${id}.json`);
+  if (!existsSync(file)) return null;
+  try {
+    const c = JSON.parse(readFileSync(file, 'utf8')) as {
+      v?: number; sha?: string | null; card?: JudgeCard; brief?: unknown;
+    };
+    if (c.v !== RULES_VERSION || !c.sha || !sha || c.sha !== sha || !c.card) return null;
+    return { card: c.card, brief: c.brief, markdown: cardToMarkdown(c.card) };
+  } catch {
+    return null; // 缓存坏了就当没有，照常重算
+  }
+}
 
 export interface ServeOptions {
   db: DatabaseSync;
@@ -446,6 +465,11 @@ export function startMultiServer(opts: MultiServeOptions): Promise<string> {
         const key = `${repo.repoRoot}@${repo.map.revision}`;
         const cached = judgeCache.get(key);
         if (cached) return send(res, 200, JSON.stringify(cached));
+        const fromCards = readCardCache(opts.dataDir, id, repoRow?.sha);
+        if (fromCards) {
+          judgeCache.set(key, fromCards as never);
+          return send(res, 200, JSON.stringify(fromCards));
+        }
         try {
           const consensus = await collectConsensus(repo.repoRoot, repoRow ? `${repoRow.owner}/${repoRow.name}` : undefined);
           const storeDir = join(opts.dataDir, 'snapshots');

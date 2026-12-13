@@ -22,6 +22,7 @@ import type { JudgeFacts } from '../judge/facts.js';
 import { buildCard, cardToMarkdown } from '../judge/card.js';
 import type { JudgeCard } from '../judge/card.js';
 import { buildBrief } from '../judge/brief.js';
+import { RULES_VERSION } from '../judge/version.js';
 import type { RepoBrief } from '../judge/brief.js';
 import { renderCardPage, renderIndexPage } from '../cards/page.js';
 import { renderComparePage } from '../cards/compare.js';
@@ -546,8 +547,7 @@ async function cmdCards() {
   mkdirSync(cacheDir, { recursive: true });
 
   // 判定规则一改，旧缓存就是错的（sha 没变但结论应该变）。
-  // 手动递增这个数字，等于宣布"以前生成的卡全部作废"。
-  const RULES_VERSION = 19;
+  // 版本号放在 judge/version.ts，服务端复用同一份卡缓存时也要认它。
 
   const reposRoot = flags.get('repos') ? resolve(flags.get('repos') as string) : null;
 
