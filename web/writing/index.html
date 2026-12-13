@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实战记录 · 九篇全是自己撞出来的问题 · 码探</title>
-<meta name="description" content="码探背后的九篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据，最新一篇讲一个做对了却没接上的功能。">
+<title>实战记录 · 十篇全是自己撞出来的问题 · 码探</title>
+<meta name="description" content="码探背后的十篇实战复盘：AI 扮演陌生用户、线上 500 抓包、九张判定卡判错六次、18 张卡撞出三处新错、一次被缓存钉死的限流，以及规则把主体当地基吃掉的排查。每条结论都有真实输出作证据，最新一篇讲一个做对了却没接上的功能，以及断言脚本第一次跑就抓到的两个真相。">
 <link rel="canonical" href="https://codedigger.leongao.me/writing/">
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
@@ -115,8 +115,8 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 9 篇</span>
-    <h1 class="headline">九篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 10 篇</span>
+    <h1 class="headline">十篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
@@ -221,8 +221,19 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
+  <a class="post" href="https://juejin.cn/post/7718219697041850404">
+    <p class="post-meta"><span class="no">10</span><span class="date">2026-12-13</span><span>·</span><span>551 行测试混进主线</span></p>
+    <h2 class="post-title">它说 p-map 要读 35 分钟，其中 551 行是类型测试</h2>
+    <p class="post-hook">写完断言脚本第一次跑，26 个仓库报 27 项失败，其中 25 项是脚本自己错。剩下的两项里，一查明产品真的错了：主线「最重的 3 份」有两份是测试文件。</p>
+    <div class="post-stats">
+      <span class="stat"><b>27</b> 条断言</span>
+      <span class="stat"><b>7</b> 张卡变化</span>
+      <span class="stat"><b>v28 → v29</b> 规则</span>
+    </div>
+  </a>
+
   <div class="closing">
-    <p>九篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
+    <p>十篇背后是同一个东西：<strong>码探</strong>——丢一个仓库进去，不提问，先出五条判断，每条都挂上它读过的文件和行号。</p>
     <div class="acts">
       <a class="btn primary" href="../">试一个仓库</a>
       <a class="btn" href="../cards/">看 25 张判定卡</a>
