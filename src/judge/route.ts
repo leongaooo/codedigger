@@ -116,11 +116,27 @@ export function buildRoute(facts: JudgeFacts): ReadRoute | null {
     const overlap = steps[0] && inDir(steps[0].path, main.dir) ? Math.min(steps[0].lines, main.lineCount) : 0;
     const cand = facts.files.largest
       .filter((f) => inDir(f.path, main.dir))
-      .filter((f) => !steps[0] || f.path !== steps[0].path)
+      // 骨架已经算在第一步里了，主线不能再把同一份文件算一遍：
+      // zod 的 packages/zod/src/v4/core/schemas.ts 既是骨架，又被列进"最重的 3 份"，
+      // 读者会以为要读两遍，投入也被重复计。路径前缀可能不一致，用后缀比对。
+      .filter((f) => {
+        if (!steps[0]) return true;
+        const a = f.path;
+        const b = steps[0].path;
+        return !(a === b || a.endsWith(`/${b}`) || b.endsWith(`/${a}`));
+      })
       .slice(0, 3);
     const picked = cand.reduce((a, f) => a + f.lines, 0);
     const restOfMain = main.lineCount - overlap;
-    const names = cand.map((f) => `${f.path.split('/').pop()}（${f.lines}）`).join('、');
+    // 只留文件名会撞名：zod 有 v4/core/schemas.ts 和 v4/classic/schemas.ts，
+    // 卡上写「schemas.ts」读者分不清是哪一个。带上上一级目录。
+    const names = cand
+      .map((f) => {
+        const parts = f.path.split('/');
+        const label = parts.length > 1 ? parts.slice(-2).join('/') : parts[0];
+        return `${label}（${f.lines}）`;
+      })
+      .join('、');
 
     if (picked >= 40) {
       steps.push({

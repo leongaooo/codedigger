@@ -848,7 +848,7 @@ export function readHealth(root: string): HealthFacts | null {
 // GSAP 这类仓库会把 esm/ 和 types/ 一起提交，26589 行全是编译输出——
 // 不排掉就会把"编译结果"当成"核心代码"，结论整个错。
 const BUILD_OUTPUT_MODULE = /^(dist|build|builds|esm|cjs|umd|iife|bundle|bundles|compiled|generated|output|coverage|types|typings|lib-?esm|lib-?cjs)$/i;
-const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|testdata|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|art|assets?|vendor|third[_-]?party|mocks?|scripts?)$/i;
+const NON_CORE_MODULE = /^(eval|evals|test|tests|__tests__|testdata|__performance_tests__|perf|perf-testing|performance|bench|benchmark|benchmarks|fixture|fixtures|example|examples|demo|demos|sample|samples|playground|docs|doc|art|assets?|vendor|third[_-]?party|mocks?|scripts?)$/i;
 
 /**
  * 从 repo map 里挑"骨架"，输出的是阅读顺序而不是排行榜：
@@ -865,9 +865,16 @@ function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number
     inDegree.set(e.to, (inDegree.get(e.to) ?? 0) + 1);
   }
 
+  // 模块名可能是多级的（zod 的 packages/docs、packages/tsc）：只看整名，
+  // 正则里的 ^docs$ 永远匹配不到 packages/docs，文档目录就被当成"主体"写进了卡。
+  const lastSeg = (name: string) => name.split('/').filter(Boolean).pop() || name;
   const pool = map.modules
     .filter((m) => m.layer !== 'docs' && m.layer !== 'asset')
-    .filter((m) => !NON_CORE_MODULE.test(m.name) && !BUILD_OUTPUT_MODULE.test(m.name))
+    // 根目录本身（名字是 "."）不是一个模块，排除；但"名字叫 root、dir 是 ."的
+    // 模块要留——单包仓库（cobra、p-map）整个实现就在根目录，排掉它主线就没了
+    .filter((m) => m.name !== '.' && m.name !== '')
+    .filter((m) => !NON_CORE_MODULE.test(m.name) && !NON_CORE_MODULE.test(lastSeg(m.name)))
+    .filter((m) => !BUILD_OUTPUT_MODULE.test(m.name) && !BUILD_OUTPUT_MODULE.test(lastSeg(m.name)))
     .map((m) => {
       const c = code.get(m.name) ?? { lines: 0, files: 0 };
       return { mod: m, lines: c.lines, files: c.files };
@@ -891,6 +898,10 @@ function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number
   const heaviestName = pool.slice().sort((a, b) => b.lines - a.lines || b.files - a.files)[0]?.mod.name;
   const foundation = pool
     .filter((x) => x.mod.name !== heaviestName)
+    // 根目录不能当"地基"：zod 的根目录叫 root，20 行零散脚本同时满足
+    // "小、被 2 处引用"，于是卡上出现「先读 .（20 行）」这种话。
+    // 但根目录可以是"主体"——单包仓库的全部实现都在那里。
+    .filter((x) => x.mod.dir !== '.' && x.mod.name !== 'root')
     .filter((x) => x.lines <= 800 && x.files <= 3 && (inDegree.get(x.mod.name) ?? 0) >= 2)
     .sort((a, b) => (inDegree.get(b.mod.name) ?? 0) - (inDegree.get(a.mod.name) ?? 0) || b.lines - a.lines)
     .slice(0, 3)
@@ -982,6 +993,9 @@ function fileTopology(
   // jest.setup.tsx 这种测试脚手架不在 tests/ 目录里，但每个测试都 import 它，
   // 入度能排到全仓第一。它跟"核心代码"没关系，必须单独排掉。
   const isTestInfra = (p: string) => /(^|\/)(jest|vitest)[.-](setup|config)[^/]*\.[cm]?[jt]sx?$/i.test(p)
+    // vitest.root.mjs / jest.preset.js 这类不带 .config 的测试配置也叫测试基建：
+    // zod 的「关键文件」一度是 vitest.root.mjs（31 行、被 2 处引用），读者会以为那是它的核心
+    || /(^|\/)(jest|vitest)(\.[\w-]+)+\.[cm]?[jt]sx?$/i.test(p)
     || /(^|\/)(setupTests?|setup-tests?|test-setup|testSetup|test-?utils?|test-?helpers?|__mocks__)\.[cm]?[jt]sx?$/i.test(p)
     || /(^|\/)[^/]*\.stories\.[cm]?[jt]sx?$/i.test(p);
   const isTest = (p: string) => isTestInfra(p)
