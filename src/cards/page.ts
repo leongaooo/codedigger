@@ -25,9 +25,18 @@ export function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ESC[c] ?? c);
 }
 
-/** 出处里的路径单独着色，让"能点回源码"这件事在视觉上成立 */
-function evidenceHtml(ev: string | undefined): string {
+/**
+ * 出处里的文件路径不只是文字，直接链到 GitHub 对应行的 blob。
+ * "能回指源码"如果只写成一句口号，读者没法验证；给个能点开的地址才算数。
+ */
+function evidenceHtml(ev: string | undefined, ctx?: { repo: string; rev: string }): string {
   if (!ev) return '';
+  const isFile = /\.[a-z0-9]{1,8}$/i.test(ev) && !ev.includes(' ') && !ev.includes(':');
+  if (isFile && ctx) {
+    const ref = ctx.rev && ctx.rev !== 'no-git' ? ctx.rev : 'HEAD';
+    const href = `https://github.com/${ctx.repo}/blob/${ref}/${ev}#L1-L30`;
+    return `<a class="ev ev-go" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">${esc(ev)} ↗</a>`;
+  }
   return `<span class="ev">${esc(ev)}</span>`;
 }
 
@@ -72,6 +81,7 @@ function lineHtml(
   idx: number,
   snippets?: Record<string, string[]>,
   allowSnippet = true,
+  srcCtx?: { repo: string; rev: string },
 ): string {
   const n = String(idx + 1).padStart(2, '0');
   const cls = BASIS_CLASS[line.basis] ?? 'b-code';
@@ -83,7 +93,7 @@ function lineHtml(
           <p class="detail">${esc(line.detail)}</p>
           <div class="meta">
             <span class="basis">${esc(BASIS_LABEL[line.basis] ?? line.basis)}</span>
-            ${evidenceHtml(line.evidence)}
+            ${evidenceHtml(line.evidence, srcCtx)}
           </div>${allowSnippet ? snippetHtml(line.evidence, snippets) : ''}
         </div>
       </article>`;
@@ -201,6 +211,8 @@ h1.headline{
   background:var(--panel);border:1px solid var(--soft);border-radius:5px;padding:2px 7px;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+a.ev{text-decoration:none;transition:color .18s,border-color .18s}
+a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 
 /* "这里我不知道"：整页最该被相信的部分，所以给它最克制的样子 */
 .unknowns{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.012)}
@@ -251,13 +263,14 @@ export function renderCardPage(input: CardPageInput): string {
     : `${owner}/${name} 的代码结构判定：${card.headline}`;
 
   // 同一份文件只展开一次：两条判断指向同一个文件时，第二次不再重复贴同一段代码
+  const srcCtx = { repo: `${owner}/${name}`, rev: input.revision || brief.revision || '' };
   const seenSrc = new Set<string>();
   const judges = brief.lines
     .map((l, i) => {
       const key = l.evidence ?? '';
       const first = !!key && !seenSrc.has(key);
       if (first) seenSrc.add(key);
-      return lineHtml(l, i, input.snippets, first);
+      return lineHtml(l, i, input.snippets, first, srcCtx);
     })
     .join('');
 
