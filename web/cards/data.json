@@ -1,6 +1,6 @@
 {
   "generator": "码探 CodeDigger",
-  "rulesVersion": 69,
+  "rulesVersion": 70,
   "generatedAt": "2026-12-13",
   "origin": "https://codedigger.leongao.me",
   "license": "CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）",
@@ -15,6 +15,12 @@
       "lines": 56228,
       "modules": 7,
       "revision": "c126c33",
+      "ext": {
+        "version": "8.4.2",
+        "publishedDays": 5,
+        "stars": 84534,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 11017,
         "coreMinutes": 275.425,
@@ -38,8 +44,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "84,532 star，今天有推送",
-          "detail": "9368 fork · 已存在 6.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 8.4.2（5 天前发布）",
+          "claim": "84,534 star，今天有推送",
+          "detail": "9367 fork · 已存在 6.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 8.4.2（5 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -58,6 +64,12 @@
       "lines": 8043,
       "modules": 8,
       "revision": "d8f2d58",
+      "ext": {
+        "version": "v1.12.0",
+        "publishedDays": 288,
+        "stars": 89771,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 3673,
         "coreMinutes": 91.825,
@@ -81,7 +93,7 @@
           "evidence": "go.mod"
         },
         {
-          "claim": "89,768 star，今天有推送",
+          "claim": "89,771 star，今天有推送",
           "detail": "8856 fork · 已存在 12.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 v1.12.0（288 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -101,6 +113,12 @@
       "lines": 6152,
       "modules": 3,
       "revision": "adbc881",
+      "ext": {
+        "version": "v1.10.2",
+        "publishedDays": 375,
+        "stars": 45023,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 4293,
         "coreMinutes": 107.325,
@@ -124,8 +142,8 @@
           "evidence": "go.mod"
         },
         {
-          "claim": "45,021 star，昨天有推送",
-          "detail": "3586 fork · 已存在 13.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 v1.10.2（374 天前发布）",
+          "claim": "45,023 star，昨天有推送",
+          "detail": "3586 fork · 已存在 13.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 v1.10.2（375 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -144,6 +162,12 @@
       "lines": 51393,
       "modules": 18,
       "revision": "0856f39",
+      "ext": {
+        "version": "16.0.0",
+        "publishedDays": 21,
+        "stars": 71016,
+        "pushedDays": 19
+      },
       "route": {
         "coreLines": 12497,
         "coreMinutes": 312.425,
@@ -187,6 +211,12 @@
       "lines": 1952,
       "modules": 8,
       "revision": "89f5693",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 9712,
+        "pushedDays": 10
+      },
       "route": {
         "coreLines": 1201,
         "coreMinutes": 30.025,
@@ -211,7 +241,7 @@
         },
         {
           "claim": "9,712 star，10 天前有推送",
-          "detail": "31390 fork · 已存在 13.9 年 · 提交频率要完整 git 历史才算得出",
+          "detail": "31391 fork · 已存在 13.9 年 · 提交频率要完整 git 历史才算得出",
           "evidence": "GitHub 元数据"
         },
         {
@@ -230,6 +260,12 @@
       "lines": 12243,
       "modules": 13,
       "revision": "26fd9fd",
+      "ext": {
+        "version": "1.22.0",
+        "publishedDays": 11,
+        "stars": 109388,
+        "pushedDays": 5
+      },
       "route": {
         "coreLines": 1042,
         "coreMinutes": 26.05,
@@ -254,7 +290,7 @@
         },
         {
           "claim": "109,388 star，5 天前有推送",
-          "detail": "12553 fork · 已存在 12.3 年 · 提交频率要完整 git 历史才算得出",
+          "detail": "12563 fork · 已存在 12.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 1.22.0（11 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -273,6 +309,12 @@
       "lines": 61442,
       "modules": 22,
       "revision": "c38f697",
+      "ext": {
+        "version": "3.5.47",
+        "publishedDays": 10,
+        "stars": 55155,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 6531,
         "coreMinutes": 163.275,
@@ -296,8 +338,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "55,153 star，今天有推送",
-          "detail": "9331 fork · 已存在 8.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.5.47（10 天前发布）",
+          "claim": "55,155 star，今天有推送",
+          "detail": "9332 fork · 已存在 8.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.5.47（10 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -316,6 +358,12 @@
       "lines": 19079,
       "modules": 7,
       "revision": "2b5e6f7",
+      "ext": {
+        "version": "4.18.1",
+        "publishedDays": 256,
+        "stars": 61289,
+        "pushedDays": 73
+      },
       "route": {
         "coreLines": 17301,
         "coreMinutes": 432.525,
@@ -339,8 +387,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "61,290 star，73 天前有推送",
-          "detail": "7690 fork · 已存在 14.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.18.1（256 天前发布）",
+          "claim": "61,289 star，73 天前有推送",
+          "detail": "7698 fork · 已存在 14.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.18.1（256 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -359,6 +407,12 @@
       "lines": 66080,
       "modules": 20,
       "revision": "4a74dde",
+      "ext": {
+        "version": "4.3.5",
+        "publishedDays": 37,
+        "stars": 99153,
+        "pushedDays": 4
+      },
       "route": {
         "coreLines": 13107,
         "coreMinutes": 327.675,
@@ -383,7 +437,7 @@
         },
         {
           "claim": "99,153 star，4 天前有推送",
-          "detail": "6182 fork · 已存在 9.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.3.5（37 天前发布）",
+          "detail": "6184 fork · 已存在 9.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.3.5（37 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -402,6 +456,12 @@
       "lines": 10458,
       "modules": 7,
       "revision": "a0d49ea",
+      "ext": {
+        "version": "5.12.9",
+        "publishedDays": 2,
+        "stars": 37492,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 4144,
         "coreMinutes": 103.6,
@@ -445,6 +505,12 @@
       "lines": 40895,
       "modules": 13,
       "revision": "9758cb6",
+      "ext": {
+        "version": "4.6.7",
+        "publishedDays": 62,
+        "stars": 44605,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 15803,
         "coreMinutes": 395.075,
@@ -468,7 +534,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "44,604 star，昨天有推送",
+          "claim": "44,605 star，昨天有推送",
           "detail": "2443 fork · 已存在 6.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.6.7（62 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -488,6 +554,12 @@
       "lines": 4225,
       "modules": 5,
       "revision": "1000d99",
+      "ext": {
+        "version": "15.1.0",
+        "publishedDays": 36,
+        "stars": 28469,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 4066,
         "coreMinutes": 101.65,
@@ -511,7 +583,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "28,469 star，今天有推送",
+          "claim": "28,469 star，昨天有推送",
           "detail": "1805 fork · 已存在 15.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 15.1.0（36 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -531,6 +603,12 @@
       "lines": 37685,
       "modules": 8,
       "revision": "bd9555b",
+      "ext": {
+        "version": "2.31.0",
+        "publishedDays": 89,
+        "stars": 47850,
+        "pushedDays": 66
+      },
       "route": {
         "coreLines": 1182,
         "coreMinutes": 29.55,
@@ -555,7 +633,7 @@
         },
         {
           "claim": "仓库自己说明：已进入维护模式",
-          "detail": "README 原话：「⚠️ Moment.js is a legacy project, now in maintenance mode.」 · 数据上47,851 star，66 天前有推送 · 最新版本 2.31.0（89 天前发布）",
+          "detail": "README 原话：「⚠️ Moment.js is a legacy project, now in maintenance mode.」 · 数据上47,850 star，66 天前有推送 · 最新版本 2.31.0（89 天前发布）",
           "evidence": "README.md"
         },
         {
@@ -574,6 +652,12 @@
       "lines": 12727,
       "modules": 4,
       "revision": "25cb4bf",
+      "ext": {
+        "version": "16.3.1",
+        "publishedDays": 3,
+        "stars": 14976,
+        "pushedDays": 3
+      },
       "route": {
         "coreLines": 9854,
         "coreMinutes": 246.35,
@@ -617,6 +701,12 @@
       "lines": 2783,
       "modules": 3,
       "revision": "a419aa7",
+      "ext": {
+        "version": "5.3.0",
+        "publishedDays": 65,
+        "stars": 69708,
+        "pushedDays": 12
+      },
       "route": {
         "coreLines": 2483,
         "coreMinutes": 62.075,
@@ -641,7 +731,7 @@
         },
         {
           "claim": "69,708 star，12 天前有推送",
-          "detail": "26122 fork · 已存在 17.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.3.0（65 天前发布）",
+          "detail": "26139 fork · 已存在 17.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.3.0（65 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -660,6 +750,12 @@
       "lines": 498,
       "modules": 1,
       "revision": "99b35c2",
+      "ext": {
+        "version": "4.0.1",
+        "publishedDays": 35,
+        "stars": 2711,
+        "pushedDays": 35
+      },
       "route": {
         "coreLines": 498,
         "coreMinutes": 12.45,
@@ -703,6 +799,12 @@
       "lines": 11971,
       "modules": 9,
       "revision": "db22715",
+      "ext": {
+        "version": "0.0.0-alpha.0",
+        "publishedDays": 288,
+        "stars": 35,
+        "pushedDays": 6
+      },
       "route": {
         "coreLines": 2793,
         "coreMinutes": 69.825,
@@ -746,6 +848,12 @@
       "lines": 9105,
       "modules": 6,
       "revision": "d8cffa1",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 0,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 4230,
         "coreMinutes": 105.75,
@@ -789,6 +897,12 @@
       "lines": 770,
       "modules": 3,
       "revision": "4c304dd",
+      "ext": {
+        "version": "6.0.1",
+        "publishedDays": 77,
+        "stars": 23348,
+        "pushedDays": 52
+      },
       "route": {
         "coreLines": 712,
         "coreMinutes": 17.8,
@@ -813,7 +927,7 @@
         },
         {
           "claim": "23,348 star，52 天前有推送",
-          "detail": "1834 fork · 已存在 13.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 6.0.1（77 天前发布）",
+          "detail": "1849 fork · 已存在 13.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 6.0.1（77 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -832,6 +946,12 @@
       "lines": 8617,
       "modules": 4,
       "revision": "7c6320a",
+      "ext": {
+        "version": "8.5.35",
+        "publishedDays": 2,
+        "stars": 28979,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 1851,
         "coreMinutes": 46.275,
@@ -875,6 +995,12 @@
       "lines": 50767,
       "modules": 13,
       "revision": "b8b6366",
+      "ext": {
+        "version": "4.70.2",
+        "publishedDays": 4,
+        "stars": 26313,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 5070,
         "coreMinutes": 126.75,
@@ -898,8 +1024,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "26,312 star，今天有推送",
-          "detail": "1953 fork · 已存在 11.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.70.2（4 天前发布）",
+          "claim": "26,313 star，今天有推送",
+          "detail": "1954 fork · 已存在 11.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.70.2（4 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -918,6 +1044,12 @@
       "lines": 11012,
       "modules": 12,
       "revision": "05d9e9b",
+      "ext": {
+        "version": "11.3.0",
+        "publishedDays": 8,
+        "stars": 39051,
+        "pushedDays": 6
+      },
       "route": {
         "coreLines": 1643,
         "coreMinutes": 41.075,
@@ -961,6 +1093,12 @@
       "lines": 10636,
       "modules": 4,
       "revision": "733e62d",
+      "ext": {
+        "version": "4.1.0",
+        "publishedDays": 26,
+        "stars": 60058,
+        "pushedDays": 6
+      },
       "route": {
         "coreLines": 3551,
         "coreMinutes": 88.775,
@@ -1004,6 +1142,12 @@
       "lines": 20206,
       "modules": 14,
       "revision": "afb901f",
+      "ext": {
+        "version": "4.8.4",
+        "publishedDays": 79,
+        "stars": 63293,
+        "pushedDays": 2
+      },
       "route": {
         "coreLines": 3335,
         "coreMinutes": 83.375,
@@ -1028,7 +1172,7 @@
         },
         {
           "claim": "63,293 star，2 天前有推送",
-          "detail": "10206 fork · 已存在 16.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.8.4（79 天前发布）",
+          "detail": "10207 fork · 已存在 16.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.8.4（79 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1047,6 +1191,12 @@
       "lines": 8624,
       "modules": 18,
       "revision": "b03a52d",
+      "ext": {
+        "version": "3.17.6",
+        "publishedDays": 12,
+        "stars": 32060,
+        "pushedDays": 12
+      },
       "route": {
         "coreLines": 1095,
         "coreMinutes": 27.375,
@@ -1090,6 +1240,12 @@
       "lines": 1132,
       "modules": 1,
       "revision": "d61b6a3",
+      "ext": {
+        "version": "7.1.2",
+        "publishedDays": 8,
+        "stars": 1523,
+        "pushedDays": 8
+      },
       "route": {
         "coreLines": 739,
         "coreMinutes": 18.475,
@@ -1133,6 +1289,12 @@
       "lines": 527,
       "modules": 5,
       "revision": "ca08cb0",
+      "ext": {
+        "version": "6.0.2",
+        "publishedDays": 69,
+        "stars": 27150,
+        "pushedDays": 2
+      },
       "route": {
         "coreLines": 264,
         "coreMinutes": 6.6,
@@ -1157,7 +1319,7 @@
         },
         {
           "claim": "27,150 star，2 天前有推送",
-          "detail": "1459 fork · 已存在 9.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 6.0.2（69 天前发布）",
+          "detail": "1470 fork · 已存在 9.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 6.0.2（69 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1176,6 +1338,12 @@
       "lines": 9362,
       "modules": 5,
       "revision": "f6a1556",
+      "ext": {
+        "version": "1.11.23",
+        "publishedDays": 118,
+        "stars": 48623,
+        "pushedDays": 3
+      },
       "route": {
         "coreLines": 1195,
         "coreMinutes": 29.875,
@@ -1199,8 +1367,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "48,625 star，3 天前有推送",
-          "detail": "3394 fork · 已存在 8.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 1.11.23（118 天前发布）",
+          "claim": "48,623 star，3 天前有推送",
+          "detail": "3411 fork · 已存在 8.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 1.11.23（118 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1219,6 +1387,12 @@
       "lines": 1771,
       "modules": 4,
       "revision": "e76346b",
+      "ext": {
+        "version": "5.1.0",
+        "publishedDays": 37,
+        "stars": 59184,
+        "pushedDays": 6
+      },
       "route": {
         "coreLines": 1333,
         "coreMinutes": 33.325,
@@ -1242,8 +1416,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "59,183 star，6 天前有推送",
-          "detail": "2765 fork · 已存在 7.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.1.0（37 天前发布）",
+          "claim": "59,184 star，6 天前有推送",
+          "detail": "2780 fork · 已存在 7.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.1.0（37 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1262,6 +1436,12 @@
       "lines": 3669,
       "modules": 6,
       "revision": "b80ac34",
+      "ext": {
+        "version": "11.2.14",
+        "publishedDays": 14,
+        "stars": 29000,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 1745,
         "coreMinutes": 43.625,
@@ -1305,6 +1485,12 @@
       "lines": 809,
       "modules": 3,
       "revision": "9102908",
+      "ext": {
+        "version": "1.5.1",
+        "publishedDays": 407,
+        "stars": 5530,
+        "pushedDays": 6
+      },
       "route": {
         "coreLines": 722,
         "coreMinutes": 18.05,
@@ -1348,6 +1534,12 @@
       "lines": 2243,
       "modules": 3,
       "revision": "a439305",
+      "ext": {
+        "version": "8.1.0",
+        "publishedDays": 216,
+        "stars": 1804,
+        "pushedDays": 86
+      },
       "route": {
         "coreLines": 2243,
         "coreMinutes": 56.075,
@@ -1391,6 +1583,12 @@
       "lines": 32928,
       "modules": 7,
       "revision": "53d701b",
+      "ext": {
+        "version": "2.16.0",
+        "publishedDays": 14,
+        "stars": 11246,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 5293,
         "coreMinutes": 132.325,
@@ -1415,7 +1613,7 @@
         },
         {
           "claim": "11,246 star，昨天有推送",
-          "detail": "1409 fork · 已存在 8.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.16.0（14 天前发布）",
+          "detail": "1410 fork · 已存在 8.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.16.0（14 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1434,6 +1632,12 @@
       "lines": 61811,
       "modules": 32,
       "revision": "fa0f5a9",
+      "ext": {
+        "version": "0.2.46",
+        "publishedDays": 7,
+        "stars": 50802,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 4049,
         "coreMinutes": 101.225,
@@ -1457,8 +1661,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "50,800 star，今天有推送",
-          "detail": "4236 fork · 已存在 7.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.2.46（7 天前发布）",
+          "claim": "50,802 star，今天有推送",
+          "detail": "4235 fork · 已存在 7.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.2.46（7 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1477,6 +1681,12 @@
       "lines": 3251,
       "modules": 5,
       "revision": "cee5763",
+      "ext": {
+        "version": "3.1.0",
+        "publishedDays": 12,
+        "stars": 21476,
+        "pushedDays": 12
+      },
       "route": {
         "coreLines": 2045,
         "coreMinutes": 51.125,
@@ -1500,8 +1710,8 @@
           "evidence": "package.json"
         },
         {
-          "claim": "21,475 star，12 天前有推送",
-          "detail": "741 fork · 已存在 6.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.1.0（12 天前发布）",
+          "claim": "21,476 star，12 天前有推送",
+          "detail": "740 fork · 已存在 6.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.1.0（12 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1520,6 +1730,12 @@
       "lines": 14916,
       "modules": 6,
       "revision": "13f2211",
+      "ext": {
+        "version": "2.1.1",
+        "publishedDays": 2,
+        "stars": 5679,
+        "pushedDays": 2
+      },
       "route": {
         "coreLines": 2074,
         "coreMinutes": 51.85,
@@ -1543,9 +1759,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 2.1.1，还在发版（2 天前）",
-          "detail": "npm 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/h3"
+          "claim": "5,679 star，2 天前有推送",
+          "detail": "440 fork · 已存在 6.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.1.1（2 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 src/utils/request.ts 会连累 8 处",
@@ -1563,6 +1779,12 @@
       "lines": 47893,
       "modules": 13,
       "revision": "a2f63c8",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 41015,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 3038,
         "coreMinutes": 75.95,
@@ -1586,7 +1808,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "41,014 star，昨天有推送",
+          "claim": "41,015 star，昨天有推送",
           "detail": "1786 fork · 已存在 6.4 年 · 提交频率要完整 git 历史才算得出",
           "evidence": "GitHub 元数据"
         },
@@ -1606,6 +1828,12 @@
       "lines": 5786,
       "modules": 9,
       "revision": "6a42c76",
+      "ext": {
+        "version": "4.1.0",
+        "publishedDays": 60,
+        "stars": 14783,
+        "pushedDays": 5
+      },
       "route": {
         "coreLines": 2282,
         "coreMinutes": 57.05,
@@ -1629,7 +1857,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "14,785 star，5 天前有推送",
+          "claim": "14,783 star，5 天前有推送",
           "detail": "1219 fork · 已存在 7.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.1.0（60 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1649,6 +1877,12 @@
       "lines": 80115,
       "modules": 5,
       "revision": "d404d7a",
+      "ext": {
+        "version": "5.61.0",
+        "publishedDays": 0,
+        "stars": 90219,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 6422,
         "coreMinutes": 160.55,
@@ -1673,7 +1907,7 @@
         },
         {
           "claim": "90,219 star，今天有推送",
-          "detail": "5843 fork · 已存在 10.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.61.0（0 天前发布）",
+          "detail": "5845 fork · 已存在 10.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.61.0（0 天前发布）",
           "evidence": "GitHub 元数据"
         },
         {
@@ -1692,6 +1926,12 @@
       "lines": 28114,
       "modules": 6,
       "revision": "292f746",
+      "ext": {
+        "version": "5.0.2",
+        "publishedDays": 1,
+        "stars": 33457,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 2930,
         "coreMinutes": 73.25,
@@ -1715,7 +1955,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "33,456 star，昨天有推送",
+          "claim": "33,457 star，昨天有推送",
           "detail": "1580 fork · 已存在 5.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.0.2（1 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1735,6 +1975,12 @@
       "lines": 160386,
       "modules": 14,
       "revision": "2fc31b0",
+      "ext": {
+        "version": "2.0.5",
+        "publishedDays": 7,
+        "stars": 37086,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 17078,
         "coreMinutes": 426.95,
@@ -1758,7 +2004,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "37,085 star，昨天有推送",
+          "claim": "37,086 star，昨天有推送",
           "detail": "1236 fork · 已存在 8.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.0.5（7 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1778,6 +2024,12 @@
       "lines": 43579,
       "modules": 53,
       "revision": "71a7ca5",
+      "ext": {
+        "version": "66.14.0",
+        "publishedDays": 6,
+        "stars": 18999,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 4267,
         "coreMinutes": 106.675,
@@ -1821,6 +2073,12 @@
       "lines": 91804,
       "modules": 17,
       "revision": "cd1eca1",
+      "ext": {
+        "version": "4.7.1",
+        "publishedDays": 13,
+        "stars": 61134,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 3984,
         "coreMinutes": 99.6,
@@ -1844,7 +2102,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "61,136 star，今天有推送",
+          "claim": "61,134 star，今天有推送",
           "detail": "5853 fork · 已存在 10.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.7.1（13 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1864,6 +2122,12 @@
       "lines": 87675,
       "modules": 40,
       "revision": "2500c0c",
+      "ext": {
+        "version": "v0.28.2",
+        "publishedDays": 127,
+        "stars": 40330,
+        "pushedDays": 126
+      },
       "route": {
         "coreLines": 11818,
         "coreMinutes": 295.45,
@@ -1907,6 +2171,12 @@
       "lines": 1005406,
       "modules": 117,
       "revision": "522d2c6",
+      "ext": {
+        "version": "2.6.11",
+        "publishedDays": 1,
+        "stars": 26437,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 17960,
         "coreMinutes": 449,
@@ -1930,7 +2200,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "26,435 star，今天有推送",
+          "claim": "26,437 star，今天有推送",
           "detail": "1464 fork · 已存在 3.4 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.6.11（1 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -1950,6 +2220,12 @@
       "lines": 62741,
       "modules": 18,
       "revision": "954972d",
+      "ext": {
+        "version": "8.5.4",
+        "publishedDays": 4,
+        "stars": 56668,
+        "pushedDays": 4
+      },
       "route": {
         "coreLines": 16362,
         "coreMinutes": 409.05,
@@ -1993,6 +2269,12 @@
       "lines": 40703,
       "modules": 7,
       "revision": "eea57cf",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 28863,
+        "pushedDays": 244
+      },
       "route": {
         "coreLines": 4799,
         "coreMinutes": 119.975,
@@ -2011,7 +2293,7 @@
           "evidence": "packages/@headlessui-react/src/test-utils/accessibility-assertions.ts"
         },
         {
-          "claim": "根包是 private 壳；对外发的是 headlessui 0.0.0，装它就行",
+          "claim": "根包是 private 壳；5 个子包里 3 个对外发布，最大的是 @headlessui/react",
           "detail": "没有安装期脚本，npm i 不会额外执行代码",
           "evidence": "package.json"
         },
@@ -2036,6 +2318,12 @@
       "lines": 29541,
       "modules": 8,
       "revision": "8639d4c",
+      "ext": {
+        "version": "5.7.1",
+        "publishedDays": 2,
+        "stars": 4721,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 4896,
         "coreMinutes": 122.4,
@@ -2079,6 +2367,12 @@
       "lines": 50644,
       "modules": 17,
       "revision": "7fc7ee1",
+      "ext": {
+        "version": "3.5.2",
+        "publishedDays": 5,
+        "stars": 20945,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 6481,
         "coreMinutes": 162.025,
@@ -2122,6 +2416,12 @@
       "lines": 22023,
       "modules": 8,
       "revision": "d619855",
+      "ext": {
+        "version": "3.0.261211-rc",
+        "publishedDays": 2,
+        "stars": 11590,
+        "pushedDays": 2
+      },
       "route": {
         "coreLines": 2485,
         "coreMinutes": 62.125,
@@ -2145,9 +2445,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 3.0.261211-rc，还在发版（2 天前）",
-          "detail": "npm 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/nitro"
+          "claim": "11,590 star，2 天前有推送",
+          "detail": "1000 fork · 已存在 4.9 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.0.261211-rc（2 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 src/presets/vercel/utils.ts 会连累 7 处",
@@ -2165,6 +2465,12 @@
       "lines": 17279,
       "modules": 12,
       "revision": "56faed1",
+      "ext": {
+        "version": "2.3.3",
+        "publishedDays": 229,
+        "stars": 13771,
+        "pushedDays": 193
+      },
       "route": {
         "coreLines": 2381,
         "coreMinutes": 59.525,
@@ -2188,9 +2494,9 @@
           "evidence": "README.md"
         },
         {
-          "claim": "最新版本 2.3.3，半年多没发版（229 天前）",
-          "detail": "jsr 上的发布时间（2026-04-28） · 低频维护，别指望新特性 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://jsr.io/@fresh/core"
+          "claim": "13,771 star，但已经 193 天没推送",
+          "detail": "757 fork · 已存在 5.6 年 · 长期不动要按停更对待",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "全仓最大的 packages/plugin-vite/src/plugins/patches/commonjs.ts，静态引用只有 2 处",
@@ -2208,6 +2514,12 @@
       "lines": 41323,
       "modules": 18,
       "revision": "36cd20e",
+      "ext": {
+        "version": "5.1.2",
+        "publishedDays": 18,
+        "stars": 17670,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 2569,
         "coreMinutes": 64.225,
@@ -2251,6 +2563,12 @@
       "lines": 8311,
       "modules": 9,
       "revision": "8e70a7c",
+      "ext": {
+        "version": "7.1.8",
+        "publishedDays": 17,
+        "stars": 28205,
+        "pushedDays": 7
+      },
       "route": {
         "coreLines": 1075,
         "coreMinutes": 26.875,
@@ -2294,6 +2612,12 @@
       "lines": 16722,
       "modules": 9,
       "revision": "8666414",
+      "ext": {
+        "version": "7.8.2",
+        "publishedDays": 659,
+        "stars": 31737,
+        "pushedDays": 24
+      },
       "route": {
         "coreLines": 874,
         "coreMinutes": 21.85,
@@ -2317,7 +2641,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "31,738 star，24 天前有推送",
+          "claim": "31,737 star，24 天前有推送",
           "detail": "2978 fork · 已存在 11.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 7.8.2（659 天前发布）",
           "evidence": "GitHub 元数据"
         },
@@ -2337,6 +2661,12 @@
       "lines": 77635,
       "modules": 7,
       "revision": "a9739fb",
+      "ext": {
+        "version": "4.4.0",
+        "publishedDays": 198,
+        "stars": 36657,
+        "pushedDays": 48
+      },
       "route": {
         "coreLines": 2191,
         "coreMinutes": 54.775,
@@ -2380,6 +2710,12 @@
       "lines": 3788,
       "modules": 5,
       "revision": "8d6927c",
+      "ext": {
+        "version": "10.4.0",
+        "publishedDays": 72,
+        "stars": 18338,
+        "pushedDays": 16
+      },
       "route": {
         "coreLines": 1248,
         "coreMinutes": 31.2,
@@ -2423,6 +2759,12 @@
       "lines": 43111,
       "modules": 19,
       "revision": "64f00d6",
+      "ext": {
+        "version": "8.14.1",
+        "publishedDays": 9,
+        "stars": 7829,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 5100,
         "coreMinutes": 127.5,
@@ -2466,6 +2808,12 @@
       "lines": 48266,
       "modules": 5,
       "revision": "a4bf9eb",
+      "ext": {
+        "version": "17.1.0",
+        "publishedDays": 39,
+        "stars": 20357,
+        "pushedDays": 9
+      },
       "route": {
         "coreLines": 10577,
         "coreMinutes": 264.425,
@@ -2509,6 +2857,12 @@
       "lines": 1642,
       "modules": 5,
       "revision": "26d8ca8",
+      "ext": {
+        "version": "2.3.2",
+        "publishedDays": 226,
+        "stars": 10251,
+        "pushedDays": 2
+      },
       "route": {
         "coreLines": 1139,
         "coreMinutes": 28.475,
@@ -2552,6 +2906,12 @@
       "lines": 117872,
       "modules": 13,
       "revision": "15454db",
+      "ext": {
+        "version": "0.45.4",
+        "publishedDays": null,
+        "stars": 36599,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 4617,
         "coreMinutes": 115.425,
@@ -2575,7 +2935,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "36,598 star，昨天有推送",
+          "claim": "36,599 star，昨天有推送",
           "detail": "1841 fork · 已存在 5.5 年 · 提交频率要完整 git 历史才算得出",
           "evidence": "GitHub 元数据"
         },
@@ -2595,6 +2955,12 @@
       "lines": 36779,
       "modules": 6,
       "revision": "a11076c",
+      "ext": {
+        "version": "0.168.0",
+        "publishedDays": 2,
+        "stars": 105358,
+        "pushedDays": 2
+      },
       "route": {
         "coreLines": 16297,
         "coreMinutes": 407.425,
@@ -2618,9 +2984,9 @@
           "evidence": "pyproject.toml"
         },
         {
-          "claim": "最新版本 0.168.0，还在发版（2 天前）",
-          "detail": "pypi 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://pypi.org/project/fastapi/"
+          "claim": "105,358 star，2 天前有推送",
+          "detail": "10386 fork · 已存在 8.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.168.0（2 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 fastapi/routing.py 会连累 19 处",
@@ -2638,6 +3004,12 @@
       "lines": 30744,
       "modules": 20,
       "revision": "51bd204",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 22396,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 1739,
         "coreMinutes": 43.475,
@@ -2681,6 +3053,12 @@
       "lines": 445419,
       "modules": 22,
       "revision": "c0b7668",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 47823,
+        "pushedDays": 3
+      },
       "route": {
         "coreLines": 12099,
         "coreMinutes": 302.475,
@@ -2704,7 +3082,7 @@
           "evidence": "package.json"
         },
         {
-          "claim": "47,825 star，3 天前有推送",
+          "claim": "47,823 star，3 天前有推送",
           "detail": "2637 fork · 已存在 7.5 年 · 提交频率要完整 git 历史才算得出",
           "evidence": "GitHub 元数据"
         },
@@ -2724,6 +3102,12 @@
       "lines": 70359,
       "modules": 21,
       "revision": "801fd71",
+      "ext": {
+        "version": "5.33.5",
+        "publishedDays": 7,
+        "stars": 30643,
+        "pushedDays": 1
+      },
       "route": {
         "coreLines": 6289,
         "coreMinutes": 157.225,
@@ -2747,9 +3131,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 5.33.5，还在发版（7 天前）",
-          "detail": "npm 上的发布时间（2026-12-06） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/xstate"
+          "claim": "30,643 star，昨天有推送",
+          "detail": "1441 fork · 已存在 11.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.33.5（7 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "改 packages/core/src/stateUtils.ts 会连累 12 处",
@@ -2767,6 +3151,12 @@
       "lines": 725686,
       "modules": 4,
       "revision": "2112f7e",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 37257,
+        "pushedDays": 0
+      },
       "route": {
         "coreLines": 4144,
         "coreMinutes": 103.6,
@@ -2810,6 +3200,12 @@
       "lines": 105445,
       "modules": 44,
       "revision": "f834d02",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 3558,
+        "pushedDays": 79
+      },
       "route": {
         "coreLines": 4456,
         "coreMinutes": 111.4,
@@ -2853,6 +3249,12 @@
       "lines": 2856,
       "modules": 4,
       "revision": "33682a7",
+      "ext": {
+        "version": "2.3.0",
+        "publishedDays": 4,
+        "stars": 17328,
+        "pushedDays": 4
+      },
       "route": {
         "coreLines": 2012,
         "coreMinutes": 50.3,
@@ -2876,9 +3278,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 2.3.0，还在发版（4 天前）",
-          "detail": "npm 上的发布时间（2026-12-09） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/ky"
+          "claim": "17,328 star，4 天前有推送",
+          "detail": "1043 fork · 已存在 8.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.3.0（4 天前发布）",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "全仓最大的 source/core/Ky.ts，静态引用数是 0",
@@ -2896,6 +3298,12 @@
       "lines": 76,
       "modules": 4,
       "revision": "925494c",
+      "ext": {
+        "version": "2.1.1",
+        "publishedDays": 964,
+        "stars": 9854,
+        "pushedDays": 964
+      },
       "route": {
         "coreLines": 44,
         "coreMinutes": 1.1,
@@ -2919,9 +3327,9 @@
           "evidence": "package.json"
         },
         {
-          "claim": "最新版本 2.1.1，两年以上没发版，按停更对待",
-          "detail": "npm 上的发布时间（2024-04-23） · 这通常意味着它只在被需要时做安全修复 · 提交频率与贡献者仍需完整 git 历史",
-          "evidence": "https://www.npmjs.com/package/clsx"
+          "claim": "9,854 star，但已经 964 天没推送",
+          "detail": "191 fork · 已存在 8.0 年 · 长期不动要按停更对待",
+          "evidence": "GitHub 元数据"
         },
         {
           "claim": "全仓最大的 src/index.js，静态引用只有 2 处",

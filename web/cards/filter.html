@@ -141,6 +141,14 @@ footer a:hover{color:var(--green)}
     <div class="chips" id="g-size"></div>
   </div>
   <div class="grp">
+    <div class="k">发版活跃度 · 来自 npm 与 GitHub</div>
+    <div class="chips" id="g-live"></div>
+  </div>
+  <div class="grp">
+    <div class="k">star 量级</div>
+    <div class="chips" id="g-stars"></div>
+  </div>
+  <div class="grp">
     <div class="k">排序</div>
     <div class="chips" id="g-sort"></div>
   </div>
@@ -169,8 +177,10 @@ const groups = {
   shape:{key:'shape', items:[['','全部',''],['library','库','library'],['monorepo','多包','monorepo'],['cli','命令行','cli'],['app','应用','app']]},
   size: {key:'size', items:[['1000','1 千行内',1000],['5000','5 千行内',5000],['20000','2 万行内',20000],['','不限','']]},
   sort: {key:'sort', items:[['time','按读得完的时间',"time"],['lines','按体量',"lines"],['name','按名字',"name"]]},
+  live: {key:'live', items:[['','全部',''],['90','90 天内有发版',90],['365','一年内发过版',365],['old','一年以上没发版','old']]},
+  stars:{key:'stars', items:[['','全部',''],['1000','千星以上',1000],['10000','万星以上',10000]]},
 };
-const state = {q:'', time:'', shape:'', size:'', sort:'time'};
+const state = {q:'', time:'', shape:'', size:'', sort:'time', live:'', stars:''};
 let ALL = [];
 
 function fmt(n){ return n.toLocaleString('en-US'); }
@@ -191,7 +201,7 @@ function buildGroup(g){
 
 function sync(mode){
   const p = new URLSearchParams();
-  for (const k of ['q','time','shape','size','sort']) if (state[k]) p.set(k, state[k]);
+  for (const k of ['q','time','shape','size','sort','live','stars']) if (state[k]) p.set(k, state[k]);
   const url = p.toString() ? `?${p}` : location.pathname;
   if (mode === 'push') history.replaceState(null, '', url);
   for (const g of Object.values(groups)) buildGroup(g);
@@ -202,6 +212,16 @@ function match(r){
   const min = r.route?.coreMinutes;
   if (state.time && (min == null || min > Number(state.time))) return false;
   if (state.size && r.lines > Number(state.size)) return false;
+  const pub = r.ext?.publishedDays;
+  const push = r.ext?.pushedDays;
+  if (state.live === 'old') {
+    if (pub == null && push == null) return false;
+    if ((pub ?? 99999) <= 365 || (push ?? 99999) <= 365) return false;
+  } else if (state.live) {
+    const win = Number(state.live);
+    if (!((pub != null && pub <= win) || (push != null && push <= win))) return false;
+  }
+  if (state.stars && !(r.ext?.stars != null && r.ext.stars >= Number(state.stars))) return false;
   if (state.q){
     const hay = [r.repo, ...(r.judgments||[]).map(j => `${j.claim} ${j.detail} ${j.evidence||''}`)].join(' ').toLowerCase();
     if (!hay.includes(state.q.toLowerCase())) return false;
@@ -239,6 +259,8 @@ function render(){
       <div class="nums">
         <span><b>${fmt(r.lines)}</b> 行</span>
         <span><b>${r.route?.coreMinutes!=null?minutes(r.route.coreMinutes):'—'}</b> 够用</span>
+        ${r.ext?.stars!=null?`<span><b>${fmt(r.ext.stars)}</b> star</span>`:''}
+        ${r.ext?.version?`<span><b>${r.ext.version}</b></span>`:''}
       </div>`;
     a.title = entry?.evidence ? `先读：${entry.evidence}` : '';
     grid.appendChild(a);
@@ -247,7 +269,7 @@ function render(){
 
 async function boot(){
   const p = new URLSearchParams(location.search);
-  for (const k of ['q','time','shape','size','sort']) if (p.has(k)) state[k] = p.get(k);
+  for (const k of ['q','time','shape','size','sort','live','stars']) if (p.has(k)) state[k] = p.get(k);
   const res = await fetch('./data.json', {cache:'no-cache'});
   const data = await res.json();
   ALL = data.repos || [];

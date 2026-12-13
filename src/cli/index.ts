@@ -572,6 +572,17 @@ async function cmdCards() {
   for (const repo of repos) {
     const tag = `${repo.owner}/${repo.name}`;
     const cacheFile = join(cacheDir, `${repo.id}.json`);
+    // 外部元数据在循环入口就读一次：判定时复用它当 consensus，写 data.json 时也要用
+    // （版本、star、最近推送）。命中缓存时不重算 facts，只能从这里拿。
+    const extPath = join(cacheDir, `${repo.id}.ext.json`);
+    let extCached: { sha?: string; at?: number; data?: any } | null = null;
+    try {
+      extCached = existsSync(extPath) ? JSON.parse(readFileSync(extPath, 'utf8')) : null;
+    } catch {
+      extCached = null;
+    }
+    const extFresh =
+      !!extCached && !!extCached.sha && !!repo.sha && extCached.sha === repo.sha && Date.now() - (extCached.at ?? 0) < 6 * 3600e3;
     let packed: { v?: number; sha: string | null; card: JudgeCard; brief: RepoBrief; size: { files: number; lines: number; modules: number } } | null = null;
 
     if (existsSync(cacheFile)) {
@@ -604,16 +615,9 @@ async function cmdCards() {
         // 它跟"判定规则改不改"无关，却要看网络和限额。以前混在 verdict 缓存里，
         // 一升规则版本 65 个仓库全部重打 GitHub，匿名额度一次就打光，
         // 下次跑就有一半卡片变成"活跃度无法核实"。按 sha + 6 小时复用。
-        const extFile = join(cacheDir, `${repo.id}.ext.json`);
+        const extFile = extPath;
         let consensus: Awaited<ReturnType<typeof collectConsensus>> | null = null;
-        try {
-          const c = existsSync(extFile) ? JSON.parse(readFileSync(extFile, 'utf8')) : null;
-          if (c && c.sha && repo.sha && c.sha === repo.sha && Date.now() - (c.at ?? 0) < 6 * 3600e3) {
-            consensus = c.data ?? null;
-          }
-        } catch {
-          /* 坏缓存当没有 */
-        }
+        if (extFresh && extCached?.data) consensus = extCached.data;
         if (!consensus) {
           try {
             // 必须显式传 owner/name：镜像源 clone 下来的仓库没有 .git，
@@ -621,6 +625,9 @@ async function cmdCards() {
             consensus = await collectConsensus(root, `${repo.owner}/${repo.name}`);
             if (consensus && (consensus.available || consensus.publishing)) {
               writeFileSync(extFile, JSON.stringify({ sha: repo.sha, at: Date.now(), data: consensus }));
+              // 本轮刚采到的要立刻回填，否则 data.json 里这一轮全是 null，
+              // 得等下一次重跑才生效（缓存命中时入口那行才读得到）。
+              extCached = { sha: repo.sha ?? undefined, at: Date.now(), data: consensus };
             }
           } catch {
             // 拿不到外部元数据不影响判定：活跃度那一条会自己降级成"无法核实"
@@ -690,6 +697,14 @@ async function cmdCards() {
         revision: repo.sha ?? '',
         brief: packed.brief,
         size: packed.size,
+        ext: extCached?.data
+          ? {
+              version: extCached.data.publishing?.latest ?? null,
+              publishedDays: extCached.data.publishing?.publishedDays ?? null,
+              stars: extCached.data.stars ?? null,
+              pushedDays: extCached.data.pushedDays ?? null,
+            }
+          : null,
         route: packed.card.route
           ? {
               coreLines: packed.card.route.coreLines,
@@ -868,6 +883,7 @@ async function cmdCards() {
       lines: side.size.lines,
       modules: side.size.modules,
       revision: side.revision || null,
+      ext: side.ext ?? null,
       route: side.route
         ? {
             coreLines: side.route.coreLines,

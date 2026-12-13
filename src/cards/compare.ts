@@ -44,6 +44,16 @@ export interface CompareSide {
   size: { files: number; lines: number; modules: number };
   /** 读完前两步的投入；读不了或未算路线时为 null */
   route?: { coreLines: number; coreMinutes: number; keyPath: string; keyLines: number } | null;
+  /**
+   * 外部元数据（npm 最新版本、star、最近推送）。
+   * 开放数据里带上它，别人做统计时不用再打一次 GitHub——限流是真实成本。
+   */
+  ext?: {
+    version: string | null;
+    publishedDays: number | null;
+    stars: number | null;
+    pushedDays: number | null;
+  } | null;
 }
 
 const CMP_CSS = `

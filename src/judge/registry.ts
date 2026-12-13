@@ -255,7 +255,20 @@ async function npm(root: string, hint: string | null): Promise<PublishingFacts |
   // 以前直接拉整包文档，pnpm 这种包几百 MB 的量级读不完就退回搜索接口，
   // 搜索索引一旧，卡上就成了「最新版本 3.3.1，两年以上没发版」（真身 12.x）。
   const man = await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}/latest`, 15000);
-  const quick = man ? /"version"\s*:\s*"([^"]+)"/.exec(man)?.[1] ?? null : null;
+  // 先按 JSON 取顶层 version：axios 的 package.json 里有 scripts.version = "npm run build && git add package.json"，
+  // 纯正则谁先出现就抓谁，卡上就成了「最新版本 npm run build && git add package.json」。
+  // 0.0.0 是 monorepo 里没发版的占位，不是真版本，当没有处理。
+  let quick: string | null = null;
+  if (man) {
+    try {
+      const j = JSON.parse(man) as { version?: unknown };
+      if (typeof j.version === 'string') quick = j.version;
+    } catch {
+      quick = /"version"\s*:\s*"([^"]+)"/.exec(man)?.[1] ?? null;
+    }
+  }
+  if (quick && !/^\d+\.\d+\.\d+/.test(quick)) quick = null;
+  if (quick === '0.0.0') quick = null;
   const raw2 = quick ? null : await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}`, 20000);
   if (process.env.DBG_PUB) console.error('[pub]', root, 'pick=', pick.name, 'cands=', cands.length, 'quick=', quick, 'raw2=', raw2 ? raw2.length : 0);
   // drizzle-orm 的全量文档 64MB，超过读取上限直接放弃，卡上就成了"活跃度无法核实"——
@@ -315,6 +328,10 @@ async function npm(root: string, hint: string | null): Promise<PublishingFacts |
     const t = new RegExp(`"${esc}"\\s*:\\s*"(\\d{4}-[^"]+Z)"`).exec(raw2);
     if (t) publishedAt = t[1];
   }
+  // 0.0.0 是 monorepo 根壳没发版的占位：headlessui 的根 package.json 叫 headlessui，
+  // npm 上同名包就是 0.0.0，真包在 @headlessui/react。宁可这条留空（卡上写"活跃度无法核实"），
+  // 也不能把 0.0.0 和 2283 天当成它的发版节奏写进开放数据。
+  if (!latest || latest === '0.0.0' || !/^\d+\.\d+\.\d+/.test(latest)) return null;
   return {
     ecosystem: 'npm',
     name: pkg.name,
