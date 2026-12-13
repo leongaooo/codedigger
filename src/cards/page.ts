@@ -113,7 +113,7 @@ export interface CardPageInput {
   revision?: string | null;
 }
 
-const BASE_CSS = `
+export const BASE_CSS = `
 :root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -359,7 +359,18 @@ export interface IndexItem {
   shape: string;
 }
 
-export function renderIndexPage(items: IndexItem[], origin: string, generatedAt: string): string {
+export interface CompareLink {
+  slug: string;
+  a: string;
+  b: string;
+}
+
+export function renderIndexPage(
+  items: IndexItem[],
+  origin: string,
+  generatedAt: string,
+  compares: CompareLink[] = [],
+): string {
   const SHAPE_CN: Record<string, string> = {
     library: '库',
     cli: '命令行',
@@ -429,6 +440,18 @@ export function renderIndexPage(items: IndexItem[], origin: string, generatedAt:
 .rf{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
 .rh{margin-top:7px;font-size:17px;font-weight:700;line-height:1.45}
 .empty{display:none;padding:26px 4px;color:var(--faint);font-size:13.5px}
+.duos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 4px}
+.duo{
+  display:block;padding:15px 16px;border-radius:12px;border:1px solid var(--soft);color:inherit;
+  background:linear-gradient(140deg,rgba(61,220,151,.06),rgba(111,211,255,.03) 60%,transparent);
+  transition:border-color .2s,transform .2s;
+}
+.duo:hover{text-decoration:none;border-color:rgba(61,220,151,.45);transform:translateY(-1px)}
+.duo .dvs{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em}
+.duo .dn{font-size:15px;font-weight:700;margin:5px 0 3px;line-height:1.45}
+.duo .dn em{font-style:normal;color:var(--faint);font-weight:400;margin:0 6px}
+.duo .dq{font-size:12px;color:var(--muted)}
+@media (max-width:560px){.duos{grid-template-columns:1fr}}
 `;
 
   const title = `判定卡库 · ${items.length} 个仓库，每个都给五条判断`;
@@ -456,6 +479,16 @@ export function renderIndexPage(items: IndexItem[], origin: string, generatedAt:
     <h1 class="headline">判定卡库</h1>
     <p class="about">${items.length} 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。</p>
   </header>
+  ${compares.length ? `<div class="sectitle">对读 · 同类两个，先看哪个</div>
+  <div class="duos">${compares
+    .map(
+      (c) => `<a class="duo" href="./compare/${esc(c.slug)}.html">
+    <span class="dvs">并排对照</span>
+    <span class="dn">${esc(c.a)}<em>vs</em>${esc(c.b)}</span>
+    <span class="dq">体量、主体、五条判断放在一起比</span>
+  </a>`,
+    )
+    .join('')}</div>` : ''}
   <div class="filters">${chips}<input class="search" id="q" type="search" placeholder="搜仓库名或结论" aria-label="搜索"></div>
   <div class="sectitle">按收录顺序</div>
   <div class="list">${rows}</div>

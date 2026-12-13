@@ -24,6 +24,8 @@ import type { JudgeCard } from '../judge/card.js';
 import { buildBrief } from '../judge/brief.js';
 import type { RepoBrief } from '../judge/brief.js';
 import { renderCardPage, renderIndexPage } from '../cards/page.js';
+import { renderComparePage } from '../cards/compare.js';
+import type { CompareSide } from '../cards/compare.js';
 import type { IndexItem } from '../cards/page.js';
 import type { AnswerCard, RepoMap } from '../schema/types.js';
 
@@ -548,6 +550,7 @@ async function cmdCards() {
 
   const generatedAt = new Date().toISOString().slice(0, 10);
   const indexItems: IndexItem[] = [];
+  const packedByTag = new Map<string, { side: CompareSide }>();
   let ok = 0;
 
   for (const repo of repos) {
@@ -638,6 +641,16 @@ async function cmdCards() {
         revision: repo.sha,
       }),
     );
+    packedByTag.set(tag, {
+      side: {
+        owner: repo.owner,
+        name: repo.name,
+        shape: packed.card.shape,
+        revision: repo.sha ?? '',
+        brief: packed.brief,
+        size: packed.size,
+      },
+    });
     indexItems.push({
       owner: repo.owner,
       name: repo.name,
@@ -651,7 +664,34 @@ async function cmdCards() {
     console.log(`✓ ${tag} → ${file}`);
   }
 
-  writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt));
+  // 对读页：两份卡并排。只做同类的组合——跨类摆在一起，数字可比但结论不可比，
+  // 那会给人一种"我替你比过了"的错觉。
+  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment').trim();
+  const compareLinks: { slug: string; a: string; b: string }[] = [];
+  const compareDir = join(outDir, 'compare');
+  const byName = new Map<string, { tag: string; side: CompareSide }>();
+  for (const [tag, v] of packedByTag) byName.set(v.side.name, { tag, side: v.side });
+
+  const specs = pairSpec
+    .split(';')
+    .map((g) => g.split(',').map((n) => n.trim()).filter(Boolean))
+    .filter((g) => g.length === 2);
+
+  if (specs.length) mkdirSync(compareDir, { recursive: true });
+  for (const [na, nb] of specs) {
+    const A = byName.get(na);
+    const B = byName.get(nb);
+    if (!A || !B) {
+      console.log(`跳过对读 ${na} vs ${nb}：卡库里没有${!A ? ' ' + na : ''}${!B ? ' ' + nb : ''}`);
+      continue;
+    }
+    const slug = `${A.side.owner}-${A.side.name}-vs-${B.side.owner}-${B.side.name}`;
+    writeFileSync(join(compareDir, `${slug}.html`), renderComparePage(A.side, B.side, origin, generatedAt));
+    compareLinks.push({ slug, a: A.side.name, b: B.side.name });
+    console.log(`⇄ ${na} vs ${nb} → ${join(compareDir, `${slug}.html`)}`);
+  }
+
+  writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt, compareLinks));
 
   // sitemap 跟着卡一起生成：卡是内容，sitemap 是让爬虫知道这些内容存在的那张纸。
   const sitemap = [
@@ -659,6 +699,7 @@ async function cmdCards() {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `  <url><loc>${origin}/cards/</loc><changefreq>weekly</changefreq></url>`,
     ...indexItems.map((r) => `  <url><loc>${origin}/cards/${r.owner}-${r.name}.html</loc></url>`),
+    ...compareLinks.map((c) => `  <url><loc>${origin}/cards/compare/${c.slug}.html</loc></url>`),
     '</urlset>',
     '',
   ].join('\n');
