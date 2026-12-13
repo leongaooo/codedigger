@@ -25,7 +25,7 @@ import { buildBrief } from '../judge/brief.js';
 import { RULES_VERSION } from '../judge/version.js';
 import type { RepoBrief } from '../judge/brief.js';
 import { renderCardPage, renderIndexPage } from '../cards/page.js';
-import { renderComparePage } from '../cards/compare.js';
+import { renderComparePage, readableName } from '../cards/compare.js';
 import { renderReportPage } from '../cards/report.js';
 import type { CompareSide } from '../cards/compare.js';
 import type { IndexItem } from '../cards/page.js';
@@ -675,7 +675,8 @@ async function cmdCards() {
 
   // 对读页：两份卡并排。只做同类的组合——跨类摆在一起，数字可比但结论不可比，
   // 那会给人一种"我替你比过了"的错觉。
-  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment').trim();
+  // 对读只挑「同类、读者真会纠结」的组合：一个框架选型、一个工具取舍、一个老库对照、一个 DOM 操作方式
+  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery').trim();
   const compareLinks: { slug: string; a: string; b: string }[] = [];
   const compareDir = join(outDir, 'compare');
   const byName = new Map<string, { tag: string; side: CompareSide }>();
@@ -696,7 +697,7 @@ async function cmdCards() {
     }
     const slug = `${A.side.owner}-${A.side.name}-vs-${B.side.owner}-${B.side.name}`;
     writeFileSync(join(compareDir, `${slug}.html`), renderComparePage(A.side, B.side, origin, generatedAt));
-    compareLinks.push({ slug, a: A.side.name, b: B.side.name });
+    compareLinks.push({ slug, a: readableName(A.side), b: readableName(B.side) });
     console.log(`⇄ ${na} vs ${nb} → ${join(compareDir, `${slug}.html`)}`);
   }
 

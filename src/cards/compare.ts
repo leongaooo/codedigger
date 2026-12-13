@@ -17,6 +17,23 @@ const SHAPE_CN: Record<string, string> = {
   unsupported: '暂时读不了',
 };
 
+/** 仓库名有时就是个占位（vuejs/core），对读标题写成"preact 和 core"读者认不出是谁 */
+const NAME_ALIAS = new Map<string, string>([
+  ['vuejs/core', 'Vue'],
+  ['preactjs/preact', 'Preact'],
+  ['socketio/socket.io', 'Socket.IO'],
+  ['jquery/jquery', 'jQuery'],
+  ['alpinejs/alpine', 'Alpine'],
+  ['chalk/chalk', 'Chalk'],
+  ['postcss/postcss', 'PostCSS'],
+]);
+
+export function readableName(s: { owner: string; name: string }): string {
+  const alias = NAME_ALIAS.get(`${s.owner}/${s.name}`.toLowerCase());
+  if (alias) return alias;
+  return /^(core|src|main|repo|app|lib)$/i.test(s.name) ? s.owner : s.name;
+}
+
 export interface CompareSide {
   owner: string;
   name: string;
@@ -152,7 +169,7 @@ export function renderComparePage(
   const slugA = `${a.owner}-${a.name}`;
   const slugB = `${b.owner}-${b.name}`;
   const selfUrl = `${base}/cards/compare/${slugA}-vs-${slugB}.html`;
-  const title = `${a.name} 和 ${b.name}，先读哪个？— 码探对读`;
+  const title = `${readableName(a)} 和 ${readableName(b)}，先读哪个？— 码探对读`;
   const maxLines = Math.max(a.size.lines, b.size.lines, 1);
   const widthOf = (n: number) => `${Math.max(6, Math.round((n / maxLines) * 100))}%`;
 
@@ -209,18 +226,18 @@ export function renderComparePage(
   </div>
 
   <p class="kicker">对读 · 两份卡，一套口径</p>
-  <h1>${esc(a.name)} 和 ${esc(b.name)}，<br><em>先读哪个？</em></h1>
+  <h1>${esc(readableName(a))} 和 ${esc(readableName(b))}，<br><em>先读哪个？</em></h1>
   <p class="lede">这一页不给排名。它只是把两份判定卡摆在一起：数字同口径、判断同顺序，读哪个由你的目的决定。</p>
 
   <section class="ruler">
     <h2>体量 · 行代码</h2>
     <div class="rrow a">
-      <span class="who">${esc(a.name)}</span>
+      <span class="who">${esc(readableName(a))}</span>
       <span class="track"><i class="fill" style="width:${widthOf(a.size.lines)}"></i></span>
       <span class="num">${fmt(a.size.lines)} 行 · ${fmt(a.size.files)} 文件</span>
     </div>
     <div class="rrow b">
-      <span class="who">${esc(b.name)}</span>
+      <span class="who">${esc(readableName(b))}</span>
       <span class="track"><i class="fill" style="width:${widthOf(b.size.lines)}"></i></span>
       <span class="num">${fmt(b.size.lines)} 行 · ${fmt(b.size.files)} 文件</span>
     </div>
@@ -234,8 +251,8 @@ export function renderComparePage(
   <p class="note">${sameShape ? `两边都是${esc(SHAPE_CN[a.shape] ?? a.shape)}，判定器用的是同一套规则、同一个规则版本，所以这些数字可以直接比较。` : `两边类型不同（${esc(SHAPE_CN[a.shape] ?? a.shape)} / ${esc(SHAPE_CN[b.shape] ?? b.shape)}），数字可比，但"值不值得读"的答案不在一把尺子上。`}</p>
 
   <div class="duo-cta">
-    <a href="../${esc(slugA)}.html">看 ${esc(a.name)} 的完整判定卡 <span>${esc(showA)} · 五条判断 + 可展开原文</span></a>
-    <a href="../${esc(slugB)}.html">看 ${esc(b.name)} 的完整判定卡 <span>${esc(showB)} · 五条判断 + 可展开原文</span></a>
+    <a href="../${esc(slugA)}.html">看 ${esc(readableName(a))} 的完整判定卡 <span>${esc(showA)} · 五条判断 + 可展开原文</span></a>
+    <a href="../${esc(slugB)}.html">看 ${esc(readableName(b))} 的完整判定卡 <span>${esc(showB)} · 五条判断 + 可展开原文</span></a>
   </div>
 
   <footer>
