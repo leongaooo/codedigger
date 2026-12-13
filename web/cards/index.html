@@ -139,6 +139,18 @@ a.ev:hover{color:#7ce7c1;border-color:rgba(124,231,193,.4)}
 .route-foot{margin:0;padding:0 18px 14px;background:rgba(61,220,151,.07);
   color:var(--faint);font-size:11.5px;font-family:var(--mono)}
 
+.nexts{margin:0 0 8px}
+.nexts>p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.nx{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:11px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);color:var(--text);text-decoration:none;
+  transition:border-color .15s,transform .15s}
+.nx:hover{border-color:rgba(61,220,151,.55);transform:translateX(2px);text-decoration:none}
+.nx .nxh{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.nx .nxm{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap}
+.nx.ghost{border-style:dashed;background:transparent}
+.nx.ghost .nxh{font-weight:500;color:var(--muted)}
+
 .cta{
   margin:44px 0 0;padding:24px;border-radius:14px;
   border:1px solid var(--line);
@@ -751,6 +763,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a></div>
   <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
   <div class="duos" style="margin:14px 0 22px">
+  <a class="duo" href="./plan.html">
+    <span class="dvs">三周路线</span>
+    <span class="dn">三周读完 65 个里的 10 个</span>
+    <span class="dq">每周 4 小时，按「小库 → 有状态的库 → 大工程」排，每步一个可验证的产出</span>
+  </a>
   <a class="duo" href="./hours.html">
     <span class="dvs">按时间挑</span>
     <span class="dn">你现在有多少时间，就读哪个</span>
@@ -760,6 +777,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <span class="dvs">横向体检</span>
     <span class="dn">把 65 个仓库摆在一起看</span>
     <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
+  </a>
+  <a class="duo" href="./facts.html">
+    <span class="dvs">数字</span>
+    <span class="dn">65 个仓库的数一遍</span>
+    <span class="dq">形态分布、读完要多久、装完带进几个依赖、主体多在哪</span>
   </a>
   <a class="duo" href="./method.html">
     <span class="dvs">方法</span>
