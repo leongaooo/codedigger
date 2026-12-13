@@ -40,7 +40,10 @@ function parseFacts(item: ReportItem) {
     /运行时依赖 0 个/.exec(textOf(2));
   const noDeps = /运行时依赖 0 个|会带进 0 个运行时依赖/.test(textOf(2));
   const stars = /([\d,]+) star/.exec(textOf(3));
-  const pushed = /(\d+) 天前有推送/.exec(textOf(3));
+  // 当天/昨日的推送在 brief 里写成"今天有推送/昨天有推送"，不是"0 天前"
+  const pushed =
+    /(\d+) 天前有推送/.exec(textOf(3)) ??
+    (/今天有推送/.test(textOf(3)) ? ['', '0'] : /昨天有推送/.test(textOf(3)) ? ['', '1'] : null);
   const fanout = /静态引用只有 (\d+) 处|连累 (\d+) 处/.exec(textOf(4));
   const maintenance = /维护模式|已弃用|归档/.test(textOf(3));
 
@@ -165,8 +168,8 @@ export function renderReportPage(items: ReportItem[], origin: string, generatedA
 <div class="edge"></div>
 <div class="wrap rep">
   <div class="bar">
-    <a class="home" href="${esc(base)}/"><span class="dot"></span>码探 CodeDigger</a>
-    <a href="${esc(base)}/cards/">全部判定卡</a>
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="./">全部判定卡</a>
   </div>
 
   <p class="kicker">横向体检 · ${items.length} 个仓库 · ${esc(generatedAt)}</p>
@@ -209,7 +212,7 @@ export function renderReportPage(items: ReportItem[], origin: string, generatedA
     fanTop
       ? `<section class="find">
     <h3>改一处会连累很多处</h3>
-    <p>被引用最广的单文件出现在 <b>${esc(fanTop.it.name)}</b>：<b>${esc(fanTop.it.brief.lines[4]?.claim ?? '')}</b>。这种文件不是"最大的文件"，而是"最多人依赖的文件"——动它之前先看那 ${fanTop.f.fanout} 处。</p>
+    <p>被引用最广的单文件出现在 <b>${esc(fanTop.it.name)}</b>：${esc(fanTop.it.brief.lines[4]?.claim ?? '')}。这种文件不是"最大的文件"，而是"最多人依赖的文件"——动它之前先看那 ${fanTop.f.fanout} 处。</p>
   </section>`
       : ''
   }
@@ -235,12 +238,12 @@ export function renderReportPage(items: ReportItem[], origin: string, generatedA
 
   <div class="cta">
     <p>每个数字都能点回它所在的那张判定卡，卡上的每条判断都能点回源码。</p>
-    <a class="btn" href="${esc(base)}/cards/">看 ${items.length} 张判定卡 →</a>
+    <a class="btn" href="./">看 ${items.length} 张判定卡 →</a>
   </div>
 
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="${esc(base)}/">${esc(base.replace(/^https?:\/\//, ''))}</a>
+    <a href="../">${esc(base.replace(/^https?:\/\//, ''))}</a>
   </footer>
 </div>
 </body>

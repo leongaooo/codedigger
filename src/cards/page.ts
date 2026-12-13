@@ -312,8 +312,8 @@ export function renderCardPage(input: CardPageInput): string {
 <div class="wrap">
 
   <div class="bar">
-    <a class="home" href="${esc(origin)}/"><span class="dot"></span>码探 CodeDigger</a>
-    <a href="${esc(origin)}/cards/">全部判定卡</a>
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="./">全部判定卡</a>
   </div>
 
   <header class="hero">
@@ -337,14 +337,14 @@ export function renderCardPage(input: CardPageInput): string {
 
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
-    <a class="btn" href="${esc(origin)}/?repo=${encodeURIComponent(`${owner}/${name}`)}">换个仓库再判一次 →</a>
+    <a class="btn" href="../?repo=${encodeURIComponent(`${owner}/${name}`)}">换个仓库再判一次 →</a>
     <a class="btn ghost" href="${esc(repoUrl)}" rel="nofollow noopener">看源码</a>
-    <a class="btn ghost" href="${esc(origin)}/cards/method.html">这些判断怎么算的</a>
+    <a class="btn ghost" href="./method.html">这些判断怎么算的</a>
   </div>
 
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="${esc(origin)}/">${esc(origin.replace(/^https?:\/\//, ''))}</a>
+    <a href="../">${esc(origin.replace(/^https?:\/\//, ''))}</a>
   </footer>
 </div>
 </body>
@@ -474,7 +474,7 @@ export function renderIndexPage(
 <div class="edge"></div>
 <div class="wrap">
   <div class="bar">
-    <a class="home" href="${esc(origin)}/"><span class="dot"></span>码探 CodeDigger</a>
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
     <span>${esc(generatedAt)} 更新</span>
   </div>
   <header class="hero">
@@ -514,11 +514,11 @@ export function renderIndexPage(
   </a>
   <div class="cta">
     <p>想看自己的仓库？丢个地址进去，不用注册。</p>
-    <a class="btn" href="${esc(origin)}/">打开码探 →</a>
+    <a class="btn" href="../">打开码探 →</a>
   </div>
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="${esc(origin)}/">${esc(origin.replace(/^https?:\/\//, ''))}</a>
+    <a href="../">${esc(origin.replace(/^https?:\/\//, ''))}</a>
   </footer>
 </div>
 <script>

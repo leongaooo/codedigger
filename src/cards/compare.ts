@@ -204,8 +204,8 @@ export function renderComparePage(
 <div class="wrap cmp">
 
   <div class="bar">
-    <a class="home" href="${esc(base)}/"><span class="dot"></span>码探 CodeDigger</a>
-    <a href="${esc(base)}/cards/">全部判定卡</a>
+    <a class="home" href="../../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="../">全部判定卡</a>
   </div>
 
   <p class="kicker">对读 · 两份卡，一套口径</p>
@@ -234,13 +234,13 @@ export function renderComparePage(
   <p class="note">${sameShape ? `两边都是${esc(SHAPE_CN[a.shape] ?? a.shape)}，判定器用的是同一套规则、同一个规则版本，所以这些数字可以直接比较。` : `两边类型不同（${esc(SHAPE_CN[a.shape] ?? a.shape)} / ${esc(SHAPE_CN[b.shape] ?? b.shape)}），数字可比，但"值不值得读"的答案不在一把尺子上。`}</p>
 
   <div class="duo-cta">
-    <a href="${esc(base)}/cards/${esc(slugA)}.html">看 ${esc(a.name)} 的完整判定卡 <span>${esc(showA)} · 五条判断 + 可展开原文</span></a>
-    <a href="${esc(base)}/cards/${esc(slugB)}.html">看 ${esc(b.name)} 的完整判定卡 <span>${esc(showB)} · 五条判断 + 可展开原文</span></a>
+    <a href="../${esc(slugA)}.html">看 ${esc(a.name)} 的完整判定卡 <span>${esc(showA)} · 五条判断 + 可展开原文</span></a>
+    <a href="../${esc(slugB)}.html">看 ${esc(b.name)} 的完整判定卡 <span>${esc(showB)} · 五条判断 + 可展开原文</span></a>
   </div>
 
   <footer>
     <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
-    <a href="${esc(base)}/cards/">全部判定卡</a>
+    <a href="../">全部判定卡</a>
   </footer>
 </div>
 </body>
