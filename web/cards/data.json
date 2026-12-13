@@ -1,10 +1,10 @@
 {
   "generator": "码探 CodeDigger",
-  "rulesVersion": 70,
+  "rulesVersion": 75,
   "generatedAt": "2026-12-13",
   "origin": "https://codedigger.leongao.me",
   "license": "CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）",
-  "count": 68,
+  "count": 71,
   "repos": [
     {
       "repo": "vitejs/vite",
@@ -80,7 +80,7 @@
         {
           "claim": "主体在 仓库根目录，5,405 行",
           "detail": "19 个文件 · 占全仓 67%（分母 8,043 行，只算代码，不含测试与文档）",
-          "evidence": "仓库根目录"
+          "evidence": "."
         },
         {
           "claim": "先读 context.go：全仓最大的一份，独立入口",
@@ -129,7 +129,7 @@
         {
           "claim": "主体在 仓库根目录，6,152 行",
           "detail": "14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）",
-          "evidence": "仓库根目录"
+          "evidence": "."
         },
         {
           "claim": "先读 command.go：全仓最大的一份，独立入口",
@@ -218,20 +218,20 @@
         "pushedDays": 10
       },
       "route": {
-        "coreLines": 1201,
-        "coreMinutes": 30.025,
+        "coreLines": 645,
+        "coreMinutes": 16.125,
         "keyPath": "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
         "keyLines": 59
       },
       "judgments": [
         {
-          "claim": "主体在 owner/，1,142 行",
+          "claim": "主体在 owner 包，1,142 行",
           "detail": "12 个文件 · 被 2 个模块引用 · 占全仓 59%（分母 1,952 行，只算代码，不含测试与文档）",
-          "evidence": "owner/"
+          "evidence": "src/main/java/org/springframework/samples/petclinic/owner/"
         },
         {
           "claim": "先读 src/main/java/org/springframework/samples/petclinic/owner/PetController.java：全仓最大的一份，独立入口",
-          "detail": "208 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读；它不在主体目录 owner 里，是另一个自成一体的子系统",
+          "detail": "208 行；仓库里没有文件引用它——入口由路由和构建配置挂载，从它往下读",
           "evidence": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java"
         },
         {
@@ -374,7 +374,7 @@
         {
           "claim": "主体在 仓库根目录，17,260 行",
           "detail": "1 个文件 · 被 1 个模块引用 · 占全仓 90%（分母 19,079 行，只算代码，不含测试与文档）",
-          "evidence": "仓库根目录"
+          "evidence": "."
         },
         {
           "claim": "先读 lodash.js：全仓最大的一份",
@@ -766,7 +766,7 @@
         {
           "claim": "主体在 仓库根目录，498 行",
           "detail": "3 个文件 · 占全仓 100%（分母 498 行，只算代码，不含测试与文档）",
-          "evidence": "仓库根目录"
+          "evidence": "."
         },
         {
           "claim": "从 index.js 读起，它是这个仓库的入口",
@@ -1256,7 +1256,7 @@
         {
           "claim": "主体在 仓库根目录，1,132 行",
           "detail": "4 个文件 · 占全仓 100%（分母 1,132 行，只算代码，不含测试与文档）",
-          "evidence": "仓库根目录"
+          "evidence": "."
         },
         {
           "claim": "先读 index.js：664 行的地基",
@@ -1305,7 +1305,7 @@
         {
           "claim": "主体在 仓库根目录，371 行",
           "detail": "4 个文件 · 被 1 个模块引用 · 占全仓 70%（分母 527 行，只算代码，不含测试与文档）",
-          "evidence": "仓库根目录"
+          "evidence": "."
         },
         {
           "claim": "先读 index.js：175 行的地基",
@@ -3335,6 +3335,153 @@
           "claim": "全仓最大的 src/index.js，静态引用只有 2 处",
           "detail": "44 行，是最大的单文件；引用少不等于不重要——库的入口是给使用方 require 的，仓内静态图看不到外部引用，改前先 grep 一遍调用点",
           "evidence": "src/index.js"
+        }
+      ]
+    },
+    {
+      "repo": "eslint/eslint",
+      "url": "https://github.com/eslint/eslint",
+      "card": "https://codedigger.leongao.me/cards/eslint-eslint.html",
+      "shape": "monorepo",
+      "files": 1997,
+      "lines": 107105,
+      "modules": 21,
+      "revision": "85e7286",
+      "ext": {
+        "version": "10.17.0",
+        "publishedDays": 2,
+        "stars": 27716,
+        "pushedDays": 1
+      },
+      "route": {
+        "coreLines": 9349,
+        "coreMinutes": 233.725,
+        "keyPath": "lib/rule-tester/rule-tester.js",
+        "keyLines": 2019
+      },
+      "judgments": [
+        {
+          "claim": "主体在 lib/rules/，76,726 行",
+          "detail": "307 个文件 · 被 4 个模块引用 · 占全仓 72%（分母 107,105 行，只算代码，不含测试与文档）",
+          "evidence": "lib/rules/"
+        },
+        {
+          "claim": "先读 lib/rule-tester/rule-tester.js：2019 行的地基",
+          "detail": "全仓 293 处引用指向它，它一改，这些地方都要跟着动；它不在主体目录 lib/rules 里，是另一个自成一体的子系统",
+          "evidence": "lib/rule-tester/rule-tester.js"
+        },
+        {
+          "claim": "2 个子包都有代码，最重的是 packages/eslint-config-eslint（542 行）",
+          "detail": "运行环境 node ^20.19.0 || ^22.13.0 || >=24 · 带类型声明 · 主要是 @eslint-community/eslint-utils / @eslint-community/regexpp / @eslint/config-array 等 30 个",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "27,716 star，昨天有推送",
+          "detail": "5216 fork · 已存在 13.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 10.17.0（2 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "改 lib/rules/utils/ast-utils.js 会连累 199 处",
+          "detail": "3,100 行，是全仓最大的单文件；它被 199 个文件引用，动之前先看这 199 处能不能一起改",
+          "evidence": "lib/rules/utils/ast-utils.js"
+        }
+      ]
+    },
+    {
+      "repo": "prettier/prettier",
+      "url": "https://github.com/prettier/prettier",
+      "card": "https://codedigger.leongao.me/cards/prettier-prettier.html",
+      "shape": "library",
+      "files": 6950,
+      "lines": 56762,
+      "modules": 12,
+      "revision": "1089137",
+      "ext": {
+        "version": "3.10.2",
+        "publishedDays": 10,
+        "stars": 52809,
+        "pushedDays": 0
+      },
+      "route": {
+        "coreLines": 4115,
+        "coreMinutes": 102.875,
+        "keyPath": "src/language-js/comments/handle-comments.js",
+        "keyLines": 1317
+      },
+      "judgments": [
+        {
+          "claim": "主体在 src/，51,650 行",
+          "detail": "575 个文件 · 被 3 个模块引用 · 占全仓 91%（分母 56,762 行，只算代码，不含测试与文档）",
+          "evidence": "src/"
+        },
+        {
+          "claim": "先读 src/language-js/comments/handle-comments.js：全仓最大的一份",
+          "detail": "1,317 行；被引用最多的是 src/document/index.js（190 处），那是被复用的工具，不是骨架",
+          "evidence": "src/language-js/comments/handle-comments.js"
+        },
+        {
+          "claim": "直接装就行，会带进 88 个运行时依赖",
+          "detail": "运行环境 node >=22 · 主要是 @angular/compiler / @babel/code-frame / @babel/parser 等 88 个",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "52,809 star，今天有推送",
+          "detail": "5084 fork · 已存在 10.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.10.2（10 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 src/language-js/comments/handle-comments.js，静态引用只有 3 处",
+          "detail": "1,317 行，是最大的单文件；引用少不等于不重要——库的入口是给使用方 require 的，仓内静态图看不到外部引用，改前先 grep 一遍调用点",
+          "evidence": "src/language-js/comments/handle-comments.js"
+        }
+      ]
+    },
+    {
+      "repo": "mswjs/msw",
+      "url": "https://github.com/mswjs/msw",
+      "card": "https://codedigger.leongao.me/cards/mswjs-msw.html",
+      "shape": "monorepo",
+      "files": 485,
+      "lines": 12662,
+      "modules": 6,
+      "revision": "26cdf01",
+      "ext": {
+        "version": "3.0.10",
+        "publishedDays": 6,
+        "stars": 18387,
+        "pushedDays": 6
+      },
+      "route": {
+        "coreLines": 3710,
+        "coreMinutes": 92.75,
+        "keyPath": "src/core/experimental/handlers-controller.ts",
+        "keyLines": 293
+      },
+      "judgments": [
+        {
+          "claim": "主体在 src/，12,239 行",
+          "detail": "101 个文件 · 占全仓 97%（分母 12,662 行，只算代码，不含测试与文档）",
+          "evidence": "src/"
+        },
+        {
+          "claim": "先读 src/graphql/graphql-subscription.ts：全仓最大的一份",
+          "detail": "1,506 行；被引用最多的是 src/core/experimental/handlers-controller.ts（11 处），那是被复用的工具，不是骨架",
+          "evidence": "src/graphql/graphql-subscription.ts"
+        },
+        {
+          "claim": "工作区根包是 msw，读子包没读出对外发布的那份，按 README 的安装方式来",
+          "detail": "带 prepare: pnpm simple-git-hooks init 安装期脚本 · 运行环境 node >=22.12.0 · 带类型声明 · 主要是 @inquirer/confirm / @msw/url / @mswjs/interceptors 等 12 个",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "18,387 star，6 天前有推送",
+          "detail": "656 fork · 已存在 8.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.0.10（6 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 src/graphql/graphql-subscription.ts，静态引用只有 3 处",
+          "detail": "1,506 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "src/graphql/graphql-subscription.ts"
         }
       ]
     }

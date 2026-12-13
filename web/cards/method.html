@@ -191,6 +191,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
       <tr><td class="v">v60 → v61</td><td><code>bin/</code> 在仓库有 <code>src|lib|source</code> 时不进主体与实现池；Deno 项目（有 <code>deno.json</code>）不再套「是应用不是库」；路线断言按「非边界步骤」对齐</td><td>clsx 展开到 65 个仓库时，主体一度是 <code>bin/</code>（72 行的打包脚本），而 <code>src/index.js</code> 只有 44 行；第 2 条说「先读 44 行的地基」，第 1 条说「主体在 bin/」——自己打自己。denoland/std 没有 package.json，被判成应用；<code>check-route</code> 又把「骨架 + 边界」的短路线算错 32 行</td></tr>
       <tr><td class="v">v61 → v62</td><td>Rust 的 <code>tests.rs</code> / <code>*_test.rs</code> 不再当实现；文件名带 <code>generated</code> 的生成文件也不当实现；npm 版本改打 <code>/latest</code> 轻量接口，分组目录往下多探一层，候选完全不沾边就承认查不到</td><td>索引通了之后，pnpm 的「先读」指向 <code>crates/lockfile/src/next_format/tests.rs</code>（测试夹具），biome 指向 <code>generated.rs</code>（1.3 万行生成代码）；pnpm 卡还说「最新版本 3.3.1，两年以上没发版」——3.3.1 是 2016 年的版本号，查的是 npm 上别人的同名包。biome 的根包叫 <code>biome</code>（private），真身是 <code>@biomejs/biome</code>，靠「无 scope 加分」这条规则正好选错了那个 0.3.3 的无关小包</td></tr>
       <tr><td class="v">v70 → v74</td><td>Java/Kotlin 的主体先还原成真实路径（<code>src/main/java/org/…/owner/</code>），标题只显示「owner 包」；<code>evidence</code> 仍是可核对的完整路径</td><td>petclinic 的卡写着「主体在 owner/」，读者第一反应是「仓库所有者的目录」——<code>owner</code> / <code>vet</code> / <code>model</code> 是 Java 包名。repomap 给的 dir 带尾斜杠，第一版判断把 <code>owner/</code> 当成"已带路径"直接跳过，改完毫无变化；修完又发现 <code>subject</code> 的尾斜杠被削掉，「主体在 source」被读成文件名</td></tr>
+      <tr><td class="v">v75</td><td>卡库从 68 张扩到 71 张：补上 eslint、prettier、msw 三个日常依赖</td><td>筛的时候立刻发现缺口：读者天天装 eslint 和 prettier，卡库里却没有——「只收录好读的库」等于替读者做了取舍。三个都一次判过（eslint 主体在 <code>lib/rules/</code> 76,726 行、307 个文件，先读 <code>lib/rule-tester/rule-tester.js</code>）。webpack 同样提交了，被 86,430 文件 / 250,396 代码块挡在门外——单仓上限这条线第一次有真实卡撞上，卡上不写它，报告里写</td></tr>
       <tr><td class="v">v69 → v70</td><td>npm 的最新版本先按 JSON 取顶层 <code>version</code>，并且把 <code>0.0.0</code> 当成"没发版"拒掉；<code>data.json</code> 每条记录多一个 <code>ext</code>（最新版本、发版天数、star、最近推送），筛选页据此能按「90 天内有发版」「千星以上」过滤</td><td>axios 的 <code>package.json</code> 里有一个 <code>scripts.version</code>，纯正则谁先出现抓谁，卡上就写成了「最新版本 <code>npm run build &amp;&amp; git add package.json</code>」；headlessui 的根壳在 npm 上叫 <code>headlessui</code>、版本 0.0.0，卡上于是说「对外发的是 headlessui 0.0.0，装它就行」——真身是 <code>@headlessui/react</code></td></tr>
       <tr><td class="v">v67 → v69</td><td>测试文件名带连字符也算测试（<code>end-to-end-tests.js</code>）；CLI 的标题只说入口，不再补「最重的是 linker.go」；索引页与正文的「先读」共用同一份结果</td><td>esbuild 的标题一度是「最重的是 <code>scripts/end-to-end-tests.js</code>」——3,000 多行的端到端测试；改完又说「入口是 main.go，最重的是 internal/linker/linker.go」，两句都不错，但读者会以为该先读链接器</td></tr>
       <tr><td class="v">v65 → v66</td><td>「先读哪一份」只留一个来源：标题里的「最重的是」与第 2 条判断共用同一个结果</td><td>v65 改完，prisma 的标题还写着「最重的是 2-sql-family 的解释器」，正文已经改成「先读 3-targets 的 op-factory-call.ts」——一处改、一处没改，读者一眼能抓到</td></tr>
@@ -205,8 +206,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   </table></div>
   <h2 style="margin-top:36px"><span>闸门</span>两道审计查的不是同一件事</h2>
   <p><code>audit-cards</code> 查「证据在不在」：路径存不存在、行数对不对、分钟数自洽不自洽。<code>audit-recs</code> 查「这个推荐值不值得信」：先读的是不是测试或生成文件、主体与先读分家有没有解释、标题和正文是不是同一个文件、卡上写的版本和 npm 上是不是同一个包。</p>
-  <p>后者是补出来的——v62–v66 修的十几处错，<code>audit-cards</code> 一处都没报出来，因为它们全都「证据齐全、行数一致」。现在两道都跑：61 张有「先读」判断的卡、68 张卡的路线，各 0 高 0 中 0 低。</p>
-  <p style="margin-top:14px"><b>现在的证据覆盖</b>：68 张卡里 57 张能给出具体版本与发布距今；另外 11 张给的是 star 与最近一次推送时间（axios 5 天前、trpc 昨天、lodash 93 天没推送）。「活跃度无法核实」这次是 0 张——GitHub 的匿名额度打完后，判定会改抓仓库页和 <code>commits.atom</code>，这条路不吃 API 额度。</p>
+  <p>后者是补出来的——v62–v66 修的十几处错，<code>audit-cards</code> 一处都没报出来，因为它们全都「证据齐全、行数一致」。现在两道都跑：69 张有「先读」判断的卡、71 张卡的路线，各 0 高 0 中 0 低。</p>
+  <p style="margin-top:14px"><b>现在的证据覆盖</b>：71 张卡里 63 张能给出具体版本，62 张连发布距今一起给出；star 与最近一次推送则是 71 张全有（axios 109,388 star、5 天前有推送）。「活跃度无法核实」这次是 0 张——GitHub 的匿名额度打完后，判定会改抓仓库页和 <code>commits.atom</code>，这条路不吃 API 额度。剩下 8 张没有版本号：monorepo 根壳在 npm 上的同名包是 <code>0.0.0</code> 占位（headlessui），宁可留空也不写错值。</p>
   <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
 
   <h2><span>08</span>读完要多久：投入预算怎么算</h2>
@@ -219,7 +220,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <p><b>40 行/分钟</b>是精读速度，一行不漏地看，不是扫。这个数字是估的，所以每张卡都把它写在页面上——你若是 80 行/分钟，时间直接减半。<b>行数是数出来的，分钟数是估的</b>，两者在卡上分开。</p>
   <p>单层超过 <b>4,000 行</b>（约 1 小时 40 分）会截断，并把截断写在明面上。理由很直接：vite 的 <code>packages/vite/</code> 有 4.9 万行，说"这一层全读完要 20 小时"不是信息，是劝退。真正可执行的预算是"先啃最重的 3 份，8,809 行，3.7 小时"。</p>
   <p><b>够用线</b>是这一层存在的意义：它告诉你"读完前两步，3,335 行、占全仓 15%、约 1.4 小时，就够回答它怎么工作"——而不是丢给你一句全仓 2.2 万行。</p>
-  <p>当前 68 张卡里，两端都很极端，而且两端的理由都不是"质量"：</p>
+  <p>当前 71 张卡里，两端都很极端，而且两端的理由都不是"质量"：</p>
   <ul>
     <li><b>lodash 91%</b>（17,301 行、7.2 小时）：它是单文件库，<code>lodash.js</code> 本身就是手写源码，没有可以整段跳过的部分。我一度以为那是打包产物，写了规则去排它——排完主体只剩 1,819 行，等于把真信号删了。规则停在 v42：只有仓库里还存着 <code>src/&lt;同名&gt;</code> 模块版时，根目录那份才算产物。</li>
     <li><b>moment 3%</b>（1,182 行、30 分钟）：主体在 <code>src/</code>，剩下 3.6 万行几乎全是 <code>src/locale/</code> 下几百个语言包。它们不是"深层实现"，是同一套逻辑的翻译表——读两三个就够，全读完只会记住各国月份写法。</li>
@@ -239,7 +240,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <p>这三个名字不在卡库里，不是被忽略，是<b>这台机器吃不下去</b>。缺口写在这里，不假装支持。唯一诚实的解法是改索引——让代码块流式落盘，峰值内存和仓库大小脱钩；那是一个代码问题，不花钱，但还没做完。</p>
 
   <div class="cta">
-    <a class="btn primary" href="./">看 68 张判定卡 →</a>
+    <a class="btn primary" href="./">看 71 张判定卡 →</a>
     <a class="btn" href="./report.html">横向体检：65 个仓库摆一起</a>
     <a class="btn" href="./facts.html">65 个仓库的数字</a>
     <a class="btn" href="./compare/">17 组对读</a>

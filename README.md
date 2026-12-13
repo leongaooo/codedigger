@@ -40,7 +40,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std、prisma、pnpm、biome 等 68 个（其中 16 组是成对读的），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std、prisma、pnpm、biome、eslint、prettier、msw 等 71 个（其中 17 组是成对读的），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 卡库之上还有两页：
 
@@ -230,7 +230,7 @@ node --experimental-sqlite dist/cli/index.js visual --repo <路径> --out-dir <�
 
 ### 三周路线（`cards/plan.html`）
 
-68 张卡解决"要不要读"，这一页解决"先读哪个、什么时候算读完"。10 个仓库分三周、每周约 4 小时：
+71 张卡解决"要不要读"，这一页解决"先读哪个、什么时候算读完"。10 个仓库分三周、每周约 4 小时：
 
 - **第 1 周**（5 个、2,746 行、约 2 小时）：clsx 44 行 → nanoid → ofetch → ky → immer。全部 3,000 行以内，一个下午能读完，作用是校准"读完一个库"的手感。
 - **第 2 周**（4 个、11,741 行、约 5 小时）：preact → pinia → h3 → hono。都是"有东西在流动"的库，跟着一次调用走完整条路。
@@ -247,7 +247,7 @@ node --experimental-sqlite dist/cli/index.js visual --repo <路径> --out-dir <�
 ### 分享图与开放数据
 
 - **`web/og.png`**（1200×630）由 `node tools/og.mjs` 渲染：OG 图里的字必须一个不差，所以不用文生图，用 HTML + Chrome 截图，规则版本变了重出即可。全站页面都带 `og:*` 与 `twitter:*`（`ogMeta()` 在 `src/cards/page.ts`）。
-- **`web/cards/data.json`**：68 张卡的结构化版本（形态、文件/行数、够用线、主体路径、五条判断的 claim/detail/evidence），生成卡库时顺带写出，`CC BY 4.0`。数字页底部有下载入口。
+- **`web/cards/data.json`**：71 张卡的结构化版本（形态、文件/行数、够用线、主体路径、五条判断的 claim/detail/evidence），生成卡库时顺带写出，`CC BY 4.0`。数字页底部有下载入口。
   - 注意：埋的坑是**中国内地抓取**——`og:image` 指向 `codedigger.leongao.me`（Vercel hkg1），内地直连超时，掘金/微信抓图大概率失败。等有内地可达域名或香港中转再切，别以为是标签写错了。
 
 ## 已知限制
