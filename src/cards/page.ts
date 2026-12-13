@@ -115,6 +115,8 @@ export interface CardPageInput {
   revision?: string | null;
   /** 投入相近的几张卡：读者读完这张，最可能接着读的就是它们 */
   nextSteps?: { owner: string; name: string; minutes: number }[];
+  /** 这张卡参与的对读：同一类东西并排看，比单看一张更能判断差在哪 */
+  compareWith?: { slug: string; other: string }[];
 }
 
 export const BASE_CSS = `
@@ -296,6 +298,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 export function renderCardPage(input: CardPageInput): string {
   const { owner, name, brief, card, size, origin, generatedAt } = input;
   const nextSteps = input.nextSteps ?? [];
+  const compareWith = input.compareWith ?? [];
   const slug = `${owner}-${name}`;
   const selfUrl = `${origin}/cards/${slug}.html`;
   const repoUrl = `https://github.com/${owner}/${name}`;
@@ -404,6 +407,19 @@ export function renderCardPage(input: CardPageInput): string {
   ${routeHtml}
 
   ${unknowns ? `<div class="sectitle">边界</div><div class="unknowns">${unknowns}</div>` : ''}
+
+  ${compareWith.length ? `<div class="sectitle">并排读</div>
+  <div class="nexts">
+    <p>同一类东西摆在两张卡上，比单看一张更能判断差在哪：</p>
+    ${compareWith
+      .map(
+        (c) => `<a class="nx" href="./compare/${esc(c.slug)}.html">
+      <span class="nxh">和 ${esc(c.other)} 并排</span>
+      <span class="nxm">对读 →</span>
+    </a>`,
+      )
+      .join('')}
+  </div>` : ''}
 
   ${nextSteps.length ? `<div class="sectitle">读完这张，下一步</div>
   <div class="nexts">

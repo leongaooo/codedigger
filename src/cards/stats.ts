@@ -138,7 +138,6 @@ export function renderStatsPage(
 <title>${n} 个主流仓库的数字 — 码探</title>
 <meta name="description" content="${n} 个开源仓库的判定结果放在一起统计：形态分布、读完要多久、装完带进几个依赖、主体在哪个目录。">
 <link rel="canonical" href="${origin}/cards/facts.html">
-<link rel="stylesheet" href="./card.css">
 <style>${BASE_CSS}${STATS_CSS}</style>
 </head>
 <body>

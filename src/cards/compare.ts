@@ -345,7 +345,6 @@ export function renderCompareIndex(items: CompareIndexItem[], origin: string, ge
 <title>对读目录：${items.length} 组该并排看的仓库 — 码探</title>
 <meta name="description" content="码探卡库的对读索引：${items.length} 组仓库并排比较，每组一句话说清谁的投入更小、该先读哪个。">
 <link rel="canonical" href="${origin}/cards/compare/">
-<link rel="stylesheet" href="../card.css">
 <style>${BASE_CSS}
 .cmp{max-width:820px;margin:0 auto;padding:48px 22px 80px}
 .back{color:var(--faint);text-decoration:none;font-size:13px}

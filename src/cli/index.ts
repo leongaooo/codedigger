@@ -687,6 +687,32 @@ async function cmdCards() {
     console.log(`✓ ${tag} → ${file}`);
   }
 
+  // 对读配对先算出来，只算不写：卡页下面就要落盘，而卡页要挂「和谁并排读」的入口。
+  // 页面生成本身仍留在后面，顺序是"先配对 → 写卡页 → 写对读页"。
+  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery;zustand,mobx;hono,express;rollup,esbuild;solid,preact;zustand,valtio;dayjs,date-fns;express,fastapi;axios,ky;core,svelte;tailwindcss,unocss;ofetch,axios;fresh,nuxt').trim();
+  const pairByName = new Map<string, { tag: string; side: CompareSide }>();
+  for (const [tag, v] of packedByTag) pairByName.set(v.side.name, { tag, side: v.side });
+  const pairSpecs = pairSpec
+    .split(';')
+    .map((g) => g.split(',').map((n) => n.trim()).filter(Boolean))
+    .filter((g) => g.length === 2);
+  const validPairs: { slug: string; na: string; nb: string; A: { tag: string; side: CompareSide }; B: { tag: string; side: CompareSide } }[] = [];
+  const pairsByRepo = new Map<string, { slug: string; other: string }[]>();
+  for (const [na, nb] of pairSpecs) {
+    const A = pairByName.get(na);
+    const B = pairByName.get(nb);
+    if (!A || !B) {
+      console.log(`跳过对读 ${na} vs ${nb}：卡库里没有${!A ? ' ' + na : ''}${!B ? ' ' + nb : ''}`);
+      continue;
+    }
+    const slug = `${A.side.owner}-${A.side.name}-vs-${B.side.owner}-${B.side.name}`;
+    validPairs.push({ slug, na, nb, A, B });
+    const ka = `${A.side.owner}/${A.side.name}`;
+    const kb = `${B.side.owner}/${B.side.name}`;
+    pairsByRepo.set(ka, [...(pairsByRepo.get(ka) ?? []), { slug, other: readableName(B.side) }]);
+    pairsByRepo.set(kb, [...(pairsByRepo.get(kb) ?? []), { slug, other: readableName(A.side) }]);
+  }
+
   // 卡页落盘：按投入排序后，为每张挑"前后各两张"作为下一步。
   // 只按时间相邻，不按"相关度"编造关系——同档位的卡本来就适合接着读。
   const ordered = [...cardJobs].sort((a, b) => a.minutes - b.minutes || a.input.name.localeCompare(b.input.name));
@@ -703,6 +729,7 @@ async function cmdCards() {
           name: n.input.name,
           minutes: n.minutes,
         })),
+        compareWith: pairsByRepo.get(`${job.input.owner}/${job.input.name}`) ?? [],
       }),
     );
   });
@@ -710,34 +737,18 @@ async function cmdCards() {
   // 对读页：两份卡并排。只做同类的组合——跨类摆在一起，数字可比但结论不可比，
   // 那会给人一种"我替你比过了"的错觉。
   // 对读只挑「同类、读者真会纠结」的组合：一个框架选型、一个工具取舍、一个老库对照、一个 DOM 操作方式
-  const pairSpec = (flags.get('pairs') ?? 'express,fastify;lodash,moment;preact,core;alpine,jquery;zustand,mobx;hono,express;rollup,esbuild;solid,preact;zustand,valtio;dayjs,date-fns;express,fastapi;axios,ky;core,svelte;tailwindcss,unocss;ofetch,axios;fresh,nuxt').trim();
   const compareLinks: { slug: string; a: string; b: string; verdict: string }[] = [];
   const compareDir = join(outDir, 'compare');
-  const byName = new Map<string, { tag: string; side: CompareSide }>();
-  for (const [tag, v] of packedByTag) byName.set(v.side.name, { tag, side: v.side });
-
-  const specs = pairSpec
-    .split(';')
-    .map((g) => g.split(',').map((n) => n.trim()).filter(Boolean))
-    .filter((g) => g.length === 2);
-
-  if (specs.length) mkdirSync(compareDir, { recursive: true });
-  for (const [na, nb] of specs) {
-    const A = byName.get(na);
-    const B = byName.get(nb);
-    if (!A || !B) {
-      console.log(`跳过对读 ${na} vs ${nb}：卡库里没有${!A ? ' ' + na : ''}${!B ? ' ' + nb : ''}`);
-      continue;
-    }
-    const slug = `${A.side.owner}-${A.side.name}-vs-${B.side.owner}-${B.side.name}`;
+  if (pairSpecs.length) mkdirSync(compareDir, { recursive: true });
+  for (const { slug, na, nb, A, B } of validPairs) {
     writeFileSync(join(compareDir, `${slug}.html`), renderComparePage(A.side, B.side, origin, generatedAt));
     compareLinks.push({ slug, a: readableName(A.side), b: readableName(B.side), verdict: coreVerdict(A.side, B.side) });
     console.log(`⇄ ${na} vs ${nb} → ${join(compareDir, `${slug}.html`)}`);
   }
 
-  // 对读目录：12 组并排读的入口。之前只有首页散着几个链接，
+  // 对读目录：16 组并排读的入口。之前只有首页散着几个链接，
   // 想找"这两个是不是已经比过了"没有地方可查。
-  if (specs.length) {
+  if (compareLinks.length) {
     writeFileSync(join(compareDir, 'index.html'), renderCompareIndex(compareLinks, origin, generatedAt));
     console.log(`⇄ 对读目录 → ${join(compareDir, 'index.html')}（${compareLinks.length} 组）`);
   }
