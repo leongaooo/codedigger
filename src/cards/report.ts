@@ -1,7 +1,7 @@
 /**
- * 横向体检页：把 18 张判定卡里的同类数字放到一起，回答"一批开源仓库长什么样"。
+ * 横向体检页：把一批判定卡里的同类数字放到一起，回答"一批开源仓库长什么样"。
  *
- * 为什么值得单独一页：单张卡回答"这个仓库值不值得读"，18 张卡放一起才能回答
+ * 为什么值得单独一页：单张卡回答"这个仓库值不值得读"，一批卡放一起才能回答
  * "开源项目的结构有没有规律"。后一个问题才是我读代码时真正想知道的。
  *
  * 只做汇总，不做评分：所有数字都能回到具体的卡，卡上每条判断都能回到源码。
@@ -159,7 +159,7 @@ export function renderReportPage(items: ReportItem[], origin: string, generatedA
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>18 个开源仓库的横向体检 · 码探</title>
+<title>${items.length} 个开源仓库的横向体检 · 码探</title>
 <meta name="description" content="把 ${items.length} 张判定卡的数字放在一起：类型分布、主体占比、依赖数量、单文件被引用次数。每条都能点回对应判定的卡。">
 <link rel="canonical" href="${esc(base)}/cards/report.html">
 <style>${BASE_CSS}${REPORT_CSS}</style>

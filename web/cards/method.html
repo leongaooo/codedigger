@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五条判断是怎么算出来的 · 码探</title>
-<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v19 的演进也在这里。">
+<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v20 的演进也在这里。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/method.html">
 <style>
 :root{
@@ -153,13 +153,14 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
       <tr><td class="v">v14</td><td>拿不到 GitHub 元数据时不写缓存</td><td>一次限流被缓存永久钉在 16 张卡上，卡上写"无法核实"，实际是"没查到"</td></tr>
       <tr><td class="v">v15 → v18</td><td>读 README 自述的弃用 / 维护模式声明</td><td>star 与推送时间回答不了"敢不敢依赖"，维护者自己的话才行</td></tr>
       <tr><td class="v">v19</td><td>排除版本级弃用；归档状态进第一句</td><td>「Got v11 is no longer maintained」被误当成整仓弃用，会把 v14 用户吓跑</td></tr>
+      <tr><td class="v">v20</td><td>主体模块不再被「地基」抢走；client-dist 这类发布用打包目录算产物</td><td>chalk 的 source/ 既小又被复用，被当成地基后主体只剩 58 行根目录文件，01 条和 02 条互相矛盾；socket.io 的「先读哪份」指向了 client-dist 里的 bundle</td></tr>
     </tbody>
   </table>
   <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
 
   <div class="cta">
-    <a class="btn primary" href="./">看 18 张判定卡 →</a>
-    <a class="btn" href="./report.html">横向体检：18 个仓库摆一起</a>
+    <a class="btn primary" href="./">看 24 张判定卡 →</a>
+    <a class="btn" href="./report.html">横向体检：24 个仓库摆一起</a>
     <a class="btn" href="../writing/">实战记录：每一版错在哪</a>
   </div>
 

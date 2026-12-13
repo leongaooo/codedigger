@@ -885,7 +885,12 @@ function pickCore(map: RepoMap, code: Map<string, { lines: number; files: number
     inDegree: inDegree.get(x.mod.name) ?? 0,
   });
 
+  // 主体模块不能被"地基"抢走：chalk 的 source/ 只有 3 个文件、712 行，
+  // 同时满足"小、被复用"两个地基条件，结果 main 里只剩一个 58 行的根目录配置，
+  // 01 条说"主体 58 行占 8%"，02 条又说"先读 source/index.js 全仓最大"——自相矛盾。
+  const heaviestName = pool.slice().sort((a, b) => b.lines - a.lines || b.files - a.files)[0]?.mod.name;
   const foundation = pool
+    .filter((x) => x.mod.name !== heaviestName)
     .filter((x) => x.lines <= 800 && x.files <= 3 && (inDegree.get(x.mod.name) ?? 0) >= 2)
     .sort((a, b) => (inDegree.get(b.mod.name) ?? 0) - (inDegree.get(a.mod.name) ?? 0) || b.lines - a.lines)
     .slice(0, 3)
@@ -985,7 +990,11 @@ function fileTopology(
     || /(^|\/)(test_[^/]*|conftest)\.py$/.test(p)
     || /_test\.py$/.test(p);
   const codeOnly = new Set(files.filter((f) => f.kind === 'code').map((f) => f.path));
-  const isBuilt = (p: string) => /(^|\/)(dist|build|builds|esm|cjs|umd|iife|bundles?|compiled|generated|output|coverage|types|typings)\//.test(p);
+  // client-dist / client-build 这类"发布用打包目录"也算产物：
+  // socket.io 的 client-dist/socket.io.js 有 4,888 行，不排掉它，
+  // "先读哪一份"会指向一个 bundle，读者读完什么也学不到。
+  const isBuilt = (p: string) =>
+    /(^|\/)(dist|build|builds|esm|cjs|umd|iife|bundles?|compiled|generated|output|coverage|types|typings|client[-_.]?dist|client[-_.]?build)\//.test(p);
 
   // .d.ts 是类型声明，不是实现。slugify 这种库把类型拆得很细，
   // 不排掉的话"最重的那份"会是一张类型表，读者会以为那是它的核心。
