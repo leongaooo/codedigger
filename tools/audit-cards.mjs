@@ -8,7 +8,7 @@
  *
  * 用法：node tools/audit-cards.mjs <cards-cache-dir> [--json]
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dir = process.argv[2];
@@ -17,7 +17,36 @@ if (!dir) {
   process.exit(2);
 }
 
-const NON_CODE = /(^|\/)(test|tests|__tests__|__mocks__|e2e|spec|specs|testdata|perf|perf-testing|performance|__performance_tests__|bench|benches|benchmark|benchmarks|example|examples|demo|demos|docs|doc|fixture|fixtures)\//i;
+// 这份名单必须和 src/judge/facts.ts 的 isSiteDir 对齐，否则审计会用另一套口径量同一张卡，
+// 把「按规则本来就该排除的目录」报成高危。v56 那次「spring-petclinic 54 个文件 0 行源码」
+// 就是两边名单不一样撞出来的：判定侧只在浅层排 samples，审计侧一律排。
+function nonCode(repo, p) {
+  if (/(^|\/)(test|tests|__tests__|__mocks__|e2e|spec|specs|testdata)\//i.test(p)) return true;
+  if (/(^|\/)(perf|perf-tests?|perf-testing|bench|benches|benchmarks?)\//i.test(p)) return true;
+  if (/(^|\/)[\w.-]*tests?\//i.test(p)) return true;
+  if (/(^|\/)(www|website|web-?site|site|landing|landing-?page|homepage|blog|docs?|playground)\//i.test(p)) return true;
+  if (/(^|\/)apps\/[^/]+\.(dev|com|io|org|cn|net)\//i.test(p)) return true;
+  if (/(^|\/)(deps|vendor|vendored|third[-_]?party|external|extern)\//i.test(p)) return true;
+  // 数据/示例只在浅层才算素材：spring-petclinic 的 Java 包就叫 samples/petclinic
+  const segIdx = p.split('/').findIndex((seg) => /^(datasets?|fixtures?|__fixtures__|mocks?|samples?|examples?|demos?)$/i.test(seg));
+  if (segIdx >= 0 && segIdx <= 2) return true;
+  // 仓库有 src|lib|source 时，bin/ 里的打包脚本不是主体（clsx 的 bin/index.js 72 行 vs src/index.js 44 行）
+  if (/(^|\/)bin\//i.test(p) && hasLibDir(repo)) return true;
+  return /\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
+}
+const libDirCache = new Map();
+function hasLibDir(repo) {
+  if (!libDirCache.has(repo)) {
+    const root = join(process.env.REPOS_DIR || '', repo);
+    let hit = false;
+    try {
+      hit = ['src', 'lib', 'source'].some((d) => existsSync(join(root, d)));
+    } catch { /* 没有仓库目录时不排除，宁多报不漏报 */ }
+    libDirCache.set(repo, hit);
+  }
+  return libDirCache.get(repo);
+}
+const NON_CODE = { test: (repo, p) => nonCode(repo, p) };
 const DATA_FILE = /\.(json|md|markdown|yml|yaml|txt|lock|svg|css|d\.ts|snap)$/i;
 
 const findings = [];
@@ -47,7 +76,7 @@ for (const f of files) {
   // 1. 骨架不该是测试/示例/文档/性能目录里的东西
   const sk = route.skeleton;
   if (sk && sk.path) {
-    if (NON_CODE.test(sk.path)) {
+    if (nonCode(repo, sk.path)) {
       flag(repo, 'high', 'skeleton-in-noncode', `骨架落在非实现目录：${sk.path}（${sk.lines} 行）`);
     }
     if (DATA_FILE.test(sk.path)) {
@@ -62,7 +91,7 @@ for (const f of files) {
   const core = (card.sections || []).find((s) => s.key === 'core');
   for (const line of core?.lines || []) {
     const ev = line.evidence || '';
-    if (NON_CODE.test(ev)) {
+    if (nonCode(repo, ev)) {
       flag(repo, 'high', 'core-includes-noncode', `核心段点了非实现目录：${ev}`);
     }
   }
@@ -71,7 +100,7 @@ for (const f of files) {
   for (const step of route.steps || []) {
     for (const p of step.files || []) {
       const path = typeof p === 'string' ? p : p.path;
-      if (path && NON_CODE.test(path)) {
+      if (path && nonCode(repo, path)) {
         flag(repo, 'high', 'mainline-test-file', `主线第 ${step.no} 步含非实现文件：${path}`);
       }
     }
