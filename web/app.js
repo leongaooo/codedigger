@@ -1337,11 +1337,14 @@ async function loadMap() {
   }
 }
 
-$('repo-form').onsubmit = async (event) => {
-  event.preventDefault();
-  const url = $('repo-input').value.trim();
-  if (!url) return;
-  $('repo-error').textContent = '';
+/**
+ * 添加仓库：弹窗里的表单和首屏的输入框走同一条路。
+ * 首屏那个是给第一次来的人用的——他们不知道"我的仓库"藏在顶部下拉里，
+ * 点了「判定」才发现没仓库可选。返回 true 表示加成功。
+ */
+async function addRepo(url, errBox, inputEl) {
+  if (!url) return false;
+  if (errBox) errBox.textContent = '';
   const res = await fetch('api/repo', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -1350,16 +1353,43 @@ $('repo-form').onsubmit = async (event) => {
   let data = {};
   try { data = await res.json(); } catch { /* nginx 限流等返回非 JSON */ }
   if (!res.ok) {
-    $('repo-error').textContent = data.error ?? (res.status === 429 ? '操作太频繁，等一分钟再试' : '添加失败');
-    return;
+    if (errBox) errBox.textContent = data.error ?? (res.status === 429 ? '操作太频繁，等一分钟再试' : '添加失败');
+    return false;
   }
-  $('repo-input').value = '';
+  if (inputEl) inputEl.value = '';
   state.activeId = data.id;
   localStorage.setItem('codedigger-active', data.id);
   await refreshRepos();
+  return true;
+}
+
+$('repo-form').onsubmit = async (event) => {
+  event.preventDefault();
+  const ok = await addRepo($('repo-input').value.trim(), $('repo-error'), $('repo-input'));
+  if (!ok) return;
   setPop(false);
   if (state.mapOpen) loadMap();
 };
+
+// 首屏输入框：添加成功后直接等首屏报告自己刷新，不弹窗
+const heroForm = $('hero-form');
+if (heroForm) {
+  heroForm.onsubmit = async (event) => {
+    event.preventDefault();
+    const btn = heroForm.querySelector('button');
+    const tip = $('hero-note');
+    if (btn) { btn.disabled = true; btn.textContent = '正在拉取…'; }
+    if (tip) tip.textContent = '正在拉取并索引，通常几秒到一分钟；大仓库会更久。';
+    const ok = await addRepo($('hero-input').value.trim(), $('hero-err'), $('hero-input'));
+    if (btn) { btn.disabled = false; btn.textContent = '出一张卡'; }
+    if (tip) {
+      // 失败时别把"正在拉取…"留在原地：那句提示会让人以为还在跑
+      tip.innerHTML = ok
+        ? '已加进来，往下看报告；也可以点「判定」看侧栏的完整判定卡。'
+        : '公开仓库都行，不用注册。30 个主流仓库已经判过，也可以先看<a href="./cards/">判定卡库</a>。';
+    }
+  };
+}
 
 // 键盘：⌘/Ctrl+K 或 / 聚焦提问，Esc 收起浮层
 document.addEventListener('keydown', (event) => {

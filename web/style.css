@@ -979,3 +979,38 @@ body.snapshot .repopick:hover { background:transparent; border-color:var(--line-
   margin:7px 0 0; padding-top:7px; border-top:1px solid var(--line);
   font-size:11px; line-height:1.65; color:var(--muted);
 }
+
+/* 首屏添加仓库：第一次来的人不知道"我的仓库"藏在顶部下拉里，
+   点了「判定」才发现没仓库可选。这个输入框是给他们的。 */
+.hero-add{
+  margin:22px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+}
+.hero-add input{
+  flex:1 1 320px;min-width:0;padding:13px 15px;font:inherit;font-size:15px;
+  color:var(--text);background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.hero-add input::placeholder{color:var(--faint)}
+.hero-add input:focus{
+  border-color:rgba(61,220,151,.55);
+  box-shadow:0 0 0 3px rgba(61,220,151,.12);
+}
+.hero-add button{
+  padding:13px 20px;font:inherit;font-size:15px;font-weight:600;letter-spacing:.01em;
+  color:#06110c;background:linear-gradient(180deg,#4fe0a1,#2fc785);
+  border:0;border-radius:12px;cursor:pointer;
+  transition:transform .12s ease, filter .18s ease;
+}
+.hero-add button:hover{filter:brightness(1.06)}
+.hero-add button:active{transform:translateY(1px)}
+.hero-add button:disabled{filter:saturate(.4) brightness(.9);cursor:progress}
+.hero-err{flex-basis:100%;color:#ff8f7a;font-size:13px;min-height:0}
+.hero-err:empty{display:none}
+.hero-note{margin:10px 0 0;color:var(--faint);font-size:13px;line-height:1.6}
+.hero-note a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.hero-note a:hover{color:var(--text)}
+@media (max-width:560px){
+  .hero-add input{flex-basis:100%}
+  .hero-add button{width:100%}
+}
