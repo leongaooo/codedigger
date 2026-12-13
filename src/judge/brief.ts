@@ -132,7 +132,12 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
   // 图不薄但 key 太小时，改用全仓最大的文件当入口。
   // 同 card：40 行是绝对下限，1% 是相对下限。lodash 的 util.js 41 行占全仓 0.2%，
   // 它被 8 处引用，但让读者"先读"一个 41 行的工具，等于把整个库说小了。
-  const keyTooSmall = !!key && (key.lines < 40 || key.lines / Math.max(1, facts.size.lines) < 0.01);
+  // 但入口是例外：TanStack/table 的 packages/table-core/src/index.ts 只有 147 行，
+  // 占全仓 0.34%，被 122 个文件引用——它就是公开 API 的出口，读者顺着它往下走最快。
+  // 按 1% 判小，会让先读退到 cellSelectionFeature.utils.ts（1,500 行的单功能工具）。
+  const entryIndex = !!key && /(^|\/)index\.[cm]?[jt]sx?$/.test(key.path) && key.inDegree >= 20
+    && (!mainDir || mainDir === '.' || key.path.startsWith(mainDir + '/'));
+  const keyTooSmall = !!key && !entryIndex && (key.lines < 40 || key.lines / Math.max(1, facts.size.lines) < 0.01);
   if (bigEntry && (graphThin || keyTooSmall) && bigEntry.lines >= minHeavy) {
     // 「先读最大的那份」和「它静态引用数是 0」并列会被读成自相矛盾（solid 的
     // server.ts 7,705 行、0 引用）。0 引用的最大文件几乎都是入口，得当场说清。
@@ -157,7 +162,10 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
                 ? '入口由路由和构建配置挂载'
                 : '入口由使用方或框架调起'
           }，从它往下读${outsideMain}`
-        : key && key.path !== bigEntry.path
+        // 引用数太低时不该拿它做对照：nest 全仓最高的入度只有 3 处（instance-wrapper），
+        // 说"被引用最多的是它，那是被复用的工具"会把 DI 容器最核心的一份说成工具。
+        // 跨包别名解析不到时，图本来就稀，这时只说体量。
+        : key && key.path !== bigEntry.path && key.inDegree >= 10
           ? `${fmt(bigEntry.lines)} 行；被引用最多的是 ${key.path}（${key.inDegree} 处），那是被复用的工具，不是骨架${outsideMain}`
           : `${fmt(bigEntry.lines)} 行，从它往下读${outsideMain}`,
       evidence: bigEntry.path,
@@ -174,18 +182,27 @@ function lineEntry(facts: JudgeFacts): BriefLine | null {
         : '';
     return {
       key: 'entry',
-      claim: `先读 ${key.path}：${key.lines} 行的地基`,
-      detail: `全仓 ${key.inDegree} 处引用指向它，它一改，这些地方都要跟着动${keyOutside}`,
+      claim: entryIndex
+        ? `先读 ${key.path}：${key.lines} 行的公开入口`
+        : `先读 ${key.path}：${key.lines} 行的地基`,
+      detail: entryIndex
+        ? `全仓 ${key.inDegree} 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动${keyOutside}`
+        : `全仓 ${key.inDegree} 处引用指向它，它一改，这些地方都要跟着动${keyOutside}`,
       evidence: key.path,
       basis: 'code',
     };
   }
-  if (entry) {
+  // 入口也可能是发布产物：vuejs/router 的 packages/router/index.cjs 是 rollup 打出来的，
+  // 真正的入口是 src/index.ts。同一份 entries 里 cjs/mjs 排后，不单独判重。
+  const entryPick = entry
+    ? facts.core.entries.find((e) => !/\.(cjs|mjs)$/i.test(e.path) && !/(^|\/)(dist|build)\//.test(e.path)) ?? entry
+    : entry;
+  if (entryPick) {
     return {
       key: 'entry',
-      claim: `从 ${entry.path} 读起，它是这个仓库的入口`,
+      claim: `从 ${entryPick.path} 读起，它是这个仓库的入口`,
       detail: '没有哪个文件被集中引用，说明逻辑是顺着流程铺开的，跟着入口往里走更快',
-      evidence: entry.path,
+      evidence: entryPick.path,
       basis: 'code',
     };
   }

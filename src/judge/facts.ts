@@ -1314,11 +1314,13 @@ function fileTopology(
   // lodash 的「主线」一度把 playwright.config.js（31 行）当第二重的一份列出来。
   const isBuildConfig = (p: string) => /(^|\/)[\w.-]*\.config\.[cm]?[jt]s$/.test(p);
 
-  const key = [...inD.entries()]
-    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p) && !isTypeDecl(p) && !isBuildConfig(p) && !isGenerated(p))
-    .sort((a, b) => b[1] - a[1] || (lineOf.get(b[0]) ?? 0) - (lineOf.get(a[0]) ?? 0))
-    .slice(0, limit)
-    .map(([p]) => fact(p));
+  // 几十行的 index.* 基本都是 re-export 壳：vuejs/router 的 src/typed-routes/index.ts
+  // 只有 6 行，却因为被 48 个文件 import 排到了 router.ts（1,137 行、46 处引用）前面。
+  // 读者顺着一个六行的出口读，等于什么也没读到。40 行以上的 index 不受影响。
+  const reExportShell = (p: string) => /(^|\/)index\.[cm]?[jt]sx?$/.test(p) && (lineOf.get(p) ?? 0) < 40;
+  const keyRanked = [...inD.entries()]
+    .filter(([p]) => codeOnly.has(p) && !isTest(p) && !isBuilt(p) && !isTypeDecl(p) && !isBuildConfig(p) && !isGenerated(p) && !reExportShell(p))
+    .sort((a, b) => b[1] - a[1] || (lineOf.get(b[0]) ?? 0) - (lineOf.get(a[0]) ?? 0));
 
   // clsx 的 bin/index.js 有 72 行（它是打包脚本），src/index.js 只有 44 行——
   // 于是「主体在 bin/」这种胡说就出去了。只要仓库里有 src/ lib/ source/，
@@ -1373,6 +1375,22 @@ function fileTopology(
     largestPick.push(f);
   }
   const largest = largestPick.map((f) => fact(f.path));
+
+  // 「被引用最多」的候选也得过类型表这一关：swr 的 src/_internal/types.ts（1,215 行、
+  // 15 处引用）一度成为先读——那是一个接口堆叠的文件，读完只知道了参数长什么样。
+  // 只检查前 12 条且行数 ≥500 的，成本与 largest 那边一致。
+  const keyPick: FileFact[] = [];
+  let inspectedKey = 0;
+  for (const [p] of keyRanked) {
+    if (keyPick.length >= limit) break;
+    const ln = lineOf.get(p) ?? 0;
+    if (inspectedKey < 12 && ln >= 500) {
+      inspectedKey++;
+      if (looksLikeTypeTable(p)) continue;
+    }
+    keyPick.push(fact(p));
+  }
+  const key = keyPick;
 
   // 每模块的纯代码行数：锁文件、文档、配置都不算
   const code = new Map<string, { lines: number; files: number }>();

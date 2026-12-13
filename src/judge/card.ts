@@ -565,7 +565,13 @@ export function buildCard(facts: JudgeFacts): JudgeCard {
       // gin 的 bytesconv.go 只有 22 行，说它是整个框架的地基，读者立刻不信。
       // 只占全仓 1% 的文件也说不上是"地基"：lodash 的 lib/common/util.js 41 行、占 19k 行的 0.2%，
       // 卡在 40 行阈值上方混了过去，把单文件库的主体讲成了一个小工具。
-      const tooSmall = !!top && (top.lines < 40 || top.lines / Math.max(1, facts.size.lines) < 0.01);
+      // 入口豁免要和 brief 同源：xstate 的 packages/core/src/index.ts 只有 251 行（0.8%），
+      // TanStack/table 的 table-core/src/index.ts 147 行（0.3%），但都被上百个文件引用。
+      // 不豁免，标题说「最重的是 stateUtils.ts」、正文说「先读 index.ts」，审计直接报冲突。
+      const mainDir = (facts.core.main[0]?.dir ?? '').replace(/\/+$/, '');
+      const entryIndex = !!top && /(^|\/)index\.[cm]?[jt]sx?$/.test(top.path) && top.inDegree >= 20
+        && (!mainDir || mainDir === '.' || top.path.startsWith(mainDir + '/'));
+      const tooSmall = !!top && !entryIndex && (top.lines < 40 || top.lines / Math.max(1, facts.size.lines) < 0.01);
       // 与第 2 条判断同一个来源（facts.readFirst）：标题说 A 最重、正文让人先读 B，
       // 是最容易被读者抓到的不一致。
       if (sparse || tooSmall) return facts.readFirst ? `最重的是 ${facts.readFirst.path}` : (big ? `最重的是 ${big.path}` : null);

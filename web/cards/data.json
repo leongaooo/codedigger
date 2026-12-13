@@ -1,10 +1,10 @@
 {
   "generator": "码探 CodeDigger",
-  "rulesVersion": 80,
+  "rulesVersion": 94,
   "generatedAt": "2026-12-13",
   "origin": "https://codedigger.leongao.me",
   "license": "CC BY 4.0（署名：码探 CodeDigger / codedigger.leongao.me）",
-  "count": 76,
+  "count": 78,
   "repos": [
     {
       "repo": "vitejs/vite",
@@ -12,7 +12,7 @@
       "card": "https://codedigger.leongao.me/cards/vitejs-vite.html",
       "shape": "monorepo",
       "files": 2188,
-      "lines": 56228,
+      "lines": 55526,
       "modules": 7,
       "revision": "c126c33",
       "ext": {
@@ -29,8 +29,8 @@
       },
       "judgments": [
         {
-          "claim": "主体在 packages/vite/，51,348 行",
-          "detail": "150 个文件 · 被 1 个模块引用 · 占全仓 91%（分母 56,228 行，只算代码，不含测试与文档）",
+          "claim": "主体在 packages/vite/，50,972 行",
+          "detail": "143 个文件 · 被 1 个模块引用 · 占全仓 92%（分母 55,526 行，只算代码，不含测试与文档）",
           "evidence": "packages/vite/"
         },
         {
@@ -159,7 +159,7 @@
       "card": "https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html",
       "shape": "monorepo",
       "files": 146,
-      "lines": 51393,
+      "lines": 51359,
       "modules": 18,
       "revision": "0856f39",
       "ext": {
@@ -177,12 +177,12 @@
       "judgments": [
         {
           "claim": "主体在 crates/core/，13,353 行",
-          "detail": "17 个文件 · 占全仓 26%（分母 51,393 行，只算代码，不含测试与文档）",
+          "detail": "17 个文件 · 占全仓 26%（分母 51,359 行，只算代码，不含测试与文档）",
           "evidence": "crates/core/"
         },
         {
           "claim": "先读 crates/core/flags/defs.rs：全仓最大的一份",
-          "detail": "8,149 行；被引用最多的是 crates/globset/src/glob.rs（3 处），那是被复用的工具，不是骨架",
+          "detail": "8,149 行，从它往下读",
           "evidence": "crates/core/flags/defs.rs"
         },
         {
@@ -257,7 +257,7 @@
       "card": "https://codedigger.leongao.me/cards/axios-axios.html",
       "shape": "library",
       "files": 455,
-      "lines": 12243,
+      "lines": 12111,
       "modules": 13,
       "revision": "26fd9fd",
       "ext": {
@@ -275,7 +275,7 @@
       "judgments": [
         {
           "claim": "主体在 lib/helpers/，3,179 行",
-          "detail": "37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,243 行，只算代码，不含测试与文档）",
+          "detail": "37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,111 行，只算代码，不含测试与文档）",
           "evidence": "lib/helpers/"
         },
         {
@@ -306,7 +306,7 @@
       "card": "https://codedigger.leongao.me/cards/vuejs-core.html",
       "shape": "monorepo",
       "files": 589,
-      "lines": 61442,
+      "lines": 58782,
       "modules": 22,
       "revision": "c38f697",
       "ext": {
@@ -324,7 +324,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/runtime-core/，21,732 行",
-          "detail": "66 个文件 · 被 2 个模块引用 · 占全仓 35%（分母 61,442 行，只算代码，不含测试与文档）",
+          "detail": "66 个文件 · 被 2 个模块引用 · 占全仓 37%（分母 58,782 行，只算代码，不含测试与文档）",
           "evidence": "packages/runtime-core/"
         },
         {
@@ -378,7 +378,7 @@
         },
         {
           "claim": "先读 lodash.js：全仓最大的一份",
-          "detail": "17,260 行；被引用最多的是 lib/common/util.js（8 处），那是被复用的工具，不是骨架",
+          "detail": "17,260 行，从它往下读",
           "evidence": "lodash.js"
         },
         {
@@ -404,7 +404,7 @@
       "card": "https://codedigger.leongao.me/cards/tailwindlabs-tailwindcss.html",
       "shape": "monorepo",
       "files": 490,
-      "lines": 66030,
+      "lines": 65279,
       "modules": 20,
       "revision": "4a74dde",
       "ext": {
@@ -422,7 +422,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/tailwindcss/，30,401 行",
-          "detail": "86 个文件 · 被 5 个模块引用 · 占全仓 46%（分母 66,030 行，只算代码，不含测试与文档）",
+          "detail": "86 个文件 · 被 5 个模块引用 · 占全仓 47%（分母 65,279 行，只算代码，不含测试与文档）",
           "evidence": "packages/tailwindcss/"
         },
         {
@@ -453,7 +453,7 @@
       "card": "https://codedigger.leongao.me/cards/fastify-fastify.html",
       "shape": "library",
       "files": 339,
-      "lines": 10458,
+      "lines": 10277,
       "modules": 7,
       "revision": "a0d49ea",
       "ext": {
@@ -471,7 +471,7 @@
       "judgments": [
         {
           "claim": "主体在 lib/，8,911 行",
-          "detail": "32 个文件 · 被 1 个模块引用 · 占全仓 85%（分母 10,458 行，只算代码，不含测试与文档）",
+          "detail": "32 个文件 · 被 1 个模块引用 · 占全仓 87%（分母 10,277 行，只算代码，不含测试与文档）",
           "evidence": "lib/"
         },
         {
@@ -502,7 +502,7 @@
       "card": "https://codedigger.leongao.me/cards/colinhacks-zod.html",
       "shape": "monorepo",
       "files": 609,
-      "lines": 40895,
+      "lines": 39139,
       "modules": 13,
       "revision": "9758cb6",
       "ext": {
@@ -520,7 +520,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/zod/，38,316 行",
-          "detail": "125 个文件 · 占全仓 94%（分母 40,895 行，只算代码，不含测试与文档）",
+          "detail": "125 个文件 · 占全仓 98%（分母 39,139 行，只算代码，不含测试与文档）",
           "evidence": "packages/zod/"
         },
         {
@@ -563,8 +563,8 @@
       "route": {
         "coreLines": 4066,
         "coreMinutes": 101.65,
-        "keyPath": "lib/command.js",
-        "keyLines": 2804
+        "keyPath": "lib/option.js",
+        "keyLines": 378
       },
       "judgments": [
         {
@@ -574,7 +574,7 @@
         },
         {
           "claim": "先读 lib/command.js：全仓最大的一份",
-          "detail": "2,804 行；被引用最多的是 index.js（102 处），那是被复用的工具，不是骨架",
+          "detail": "2,804 行，从它往下读",
           "evidence": "lib/command.js"
         },
         {
@@ -600,7 +600,7 @@
       "card": "https://codedigger.leongao.me/cards/moment-moment.html",
       "shape": "library",
       "files": 630,
-      "lines": 37685,
+      "lines": 36918,
       "modules": 8,
       "revision": "bd9555b",
       "ext": {
@@ -618,7 +618,7 @@
       "judgments": [
         {
           "claim": "主体在 src/，20,182 行",
-          "detail": "247 个文件 · 占全仓 54%（分母 37,685 行，只算代码，不含测试与文档）",
+          "detail": "247 个文件 · 占全仓 55%（分母 36,918 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -992,7 +992,7 @@
       "card": "https://codedigger.leongao.me/cards/rollup-rollup.html",
       "shape": "library",
       "files": 13685,
-      "lines": 50767,
+      "lines": 46554,
       "modules": 13,
       "revision": "b8b6366",
       "ext": {
@@ -1010,7 +1010,7 @@
       "judgments": [
         {
           "claim": "主体在 src/，37,731 行",
-          "detail": "274 个文件 · 被 2 个模块引用 · 占全仓 74%（分母 50,767 行，只算代码，不含测试与文档）",
+          "detail": "274 个文件 · 被 2 个模块引用 · 占全仓 81%（分母 46,554 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -1041,7 +1041,7 @@
       "card": "https://codedigger.leongao.me/cards/preactjs-preact.html",
       "shape": "monorepo",
       "files": 233,
-      "lines": 10866,
+      "lines": 10520,
       "modules": 12,
       "revision": "05d9e9b",
       "ext": {
@@ -1059,7 +1059,7 @@
       "judgments": [
         {
           "claim": "主体在 src/，6,324 行",
-          "detail": "17 个文件 · 被 4 个模块引用 · 占全仓 58%（分母 10,866 行，只算代码，不含测试与文档）",
+          "detail": "17 个文件 · 被 4 个模块引用 · 占全仓 60%（分母 10,520 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -1188,7 +1188,7 @@
       "card": "https://codedigger.leongao.me/cards/alpinejs-alpine.html",
       "shape": "monorepo",
       "files": 263,
-      "lines": 8624,
+      "lines": 8256,
       "modules": 18,
       "revision": "b03a52d",
       "ext": {
@@ -1206,7 +1206,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/alpinejs/，3,733 行",
-          "detail": "59 个文件 · 占全仓 43%（分母 8,624 行，只算代码，不含测试与文档）",
+          "detail": "59 个文件 · 占全仓 45%（分母 8,256 行，只算代码，不含测试与文档）",
           "evidence": "packages/alpinejs/"
         },
         {
@@ -1357,8 +1357,8 @@
           "evidence": "src/"
         },
         {
-          "claim": "先读 src/index.js：468 行的地基",
-          "detail": "全仓 91 处引用指向它，它一改，这些地方都要跟着动",
+          "claim": "先读 src/index.js：468 行的公开入口",
+          "detail": "全仓 91 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动",
           "evidence": "src/index.js"
         },
         {
@@ -1433,7 +1433,7 @@
       "card": "https://codedigger.leongao.me/cards/immerjs-immer.html",
       "shape": "library",
       "files": 121,
-      "lines": 3669,
+      "lines": 3190,
       "modules": 6,
       "revision": "b80ac34",
       "ext": {
@@ -1451,7 +1451,7 @@
       "judgments": [
         {
           "claim": "主体在 src/，3,171 行",
-          "detail": "14 个文件 · 占全仓 86%（分母 3,669 行，只算代码，不含测试与文档）",
+          "detail": "14 个文件 · 占全仓 99%（分母 3,190 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -1580,7 +1580,7 @@
       "card": "https://codedigger.leongao.me/cards/reduxjs-redux-toolkit.html",
       "shape": "monorepo",
       "files": 487,
-      "lines": 32928,
+      "lines": 32184,
       "modules": 7,
       "revision": "53d701b",
       "ext": {
@@ -1598,7 +1598,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/toolkit/，28,575 行",
-          "detail": "136 个文件 · 占全仓 87%（分母 32,928 行，只算代码，不含测试与文档）",
+          "detail": "136 个文件 · 占全仓 89%（分母 32,184 行，只算代码，不含测试与文档）",
           "evidence": "packages/toolkit/"
         },
         {
@@ -1629,7 +1629,7 @@
       "card": "https://codedigger.leongao.me/cards/TanStack-query.html",
       "shape": "monorepo",
       "files": 2781,
-      "lines": 61811,
+      "lines": 56373,
       "modules": 32,
       "revision": "fa0f5a9",
       "ext": {
@@ -1647,7 +1647,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/query-core/，11,036 行",
-          "detail": "23 个文件 · 占全仓 18%（分母 61,811 行，只算代码，不含测试与文档）",
+          "detail": "23 个文件 · 占全仓 20%（分母 56,373 行，只算代码，不含测试与文档）",
           "evidence": "packages/query-core/"
         },
         {
@@ -1749,8 +1749,8 @@
           "evidence": "src/"
         },
         {
-          "claim": "先读 src/index.ts：260 行的地基",
-          "detail": "全仓 70 处引用指向它，它一改，这些地方都要跟着动",
+          "claim": "先读 src/index.ts：260 行的公开入口",
+          "detail": "全仓 70 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动",
           "evidence": "src/index.ts"
         },
         {
@@ -1776,7 +1776,7 @@
       "card": "https://codedigger.leongao.me/cards/trpc-trpc.html",
       "shape": "monorepo",
       "files": 1199,
-      "lines": 47893,
+      "lines": 47289,
       "modules": 13,
       "revision": "a2f63c8",
       "ext": {
@@ -1794,7 +1794,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/server/，12,216 行",
-          "detail": "77 个文件 · 占全仓 26%（分母 47,893 行，只算代码，不含测试与文档）",
+          "detail": "77 个文件 · 占全仓 26%（分母 47,289 行，只算代码，不含测试与文档）",
           "evidence": "packages/server/"
         },
         {
@@ -1825,7 +1825,7 @@
       "card": "https://codedigger.leongao.me/cards/vuejs-pinia.html",
       "shape": "monorepo",
       "files": 231,
-      "lines": 5786,
+      "lines": 4991,
       "modules": 9,
       "revision": "6a42c76",
       "ext": {
@@ -1843,12 +1843,12 @@
       "judgments": [
         {
           "claim": "主体在 packages/pinia/，4,277 行",
-          "detail": "20 个文件 · 占全仓 74%（分母 5,786 行，只算代码，不含测试与文档）",
+          "detail": "20 个文件 · 占全仓 86%（分母 4,991 行，只算代码，不含测试与文档）",
           "evidence": "packages/pinia/"
         },
         {
-          "claim": "先读 packages/pinia/src/index.ts：85 行的地基",
-          "detail": "全仓 22 处引用指向它，它一改，这些地方都要跟着动",
+          "claim": "先读 packages/pinia/src/index.ts：85 行的公开入口",
+          "detail": "全仓 22 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动",
           "evidence": "packages/pinia/src/index.ts"
         },
         {
@@ -1972,7 +1972,7 @@
       "card": "https://codedigger.leongao.me/cards/solidjs-solid.html",
       "shape": "monorepo",
       "files": 3173,
-      "lines": 160386,
+      "lines": 158333,
       "modules": 14,
       "revision": "2fc31b0",
       "ext": {
@@ -1990,7 +1990,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/web/，49,719 行",
-          "detail": "48 个文件 · 占全仓 31%（分母 160,386 行，只算代码，不含测试与文档）",
+          "detail": "48 个文件 · 占全仓 31%（分母 158,333 行，只算代码，不含测试与文档）",
           "evidence": "packages/web/"
         },
         {
@@ -2070,7 +2070,7 @@
       "card": "https://codedigger.leongao.me/cards/nuxt-nuxt.html",
       "shape": "monorepo",
       "files": 2209,
-      "lines": 91804,
+      "lines": 90843,
       "modules": 17,
       "revision": "cd1eca1",
       "ext": {
@@ -2088,7 +2088,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/nuxt/，45,496 行",
-          "detail": "340 个文件 · 被 7 个模块引用 · 占全仓 50%（分母 91,804 行，只算代码，不含测试与文档）",
+          "detail": "340 个文件 · 被 7 个模块引用 · 占全仓 50%（分母 90,843 行，只算代码，不含测试与文档）",
           "evidence": "packages/nuxt/"
         },
         {
@@ -2119,7 +2119,7 @@
       "card": "https://codedigger.leongao.me/cards/evanw-esbuild.html",
       "shape": "cli",
       "files": 300,
-      "lines": 87675,
+      "lines": 84579,
       "modules": 40,
       "revision": "2500c0c",
       "ext": {
@@ -2137,7 +2137,7 @@
       "judgments": [
         {
           "claim": "主体在 internal/css_parser/，9,849 行",
-          "detail": "20 个文件 · 被 4 个模块引用 · 占全仓 11%（分母 87,675 行，只算代码，不含测试与文档）",
+          "detail": "20 个文件 · 被 4 个模块引用 · 占全仓 12%（分母 84,579 行，只算代码，不含测试与文档）",
           "evidence": "internal/css_parser/"
         },
         {
@@ -2168,7 +2168,7 @@
       "card": "https://codedigger.leongao.me/cards/biomejs-biome.html",
       "shape": "monorepo",
       "files": 16434,
-      "lines": 1005406,
+      "lines": 1004492,
       "modules": 117,
       "revision": "522d2c6",
       "ext": {
@@ -2186,7 +2186,7 @@
       "judgments": [
         {
           "claim": "主体在 crates/biome_js_analyze/，236,690 行",
-          "detail": "819 个文件 · 占全仓 24%（分母 1,005,406 行，只算代码，不含测试与文档）",
+          "detail": "819 个文件 · 占全仓 24%（分母 1,004,492 行，只算代码，不含测试与文档）",
           "evidence": "crates/biome_js_analyze/"
         },
         {
@@ -2217,7 +2217,7 @@
       "card": "https://codedigger.leongao.me/cards/remix-run-react-router.html",
       "shape": "monorepo",
       "files": 1131,
-      "lines": 62741,
+      "lines": 58107,
       "modules": 18,
       "revision": "954972d",
       "ext": {
@@ -2235,7 +2235,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/react-router/，36,257 行",
-          "detail": "75 个文件 · 占全仓 58%（分母 62,741 行，只算代码，不含测试与文档）",
+          "detail": "75 个文件 · 占全仓 62%（分母 58,107 行，只算代码，不含测试与文档）",
           "evidence": "packages/react-router/"
         },
         {
@@ -2266,7 +2266,7 @@
       "card": "https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html",
       "shape": "monorepo",
       "files": 403,
-      "lines": 34816,
+      "lines": 34629,
       "modules": 7,
       "revision": "eea57cf",
       "ext": {
@@ -2284,7 +2284,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/@headlessui-react/，18,389 行",
-          "detail": "160 个文件 · 占全仓 53%（分母 34,816 行，只算代码，不含测试与文档）",
+          "detail": "160 个文件 · 占全仓 53%（分母 34,629 行，只算代码，不含测试与文档）",
           "evidence": "packages/@headlessui-react/"
         },
         {
@@ -2315,7 +2315,7 @@
       "card": "https://codedigger.leongao.me/cards/vuejs-router.html",
       "shape": "monorepo",
       "files": 544,
-      "lines": 29541,
+      "lines": 28659,
       "modules": 8,
       "revision": "8639d4c",
       "ext": {
@@ -2327,19 +2327,19 @@
       "route": {
         "coreLines": 4896,
         "coreMinutes": 122.4,
-        "keyPath": "packages/router/src/experimental/router.ts",
-        "keyLines": 1495
+        "keyPath": "packages/router/src/router.ts",
+        "keyLines": 1137
       },
       "judgments": [
         {
           "claim": "主体在 packages/router/，24,790 行",
-          "detail": "130 个文件 · 占全仓 84%（分母 29,541 行，只算代码，不含测试与文档）",
+          "detail": "130 个文件 · 占全仓 86%（分母 28,659 行，只算代码，不含测试与文档）",
           "evidence": "packages/router/"
         },
         {
-          "claim": "先读 packages/router/src/experimental/router.ts：全仓最大的一份",
-          "detail": "1,495 行；被引用最多的是 packages/router/src/typed-routes/index.ts（48 处），那是被复用的工具，不是骨架",
-          "evidence": "packages/router/src/experimental/router.ts"
+          "claim": "先读 packages/router/src/router.ts：1137 行的地基",
+          "detail": "全仓 46 处引用指向它，它一改，这些地方都要跟着动",
+          "evidence": "packages/router/src/router.ts"
         },
         {
           "claim": "根包是 private 壳；对外发的是 vue-router 5.7.1，装它就行",
@@ -2364,7 +2364,7 @@
       "card": "https://codedigger.leongao.me/cards/sveltejs-kit.html",
       "shape": "monorepo",
       "files": 1977,
-      "lines": 50447,
+      "lines": 50359,
       "modules": 17,
       "revision": "7fc7ee1",
       "ext": {
@@ -2382,7 +2382,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/kit/，42,490 行",
-          "detail": "246 个文件 · 占全仓 84%（分母 50,447 行，只算代码，不含测试与文档）",
+          "detail": "246 个文件 · 占全仓 84%（分母 50,359 行，只算代码，不含测试与文档）",
           "evidence": "packages/kit/"
         },
         {
@@ -2413,7 +2413,7 @@
       "card": "https://codedigger.leongao.me/cards/unjs-nitro.html",
       "shape": "monorepo",
       "files": 1025,
-      "lines": 22023,
+      "lines": 21058,
       "modules": 8,
       "revision": "d619855",
       "ext": {
@@ -2431,7 +2431,7 @@
       "judgments": [
         {
           "claim": "主体在 src/，21,008 行",
-          "detail": "282 个文件 · 被 1 个模块引用 · 占全仓 95%（分母 22,023 行，只算代码，不含测试与文档）",
+          "detail": "282 个文件 · 被 1 个模块引用 · 占全仓 100%（分母 21,058 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -2511,7 +2511,7 @@
       "card": "https://codedigger.leongao.me/cards/vitest-dev-vitest.html",
       "shape": "monorepo",
       "files": 2947,
-      "lines": 41323,
+      "lines": 41045,
       "modules": 18,
       "revision": "36cd20e",
       "ext": {
@@ -2529,7 +2529,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/browser/，13,249 行",
-          "detail": "90 个文件 · 占全仓 32%（分母 41,323 行，只算代码，不含测试与文档）",
+          "detail": "90 个文件 · 占全仓 32%（分母 41,045 行，只算代码，不含测试与文档）",
           "evidence": "packages/browser/"
         },
         {
@@ -2560,7 +2560,7 @@
       "card": "https://codedigger.leongao.me/cards/mobxjs-mobx.html",
       "shape": "monorepo",
       "files": 286,
-      "lines": 8311,
+      "lines": 7828,
       "modules": 9,
       "revision": "8e70a7c",
       "ext": {
@@ -2578,7 +2578,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/mobx/，4,659 行",
-          "detail": "39 个文件 · 占全仓 56%（分母 8,311 行，只算代码，不含测试与文档）",
+          "detail": "39 个文件 · 占全仓 60%（分母 7,828 行，只算代码，不含测试与文档）",
           "evidence": "packages/mobx/"
         },
         {
@@ -2609,7 +2609,7 @@
       "card": "https://codedigger.leongao.me/cards/ReactiveX-rxjs.html",
       "shape": "monorepo",
       "files": 1195,
-      "lines": 16722,
+      "lines": 13735,
       "modules": 9,
       "revision": "8666414",
       "ext": {
@@ -2619,15 +2619,15 @@
         "pushedDays": 24
       },
       "route": {
-        "coreLines": 874,
-        "coreMinutes": 21.85,
-        "keyPath": "scripts/release/release-config.mjs",
-        "keyLines": 59
+        "coreLines": 2308,
+        "coreMinutes": 57.7,
+        "keyPath": "packages/observable-polyfill/src/index.ts",
+        "keyLines": 1493
       },
       "judgments": [
         {
           "claim": "主体在 packages/rxjs/，8,845 行",
-          "detail": "125 个文件 · 被 1 个模块引用 · 占全仓 53%（分母 16,722 行，只算代码，不含测试与文档）",
+          "detail": "125 个文件 · 被 1 个模块引用 · 占全仓 64%（分母 13,735 行，只算代码，不含测试与文档）",
           "evidence": "packages/rxjs/"
         },
         {
@@ -2756,7 +2756,7 @@
       "card": "https://codedigger.leongao.me/cards/nodejs-undici.html",
       "shape": "monorepo",
       "files": 830,
-      "lines": 43111,
+      "lines": 42895,
       "modules": 19,
       "revision": "64f00d6",
       "ext": {
@@ -2774,7 +2774,7 @@
       "judgments": [
         {
           "claim": "主体在 lib/web/，16,866 行",
-          "detail": "36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 43,111 行，只算代码，不含测试与文档）",
+          "detail": "36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 42,895 行，只算代码，不含测试与文档）",
           "evidence": "lib/web/"
         },
         {
@@ -2805,7 +2805,7 @@
       "card": "https://codedigger.leongao.me/cards/graphql-graphql-js.html",
       "shape": "app",
       "files": 585,
-      "lines": 48266,
+      "lines": 47403,
       "modules": 5,
       "revision": "a4bf9eb",
       "ext": {
@@ -2822,8 +2822,8 @@
       },
       "judgments": [
         {
-          "claim": "主体在 src/，44,735 行",
-          "detail": "200 个文件 · 被 1 个模块引用 · 占全仓 93%（分母 48,266 行，只算代码，不含测试与文档）",
+          "claim": "主体在 src/，43,872 行",
+          "detail": "181 个文件 · 被 1 个模块引用 · 占全仓 93%（分母 47,403 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
@@ -3001,7 +3001,7 @@
       "card": "https://codedigger.leongao.me/cards/vueuse-vueuse.html",
       "shape": "monorepo",
       "files": 1295,
-      "lines": 30744,
+      "lines": 29947,
       "modules": 20,
       "revision": "51bd204",
       "ext": {
@@ -3019,7 +3019,7 @@
       "judgments": [
         {
           "claim": "主体在 packages/core/，20,922 行",
-          "detail": "225 个文件 · 被 1 个模块引用 · 占全仓 68%（分母 30,744 行，只算代码，不含测试与文档）",
+          "detail": "225 个文件 · 被 1 个模块引用 · 占全仓 70%（分母 29,947 行，只算代码，不含测试与文档）",
           "evidence": "packages/core/"
         },
         {
@@ -3050,7 +3050,7 @@
       "card": "https://codedigger.leongao.me/cards/prisma-prisma.html",
       "shape": "monorepo",
       "files": 12913,
-      "lines": 445419,
+      "lines": 425226,
       "modules": 22,
       "revision": "c0b7668",
       "ext": {
@@ -3060,20 +3060,20 @@
         "pushedDays": 3
       },
       "route": {
-        "coreLines": 12099,
-        "coreMinutes": 302.475,
-        "keyPath": "packages/3-extensions/sql-orm-client/src/types.ts",
-        "keyLines": 3387
+        "coreLines": 9060,
+        "coreMinutes": 226.5,
+        "keyPath": "packages/3-targets/postgres/1-target/src/core/postgres-schema.ts",
+        "keyLines": 348
       },
       "judgments": [
         {
           "claim": "主体在 packages/3-targets/，111,767 行",
-          "detail": "803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 445,419 行，只算代码，不含测试与文档）",
+          "detail": "803 个文件 · 被 2 个模块引用 · 占全仓 26%（分母 425,226 行，只算代码，不含测试与文档）",
           "evidence": "packages/3-targets/"
         },
         {
           "claim": "先读 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts：主体里最大的一份",
-          "detail": "3,263 行；被引用最多的是 packages/3-extensions/sql-orm-client/src/types.ts（119 处），那是被复用的工具，不是骨架",
+          "detail": "3,263 行；被引用最多的是 packages/3-targets/postgres/1-target/src/core/postgres-schema.ts（95 处），那是被复用的工具，不是骨架",
           "evidence": "packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts"
         },
         {
@@ -3099,7 +3099,7 @@
       "card": "https://codedigger.leongao.me/cards/statelyai-xstate.html",
       "shape": "monorepo",
       "files": 945,
-      "lines": 70359,
+      "lines": 66225,
       "modules": 21,
       "revision": "801fd71",
       "ext": {
@@ -3117,13 +3117,13 @@
       "judgments": [
         {
           "claim": "主体在 packages/core/，41,995 行",
-          "detail": "93 个文件 · 占全仓 60%（分母 70,359 行，只算代码，不含测试与文档）",
+          "detail": "93 个文件 · 占全仓 63%（分母 66,225 行，只算代码，不含测试与文档）",
           "evidence": "packages/core/"
         },
         {
-          "claim": "先读 packages/core/src/stateUtils.ts：全仓最大的一份",
-          "detail": "3,006 行；被引用最多的是 packages/core/src/index.ts（241 处），那是被复用的工具，不是骨架",
-          "evidence": "packages/core/src/stateUtils.ts"
+          "claim": "先读 packages/core/src/index.ts：251 行的公开入口",
+          "detail": "全仓 241 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动",
+          "evidence": "packages/core/src/index.ts"
         },
         {
           "claim": "根包是 private 壳；对外发的是 xstate 5.33.5，装它就行",
@@ -3393,7 +3393,7 @@
       "card": "https://codedigger.leongao.me/cards/prettier-prettier.html",
       "shape": "library",
       "files": 6950,
-      "lines": 56762,
+      "lines": 51730,
       "modules": 12,
       "revision": "1089137",
       "ext": {
@@ -3403,20 +3403,20 @@
         "pushedDays": 0
       },
       "route": {
-        "coreLines": 4115,
-        "coreMinutes": 102.875,
-        "keyPath": "src/language-js/comments/handle-comments.js",
-        "keyLines": 1317
+        "coreLines": 3498,
+        "coreMinutes": 87.45,
+        "keyPath": "src/language-js/utilities/node-types.js",
+        "keyLines": 246
       },
       "judgments": [
         {
           "claim": "主体在 src/，51,650 行",
-          "detail": "575 个文件 · 被 3 个模块引用 · 占全仓 91%（分母 56,762 行，只算代码，不含测试与文档）",
+          "detail": "575 个文件 · 被 3 个模块引用 · 占全仓 100%（分母 51,730 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
           "claim": "先读 src/language-js/comments/handle-comments.js：全仓最大的一份",
-          "detail": "1,317 行；被引用最多的是 src/document/index.js（190 处），那是被复用的工具，不是骨架",
+          "detail": "1,317 行；被引用最多的是 src/language-js/utilities/node-types.js（66 处），那是被复用的工具，不是骨架",
           "evidence": "src/language-js/comments/handle-comments.js"
         },
         {
@@ -3491,7 +3491,7 @@
       "card": "https://codedigger.leongao.me/cards/facebook-react.html",
       "shape": "monorepo",
       "files": 6388,
-      "lines": 422535,
+      "lines": 405541,
       "modules": 44,
       "revision": "bd1b10d",
       "ext": {
@@ -3501,20 +3501,20 @@
         "pushedDays": null
       },
       "route": {
-        "coreLines": 25125,
-        "coreMinutes": 628.125,
-        "keyPath": "packages/react-server/src/ReactFlightServer.js",
-        "keyLines": 8681
+        "coreLines": 17537,
+        "coreMinutes": 438.425,
+        "keyPath": "compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts",
+        "keyLines": 1093
       },
       "judgments": [
         {
           "claim": "主体在 packages/react-reconciler/，51,027 行",
-          "detail": "94 个文件 · 占全仓 12%（分母 422,535 行，只算代码，不含测试与文档）",
+          "detail": "94 个文件 · 占全仓 13%（分母 405,541 行，只算代码，不含测试与文档）",
           "evidence": "packages/react-reconciler/"
         },
         {
           "claim": "先读 packages/react-reconciler/src/ReactFiberWorkLoop.js：主体里最大的一份",
-          "detail": "5,640 行；被引用最多的是 compiler/packages/babel-plugin-react-compiler/src/HIR/index.ts（63 处），那是被复用的工具，不是骨架",
+          "detail": "5,640 行；被引用最多的是 compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts（60 处），那是被复用的工具，不是骨架",
           "evidence": "packages/react-reconciler/src/ReactFiberWorkLoop.js"
         },
         {
@@ -3540,7 +3540,7 @@
       "card": "https://codedigger.leongao.me/cards/withastro-astro.html",
       "shape": "monorepo",
       "files": 4605,
-      "lines": 111912,
+      "lines": 110979,
       "modules": 20,
       "revision": "131575e",
       "ext": {
@@ -3550,15 +3550,15 @@
         "pushedDays": 1
       },
       "route": {
-        "coreLines": 3900,
-        "coreMinutes": 97.5,
-        "keyPath": "scripts/testing/github-utils.js",
-        "keyLines": 260
+        "coreLines": 6063,
+        "coreMinutes": 151.575,
+        "keyPath": "packages/runtime/src/internal/core/errors/errors-data.ts",
+        "keyLines": 2423
       },
       "judgments": [
         {
           "claim": "主体在 packages/astro/，65,864 行",
-          "detail": "573 个文件 · 被 2 个模块引用 · 占全仓 59%（分母 111,912 行，只算代码，不含测试与文档）",
+          "detail": "573 个文件 · 被 2 个模块引用 · 占全仓 59%（分母 110,979 行，只算代码，不含测试与文档）",
           "evidence": "packages/astro/"
         },
         {
@@ -3589,7 +3589,7 @@
       "card": "https://codedigger.leongao.me/cards/vercel-swr.html",
       "shape": "monorepo",
       "files": 195,
-      "lines": 4937,
+      "lines": 4892,
       "modules": 9,
       "revision": "8148ef0",
       "ext": {
@@ -3607,12 +3607,12 @@
       "judgments": [
         {
           "claim": "主体在 src/，4,892 行",
-          "detail": "42 个文件 · 占全仓 99%（分母 4,937 行，只算代码，不含测试与文档）",
+          "detail": "42 个文件 · 占全仓 100%（分母 4,892 行，只算代码，不含测试与文档）",
           "evidence": "src/"
         },
         {
           "claim": "先读 src/index/use-swr.ts：全仓最大的一份",
-          "detail": "1,054 行；被引用最多的是 src/_internal/index.ts（19 处），那是被复用的工具，不是骨架",
+          "detail": "1,054 行；被引用最多的是 src/_internal/utils/shared.ts（13 处），那是被复用的工具，不是骨架",
           "evidence": "src/index/use-swr.ts"
         },
         {
@@ -3638,7 +3638,7 @@
       "card": "https://codedigger.leongao.me/cards/shadcn-ui-ui.html",
       "shape": "monorepo",
       "files": 6107,
-      "lines": 390711,
+      "lines": 244559,
       "modules": 9,
       "revision": "c666d3c",
       "ext": {
@@ -3648,21 +3648,21 @@
         "pushedDays": 3
       },
       "route": {
-        "coreLines": 7315,
-        "coreMinutes": 182.875,
+        "coreLines": 4270,
+        "coreMinutes": 106.75,
         "keyPath": "packages/registry/src/codemod/parse.ts",
         "keyLines": 386
       },
       "judgments": [
         {
-          "claim": "主体在 apps/v4/，341,773 行",
-          "detail": "2037 个文件 · 占全仓 87%（分母 390,711 行，只算代码，不含测试与文档）",
+          "claim": "主体在 apps/v4/，195,621 行",
+          "detail": "1498 个文件 · 占全仓 80%（分母 244,559 行，只算代码，不含测试与文档）",
           "evidence": "apps/v4/"
         },
         {
-          "claim": "先读 apps/v4/registry/__components__/new-york-v4.tsx：全仓最大的一份",
-          "detail": "3,472 行；被引用最多的是 packages/registry/src/codemod/parse.ts（22 处），那是被复用的工具，不是骨架",
-          "evidence": "apps/v4/registry/__components__/new-york-v4.tsx"
+          "claim": "先读 apps/v4/registry/config.ts：主体里最大的一份",
+          "detail": "1,088 行；被引用最多的是 packages/registry/src/codemod/parse.ts（22 处），那是被复用的工具，不是骨架",
+          "evidence": "apps/v4/registry/config.ts"
         },
         {
           "claim": "根包是 private 壳；对外发的是 ui 0.2.5，装它就行",
@@ -3675,9 +3675,9 @@
           "evidence": "GitHub 元数据"
         },
         {
-          "claim": "全仓最大的 apps/v4/registry/__components__/new-york-v4.tsx，静态引用只有 1 处",
-          "detail": "3,472 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
-          "evidence": "apps/v4/registry/__components__/new-york-v4.tsx"
+          "claim": "主体里最重的 apps/v4/registry/config.ts，静态引用只有 1 处",
+          "detail": "1,088 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "apps/v4/registry/config.ts"
         }
       ]
     },
@@ -3697,10 +3697,10 @@
         "pushedDays": 0
       },
       "route": {
-        "coreLines": 14082,
-        "coreMinutes": 352.05,
-        "keyPath": "src/constants.js",
-        "keyLines": 1775
+        "coreLines": 12863,
+        "coreMinutes": 321.575,
+        "keyPath": "src/utils.js",
+        "keyLines": 556
       },
       "judgments": [
         {
@@ -3710,7 +3710,7 @@
         },
         {
           "claim": "先读 src/renderers/common/Renderer.js：主体里最大的一份",
-          "detail": "4,358 行；被引用最多的是 src/constants.js（164 处），那是被复用的工具，不是骨架",
+          "detail": "4,358 行；被引用最多的是 src/utils.js（131 处），那是被复用的工具，不是骨架",
           "evidence": "src/renderers/common/Renderer.js"
         },
         {
@@ -3727,6 +3727,104 @@
           "claim": "全仓最大的 editor/js/libs/codemirror/codemirror.js，静态引用数是 0",
           "detail": "9,850 行；引用数看不到动态调用（命令行注册、路由挂载、装饰器）——别据此认为它没用，先 grep 一下谁在调",
           "evidence": "editor/js/libs/codemirror/codemirror.js"
+        }
+      ]
+    },
+    {
+      "repo": "nestjs/nest",
+      "url": "https://github.com/nestjs/nest",
+      "card": "https://codedigger.leongao.me/cards/nestjs-nest.html",
+      "shape": "monorepo",
+      "files": 2695,
+      "lines": 87230,
+      "modules": 16,
+      "revision": "bfebc75",
+      "ext": {
+        "version": null,
+        "publishedDays": null,
+        "stars": 77194,
+        "pushedDays": 1
+      },
+      "route": {
+        "coreLines": 4613,
+        "coreMinutes": 115.325,
+        "keyPath": "packages/core/injector/instance-wrapper.ts",
+        "keyLines": 766
+      },
+      "judgments": [
+        {
+          "claim": "主体在 packages/core/，23,921 行",
+          "detail": "208 个文件 · 被 1 个模块引用 · 占全仓 27%（分母 87,230 行，只算代码，不含测试与文档）",
+          "evidence": "packages/core/"
+        },
+        {
+          "claim": "先读 packages/core/injector/injector.ts：主体里最大的一份",
+          "detail": "2,058 行，从它往下读",
+          "evidence": "packages/core/injector/injector.ts"
+        },
+        {
+          "claim": "10 个子包都有代码，最重的是 packages/core（23,921 行）",
+          "detail": "Express 项目 · 带 postinstall: opencollective/prepare: husky 安装期脚本 · 运行环境 node >= 20 · 主要是 @nuxt/opencollective / ansis / class-transformer 等 19 个",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "77,194 star，昨天有推送",
+          "detail": "8624 fork · 已存在 9.9 年 · 提交频率要完整 git 历史才算得出",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 packages/platform-fastify/adapters/fastify-adapter.ts，静态引用只有 1 处",
+          "detail": "2,405 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "packages/platform-fastify/adapters/fastify-adapter.ts"
+        }
+      ]
+    },
+    {
+      "repo": "TanStack/table",
+      "url": "https://github.com/TanStack/table",
+      "card": "https://codedigger.leongao.me/cards/TanStack-table.html",
+      "shape": "monorepo",
+      "files": 1993,
+      "lines": 42945,
+      "modules": 23,
+      "revision": "9fd5282",
+      "ext": {
+        "version": "6.10.2",
+        "publishedDays": 20,
+        "stars": 28789,
+        "pushedDays": 4
+      },
+      "route": {
+        "coreLines": 3601,
+        "coreMinutes": 90.025,
+        "keyPath": "packages/table-core/src/index.ts",
+        "keyLines": 147
+      },
+      "judgments": [
+        {
+          "claim": "主体在 packages/table-core/，23,397 行",
+          "detail": "114 个文件 · 占全仓 54%（分母 42,945 行，只算代码，不含测试与文档）",
+          "evidence": "packages/table-core/"
+        },
+        {
+          "claim": "先读 packages/table-core/src/index.ts：147 行的公开入口",
+          "detail": "全仓 122 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动",
+          "evidence": "packages/table-core/src/index.ts"
+        },
+        {
+          "claim": "根包是 private 壳；对外发的是 table 6.10.2，装它就行",
+          "detail": "运行环境 node ^22.18.0 || >=24.11.0,pnpm >=11.9.0",
+          "evidence": "package.json"
+        },
+        {
+          "claim": "28,789 star，4 天前有推送",
+          "detail": "3613 fork · 已存在 10.2 年 · 提交频率要完整 git 历史才算得出 · 最新版本 6.10.2（20 天前发布）",
+          "evidence": "GitHub 元数据"
+        },
+        {
+          "claim": "全仓最大的 packages/table-core/src/features/cell-selection/cellSelectionFeature.utils.ts，静态引用只有 2 处",
+          "detail": "1,500 行，是最大的单文件；引用少不等于不重要——多包仓库里跨包调用、动态注册，静态图看不见，改前先 grep 一遍调用点",
+          "evidence": "packages/table-core/src/features/cell-selection/cellSelectionFeature.utils.ts"
         }
       ]
     }
