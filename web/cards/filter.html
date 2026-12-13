@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按条件筛：68 个仓库 · 码探</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iLjUiIHk9Ii41IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2LjUiIGZpbGw9IiMwYzE3MTMiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiwxMikgc2NhbGUoMS4xKSB0cmFuc2xhdGUoLTEyLC0xMikiPjxwYXRoIGQ9Ik0yLjIgMTloMTEuNCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjYgMTlxMy42IDIuOSA3LjIgMCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjIgMTlxLjk1LTEuNiAyIDBaIiBmaWxsPSIjM0FBMTg0Ii8+PHBhdGggZD0iTTUuNCAxMy4zIDkuMiAxMy4zIDguNzUgMTkgOCAxNy4xIDcuMiAxOSA1LjkgMTlaIiBmaWxsPSIjM0REQzk3Ii8+PGNpcmNsZSBjeD0iNy4zIiBjeT0iMTEuNCIgcj0iMi4zIiBmaWxsPSIjRkZEOUE4Ii8+PHBhdGggZD0iTTQuMSA5LjI1YTMuMTUgMy4xNSAwIDAgMSA2LjMgMFpNMy44NSA5LjE1aDYuOHYxLjNoLTYuOFoiIGZpbGw9IiNGRkM5M0MiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgyNCA4LjggMTQuOCkiPjxsaW5lIHgxPSI4LjgiIHkxPSIxNC44IiB4Mj0iMTYuMiIgeTI9IjE0LjgiIHN0cm9rZT0iI0RDRThFMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNS45IDEzLjc1IDE5LjggMTIuNTVRMjAuNzUgMTQuOCAxOS44IDE3LjA1TDE1LjkgMTUuODVaIiBmaWxsPSIjQ0RERUQ4Ii8+PHBhdGggZD0iTTE2LjggMTQuMTUgMTkuMTUgMTMuNFExOS43NSAxNC44IDE5LjE1IDE2LjJMMTYuOCAxNS40NVoiIGZpbGw9IiM4RkE4QTAiLz48L2c+PGNpcmNsZSBjeD0iOC44IiBjeT0iMTQuOCIgcj0iMS41IiBmaWxsPSIjRkZEOUE4Ii8+PC9nPjwvc3ZnPg==">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="按条件筛：68 个仓库，先读哪个 · 码探">
+<meta property="og:description" content="给我你的时间预算和要读的东西——库、命令行、还是多包仓库——剩下的从 68 张判定卡里筛。">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#161d21;--panel2:#212c32;
+  --line:#2b3740;--line-soft:#202a30;
+  --text:#e7eef1;--muted:#93a6ad;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;--red:#ef6f6f;
+  --brand-2:#229F81;--brand-3:#3DDC97;
+  --r-lg:14px;--r-md:10px;--r-sm:8px;
+  --ease:cubic-bezier(.2,.8,.3,1);--t2:.25s;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:-30% -10% auto -10%;height:70vh;pointer-events:none;
+  background:
+    radial-gradient(45% 55% at 20% 10%, rgba(61,220,151,.16), transparent 70%),
+    radial-gradient(40% 45% at 80% 0%, rgba(111,211,255,.10), transparent 70%);
+  filter:blur(10px);z-index:0;
+}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:26px 16px 64px}
+a{color:inherit}
+.crumb{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--faint);margin-bottom:18px;flex-wrap:wrap}
+.crumb a{text-decoration:none;color:var(--muted)}
+.crumb a:hover{color:var(--green)}
+h1{font-size:clamp(24px,5vw,38px);line-height:1.22;margin:0 0 10px;letter-spacing:-.5px;font-weight:650}
+h1 em{font-style:normal;color:var(--green)}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 22px}
+
+.searchrow{position:relative;margin:0 0 18px}
+.searchrow input{
+  width:100%;padding:13px 14px 13px 40px;border-radius:var(--r-md);
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font-family:var(--sans);font-size:14px;outline:none;transition:border-color var(--t2),box-shadow var(--t2);
+}
+.searchrow input:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(34,159,129,.18)}
+.searchrow svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
+
+.grp{margin:0 0 14px}
+.grp .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;appearance:none;cursor:pointer;font-family:var(--sans);font-size:12.5px;
+  color:var(--muted);background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;transition:all var(--t2) var(--ease);
+  white-space:nowrap;
+}
+.chip:hover{color:var(--text);border-color:var(--brand-2);transform:translateY(-1px)}
+.chip[aria-pressed="true"]{
+  color:#04120c;background:linear-gradient(180deg,var(--brand-3),var(--brand-2));
+  border-color:transparent;font-weight:600;box-shadow:0 6px 18px -8px rgba(61,220,151,.8)
+}
+
+.meter{
+  display:flex;align-items:baseline;gap:10px;margin:22px 0 12px;
+  padding-top:18px;border-top:1px solid var(--line-soft);
+}
+.meter .num{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--green);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.meter .of{color:var(--faint);font-size:12px}
+.meter .hint{margin-left:auto;color:var(--faint);font-size:12px}
+.bar{height:3px;border-radius:2px;background:var(--line-soft);overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand-2),var(--brand-3));transition:width .5s var(--ease)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{
+  display:flex;flex-direction:column;gap:8px;text-decoration:none;
+  background:linear-gradient(180deg,var(--panel),var(--bg));
+  border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 15px;
+  transition:transform var(--t2) var(--ease),border-color var(--t2),box-shadow var(--t2);
+  position:relative;overflow:hidden;
+}
+.card::after{
+  content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;
+  background:radial-gradient(50% 100% at 50% 100%,rgba(61,220,151,.16),transparent 70%);
+  opacity:0;transition:opacity var(--t2);
+}
+.card:hover{transform:translateY(-3px);border-color:var(--brand-2);box-shadow:0 18px 40px -22px rgba(0,0,0,.9)}
+.card:hover::after{opacity:1}
+.card .top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card .repo{font-family:var(--mono);font-size:12.5px;color:var(--text);font-weight:600;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{flex:none;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--panel2)}
+.card .claim{color:var(--muted);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .nums{display:flex;gap:12px;font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:auto}
+.card .nums b{color:var(--text);font-weight:600}
+.empty{grid-column:1/-1;text-align:center;color:var(--faint);padding:50px 0;border:1px dashed var(--line);border-radius:var(--r-lg)}
+footer{margin-top:38px;padding-top:16px;border-top:1px solid var(--line-soft);display:flex;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:12px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--green)}
+@media (max-width:520px){
+  .wrap{padding:18px 13px 48px}
+  .grid{grid-template-columns:1fr}
+  .meter .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumb">
+    <a href="../">码探</a><span>/</span><a href="./">全部判定卡</a><span>/</span><span>按条件筛</span>
+  </nav>
+
+  <h1>给我你的条件，<br><em>68 张卡里剩下的都算候选</em></h1>
+  <p class="lead">时间预算是最硬的那个条件——「周末两小时」和「这周每天两小时」能读的东西完全不同。下面的数字都来自判定卡，不是估的。</p>
+
+  <div class="searchrow">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="搜仓库名、主体目录或先读的文件…" autocomplete="off">
+  </div>
+
+  <div class="grp">
+    <div class="k">时间预算</div>
+    <div class="chips" id="g-time"></div>
+  </div>
+  <div class="grp">
+    <div class="k">仓库形态</div>
+    <div class="chips" id="g-shape"></div>
+  </div>
+  <div class="grp">
+    <div class="k">代码体量 · 只算非测试非文档</div>
+    <div class="chips" id="g-size"></div>
+  </div>
+  <div class="grp">
+    <div class="k">排序</div>
+    <div class="chips" id="g-sort"></div>
+  </div>
+
+  <div class="meter">
+    <span class="num" id="count">0</span>
+    <span class="of">/ 68 个仓库</span>
+    <span class="hint" id="hint"></span>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="./hours.html">按投入排的全表</a>
+    <a href="./facts.html">68 个仓库的数字</a>
+    <a href="./method.html">这些数字怎么算的</a>
+    <a href="./data.json">开放数据</a>
+  </footer>
+</div>
+<script>
+const SHAPES = {library:'库', monorepo:'多包仓库', cli:'命令行工具', app:'应用', 'script-collection':'脚本集合', unsupported:'读不了'};
+const groups = {
+  time: {key:'time', items:[['45','45 分钟内',45],['120','2 小时内',120],['360','6 小时内',360],['','不限','']]},
+  shape:{key:'shape', items:[['','全部',''],['library','库','library'],['monorepo','多包','monorepo'],['cli','命令行','cli'],['app','应用','app']]},
+  size: {key:'size', items:[['1000','1 千行内',1000],['5000','5 千行内',5000],['20000','2 万行内',20000],['','不限','']]},
+  sort: {key:'sort', items:[['time','按读得完的时间',"time"],['lines','按体量',"lines"],['name','按名字',"name"]]},
+};
+const state = {q:'', time:'', shape:'', size:'', sort:'time'};
+let ALL = [];
+
+function fmt(n){ return n.toLocaleString('en-US'); }
+function minutes(m){ return m >= 90 ? `${(m/60).toFixed(1)} 小时` : `${Math.round(m)} 分钟`; }
+
+function buildGroup(g){
+  const el = document.getElementById('g-'+g.key);
+  el.innerHTML = '';
+  for (const [val, label] of g.items){
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type='button';
+    b.setAttribute('aria-pressed', String(String(state[g.key]) === String(val)));
+    b.textContent = label;
+    b.onclick = () => { state[g.key] = val; sync('push'); render(); };
+    el.appendChild(b);
+  }
+}
+
+function sync(mode){
+  const p = new URLSearchParams();
+  for (const k of ['q','time','shape','size','sort']) if (state[k]) p.set(k, state[k]);
+  const url = p.toString() ? `?${p}` : location.pathname;
+  if (mode === 'push') history.replaceState(null, '', url);
+  for (const g of Object.values(groups)) buildGroup(g);
+}
+
+function match(r){
+  if (state.shape && r.shape !== state.shape) return false;
+  const min = r.route?.coreMinutes;
+  if (state.time && (min == null || min > Number(state.time))) return false;
+  if (state.size && r.lines > Number(state.size)) return false;
+  if (state.q){
+    const hay = [r.repo, ...(r.judgments||[]).map(j => `${j.claim} ${j.detail} ${j.evidence||''}`)].join(' ').toLowerCase();
+    if (!hay.includes(state.q.toLowerCase())) return false;
+  }
+  return true;
+}
+
+function render(){
+  let rows = ALL.filter(match);
+  if (state.sort === 'lines') rows.sort((a,b)=>a.lines-b.lines);
+  else if (state.sort === 'name') rows.sort((a,b)=>a.repo.localeCompare(b.repo));
+  else rows.sort((a,b)=>(a.route?.coreMinutes ?? 1e9)-(b.route?.coreMinutes ?? 1e9));
+
+  const countEl = document.getElementById('count');
+  countEl.textContent = rows.length;
+  document.getElementById('barfill').style.width = `${(rows.length / Math.max(1, ALL.length)) * 100}%`;
+  document.getElementById('hint').textContent = rows.length
+    ? `总投入约 ${Math.round(rows.reduce((n,r)=>n+(r.route?.coreMinutes||0),0)/60*10)/10} 小时`
+    : '';
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  if (!rows.length){
+    grid.innerHTML = '<div class="empty">这组条件没有仓库。把时间预算或体量放宽一档试试。</div>';
+    return;
+  }
+  for (const r of rows){
+    const a = document.createElement('a');
+    a.className = 'card'; a.href = `./${r.repo.replace('/','-')}.html`;
+    const first = (r.judgments||[])[0];
+    const entry = (r.judgments||[])[1];
+    a.innerHTML = `
+      <div class="top"><span class="repo">${r.repo}</span><span class="tag">${SHAPES[r.shape]||r.shape}</span></div>
+      <div class="claim">${(first?.claim||'').replace(/</g,'&lt;')}</div>
+      <div class="nums">
+        <span><b>${fmt(r.lines)}</b> 行</span>
+        <span><b>${r.route?.coreMinutes!=null?minutes(r.route.coreMinutes):'—'}</b> 够用</span>
+      </div>`;
+    a.title = entry?.evidence ? `先读：${entry.evidence}` : '';
+    grid.appendChild(a);
+  }
+}
+
+async function boot(){
+  const p = new URLSearchParams(location.search);
+  for (const k of ['q','time','shape','size','sort']) if (p.has(k)) state[k] = p.get(k);
+  const res = await fetch('./data.json', {cache:'no-cache'});
+  const data = await res.json();
+  ALL = data.repos || [];
+  document.querySelectorAll('.of').forEach(el => el.textContent = `/ ${ALL.length} 个仓库`);
+  document.getElementById('q').value = state.q;
+  document.getElementById('q').oninput = (e) => { state.q = e.target.value.trim(); sync('push'); render(); };
+  sync();
+  render();
+}
+boot().catch(e => {
+  document.getElementById('grid').innerHTML = '<div class="empty">数据没读出来，刷新一次试试。</div>';
+  console.error(e);
+});
+</script>
+</body>
+</html>
