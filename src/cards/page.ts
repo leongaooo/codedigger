@@ -303,16 +303,39 @@ export interface IndexItem {
   firstClaim: string;
   files: number;
   lines: number;
+  shape: string;
 }
 
 export function renderIndexPage(items: IndexItem[], origin: string, generatedAt: string): string {
+  const SHAPE_CN: Record<string, string> = {
+    library: '库',
+    cli: '命令行',
+    monorepo: '多包',
+    'script-collection': '脚本',
+    app: '应用',
+    unsupported: '读不了',
+  };
+  const order = ['library', 'monorepo', 'app', 'cli', 'script-collection', 'unsupported'];
+  const count = new Map<string, number>();
+  for (const it of items) count.set(it.shape, (count.get(it.shape) ?? 0) + 1);
+
+  const chips = [
+    `<button type="button" class="chip on" data-k="all">全部<b>${items.length}</b></button>`,
+    ...order
+      .filter((k) => count.get(k))
+      .map(
+        (k) =>
+          `<button type="button" class="chip" data-k="${k}">${SHAPE_CN[k] ?? k}<b>${count.get(k)}</b></button>`,
+      ),
+  ].join('');
+
   const rows = items
     .map(
       (it) => `
-    <a class="row" href="./${esc(it.owner)}-${esc(it.name)}.html">
+    <a class="row" data-shape="${esc(it.shape)}" data-q="${esc((it.owner + '/' + it.name + ' ' + it.headline).toLowerCase())}" href="./${esc(it.owner)}-${esc(it.name)}.html">
       <div class="rowhead">
         <span class="rn">${esc(it.owner)}/<b>${esc(it.name)}</b></span>
-        <span class="rf">${it.files} 文件 · ${it.lines.toLocaleString('en-US')} 行</span>
+        <span class="rside"><span class="rk">${SHAPE_CN[it.shape] ?? it.shape}</span><span class="rf">${it.files} 文件 · ${it.lines.toLocaleString('en-US')} 行</span></span>
       </div>
       <div class="rh">${esc(it.headline)}</div>
     </a>`,
@@ -320,7 +343,24 @@ export function renderIndexPage(items: IndexItem[], origin: string, generatedAt:
     .join('');
 
   const css = BASE_CSS + `
-.list{margin-top:8px}
+.list{margin-top:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;align-items:center}
+.chip{
+  font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--faint);
+  background:rgba(255,255,255,.02);border:1px solid var(--soft);border-radius:999px;
+  padding:6px 12px;cursor:pointer;transition:color .18s,border-color .18s,background .18s;
+}
+.chip b{font-weight:600;margin-left:6px;color:var(--muted)}
+.chip:hover{color:var(--text);border-color:var(--line)}
+.chip.on{color:var(--text);border-color:rgba(124,231,193,.45);background:rgba(124,231,193,.08)}
+.chip.on b{color:#7ce7c1}
+.search{
+  flex:1 1 180px;min-width:150px;font:inherit;font-size:13px;color:var(--text);
+  background:rgba(255,255,255,.02);border:1px solid var(--soft);border-radius:999px;
+  padding:7px 14px;outline:none;transition:border-color .18s;
+}
+.search:focus{border-color:rgba(124,231,193,.4)}
+.search::placeholder{color:var(--faint)}
 .row{
   display:block;padding:16px 18px;margin:0 0 10px;border-radius:12px;
   border:1px solid var(--soft);color:inherit;
@@ -331,12 +371,15 @@ export function renderIndexPage(items: IndexItem[], origin: string, generatedAt:
 .rowhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
 .rn{font-family:var(--mono);font-size:13px;color:var(--muted)}
 .rn b{color:var(--text)}
+.rside{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rk{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#7ce7c1;border:1px solid rgba(124,231,193,.28);border-radius:5px;padding:1px 6px}
 .rf{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
 .rh{margin-top:7px;font-size:17px;font-weight:700;line-height:1.45}
-.rc{margin-top:5px;font-size:13.5px;color:var(--muted)}
+.empty{display:none;padding:26px 4px;color:var(--faint);font-size:13.5px}
 `;
 
   const title = `判定卡库 · ${items.length} 个仓库，每个都给五条判断`;
+
   const desc = `${items.length} 个真实开源仓库的代码结构判定：值不值得读、从哪读起、引入代价、维护活跃度、改哪里会疼。每条结论回指源码。`;
 
   return `<!doctype html>
@@ -360,8 +403,10 @@ export function renderIndexPage(items: IndexItem[], origin: string, generatedAt:
     <h1 class="headline">判定卡库</h1>
     <p class="about">${items.length} 个真实仓库，每个先出五条判断再谈问题。判断按决策顺序排：值不值得读、从哪读起、能不能直接用、敢不敢依赖、改哪里会疼。每条都带出处，读不到的就写读不到。</p>
   </header>
+  <div class="filters">${chips}<input class="search" id="q" type="search" placeholder="搜仓库名或结论" aria-label="搜索"></div>
   <div class="sectitle">按收录顺序</div>
   <div class="list">${rows}</div>
+  <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
   <div class="cta">
     <p>想看自己的仓库？丢个地址进去，不用注册。</p>
     <a class="btn" href="${esc(origin)}/">打开码探 →</a>
@@ -371,6 +416,35 @@ export function renderIndexPage(items: IndexItem[], origin: string, generatedAt:
     <a href="${esc(origin)}/">${esc(origin.replace(/^https?:\/\//, ''))}</a>
   </footer>
 </div>
+<script>
+(function(){
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var rows=[].slice.call(document.querySelectorAll('.row'));
+  var q=document.getElementById('q');
+  var none=document.getElementById('none');
+  var k='all',t='';
+  function apply(){
+    var shown=0;
+    rows.forEach(function(r){
+      var ok1=(k==='all'||r.getAttribute('data-shape')===k);
+      var ok2=!t||(r.getAttribute('data-q')||'').indexOf(t)>=0;
+      var on=ok1&&ok2;
+      r.style.display=on?'':'none';
+      if(on)shown++;
+    });
+    none.style.display=shown?'none':'block';
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click',function(){
+      chips.forEach(function(x){x.classList.remove('on');});
+      c.classList.add('on');
+      k=c.getAttribute('data-k');
+      apply();
+    });
+  });
+  q.addEventListener('input',function(){t=q.value.trim().toLowerCase();apply();});
+})();
+</script>
 </body>
 </html>`;
 }

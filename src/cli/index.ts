@@ -620,6 +620,7 @@ async function cmdCards() {
       firstClaim: packed.brief.lines[0]?.claim ?? '',
       files: packed.size.files,
       lines: packed.size.lines,
+      shape: packed.card.shape,
     });
     ok++;
     console.log(`✓ ${tag} → ${file}`);
