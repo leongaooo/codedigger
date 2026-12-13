@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三周读完 10 个仓库 · 码探</title>
+<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v61 的演进、以及"读完要多久"的算法也在这里。">
+<link rel="canonical" href="https://codedigger.leongao.me/cards/plan.html">
+<style>
+:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#111a1e;
+  --line:#243138;--soft:#1a242a;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.72;
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(61,220,151,.10), transparent 62%),
+    radial-gradient(700px 420px at 8% 0%, rgba(111,211,255,.06), transparent 58%);
+  background-repeat:no-repeat;background-attachment:fixed;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.edge{height:2px;background:linear-gradient(90deg,transparent,#3ddc97,#6fd3ff,transparent);opacity:.55}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;font-size:12.5px;color:var(--muted)}
+.bar .home{display:flex;align-items:center;gap:8px;color:var(--text)}
+.bar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.7)}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:26px 0 10px}
+h1{font-size:clamp(26px,4.8vw,38px);line-height:1.26;letter-spacing:-.02em;margin:0 0 14px}
+h1 em{font-style:normal;color:var(--green)}
+.lede{color:var(--muted);margin:0 0 30px;max-width:60ch;font-size:14.5px}
+h2{font-size:19px;margin:36px 0 10px;letter-spacing:-.01em}
+h2 span{font-family:var(--mono);font-size:12px;color:var(--faint);margin-right:8px}
+p{color:var(--muted);margin:0 0 12px}
+p b,li b{color:var(--text)}
+ol,ul{color:var(--muted);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+code{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--soft);border-radius:4px;padding:1px 5px;color:var(--text)}
+
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px;background:linear-gradient(180deg,rgba(255,255,255,.022),transparent 65%)}
+.card .h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.card .n{font-family:var(--mono);font-size:12px;color:#7ce7c1}
+.card .t{font-size:16.5px;font-weight:700}
+.card dl{margin:8px 0 0;display:grid;grid-template-columns:86px 1fr;gap:8px 12px;font-size:13.5px}
+.card dt{color:var(--faint);font-family:var(--mono);font-size:11.5px;padding-top:2px}
+.card dd{margin:0;color:var(--muted)}
+.card dd b{color:var(--text)}
+
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 4px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 4px}
+.tw table{min-width:600px;margin:0}
+@media(max-width:560px){.tw table{font-size:12.5px;min-width:560px}}
+th,td{padding:9px 10px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);font-weight:500}
+td{color:var(--muted)}
+td.v{font-family:var(--mono);color:#7ce7c1;white-space:nowrap}
+
+.note{border-left:2px solid var(--line);padding:2px 0 2px 14px;margin:22px 0;color:var(--muted);font-size:13.5px}
+.cta{margin-top:34px}
+.cta .btn{display:inline-block;margin:6px 8px 6px 0;padding:10px 16px;border-radius:9px;border:1px solid var(--line);color:var(--text);font-size:13.5px;background:var(--panel)}
+.cta .btn.primary{border-color:rgba(61,220,151,.5);background:rgba(61,220,151,.1);color:#fff}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--faint);font-size:12px;padding:28px 0 0;margin-top:34px;border-top:1px solid var(--soft)}
+@media (max-width:560px){
+  .card dl{grid-template-columns:1fr;gap:2px 0}
+  .card dt{padding-top:8px}
+}
+.week{border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 18px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%)}
+.week .wk{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.week .wn{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:#7ce7c1}
+.week .wt{font-size:17px;font-weight:700;margin:2px 0 6px}
+.week .budget{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap}
+.week table{min-width:0;width:100%}
+.week th{font-size:10.5px}
+.week td{padding:10px 8px}
+.week td:first-child{white-space:nowrap}
+.week td.n{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap;text-align:right}
+.mini{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;background:rgba(111,211,255,.04)}
+.mini .mt{font-size:14px;font-weight:700;margin-bottom:4px}
+</style>
+<style>.week td:first-child a{font-weight:600}</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap">
+  <div class="bar">
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="./">全部判定卡</a>
+  </div>
+
+  <p class="kicker">路线 · 从 65 张卡里挑 10 个，排成三周</p>
+  <h1>三周读完 10 个仓库，<br><em>每周 4 小时</em></h1>
+  <p class="lede">顺序不是按热度排的，是按「你现在能不能读懂下一个」排的：先看一个 44 行的库，确认「读完一个库」是什么感觉；再看状态与请求怎么被组织；最后才碰多包的大工程。每个仓库配一个读完标准——<b>一句话，能指到文件</b>。写不出来，就是还没读懂。</p>
+
+  <div class="note">三条规矩：① 不读整仓，只读卡上标的「够用线」；② 每一格的时间按 40 行/分钟精读算，你读得快就直接减半；③ 读完不写那句话，就当没读——这一页的产出是十句话，不是十次浏览。</div>
+  <div class="week">
+    <div class="wk"><span class="wn">WEEK 01</span><span class="budget">5 个 · 2,746 行 · 约 2 小时</span></div>
+    <div class="wt">先看见「一个库能有多小」</div>
+    <div class="tw"><table>
+      <thead><tr><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
+      <tbody>
+      <tr><td><a href="lukeed-clsx.html">clsx</a></td><td class="n">44</td><td class="n">3 分</td><td>参数里字符串、对象、数组三种形态，是在哪个函数的哪几行被拍平的</td></tr>
+      <tr><td><a href="ai-nanoid.html">nanoid</a></td><td class="n">264</td><td class="n">5 分</td><td>随机字节来自哪个 Web API，为什么不能用 Math.random</td></tr>
+      <tr><td><a href="unjs-ofetch.html">ofetch</a></td><td class="n">722</td><td class="n">20 分</td><td>一个请求从 ofetch() 到 window.fetch 之间经过几个钩子、按什么顺序</td></tr>
+      <tr><td><a href="sindresorhus-ky.html">ky</a></td><td class="n">2,012</td><td class="n">50 分</td><td>重试是谁触发的、在哪一步判定「这次算失败」</td></tr>
+      <tr><td><a href="immerjs-immer.html">immer</a></td><td class="n">1,745</td><td class="n">45 分</td><td>改草稿对象为什么不动原对象——Proxy 的哪个 trap 在挡</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="week">
+    <div class="wk"><span class="wn">WEEK 02</span><span class="budget">4 个 · 11,741 行 · 约 5 小时</span></div>
+    <div class="wt">看结构：状态、渲染、请求怎么被组织</div>
+    <div class="tw"><table>
+      <thead><tr><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
+      <tbody>
+      <tr><td><a href="preactjs-preact.html">preact</a></td><td class="n">1,643</td><td class="n">40 分</td><td>setState 之后到 DOM 变化之间，哪一步做了 diff</td></tr>
+      <tr><td><a href="vuejs-pinia.html">pinia</a></td><td class="n">2,448</td><td class="n">1 小时</td><td>store 定义之后值存在哪，组件靠什么读到它</td></tr>
+      <tr><td><a href="unjs-h3.html">h3</a></td><td class="n">2,074</td><td class="n">50 分</td><td>一个请求进来，事件对象由谁创建，中间件按什么顺序串</td></tr>
+      <tr><td><a href="honojs-hono.html">hono</a></td><td class="n">5,576</td><td class="n">2.3 小时</td><td>路由匹配和中间件执行为什么能在同一棵树里完成</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="week">
+    <div class="wk"><span class="wn">WEEK 03</span><span class="budget">1 个 · 11,017 行 · 约 4.6 小时</span></div>
+    <div class="wt">看大工程：多包与插件系统</div>
+    <div class="tw"><table>
+      <thead><tr><th>仓库</th><th class="n">够用行数</th><th class="n">时间</th><th>读完写一句话</th></tr></thead>
+      <tbody>
+      <tr><td><a href="vitejs-vite.html">vite</a></td><td class="n">11,017</td><td class="n">4.6 小时</td><td>dev 和 build 分别从哪个入口进，插件钩子在哪一步被调用</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="mini">
+    <div class="mt">只有 3 小时？读前 6 个就够了</div>
+    <p style="margin:0">clsx → nanoid → ofetch → ky → immer → preact，合计 6,430 行、约 2 小时 45 分。走完这一遍，你会知道「读一个库」到底在读什么：入口、数据结构、一个关键设计决策。第 2、3 周留给真要动手改它们的时候。</p>
+  </div>
+
+  <h2><span>怎么算</span>为什么是这三档，不是随机挑的</h2>
+  <p><b>第一档全部在 3,000 行以内</b>：一个下午能读完，而且读完真的能复述它的工作方式。这一档的作用不是学知识，是校准手感——你在 44 行里看到的「参数拍平」，和你在 vite 里看到的「插件钩子」，是同一种阅读动作。</p>
+  <p><b>第二档是「有状态」的库</b>：preact 的 diff、pinia 的响应式存储、h3 的中间件链、hono 的路由树——它们都有一个「东西在流动」的主线，读的时候要跟着一次调用走完整条路，而不是按目录读。</p>
+  <p><b>第三档只放一个</b>：vite 有 11,017 行够用线、4.6 小时，还要跨多个包。放两个就变成「计划完成后半段必然拖延」，那比不排计划更糟。读完它，你就有了读任何多包仓库的模板。</p>
+
+  <h2><span>没选的</span>为什么 zod、tailwind、esbuild 不在里面</h2>
+  <p>它们不是不重要，是<b>不够「一周内能读完」</b>：zod 够用线 15,803 行（6.6 小时）、tailwindcss 13,107 行（5.5 小时）、esbuild 14,515 行（6 小时）。三个都放进三周，每周就要 8 小时以上，计划会在第 10 天死掉。它们适合当成「第二遍」——等你读完 vite、知道多包仓库长什么样，再回头挑其中一个按模块拆着读。</p>
+
+  <h2><span>验收</span>十句话长什么样算合格</h2>
+  <p>合格的标准只有一个：<b>这句话里有一个你能点开的位置</b>。比如「immer 靠 Proxy 的 set trap 记下改动」不合格，因为它没指到东西；「immer 的 produce 在 src/core/proxy.ts 里 createProxy 造了一层 Proxy，set trap 把改动记进 copy_」合格，因为你能点进去核对。</p>
+  <p>这也是判定卡每一条判断都挂文件路径和行号的原因：<b>可核对</b>比「说得漂亮」重要。</p>
+  <div class="cta">
+    <a class="btn primary" href="./">挑一个开始 →</a>
+    <a class="btn" href="./hours.html">按投入筛：一杯咖啡能读完的</a>
+    <a class="btn" href="./facts.html">65 个仓库的数字</a>
+    <a class="btn" href="./method.html">这些数字怎么算的</a>
+  </div>
+
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="../">codedigger.leongao.me</a>
+  </footer>
+</div>
+</body>
+</html>

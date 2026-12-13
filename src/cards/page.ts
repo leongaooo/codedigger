@@ -551,6 +551,11 @@ export function renderIndexPage(
   <div class="list">${rows}</div>
   <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
   <div class="duos" style="margin:14px 0 22px">
+  <a class="duo" href="./plan.html">
+    <span class="dvs">三周路线</span>
+    <span class="dn">三周读完 ${items.length} 个里的 10 个</span>
+    <span class="dq">每周 4 小时，按「小库 → 有状态的库 → 大工程」排，每步一个可验证的产出</span>
+  </a>
   <a class="duo" href="./hours.html">
     <span class="dvs">按时间挑</span>
     <span class="dn">你现在有多少时间，就读哪个</span>
@@ -560,6 +565,11 @@ export function renderIndexPage(
     <span class="dvs">横向体检</span>
     <span class="dn">把 ${items.length} 个仓库摆在一起看</span>
     <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
+  </a>
+  <a class="duo" href="./facts.html">
+    <span class="dvs">数字</span>
+    <span class="dn">${items.length} 个仓库的数一遍</span>
+    <span class="dq">形态分布、读完要多久、装完带进几个依赖、主体多在哪</span>
   </a>
   <a class="duo" href="./method.html">
     <span class="dvs">方法</span>

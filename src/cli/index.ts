@@ -803,6 +803,7 @@ async function cmdCards() {
     `  <url><loc>${origin}/cards/method.html</loc></url>`,
     `  <url><loc>${origin}/cards/hours.html</loc></url>`,
     `  <url><loc>${origin}/cards/facts.html</loc></url>`,
+    `  <url><loc>${origin}/cards/plan.html</loc></url>`,
     '</urlset>',
     '',
   ].join('\n');

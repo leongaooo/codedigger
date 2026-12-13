@@ -227,6 +227,16 @@ node --experimental-sqlite dist/cli/index.js visual --repo <路径> --out-dir <�
 
 门禁、编译、证据查询都在 AI Graph 侧：`node tools/runtime/cli.mjs validate|compile|query`。示例产物见 ai-graph 仓库的 `demos/codebase-layers/`。
 
+### 三周路线（`cards/plan.html`）
+
+65 张卡解决"要不要读"，这一页解决"先读哪个、什么时候算读完"。10 个仓库分三周、每周约 4 小时：
+
+- **第 1 周**（5 个、2,746 行、约 2 小时）：clsx 44 行 → nanoid → ofetch → ky → immer。全部 3,000 行以内，一个下午能读完，作用是校准"读完一个库"的手感。
+- **第 2 周**（4 个、11,741 行、约 5 小时）：preact → pinia → h3 → hono。都是"有东西在流动"的库，跟着一次调用走完整条路。
+- **第 3 周**（1 个、11,017 行、约 4.6 小时）：vite。只放一个——放两个就是"计划后半段必然拖延"。
+
+每步配一个**读完标准**：一句话，必须能指到文件。写不出来就是没读懂。另给"只有 3 小时"的最小版（前 6 个、6,430 行）。zod / tailwindcss / esbuild 明确写在"没选的"里，理由是够用线 13k–16k 行、放进来计划会死。
+
 ## 已知限制
 
 - **只读**。不改代码、不提 PR、不生成补丁，这是产品边界也是安全边界。
