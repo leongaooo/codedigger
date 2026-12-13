@@ -46,6 +46,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 - **[对读](https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html)**：两份卡并排，同一序号的判断左右对照，回答「这两个，先读哪个」。
 - **[横向体检](https://codedigger.leongao.me/cards/report.html)**：18 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
+- **[方法](https://codedigger.leongao.me/cards/method.html)**：五条判断各自读什么、按什么口径算、规则版本 v13→v19 的演进，以及它不可能知道什么。
 
 判定器也认**仓库自己的表态**：README 里写明「已弃用 / 进入维护模式」时，这条会顶掉 star 数排在健康度第一句（moment、got 都命中过）。版本级弃用（"Got v11 is no longer maintained"）不算，那句说的是某个大版本，不是这个仓库。
 

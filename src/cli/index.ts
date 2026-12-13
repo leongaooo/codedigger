@@ -724,6 +724,7 @@ async function cmdCards() {
     ...indexItems.map((r) => `  <url><loc>${origin}/cards/${r.owner}-${r.name}.html</loc></url>`),
     ...compareLinks.map((c) => `  <url><loc>${origin}/cards/compare/${c.slug}.html</loc></url>`),
     `  <url><loc>${origin}/cards/report.html</loc></url>`,
+    `  <url><loc>${origin}/cards/method.html</loc></url>`,
     '</urlset>',
     '',
   ].join('\n');

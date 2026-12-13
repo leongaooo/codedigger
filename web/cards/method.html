@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五条判断是怎么算出来的 · 码探</title>
+<meta name="description" content="码探判定卡的算法说明：每条判断读什么、按什么口径算、哪些东西它不可能知道。规则版本 v1 到 v19 的演进也在这里。">
+<link rel="canonical" href="https://codedigger.leongao.me/cards/method.html">
+<style>
+:root{
+  --page:#070a0c;--bg:#0e1316;--panel:#111a1e;
+  --line:#243138;--soft:#1a242a;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;
+  --green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.72;
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(61,220,151,.10), transparent 62%),
+    radial-gradient(700px 420px at 8% 0%, rgba(111,211,255,.06), transparent 58%);
+  background-repeat:no-repeat;background-attachment:fixed;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.edge{height:2px;background:linear-gradient(90deg,transparent,#3ddc97,#6fd3ff,transparent);opacity:.55}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;font-size:12.5px;color:var(--muted)}
+.bar .home{display:flex;align-items:center;gap:8px;color:var(--text)}
+.bar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.7)}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:26px 0 10px}
+h1{font-size:clamp(26px,4.8vw,38px);line-height:1.26;letter-spacing:-.02em;margin:0 0 14px}
+h1 em{font-style:normal;color:var(--green)}
+.lede{color:var(--muted);margin:0 0 30px;max-width:60ch;font-size:14.5px}
+h2{font-size:19px;margin:36px 0 10px;letter-spacing:-.01em}
+h2 span{font-family:var(--mono);font-size:12px;color:var(--faint);margin-right:8px}
+p{color:var(--muted);margin:0 0 12px}
+p b,li b{color:var(--text)}
+ol,ul{color:var(--muted);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+code{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--soft);border-radius:4px;padding:1px 5px;color:var(--text)}
+
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px;background:linear-gradient(180deg,rgba(255,255,255,.022),transparent 65%)}
+.card .h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.card .n{font-family:var(--mono);font-size:12px;color:#7ce7c1}
+.card .t{font-size:16.5px;font-weight:700}
+.card dl{margin:8px 0 0;display:grid;grid-template-columns:86px 1fr;gap:8px 12px;font-size:13.5px}
+.card dt{color:var(--faint);font-family:var(--mono);font-size:11.5px;padding-top:2px}
+.card dd{margin:0;color:var(--muted)}
+.card dd b{color:var(--text)}
+
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 4px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint);font-weight:500}
+td{color:var(--muted)}
+td.v{font-family:var(--mono);color:#7ce7c1;white-space:nowrap}
+
+.note{border-left:2px solid var(--line);padding:2px 0 2px 14px;margin:22px 0;color:var(--muted);font-size:13.5px}
+.cta{margin-top:34px}
+.cta .btn{display:inline-block;margin:6px 8px 6px 0;padding:10px 16px;border-radius:9px;border:1px solid var(--line);color:var(--text);font-size:13.5px;background:var(--panel)}
+.cta .btn.primary{border-color:rgba(61,220,151,.5);background:rgba(61,220,151,.1);color:#fff}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--faint);font-size:12px;padding:28px 0 0;margin-top:34px;border-top:1px solid var(--soft)}
+@media (max-width:560px){
+  .card dl{grid-template-columns:1fr;gap:2px 0}
+  .card dt{padding-top:8px}
+}
+</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap">
+  <div class="bar">
+    <a class="home" href="../"><span class="dot"></span>码探 CodeDigger</a>
+    <a href="./">全部判定卡</a>
+  </div>
+
+  <p class="kicker">方法 · 五条判断的算法与边界</p>
+  <h1>这五条判断，<br><em>每一条都是怎么算出来的？</em></h1>
+  <p class="lede">判定卡不调大模型写读后感。五条判断各有一套固定的口径，全部来自对仓库的静态读取和 GitHub 公开元数据。这一页把口径和边界摊开：它怎么得出这句话，以及它不可能知道什么。</p>
+
+  <div class="note">三条铁律：① 每条判断都挂出处（文件路径 + 行号或命令），能点回 GitHub；② 读不到就写"不知道"，不拿相近的东西补；③ 只读不改，不执行仓库里的任何代码。</div>
+
+  <h2><span>01</span>值不值得读：主体在哪、占全仓多少</h2>
+  <div class="card">
+    <div class="h"><span class="n">读什么</span><span class="t">全部源码文件的行数与引用关系</span></div>
+    <dl>
+      <dt>扫描规则</dt><dd>遍历仓库，跳过 <code>node_modules</code>、<code>dist</code>、<code>vendor</code> 等依赖与产物目录；一级子目录另有一份更严的忽略名单（<code>perf/</code>、<code>bench/</code>、<code>example/</code>、<code>demo/</code>、<code>fixtures/</code>、<code>samples/</code>、<code>min/</code>），只在顶层生效，避免误伤 <code>src/main/java/...</code> 这种真实包路径</dd>
+      <dt>单文件上限</dt><dd>600KB。超过的不读——打包产物通常在这个量级，读了会把"主体"判成 <code>lodash.js</code> 或 <code>moment.min.js</code></dd>
+      <dt>怎么算主体</dt><dd>把文件按目录聚成模块，取行数最多的那一个；分母是"代码行"，测试与文档不计入</dd>
+      <dt>太小不算</dt><dd>少于 40 行、或占全仓不到 1% 的文件，不会被当成主体——避免把 41 行的工具文件说成"地基"</dd>
+    </dl>
+  </div>
+
+  <h2><span>02</span>从哪读起：哪个文件是地基</h2>
+  <div class="card">
+    <div class="h"><span class="n">读什么</span><span class="t">import / require / use 的静态引用图</span></div>
+    <dl>
+      <dt>建图</dt><dd>解析源码里的导入语句，得到"谁引用谁"的边；<code>import</code>、<code>require</code>、<code>use</code>、<code>mod</code> 都算</dd>
+      <dt>选地基</dt><dd>在主模块里取"被引用次数最多、且自身规模最大"的文件。被很多人依赖，改它的风险最高，读它的收益也最高</dd>
+      <dt>为什么不是入口文件</dt><dd>入口只说明"从哪进来"，不说明"里面的东西互相依赖在哪"。库的入口往往是一堆 re-export，读它学不到结构</dd>
+    </dl>
+  </div>
+
+  <h2><span>03</span>能不能直接用：引入要付什么代价</h2>
+  <div class="card">
+    <div class="h"><span class="n">读什么</span><span class="t">package.json / go.mod / Cargo.toml / pyproject.toml</span></div>
+    <dl>
+      <dt>运行时依赖</dt><dd>只数 <code>dependencies</code>，不数 <code>devDependencies</code>；逐个列出名字，不合并成"若干"</dd>
+      <dt>运行环境</dt><dd><code>engines</code> 字段原样引用；有类型声明（<code>types</code>/<code>typings</code> 或 <code>.d.ts</code>）单独标出</dd>
+      <dt>形态</dt><dd>库（可安装）/ 多包（需进子目录）/ 应用（要跑起来）/ 脚本集合（只能抄流程）——形态决定"能不能直接用"，比依赖数更关键</dd>
+    </dl>
+  </div>
+
+  <h2><span>04</span>敢不敢依赖：它明年还活着吗</h2>
+  <div class="card">
+    <div class="h"><span class="n">读什么</span><span class="t">README 自述 → 归档状态 → 提交历史 → star</span></div>
+    <dl>
+      <dt>第一优先</dt><dd><b>维护者自己说的话</b>。README 里写明"已弃用 / 进入维护模式"时，这句原话排在第一位。版本级弃用（"v11 不再维护"）不算，那说的是某个大版本</dd>
+      <dt>第二优先</dt><dd>仓库是否被作者归档（GitHub archived）：只读，不会再合入改动</dd>
+      <dt>第三</dt><dd>完整 git 历史可用时，看最近提交、近 90 天提交数、贡献者、最新 tag；镜像里没有 <code>.git</code> 时降级到 GitHub 的 <code>pushed_at</code></dd>
+      <dt>最后</dt><dd>star 与 fork 只作为背景，不作为结论。star 高不等于在维护</dd>
+    </dl>
+  </div>
+
+  <h2><span>05</span>改哪里会疼：动它之前先看几处</h2>
+  <div class="card">
+    <div class="h"><span class="n">读什么</span><span class="t">最大的单文件 + 它的入度</span></div>
+    <dl>
+      <dt>选谁</dt><dd>全仓最大的代码文件（同样受 600KB 上限与目录忽略规则约束）</dd>
+      <dt>疼在哪</dt><dd>报出它被多少个文件引用（fan-in）。引用多说明牵一发动全身；引用少不等于不重要——库的入口是给外部 <code>require</code> 的，仓内静态图看不到外部引用，这一点卡片会明说</dd>
+    </dl>
+  </div>
+
+  <h2><span>06</span>它不可能知道的东西</h2>
+  <ul>
+    <li><b>运行期行为</b>：不执行代码，也不跑测试。它读的是结构，不是"这段逻辑对不对"。</li>
+    <li><b>语义质量</b>：命名好坏、抽象是否合理、注释是否准确，它判断不了。</li>
+    <li><b>外部引用</b>：仓内静态图看不到别的项目怎么用它，所以"引用少"不能推出"不重要"。</li>
+    <li><b>未写下来的弃用</b>：维护者只在 issue 里说"项目停了"、或弃用公告放在 <code>docs/</code> 深处，它读不到。</li>
+    <li><b>非代码资产</b>：文档型仓库的价值在文档与规则里，它只能提示"主体不是代码"，不能替你读懂。</li>
+  </ul>
+  <p>这些边界会写在每张卡的"边界"区块里，而不是藏在方法页。</p>
+
+  <h2><span>07</span>规则版本：每一版都在修自己的错</h2>
+  <table>
+    <thead><tr><th>版本</th><th>改了什么</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td class="v">v10 → v13</td><td>忽略规则拆成"任意深度"与"仅一级子目录"两级；单文件上限 240KB → 600KB；主体加相对阈值</td><td>lodash 被 <code>perf/</code> 抢走主体、moment 被判到构建产物、petclinic 被判成"读不了"</td></tr>
+      <tr><td class="v">v14</td><td>拿不到 GitHub 元数据时不写缓存</td><td>一次限流被缓存永久钉在 16 张卡上，卡上写"无法核实"，实际是"没查到"</td></tr>
+      <tr><td class="v">v15 → v18</td><td>读 README 自述的弃用 / 维护模式声明</td><td>star 与推送时间回答不了"敢不敢依赖"，维护者自己的话才行</td></tr>
+      <tr><td class="v">v19</td><td>排除版本级弃用；归档状态进第一句</td><td>「Got v11 is no longer maintained」被误当成整仓弃用，会把 v14 用户吓跑</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:14px">每一版的具体错法与复现过程写在<a href="../writing/">实战记录</a>里，包括它怎么骗过自己的规则。</p>
+
+  <div class="cta">
+    <a class="btn primary" href="./">看 18 张判定卡 →</a>
+    <a class="btn" href="./report.html">横向体检：18 个仓库摆一起</a>
+    <a class="btn" href="../writing/">实战记录：每一版错在哪</a>
+  </div>
+
+  <footer>
+    <span>码探 CodeDigger · 只读的代码仓库理解工具</span>
+    <a href="../">codedigger.leongao.me</a>
+  </footer>
+</div>
+</body>
+</html>

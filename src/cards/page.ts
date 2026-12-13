@@ -339,7 +339,7 @@ export function renderCardPage(input: CardPageInput): string {
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
     <a class="btn" href="${esc(origin)}/?repo=${encodeURIComponent(`${owner}/${name}`)}">换个仓库再判一次 →</a>
     <a class="btn ghost" href="${esc(repoUrl)}" rel="nofollow noopener">看源码</a>
-    <a class="btn ghost" href="${esc(origin)}/writing/">这些判断怎么来的</a>
+    <a class="btn ghost" href="${esc(origin)}/cards/method.html">这些判断怎么算的</a>
   </div>
 
   <footer>
@@ -495,7 +495,19 @@ export function renderIndexPage(
   <div class="sectitle">按收录顺序</div>
   <div class="list">${rows}</div>
   <div class="empty" id="none">没有匹配的仓库，换个词试试。</div>
-  <a class="duo" href="./report.html" style="margin:14px 0 22px">
+  <div class="duos" style="margin:14px 0 22px">
+  <a class="duo" href="./report.html">
+    <span class="dvs">横向体检</span>
+    <span class="dn">把 ${items.length} 个仓库摆在一起看</span>
+    <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
+  </a>
+  <a class="duo" href="./method.html">
+    <span class="dvs">方法</span>
+    <span class="dn">五条判断怎么算出来的</span>
+    <span class="dq">口径、边界、规则版本演进</span>
+  </a>
+  </div>
+  <a class="duo" href="./report.html" style="display:none">
     <span class="dvs">横向体检</span>
     <span class="dn">把 ${items.length} 个仓库摆在一起看</span>
     <span class="dq">类型分布、主体占比、依赖数量、谁被引用最多</span>
