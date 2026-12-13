@@ -41,6 +41,8 @@ export interface PkgFacts {
   ecosystem?: 'npm' | 'go' | 'python' | 'rust' | 'java';
   /** 根包标了 private 就没法 npm i 根包，只能装子包——这是真实会踩的坑 */
   private?: boolean;
+  /** workspaces 声明的原始 glob（`pkgs/*`、`packages/*`…）：目录名不叫 packages 时唯一可靠的线索 */
+  workspaceGlobs?: string[];
   /** 子包清单（monorepo 才有）：第 3 条判断要指名"哪些子包真的是内容" */
   subPackages?: { dir: string; name: string | null; lines: number; private: boolean }[];
 }
@@ -183,9 +185,11 @@ function detectKind(
   const binReal = binPaths.length > 0;
   const hasExportsField = pkg.exports !== undefined;
   const hasEntryField = pkg.main !== undefined || pkg.module !== undefined;
-  // 有 bin 又没有 exports（只有 main）的包，用户是敲命令用的，不是 import 用的。
-  // snapai 就是这种：main 指向 dist/index.js，但真正的入口是 bin/snapai.js。
-  if (binReal && !hasExportsField) return 'cli';
+  // 有 bin 又没有 exports（也没有 main）的包，用户是敲命令用的。
+  // 但 pino 这种「库 + 附带一个 CLI」的包不能判成命令行工具：它有 main，
+  // 99% 的人是 import 它当日志库用，install 完敲 pino 只是附带能力。
+  const binOnly = binReal && !hasExportsField && !hasEntryField && !hasRootIndex;
+  if (binOnly) return 'cli';
   if (hasExportsField || hasEntryField) return 'library';
   // express 5 的 package.json 里没有 main，靠 Node 的默认入口 index.js 被人 require。
   // 只认字段不认文件，会把 Node 最有名的框架判成"脚本集合"，这是硬伤。
@@ -215,14 +219,61 @@ function locatePkg(root: string): { file: string; dir: string | null; base: stri
  * monorepo 的子包清单：只列真的带 package.json 的子目录，并把行数从纯代码行聚合里取。
  * 作用是让第 3 条判断能指名"哪些子包是内容、哪些是适配"，而不是所有多包仓库说同一句。
  */
+
+/**
+ * workspaces 的原始 glob。date-fns 的包在 pkgs/、drizzle 的包直接平铺在根目录，
+ * 只看目录名会以为「这仓库没拆包」，第 3 条就会建议装一个叫 @date-fns/root 的壳。
+ */
+function readWorkspaceGlobs(root: string, raw: { workspaces?: unknown }): string[] {
+  const out: string[] = [];
+  const w = raw.workspaces;
+  if (Array.isArray(w)) out.push(...w.filter((x): x is string => typeof x === 'string'));
+  else if (w && typeof w === 'object' && Array.isArray((w as { packages?: unknown }).packages)) {
+    out.push(...((w as { packages: unknown[] }).packages).filter((x): x is string => typeof x === 'string'));
+  }
+  for (const f of ['pnpm-workspace.yaml', 'pnpm-workspace.yml']) {
+    const y = join(root, f);
+    if (!existsSync(y)) continue;
+    let inPkgs = false;
+    for (const line of readFileSync(y, 'utf8').split('\n')) {
+      if (/^packages:\s*$/.test(line)) { inPkgs = true; continue; }
+      if (!inPkgs) continue;
+      const m = /^\s*-\s*['"]?([^'"#]+?)['"]?\s*$/.exec(line);
+      if (m) out.push(m[1].trim());
+      else if (/^\S/.test(line)) inPkgs = false;
+    }
+  }
+  return [...new Set(out)];
+}
+
 function readSubPackages(
   root: string,
   code: Map<string, { lines: number; files: number }>,
+  globs: string[] = [],
 ): { dir: string; name: string | null; lines: number; private: boolean }[] {
-  const groups = readdirSync(root, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^(packages?|libs?|modules?|apps?|crates?|plugins?)([-_].*)?$/.test(d.name))
-    .map((d) => d.name)
-    .sort();
+  const groupSet = new Set(
+    readdirSync(root, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && /^(packages?|pkgs?|libs?|modules?|apps?|crates?|plugins?)([-_].*)?$/.test(d.name))
+      .map((d) => d.name),
+  );
+  // workspaces glob 里的一级通配（`pkgs/*`、`drizzle-*` 这类）也要能展开
+  const flatDirs = new Set<string>();
+  for (const g of globs) {
+    const g2 = g.replace(/^\.\//, '').replace(/\/+$/, '');
+    if (g2.startsWith('!')) continue;
+    const m = /^([\w@.-]+)\/\*\*?$/.exec(g2);
+    if (m && !m[1].includes('*')) { groupSet.add(m[1]); continue; }
+    if (/^[\w@.-]+$/.test(g2)) flatDirs.add(g2);
+    const pre = /^([\w@.-]+)\*$/.exec(g2);
+    if (pre) {
+      try {
+        for (const d of readdirSync(root, { withFileTypes: true })) {
+          if (d.isDirectory() && d.name.startsWith(pre[1])) flatDirs.add(d.name);
+        }
+      } catch { /* noop */ }
+    }
+  }
+  const groups = [...groupSet].sort();
   const out: { dir: string; name: string | null; lines: number; private: boolean }[] = [];
   for (const g of groups) {
     let subs: string[] = [];
@@ -251,6 +302,20 @@ function readSubPackages(
       const lines = code.get(dir)?.lines ?? 0;
       out.push({ dir, name, lines, private: priv });
     }
+  }
+  // 根目录平铺的子包（drizzle-orm/、drizzle-kit/ 直接挂在根上）
+  for (const dir of [...flatDirs].sort()) {
+    if (out.some((x) => x.dir === dir)) continue;
+    const pj = join(root, dir, 'package.json');
+    if (!existsSync(pj)) continue;
+    let name: string | null = null;
+    let priv = false;
+    try {
+      const raw = JSON.parse(readFileSync(pj, 'utf8')) as { name?: string; private?: boolean };
+      name = typeof raw.name === 'string' ? raw.name : null;
+      priv = raw.private === true;
+    } catch { /* noop */ }
+    out.push({ dir, name, lines: code.get(dir)?.lines ?? 0, private: priv });
   }
   return out.sort((a, b) => b.lines - a.lines);
 }
@@ -310,6 +375,7 @@ function readNpmPkg(root: string): PkgFacts | null {
       existsSync(join(pkgRoot, 'lerna.json')) ||
       existsSync(join(pkgRoot, 'pnpm-workspace.yaml')) ||
       existsSync(join(pkgRoot, 'pnpm-workspace.yml')),
+    workspaceGlobs: readWorkspaceGlobs(root, raw),
     publishedFiles: Array.isArray(raw.files) ? (raw.files as string[]) : null,
     hasTypes: typeof raw.types === 'string' || typeof raw.typings === 'string' || hasBuildOutput,
     hasBuildOutput,
@@ -651,7 +717,11 @@ function detectShape(map: RepoMap, pkg: PkgFacts | null): { shape: RepoShape; ev
   // 扁平 src/ 下目录级引用边天然很少（zustand 也是 0 条），
   // 单凭边数会误判。有统一 index 入口就还是单个整体。
   const hasIndexEntry = map.modules.some((m) => /(^|\/)index\.[a-z]+$/i.test(m.dir));
-  if (map.edges.length <= 5 && codeModules >= 3 && !hasIndexEntry) {
+  // 脚本集合的特征是"没有主体，各脚本平铺"。graphql-js 只有一个 src/ 占了八成行数，
+  // 它被套上"能抄的是流程，不是 API"完全说不通——主体明确的仓库不可能是脚本集合。
+  const totalLines = map.modules.reduce((n, m) => n + m.lineCount, 0);
+  const topShare = totalLines ? Math.max(...map.modules.map((m) => m.lineCount)) / totalLines : 0;
+  if (map.edges.length <= 5 && codeModules >= 3 && !hasIndexEntry && topShare < 0.6) {
     evidence.push('模块之间几乎不互相引用，是彼此独立的脚本集合而非一个整体');
     return { shape: 'script-collection', evidence };
   }
@@ -1069,7 +1139,20 @@ function fileTopology(
   // website/src/atoms/index.js，trpc 的"主体"一度是 www/（Next.js 站点）。
   // 这里只排明显的站点目录，不动 scripts/、bin/——工具型仓库的实现常常就在那儿。
   const isSiteDir = (p: string) =>
-    /(^|\/)(www|website|web-?site|site|landing|landing-?page|homepage|blog|docs?|playground)\//i.test(p);
+    /(^|\/)(www|website|web-?site|site|landing|landing-?page|homepage|blog|docs?|playground)\//i.test(p)
+    // rxjs 的官网叫 apps/rxjs.dev，"主体在 apps/rxjs.dev/，9,942 行"一度就这么出去的。
+    // 域名风格的目录一定是站点，不是实现；但别把整个 apps/ 排掉——有些 monorepo 的应用就在那里。
+    || /(^|\/)apps\/[^/]+\.(dev|com|io|org|cn|net)\//i.test(p)
+    // undici 把 llhttp 的 C 源码 vendored 进 deps/，一度成了"主体在 deps/，17,346 行"。
+    // vendored 第三方代码不是这个仓库的实现，读它学不到设计。
+    || /(^|\/)(deps|vendor|vendored|third[-_]?party|external|extern)\//i.test(p)
+    // drizzle-orm 的 drizzle-seed/src/datasets/lastNames.ts 有 138,654 行，把整个仓库的主体
+    // 判成 drizzle-seed。数据集、fixtures 是素材，不是实现。
+    // 但这几个词也是正经的包名：spring-petclinic 的 Java 包就叫
+    // org/springframework/samples/petclinic/，一律排除会把 50 个 .java 全判成测试，
+    // 整个仓库变成"54 个文件里 0 行源码"。所以只在浅层（前三级目录）才排。
+    || (/(^|\/)(datasets?|fixtures?|__fixtures__|mocks?|samples?|examples?|demos?)\//i.test(p)
+      && p.split('/').findIndex((seg) => /^(datasets?|fixtures?|__fixtures__|mocks?|samples?|examples?|demos?)$/i.test(seg)) <= 2);
   const isTest = (p: string) => isTestInfra(p)
     || isSiteDir(p)
     || /(^|\/)(tests?|__tests__|__mocks__|e2e|specs?|testdata)\//.test(p)
@@ -1194,7 +1277,7 @@ export function collectFacts(
   const { shape, evidence: shapeEvidence } = detectShape(map, pkg);
   const core = pickCore(map, ft.code);
   if (pkg && pkg.workspaces && (pkg.ecosystem ?? 'npm') === 'npm') {
-    const subs = readSubPackages(root, ft.code);
+    const subs = readSubPackages(root, ft.code, pkg.workspaceGlobs);
     if (subs.length >= 2) pkg.subPackages = subs;
   }
   const exportsTop = readExports(root, core.entries, ft.allPaths);

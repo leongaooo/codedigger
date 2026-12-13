@@ -206,7 +206,16 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
   let claim: string;
   let basis: Basis = 'code';
   if (shape === 'library') {
-    claim = deps === 0 ? '可以直接装，运行时依赖 0 个' : `可以直接装，会带进 ${deps} 个运行时依赖`;
+    // Python 仓库不能照抄 npm 的口径：fastapi 说的是 pip install，`7 个运行时依赖`在 pip 世界里
+    // 是 install_requires，说"带进"读者会以为是 npm 的传递依赖树。
+    const eco = pkg?.ecosystem ?? 'npm';
+    const install = eco === 'python' ? 'pip install' : eco === 'go' ? 'go get' : eco === 'rust' ? 'cargo add' : '装';
+    const phrase = eco === 'npm' ? '直接装' : install;
+    claim = deps === 0
+      ? `${phrase}就行，运行时依赖 0 个`
+      : eco === 'python'
+        ? `${install} ${pkg?.name ?? '这个包'}，同时装上 ${deps} 个 install_requires`
+        : `${phrase}就行，会带进 ${deps} 个运行时依赖`;
   } else if (shape === 'cli') {
     claim = `是命令行工具，装完在终端用，不进你的代码`;
   } else if (shape === 'monorepo') {
@@ -252,7 +261,12 @@ function lineCost(facts: JudgeFacts): BriefLine | null {
   } else if (shape === 'unsupported') {
     return null;
   } else {
-    claim = '是应用不是库，要用得先把它跑起来';
+    // graphql-js 这种仓库根 package.json 是 private 壳（发布目录另算），
+    // 但它实实在在发到了 npm。光凭 package.json 说"是应用不是库"会被人在评论区打脸。
+    const pubName = facts.consensus?.publishing?.name ?? null;
+    claim = pubName && pubName === pkg?.name && pkg?.private === true
+      ? `源码就是 npm 上 ${pubName} 的发布源，不用另找库`
+      : '是应用不是库，要用得先把它跑起来';
   }
 
   const bits: string[] = [];
@@ -408,6 +422,27 @@ function lineLife(facts: JudgeFacts): BriefLine | null {
       detail: `${pub.ecosystem} 上的发布时间${pub.publishedAt ? `（${pub.publishedAt.slice(0, 10)}）` : ''} · ${tone} · 提交频率与贡献者仍需完整 git 历史`,
       evidence: pub.url,
       basis: 'code',
+    };
+  }
+  // 「活跃度无法核实」是懒惰的诚实：读者不知道是仓库奇怪，还是我们能力不够。
+  // Java 项目本来就不发 npm，自建工具也没有包——这两种要各自说清为什么核实不了。
+  const eco = facts.pkg?.ecosystem;
+  if (eco === 'java') {
+    return {
+      key: 'life',
+      claim: 'Java 项目不走 npm，版本要看 pom.xml',
+      detail: '这个仓库不发到任何我能查的包源（npm / PyPI / crates / Go / JSR），发版节奏得看 pom.xml 里的 version 与 GitHub Releases',
+      evidence: 'pom.xml',
+      basis: 'infer',
+    };
+  }
+  if (!facts.pkg) {
+    return {
+      key: 'life',
+      claim: '它不是包，没有发布节奏可查',
+      detail: '仓库里没有包定义（package.json / pyproject.toml / Cargo.toml 等），所以既没有版本号也没有发包记录；维护状态只能看最后一次提交',
+      evidence: '仓库根目录',
+      basis: 'infer',
     };
   }
   return {

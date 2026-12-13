@@ -58,7 +58,7 @@ function getJson(hostname: string, path: string, timeoutMs = 9000): Promise<Reco
           bytes += chunk.length;
           // npm 的整包文档能到几十 MB（vite 38MB、tailwindcss 11MB），
           // 但里面大部分是历史版本的 tarball 元数据，我们只要 latest 和时间
-          if (bytes > 48 * 1024 * 1024) {
+          if (bytes > 8 * 1024 * 1024) {
             req.destroy();
             finish(null);
             return;
@@ -140,7 +140,7 @@ function groupDirs(root: string): string[] {
     return [];
   }
   return entries
-    .filter((e) => /^(packages?|libs?|modules?|apps?)([-_].*)?$/i.test(e))
+    .filter((e) => /^(packages?|pkgs?|libs?|modules?|apps?)([-_].*)?$/i.test(e))
     .map((e) => join(root, e))
     .filter((p) => {
       try {
@@ -214,6 +214,16 @@ async function npm(root: string, hint: string | null): Promise<PublishingFacts |
     }
   };
   push(read(root, 'package.json'));
+  // 子包不一定在 packages/ 里：drizzle-orm 的子包直接平铺在仓库根
+  // （drizzle-orm/、drizzle-kit/、drizzle-zod/），只看分组目录会漏掉它们，
+  // 结果拿私有的根壳去 npm 查，卡上就成了"活跃度无法核实"。
+  try {
+    for (const entry of readdirSync(root)) {
+      push(readAbs(join(root, entry, 'package.json')));
+    }
+  } catch {
+    /* 读不到根就只靠根 package.json */
+  }
   for (const group of groupDirs(root)) {
     let entries: string[] = [];
     try {
@@ -228,7 +238,35 @@ async function npm(root: string, hint: string | null): Promise<PublishingFacts |
   if (!pick) return null;
   const pkg = { name: pick.name };
   const raw2 = await getText('registry.npmmirror.com', `/${pkg.name.replace('/', '%2f')}`, 20000);
-  if (!raw2) return null;
+  // drizzle-orm 的全量文档 64MB，超过读取上限直接放弃，卡上就成了"活跃度无法核实"——
+  // 明明它一周发三个版本。搜索接口返回的是几百字节的小 JSON，带最新版本和发布时间，
+  // 拿它兜底比把上限抬到 64MB 诚实（也不用为了一个字段下载 60MB）。
+  if (!raw2) {
+    const s = await getText(
+      'registry.npmmirror.com',
+      `/-/v1/search?text=${encodeURIComponent(pkg.name)}&size=10`,
+      15000,
+    );
+    if (!s) return null;
+    try {
+      const parsed = JSON.parse(s) as { objects?: { package?: { name?: string; version?: string; date?: string } }[] };
+      const hit = (parsed.objects ?? [])
+        .map((o) => o.package)
+        .find((x) => x?.name === pkg.name);
+      if (!hit?.version) return null;
+      const publishedAt = hit.date ? new Date(hit.date).toISOString() : null;
+      return {
+        ecosystem: 'npm',
+        name: pkg.name,
+        latest: hit.version,
+        publishedAt,
+        publishedDays: daysAgo(publishedAt),
+        url: `https://www.npmjs.com/package/${pkg.name}`,
+      };
+    } catch {
+      return null;
+    }
+  }
   // 大文档不整体 parse：只抠 dist-tags.latest 和该版本的 time
   let latest: string | null = null;
   const tagHit = /"dist-tags"\s*:\s*\{[^}]*?"latest"\s*:\s*"([^"]+)"/.exec(raw2);

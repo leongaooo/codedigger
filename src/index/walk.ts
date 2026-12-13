@@ -147,7 +147,8 @@ export function countOtherLangs(root: string): { lang: string; count: number }[]
 
 /** 顶层目录即模块；根目录零散文件归入 root */
 const MONO_CONTAINERS = new Set(['packages', 'apps', 'crates', 'modules', 'libs', 'services', 'internal', 'plugins']);
-const MONO_RE = /^(packages?|apps?|crates?|modules?|libs?|services?|internal|plugins?)([-_].*)?$/;
+// date-fns 的包在 pkgs/，只认 packages/ 会把 77,766 行全算成一个叫 pkgs 的模块。
+const MONO_RE = /^(packages?|pkgs?|apps?|crates?|modules?|libs?|services?|internal|plugins?)([-_].*)?$/;
 function isMonoContainer(name: string): boolean {
   return MONO_CONTAINERS.has(name) || MONO_RE.test(name);
 }
