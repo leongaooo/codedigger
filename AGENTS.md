@@ -42,3 +42,21 @@
 
 - 顶层目录不在 `packages|src|lib|source|crates|apps|internal|cmd|pkgs|server|client|core` 前缀内的（`compiler/`、`tools/`、`scripts/`）排后；只在多包仓库生效（单包仓库的顶层目录就是实现）。
 - 名字里带 `devtools|eslint-plugin|babel-plugin|playground|sandbox|snap|fixtures|test-utils` 的生态包再降一档。
+
+## 页面生成器补充（2026-12-15 加）
+
+对读从 20 组扩到 35 组，另加一张星图。这几个脚本不在出卡主流程里，需要单独跑，重跑顺序是：
+
+```
+node tools/compare-extra.mjs            # 35 个对读页 + 目录（复用 dist/cards/compare.js）
+node tools/card-compare-links.mjs       # 给卡页补「并排读」入口（幂等，已存在就跳过）
+node tools/star-map.mjs web/cards/data.json web/cards/map.html   # 星图 + map.json
+node tools/og-pages.mjs                 # rank/appraise/map 三张分享图
+node tools/linkcheck.mjs web            # 三道闸门之一
+```
+
+- **新增的对读组合不在 CLI 的 `--pairs` 里**，所以哪天真的要重跑 `cards` 出卡，这 15 组页面和卡页入口会被覆盖掉，需要再跑上面两条。改 CLI 默认 `--pairs` 更彻底，但会牵动全量重出，当前原料只剩 31 个仓库，别动。
+- `tools/compare-extra.mjs` 直接 import `dist/cards/compare.js`，所以改 `src/cards/compare.ts` 后必须 `npm run build` 再跑，否则页面用的是旧模板。（`tsc` 现在会报 `src/cards/page.ts(339)` 一条 `Object is possibly 'undefined'`，属既有问题，不影响产物生成。）
+- 星图阈值固定写在 `TH_DAY = 180 / TH_MIN = 30`，改阈值要同时改页面文案里那句「分界取 30 分钟 / 半年」和 `map.json` 的 `threshold` 字段。
+- `map.json` 是给别人引用用的，字段口径写在文件里；改字段记得同步 `fields` 说明。
+- 体检页的「存成图片」是 `web/appraise/index.html` 里的 `posterOf()`，纯 canvas 手绘。改它要注意两点：中文避头尾（标点不落行首，见 `NOHEAD`）、画布高度按内容行数算（`layout()` 先量后画）。
