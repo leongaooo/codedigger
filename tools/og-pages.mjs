@@ -5,7 +5,7 @@
 // 用法：node tools/og-pages.mjs
 
 import puppeteer from 'puppeteer-core';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -120,9 +120,66 @@ const appraiseHtml = `<!doctype html><html><head><meta charset="utf-8"><style>${
 </div>
 </body></html>`;
 
+// ── 星图：左侧文案，右侧真实的散点缩略（点坐标来自 data.json，不是装饰）
+const data = JSON.parse(readFileSync(join(webDir, 'cards', 'data.json'), 'utf8'));
+const pts = data.repos
+  .map((r) => {
+    const cm = r.route?.coreMinutes, pd = r.ext?.pushedDays;
+    if (!Number.isFinite(cm) || !Number.isFinite(pd)) return null;
+    return { cm, pd, stars: r.ext?.stars ?? 0 };
+  })
+  .filter(Boolean);
+const maxMin = Math.max(...pts.map((p) => p.cm));
+const maxPush = Math.max(...pts.map((p) => p.pd), 30);
+const maxStars = Math.max(...pts.map((p) => p.stars));
+const MW = 470, MH = 330;
+const PD = 16;
+const mx = (d, ) => PD + (Math.log10(d + 1) / Math.log10(maxPush + 1)) * (MW - PD * 2);
+const my = (m) => MH - PD - (Math.sqrt(m) / Math.sqrt(maxMin)) * (MH - PD * 2);
+const dots = pts
+  .map((p) => {
+    const r = 1.8 + Math.sqrt(p.stars / maxStars) * 5.2;
+    const c = p.cm <= 30 ? '#3ddc97' : p.pd <= 180 ? '#f5b453' : '#ff7a8a';
+    return `<circle cx="${mx(p.pd).toFixed(1)}" cy="${my(p.cm).toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" opacity=".78"/>`;
+  })
+  .join('');
+const midY = my(30), midX = mx(180);
+
+const mapHtml = `<!doctype html><html><head><meta charset="utf-8"><style>${base}
+.sc{position:absolute;right:56px;top:126px;width:${MW}px;height:${MH}px;
+  border:1px solid #243138;border-radius:14px;background:radial-gradient(120% 100% at 30% 0%,#101b1c,#080d0f)}
+.sc svg{display:block;width:100%;height:100%}
+.note{position:absolute;right:56px;top:${126 + MH + 14}px;width:${MW}px;display:flex;justify-content:space-between;
+  font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#6b7d84}
+</style></head><body>
+<div class="glow"></div><div class="grid"></div><div class="edge"></div>
+<div class="wrap">
+  <div class="head"><span class="dot"></span>码探 CodeDigger<span class="seal">规则 v${data.rulesVersion ?? 94}</span></div>
+  <div>
+    <div class="kicker">Scatter · ${pts.length} repos</div>
+    <h1>好不好读，<br><em>和还动不动</em>。</h1>
+    <p class="sub" style="max-width:430px">横轴多久没推送，纵轴读通要多久。<br>四个角：首选、省心、<b>硬骨头</b>、雷区。</p>
+  </div>
+  <div class="foot">
+    <div class="stats">
+      <div class="st"><div class="v">${pts.length}</div><div class="l">仓库</div></div>
+      <div class="st"><div class="v">30 分</div><div class="l">贵不贵的分界</div></div>
+    </div>
+    <div class="dom">codedigger.leongao.me/cards/map.html</div>
+  </div>
+</div>
+<div class="sc"><svg viewBox="0 0 ${MW} ${MH}" preserveAspectRatio="none">
+  <line x1="0" y1="${midY.toFixed(1)}" x2="${MW}" y2="${midY.toFixed(1)}" stroke="#2c4a3e" stroke-width="1" opacity=".55"/>
+  <line x1="${midX.toFixed(1)}" y1="0" x2="${midX.toFixed(1)}" y2="${MH}" stroke="#2c4a3e" stroke-width="1" opacity=".55"/>
+  ${dots}
+</svg></div>
+<div class="note"><span>← 还在动</span><span>久未推送 →</span></div>
+</body></html>`;
+
 const targets = [
   { html: rankHtml, out: join(webDir, 'rank', 'og.png'), label: 'rank' },
   { html: appraiseHtml, out: join(webDir, 'appraise', 'og.png'), label: 'appraise' },
+  { html: mapHtml, out: join(webDir, 'cards', 'map-og.png'), label: 'map' },
 ];
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
