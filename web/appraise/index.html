@@ -558,6 +558,158 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   var LEVEL_LABEL = { yes: '可以接', conditional: '有条件接', no: '不建议接' };
   var LEVEL_CLASS = { yes: 'v-yes', conditional: 'v-cond', no: 'v-no' };
 
+
+  // 结论卡：给想转发的人一张干净的图。纯 canvas 手绘，零依赖，字一个不差。
+  function posterOf(r){
+    var W = 1000, PAD = 68, LH = 44;
+    var cv = document.createElement('canvas');
+    var c = cv.getContext('2d');
+    var F = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+    var M = 'ui-monospace,SFMono-Regular,Menlo,monospace';
+    var p = parseRepo(r.slug), v = r.level;
+    var NOHEAD = '，。、；：！？）」』】…·,.;:!?)]}';
+
+    // 中文避头尾：标点不落行首，宁可让上一行多一个字
+    function layout(text, maxW, maxLines){
+      var lines = [], line = '', pending = false;
+      for (var i = 0; i < text.length; i++){
+        var ch = text[i], t = line + ch;
+        if (pending){
+          lines.push(line); line = ch; pending = false;
+          if (lines.length >= maxLines){ lines[maxLines-1] = lines[maxLines-1].slice(0,-1) + '…'; line = ''; break; }
+          continue;
+        }
+        if (c.measureText(t).width > maxW && line){
+          if (NOHEAD.indexOf(ch) >= 0){ line = t; pending = true; continue; }
+          lines.push(line); line = ch;
+          if (lines.length >= maxLines){ lines[maxLines-1] = lines[maxLines-1].slice(0,-1) + '…'; line = ''; break; }
+        } else line = t;
+      }
+      if (line && lines.length < maxLines) lines.push(line);
+      return lines;
+    }
+    function put(lines, x, y, lh){
+      lines.forEach(function(l, i){ c.fillText(l, x, y + i * lh); });
+      return y + lines.length * lh;
+    }
+
+    // 先量再定高：内容少的时候不留一大片空白
+    c.font = '600 30px ' + F;
+    var main = layout((r.reasons[0] || ['',''])[1], W - PAD * 2, 3);
+    c.font = '20px ' + F;
+    var rows = r.reasons.slice(1, 4).map(function(x){ return { m: x[0], t: layout(x[1], W - PAD * 2 - 26, 2) }; });
+    var extraH = rows.reduce(function(a, x){ return a + x.t.length * 32 + 18; }, 0);
+    var H = Math.max(1020, 684 + main.length * LH + 26 + extraH + 168);
+
+    cv.width = W; cv.height = H;
+    c.fillStyle = '#070a0c'; c.fillRect(0, 0, W, H);
+    var rg = c.createRadialGradient(W * 0.78, -140, 0, W * 0.78, -140, 980);
+    rg.addColorStop(0, 'rgba(61,220,151,.17)'); rg.addColorStop(1, 'rgba(61,220,151,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    var lg = c.createLinearGradient(0, 0, W, 0);
+    lg.addColorStop(0, 'rgba(61,220,151,0)'); lg.addColorStop(.45, '#3ddc97');
+    lg.addColorStop(.75, '#6fd3ff'); lg.addColorStop(1, 'rgba(111,211,255,0)');
+    c.fillStyle = lg; c.fillRect(0, 0, W, 3);
+
+    // 顶栏
+    c.fillStyle = '#3ddc97';
+    c.beginPath(); c.arc(PAD + 5, 62, 5, 0, 6.2832); c.fill();
+    c.fillStyle = '#e7eef1'; c.font = '600 22px ' + F;
+    c.fillText('码探 CodeDigger', PAD + 20, 69);
+    c.fillStyle = '#65777e'; c.font = '13px ' + M;
+    c.textAlign = 'right'; c.fillText('规则版本 v' + RULES_VERSION, W - PAD, 69); c.textAlign = 'left';
+
+    // 仓库
+    c.fillStyle = '#65777e'; c.font = '14px ' + M;
+    c.fillText('REPO CHECKUP', PAD, 140);
+    c.fillStyle = '#e7eef1'; c.font = '700 58px ' + F;
+    var nm = p.name;
+    while (c.measureText(nm).width > W - PAD * 2 - 30 && nm.length > 4) nm = nm.slice(0, -1);
+    c.fillText(nm, PAD, 208);
+    var nw = c.measureText(nm).width;
+    c.fillStyle = '#6b7d84'; c.font = '24px ' + M;
+    c.fillText(' / ' + p.owner, PAD + nw, 206);
+
+    c.fillStyle = '#93a6ad'; c.font = '21px ' + F;
+    put(layout(r.meta.description || '（作者没写描述）', W - PAD * 2, 2), PAD, 252, 32);
+
+    // 结论徽章
+    var vc = { yes: '#3ddc97', conditional: '#f5b453', no: '#ff7a8a' }[v] || '#93a6ad';
+    var label = LEVEL_LABEL[v] || '';
+    c.font = '700 26px ' + F;
+    var bw = c.measureText(label).width + 66;
+    c.fillStyle = vc;
+    c.beginPath();
+    if (c.roundRect) c.roundRect(PAD, 340, bw, 58, 29); else c.rect(PAD, 340, bw, 58);
+    c.fill();
+    c.fillStyle = '#06231a';
+    c.beginPath(); c.arc(PAD + 30, 369, 6, 0, 6.2832); c.fill();
+    c.fillText(label, PAD + 46, 378);
+
+    // 四格
+    var testLabel = { none:'没有测试', thin:'偏薄', fair:'中等', solid:'扎实' }[r.testLevel] || '';
+    var testDisp = r.test === 0 ? '0' : (r.testRatio >= 1 ? r.testRatio.toFixed(1) + '×' : Math.round(r.testRatio * 100) + '%');
+    var cells = [
+      ['核心代码', nf(r.core), '个文件'],
+      ['核心行数', nf(r.coreLines), '不含测试与文档'],
+      ['读通要多久', hrs(r.coreLines / 40), '每分钟 40 行精读'],
+      ['测试体量', testDisp, testLabel]
+    ];
+    var cw = (W - PAD * 2) / 4;
+    cells.forEach(function(x, i){
+      var x0 = PAD + i * cw;
+      c.fillStyle = 'rgba(255,255,255,.028)';
+      c.fillRect(x0 + 4, 440, cw - 12, 132);
+      c.fillStyle = '#65777e'; c.font = '13px ' + F;
+      c.fillText(x[0], x0 + 20, 472);
+      var fs = 34, txt = x[1];
+      c.font = '600 ' + fs + 'px ' + M;
+      while (c.measureText(txt).width > cw - 44 && fs > 18){ fs -= 2; c.font = '600 ' + fs + 'px ' + M; }
+      c.fillStyle = '#3ddc97';
+      c.fillText(txt, x0 + 20, 520);
+      c.fillStyle = '#5b6d74'; c.font = '12.5px ' + F;
+      c.fillText(x[2], x0 + 20, 550);
+    });
+
+    // 为什么
+    c.fillStyle = '#65777e'; c.font = '600 14px ' + F;
+    c.fillText('为什么是这个结论', PAD, 636);
+    c.fillStyle = '#e7eef1'; c.font = '600 30px ' + F;
+    var y = put(main, PAD, 684, LH);
+
+    var marks = { pos: ['+', '#3ddc97'], neg: ['−', '#ff7a8a'], warn: ['!', '#f5b453'] };
+    y += 26;
+    rows.forEach(function(x){
+      var m = marks[x.m] || ['·', '#93a6ad'];
+      c.fillStyle = m[1]; c.font = '700 22px ' + M;
+      c.fillText(m[0], PAD, y);
+      c.fillStyle = '#b9c8cf'; c.font = '20px ' + F;
+      y = put(x.t, PAD + 26, y, 32) + 18;
+    });
+
+    // 页脚
+    c.strokeStyle = '#1d262b'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(PAD, H - 128); c.lineTo(W - PAD, H - 128); c.stroke();
+    c.fillStyle = '#6b7d84'; c.font = '17px ' + M;
+    c.fillText('codedigger.leongao.me/appraise/', PAD, H - 82);
+    var d = new Date();
+    var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    c.textAlign = 'right';
+    c.fillStyle = '#4d5d64'; c.font = '15px ' + M;
+    c.fillText(ds + ' · 数据来自 GitHub 实时接口', W - PAD, H - 82);
+    c.textAlign = 'left';
+    c.fillStyle = '#5f7078'; c.font = '15px ' + F;
+    c.fillText('体量、结构、维护、测试四项可量化的事。问题密度与架构好坏要读源码，这张图给不了。', PAD, H - 48);
+
+    cv.toBlob(function(b){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = p.owner + '-' + p.name + '-体检.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    }, 'image/png');
+  }
+
   function render(r){
     var p = parseRepo(r.slug);
     var v = r.level;
@@ -650,6 +802,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       '<div class="acts">' +
         '<button class="btn" id="share">复制这份结论的链接</button>' +
         '<button class="btn ghost" id="print">导出 / 打印成 PDF</button>' +
+        '<button class="btn ghost" id="poster">存成图片</button>' +
         '<a class="btn ghost" href="../appraisal/">要三页正式报告</a>' +
       '</div>' +
 
@@ -674,6 +827,11 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       try { history.replaceState(null, '', '?repo=' + encodeURIComponent(r.slug)); } catch(e){}
     });
     $('print').addEventListener('click', function(){ window.print(); });
+    $('poster').addEventListener('click', function(){
+      var b = this, t = b.textContent;
+      b.textContent = '正在出图…';
+      setTimeout(function(){ posterOf(r); b.textContent = '已保存'; setTimeout(function(){ b.textContent = t; }, 1500); }, 30);
+    });
 
     remember(r.slug, r.level);
   }
