@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陌生仓库体检 · 输一个仓库，出一份结论</title>
+<meta name="description" content="输入任意 GitHub 仓库，10 秒给出：该不该接、读通要多久、测试撑不撑得住、先读哪个文件。全部在浏览器里算，不上传、不排队。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="陌生仓库体检 · 输一个仓库，出一份结论">
+<meta property="og:description" content="该不该接、读通要多久、测试撑不撑得住、先读哪个文件。10 秒，浏览器里算完。">
+<meta property="og:url" content="https://codedigger.leongao.me/appraise/">
+<link rel="canonical" href="https://codedigger.leongao.me/appraise/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#161d21;--line:#2b3740;--text:#e7eef1;
+  --muted:#93a6ad;--faint:#6b7d84;--green:#3ddc97;--cyan:#6fd3ff;--amber:#f5b453;--red:#ef6f6f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text);min-height:100vh;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 50% -8%,rgba(61,220,151,.13),transparent 62%),
+    radial-gradient(700px 400px at 92% 8%,rgba(111,211,255,.07),transparent 58%),
+    linear-gradient(transparent 0 1px,rgba(43,55,64,.34) 1px 2px);
+  background-size:auto,auto,100% 3px;opacity:.85}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 22px 100px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 4px;
+  font-size:13px;color:var(--faint)}
+.top a{color:var(--muted)}
+.kicker{margin:44px 0 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:11.5px;letter-spacing:.18em;color:var(--green);text-transform:uppercase}
+h1{font-size:40px;line-height:1.24;letter-spacing:-.03em;margin:0 0 14px;font-weight:760}
+h1 em{font-style:normal;color:var(--green)}
+@media(max-width:600px){h1{font-size:30px}}
+.lead{font-size:16.5px;color:var(--muted);margin:0 0 30px;line-height:1.8;max-width:640px}
+
+/* 输入区 */
+.finder{position:relative;display:flex;gap:10px;align-items:stretch;margin-top:20px}
+.field{position:relative;flex:1;display:flex;align-items:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:0 16px;transition:border-color .18s,box-shadow .18s}
+.field:focus-within{border-color:rgba(61,220,151,.65);box-shadow:0 0 0 4px rgba(61,220,151,.1)}
+.field .pfx{flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:var(--faint);padding-right:2px}
+.field input{flex:1;background:transparent;border:0;outline:0;color:var(--text);
+  font:15.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:17px 0}
+.field input::placeholder{color:#5a6d74}
+.go{background:var(--green);color:#06231a;border:0;border-radius:14px;padding:0 26px;font-size:15.5px;
+  font-weight:750;cursor:pointer;box-shadow:0 10px 30px rgba(61,220,151,.22);
+  transition:transform .14s,box-shadow .14s,opacity .14s}
+.go:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(61,220,151,.3)}
+.go:disabled{opacity:.45;cursor:progress;transform:none;box-shadow:none}
+@media(max-width:600px){.finder{flex-direction:column}.go{padding:15px 0}}
+.hint{margin:12px 0 0;font-size:13px;color:var(--faint);line-height:1.7}
+.hint code{background:#131a1e;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
+
+/* 进度 */
+.step{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.step li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--faint);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;transition:color .2s}
+.step li .dot{width:7px;height:7px;border-radius:50%;background:#2b3740;flex:none;transition:background .2s,box-shadow .2s}
+.step li.on{color:var(--text)}
+.step li.on .dot{background:var(--green);box-shadow:0 0 12px rgba(61,220,151,.85)}
+.step li.done .dot{background:#3a4a52;box-shadow:none}
+.step li.done{color:#54666d}
+.scanline{height:2px;margin-top:16px;border-radius:2px;overflow:hidden;background:#141b1f;display:none}
+.scanline.on{display:block}
+.scanline i{display:block;height:100%;width:38%;background:linear-gradient(90deg,transparent,var(--green),transparent);
+  animation:sweep 1.15s linear infinite}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+
+/* 结果 */
+.report{margin:30px 0 0;display:none;opacity:1}
+.report.on{display:block;animation:rise .34s ease}
+@keyframes rise{from{transform:translateY(9px)}to{transform:none}}
+body.has-report .hero{display:none}
+body.has-report .step{display:none}
+body.has-report .report{margin-top:22px}
+.rhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;justify-content:space-between;
+  padding-bottom:16px;border-bottom:1px solid var(--line)}
+.rname{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:var(--muted)}
+.rname b{color:var(--text);font-size:18px}
+.rdesc{font-size:13.5px;color:var(--faint);margin-top:6px;max-width:560px;line-height:1.6}
+.verdict{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:9px 20px;
+  font-size:16px;font-weight:750;letter-spacing:.01em;white-space:nowrap}
+.verdict i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.v-yes{color:#06231a;background:var(--green);box-shadow:0 8px 26px rgba(61,220,151,.24)}
+.v-cond{color:#2a1d05;background:var(--amber);box-shadow:0 8px 26px rgba(245,180,83,.2)}
+.v-no{color:#2b0b08;background:var(--red);box-shadow:0 8px 26px rgba(239,111,111,.2)}
+
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:20px 0 0}
+@media(min-width:640px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{background:var(--panel);padding:16px 18px}
+.num .k{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.num .v{font-size:clamp(18px,4.4vw,25px);font-weight:750;letter-spacing:-.02em;margin-top:5px;line-height:1.15;white-space:nowrap}
+.num .s{font-size:12px;color:var(--faint);margin-top:3px}
+
+.block{margin:22px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.block h3{margin:0 0 4px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
+  font-weight:650;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.block .big{font-size:17px;line-height:1.65;margin:10px 0 0;color:var(--text);font-weight:600}
+.block .big em{font-style:normal;color:var(--green)}
+.why{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+.why li{font-size:14px;color:var(--muted);line-height:1.7;padding-left:18px;position:relative}
+.why li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:1px;
+  background:var(--green);opacity:.65}
+.why li.warn::before{background:var(--amber)}
+
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:14px 0 0;background:#0f1519}
+.bar span{display:flex;align-items:center;justify-content:center;font-size:11px;color:#04231a;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;font-size:12.5px;color:var(--faint)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.legend b{color:var(--muted);font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+table{width:100%;border-collapse:collapse;margin:12px 0 0;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;padding:0 10px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid #202a2f;vertical-align:top;color:var(--muted);line-height:1.6}
+tr:last-child td{border-bottom:0}
+td.num2{width:26px;color:var(--faint);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--cyan);
+  word-break:break-all;width:42%}
+.sub{display:block;color:var(--faint);font-size:12px;margin-top:3px}
+
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#06231a;
+  font-weight:700;font-size:14.5px;padding:11px 20px;border-radius:999px;cursor:pointer;border:0;
+  box-shadow:0 8px 26px rgba(61,220,151,.2);transition:transform .14s,box-shadow .14s}
+.btn:hover{transform:translateY(-1px);text-decoration:none;box-shadow:0 12px 30px rgba(61,220,151,.28)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted);transform:none}
+.note{margin:22px 0 0;font-size:12.5px;color:var(--faint);line-height:1.75;border-left:2px solid var(--line);padding-left:14px}
+.note b{color:var(--muted)}
+.err{margin:24px 0 0;padding:16px 18px;border-radius:12px;background:rgba(239,111,111,.08);
+  border:1px solid rgba(239,111,111,.3);color:#f2b8ae;font-size:14px;display:none}
+.err.on{display:block}
+.err code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:4px;font-size:12.5px}
+
+.recent{margin:34px 0 0}
+.recent h4{margin:0 0 10px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 13px;
+  font-size:12.5px;color:var(--muted);cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  transition:border-color .14s,color .14s}
+.chip:hover{border-color:rgba(61,220,151,.5);color:var(--text)}
+.chip b{font-weight:600}
+.chip .vv{color:var(--faint);margin-left:7px}
+
+.foot{margin:52px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);
+  display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+
+@media print{
+  body{background:#fff;color:#111}
+  body::before{display:none}
+  .wrap{max-width:none;padding:0}
+  .top,.finder,.hint,.step,.scanline,.acts,.recent,.foot,.err,.kicker,.lead{display:none!important}
+  h1{font-size:20pt;margin:0 0 8pt}
+  .num,.block,.nums,.bar{border-color:#ccc}
+  .num{background:#fafafa}
+  .block{background:#fafafa;page-break-inside:avoid}
+  .block .big,.num .v{color:#111}
+  td.path{color:#0b6}
+  .report{margin-top:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span><a href="/codedigger/">码探 CodeDigger</a> · <a href="/codedigger/cards/">判定卡</a> · <a href="/codedigger/appraisal/">人工报告</a></span>
+    <span>在浏览器里算，不上传</span>
+  </div>
+
+  <div class="hero">
+    <div class="kicker">Repo Checkup · 免费</div>
+    <h1>输一个仓库，<br>10 秒出<em>该不该接</em>。</h1>
+    <p class="lead">接手外包要报价、选型要拍板、尽调要给结论——都需要同一个东西：一个能站得住的判断。这里给出四条可核实的事实，和一句结论。</p>
+  </div>
+
+  <div class="finder">
+    <label class="field">
+      <span class="pfx">github.com/</span>
+      <input id="q" type="text" spellcheck="false" autocomplete="off" placeholder="owner/name 或完整链接" aria-label="仓库地址">
+    </label>
+    <button class="go" id="go">评估</button>
+  </div>
+  <p class="hint">或者直接粘 GitHub 链接。随便试几个：</p>
+  <div class="chips" id="tries" style="margin:10px 0 0">
+    <span class="chip" data-slug="lukeed/clsx">lukeed/clsx</span>
+    <span class="chip" data-slug="honojs/hono">honojs/hono</span>
+    <span class="chip" data-slug="unjs/ofetch">unjs/ofetch</span>
+    <span class="chip" data-slug="sindresorhus/p-map">sindresorhus/p-map</span>
+    <span class="chip" data-slug="mrdoob/three.js">mrdoob/three.js</span>
+  </div>
+
+  <ul class="step" id="step">
+    <li data-k="meta"><span class="dot"></span>取仓库元数据</li>
+    <li data-k="tree"><span class="dot"></span>拉全量文件树</li>
+    <li data-k="calc"><span class="dot"></span>算体量与测试面</li>
+    <li data-k="read"><span class="dot"></span>定位入口与先读清单</li>
+  </ul>
+  <div class="scanline" id="scan"><i></i></div>
+
+  <div class="err" id="err"></div>
+
+  <div class="report" id="report"></div>
+
+  <div class="recent" id="recent" style="display:none">
+    <h4>刚看过的</h4>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="foot">
+    <span>数据全部来自 GitHub 公开接口，结论由 <code>RULES_VERSION 94</code> 的判定规则算出。</span>
+    <span>要三页正式文档？<a href="/codedigger/appraisal/">人工报告</a></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var RULES_VERSION = 94;
+  var EXCLUDE_DIR = new Set(['node_modules','dist','build','out','coverage','vendor','third_party','third-party',
+    'bower_components','.git','.github','.next','.nuxt','.output','.svelte-kit','.cache','__pycache__','target','obj',
+    'Pods','.venv','venv','site-packages','tmp','temp','logs','.idea','.vscode']);
+  var TEST_DIR = new Set(['test','tests','__tests__','__test__','spec','specs','__snapshots__','fixtures','__fixtures__',
+    'e2e','cypress','__mocks__','mocks','bench','benchmark','benchmarks','benchmarking']);
+  var DOC_DIR = new Set(['docs','doc','documentation','website','www','playground','demo','demos','example','examples','samples']);
+  // 仓库里自带的第三方代码：不算这个库自己的可读逻辑
+  var VENDOR_DIR = new Set(['libs','vendor','vendors','external','externals','thirdparty','deps','dependencies','bundled']);
+  var CODE_EXT = new Set(['js','mjs','cjs','jsx','ts','tsx','mts','cts','vue','svelte','astro','go','rs','py','java','kt','kts',
+    'c','h','cc','cpp','cxx','hpp','cs','rb','php','swift','scala','sh','bash','zsh','sql','lua','dart','ex','exs','erl',
+    'hs','ml','clj','zig','nim','jl','r','pl','tf','hcl','sol','groovy','fs','fsx','vb']);
+  var STYLE_EXT = new Set(['css','scss','sass','less','styl','pcss']);
+  var ENTRY_CANDIDATES = ['src/index.ts','src/index.js','src/index.mjs','src/index.tsx','index.ts','index.js','index.mjs',
+    'src/main.ts','src/main.js','lib/index.js','lib/index.ts','src/lib/index.ts','src/mod.ts','mod.ts','main.go','src/lib.rs','lib.rs'];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+  var nf = function(x){ return Number(x).toLocaleString('en-US'); };
+  var hrs = function(m){
+    if (!isFinite(m)) return '—';
+    if (m < 5) return '不到 5 分钟';
+    if (m < 60) return '约 ' + Math.round(m) + ' 分钟';
+    var h = m / 60;
+    return (h < 10 ? h.toFixed(1) : Math.round(h)) + ' 小时';
+  };
+
+  // 把各种输入归一成 owner/name
+  function parseRepo(raw){
+    var s = String(raw || '').trim();
+    if (!s) return null;
+    s = s.replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/^github\.com\//,'');
+    s = s.replace(/\.git$/,'').replace(/[#?].*$/,'').replace(/\/+$/,'');
+    var parts = s.split('/').filter(Boolean);
+    if (parts.length < 2) return null;
+    return { owner: parts[0], name: parts[1], slug: parts[0] + '/' + parts[1] };
+  }
+
+  function segs(path){ return path.split('/'); }
+  function inSet(path, set){
+    var a = segs(path);
+    a.pop();
+    for (var i=0;i<a.length;i++){ if (set.has(a[i].toLowerCase())) return true; }
+    return false;
+  }
+  // 测试代码有三种藏法：单独目录、同目录 .test.ts、目录名带 test/spec 字样
+  function isTestPath(path){
+    if (inSet(path, TEST_DIR)) return true;
+    if (/\.(test|spec|bench|stories)\.[a-z]+$/i.test(path)) return true;
+    var a = segs(path); a.pop();
+    for (var i=0;i<a.length;i++){
+      if (/(^|[-_.])(test|tests|spec|specs|bench|benchmark|mock|mocks|fixture|fixtures)([-_.]|$)/i.test(a[i])) return true;
+    }
+    return false;
+  }
+  function ext(p){
+    var m = /\.([a-z0-9]+)$/i.exec(p);
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  var stepEl = $('step');
+  function mark(k, state){
+    var li = stepEl.querySelector('[data-k="'+k+'"]');
+    if (!li) return;
+    li.className = state;
+  }
+  function resetSteps(){
+    [].forEach.call(stepEl.children, function(li){ li.className = ''; });
+  }
+
+  async function getJSON(url){
+    var r = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } });
+    if (r.status === 404) throw new Error('404:仓库不存在，或者是私有的（私有仓库这里读不到）');
+    if (r.status === 403 || r.status === 429) {
+      var body = '';
+      try { body = await r.text(); } catch(e){}
+      if (/rate limit/i.test(body)) throw new Error('rate:GitHub 匿名接口这一小时的额度用完了（60 次）。等一会儿再来，或者先打开 github.com 登录一下再回来。');
+      throw new Error('403:被 GitHub 挡了，可能是访问太频繁');
+    }
+    if (!r.ok) throw new Error(r.status + ':拉取失败');
+    return r.json();
+  }
+
+  async function analyze(slug, opts){
+    var p = parseRepo(slug);
+    if (!p) throw new Error('parse:看不懂这个地址。要 owner/name，比如 lukeed/clsx');
+
+    resetSteps();
+    mark('meta','on');
+    var meta = await getJSON('https://api.github.com/repos/' + p.owner + '/' + p.name);
+    mark('meta','done');
+    mark('tree','on');
+
+    var branch = meta.default_branch || 'main';
+    var tree = await getJSON('https://api.github.com/repos/' + p.owner + '/' + p.name + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1');
+    mark('tree','done');
+    mark('calc','on');
+
+    var blobs = (tree.tree || []).filter(function(x){ return x.type === 'blob'; });
+
+    var core = [], test = [], doc = [], style = 0, other = 0;
+    blobs.forEach(function(f){
+      var e = ext(f.path);
+      // 类型声明与压缩产物不算核心代码：它们不承载可读逻辑
+      if (/(\.d\.(ts|mts|cts|tsx)$)|(\.min\.)/.test(f.path)) return;
+      if (inSet(f.path, EXCLUDE_DIR)) return;
+      if (CODE_EXT.has(e)) {
+        if (isTestPath(f.path)) test.push(f);
+        else if (inSet(f.path, DOC_DIR)) doc.push(f);
+        else if (inSet(f.path, VENDOR_DIR)) other += (f.size || 0);
+        else core.push(f);
+      } else if (STYLE_EXT.has(e)) { style += f.size || 0; }
+      else other += f.size || 0;
+    });
+
+    // 字节 → 行：JS/TS 平均每行约 33 字节（含缩进与空行）
+    var BYTES_PER_LINE = 33;
+    var coreBytes = core.reduce(function(a,f){ return a + (f.size||0); }, 0);
+    var testBytes = test.reduce(function(a,f){ return a + (f.size||0); }, 0);
+    var coreLines = Math.round(coreBytes / BYTES_PER_LINE);
+    var testLines = Math.round(testBytes / BYTES_PER_LINE);
+
+    // 目录分布
+    var dirMap = {};
+    core.forEach(function(f){
+      var a = segs(f.path);
+      var key = a.length > 1 ? a[0] : '(根目录)';
+      dirMap[key] = (dirMap[key] || 0) + (f.size || 0);
+    });
+    var dirs = Object.keys(dirMap).map(function(k){ return { name: k, bytes: dirMap[k] }; })
+      .sort(function(a,b){ return b.bytes - a.bytes; });
+
+    mark('calc','done');
+    mark('read','on');
+
+    // 入口：先看 package.json 的 main/module/exports（raw 不计入 API 额度）
+    // 类型声明放最后——它不是可读逻辑，只是给编辑器的说明书
+    var entry = null;
+    try {
+      var raw = await fetch('https://raw.githubusercontent.com/' + p.owner + '/' + p.name + '/' + branch + '/package.json');
+      if (raw.ok) {
+        var pkg = await raw.json();
+        var cands = [];
+        var types = [];
+        ['main', 'module', 'browser'].forEach(function(k){ if (typeof pkg[k] === 'string') cands.push(pkg[k]); });
+        if (pkg.exports && typeof pkg.exports === 'object') {
+          ['require', 'import', 'default', 'node', 'browser'].forEach(function(k){
+            var v = pkg.exports[k] || (pkg.exports['.'] && pkg.exports['.'][k]);
+            if (typeof v === 'string') cands.push(v);
+          });
+        }
+        ['types', 'typings'].forEach(function(k){ if (typeof pkg[k] === 'string') types.push(pkg[k]); });
+        if (pkg.exports && pkg.exports['.'] && typeof pkg.exports['.'].types === 'string') types.push(pkg.exports['.'].types);
+        cands = cands.concat(types);
+        for (var i=0;i<cands.length;i++){
+          var c = String(cands[i]).replace(/^\.\//,'').replace(/^\/+/,'');
+          var hit = core.find(function(f){ return f.path === c; });
+          if (hit) { entry = hit; break; }
+        }
+      }
+    } catch(e){ /* package.json 拿不到不影响结论 */ }
+
+    if (!entry) {
+      for (var j=0;j<ENTRY_CANDIDATES.length;j++){
+        var h = core.find(function(f){ return f.path === ENTRY_CANDIDATES[j]; });
+        if (h) { entry = h; break; }
+      }
+    }
+    if (!entry) {
+      // 兜底：优先在 src/ lib/ packages/ 里找最大的文件，别让仓库里的编辑器/示例代码抢了入口
+      var pool = core.filter(function(f){ return /^(src|lib|packages|app|source)\//.test(f.path); });
+      if (!pool.length) pool = core;
+      entry = pool.slice().sort(function(a,b){ return (b.size||0) - (a.size||0); })[0] || null;
+    }
+
+    // 先读清单：入口 → 它的同目录次大文件 → 全局最大的两个
+    var picks = [];
+    if (entry) picks.push(entry);
+    var entryDir = entry ? segs(entry.path).slice(0,-1).join('/') : '';
+    var neighbours = core.filter(function(f){
+      return f !== entry && segs(f.path).slice(0,-1).join('/') === entryDir && f.size > 400;
+    }).sort(function(a,b){ return (b.size||0) - (a.size||0); });
+    if (neighbours[0]) picks.push(neighbours[0]);
+    // 剩下的名额优先给 src/ 里的文件，别让仓库自带的编辑器或示例抢走
+    var fillPool = core.filter(function(f){ return /^(src|lib|packages|app|source)\//.test(f.path); });
+    if (fillPool.length < 2) fillPool = core;
+    fillPool.slice().sort(function(a,b){ return (b.size||0) - (a.size||0); }).forEach(function(f){
+      if (picks.length < 4 && picks.indexOf(f) === -1) picks.push(f);
+    });
+
+    mark('read','done');
+
+    // 维护状态
+    var pushed = meta.pushed_at ? Date.now() - new Date(meta.pushed_at).getTime() : null;
+    var pushDays = pushed == null ? null : Math.max(0, Math.round(pushed / 86400000));
+    var alive = pushDays == null ? 'unknown'
+      : pushDays <= 30 ? 'hot' : pushDays <= 180 ? 'warm' : pushDays <= 365 ? 'quiet' : pushDays <= 730 ? 'low' : 'dead';
+    var size = core.length > 8000 || coreLines > 300000 ? 'huge'
+      : core.length > 2500 || coreLines > 120000 ? 'big' : 'normal';
+    var stars = meta.stargazers_count || 0;
+    var finished = alive !== 'hot' && alive !== 'warm' && coreLines < 3000 && stars >= 1000;
+
+    // 测试面
+    var testRatio = coreBytes ? testBytes / coreBytes : 0;
+    var testLevel = test.length === 0 ? 'none' : testRatio < 0.15 ? 'thin' : testRatio < 0.5 ? 'fair' : 'solid';
+
+    // 结论
+    var reasons = [];
+    var level = 'conditional';
+    if (alive === 'dead' && !finished) {
+      level = 'no';
+      reasons.push(['warn', '最近 ' + pushDays + ' 天没有推送，体量 ' + nf(coreLines) + ' 行——这不像「写完了」，更像没人维护']);
+    } else if (alive === 'hot' || alive === 'warm') {
+      if (size === 'huge') {
+        level = 'conditional';
+        reasons.push(['', '维护活跃（' + pushDays + ' 天前有推送），但 ' + nf(core.length) + ' 文件 / ' + nf(coreLines) + ' 行，通读成本极高，只能按目录切块接手']);
+      } else if (size === 'big') {
+        level = 'conditional';
+        reasons.push(['', '维护活跃，体量 ' + nf(core.length) + ' 文件，能接，但要先按目录划边界再动手']);
+      } else {
+        level = 'yes';
+        reasons.push(['', '维护活跃（' + pushDays + ' 天前有推送），体量 ' + nf(core.length) + ' 文件 / ' + nf(coreLines) + ' 行，在可读范围内，可以直接接']);
+      }
+    } else if (finished) {
+      level = 'yes';
+      reasons.push(['', nf(coreLines) + ' 行的库、' + nf(stars) + ' star、' + pushDays + ' 天没动——这个体量已经写完了，不动是正常的，不是停维']);
+    } else if (alive === 'low') {
+      level = 'conditional';
+      reasons.push(['warn', '最近 ' + pushDays + ' 天没有推送，接手前要确认：是稳定期，还是没人管了']);
+    } else if (alive === 'quiet') {
+      level = 'conditional';
+      reasons.push(['warn', '最近 ' + pushDays + ' 天没有推送，属于低活跃，改动大概率要自己扛']);
+    } else {
+      reasons.push(['warn', '缺少推送时间，只能按体量与使用广度初判']);
+    }
+
+    if (testLevel === 'none' && level !== 'no') {
+      reasons.push(['warn', '仓库里没找到测试目录——改动只能靠人肉验证，这是接手成本里最贵的一项']);
+      if (level === 'yes') level = 'conditional';
+    } else if (testLevel === 'thin') {
+      reasons.push(['warn', '测试体量只有核心代码的 ' + Math.round(testRatio*100) + '%，改核心逻辑前先自己补测试']);
+    } else if (testLevel === 'solid') {
+      reasons.push(['', '测试体量是核心代码的 ' + (testRatio >= 1 ? testRatio.toFixed(1) + ' 倍' : Math.round(testRatio*100) + '%') + '，改动有东西兜着']);
+    }
+    if (stars < 100 && level !== 'no') {
+      reasons.push(['warn', '只有 ' + nf(stars) + ' star，出问题时搜不到现成答案']);
+      if (level === 'yes') level = 'conditional';
+    }
+    if (size === 'huge' && level !== 'no') reasons.push(['warn', '体量 ' + nf(core.length) + ' 文件 / ' + nf(coreLines) + ' 行，通读成本极高']);
+    if (meta.archived) { level = 'no'; reasons.push(['warn', '仓库已被作者归档，官方不再接受改动']); }
+
+    return {
+      slug: p.slug, meta: meta, branch: branch,
+      truncated: !!tree.truncated,
+      core: core.length, coreLines: coreLines,
+      test: test.length, testLines: testLines, testRatio: testRatio, testLevel: testLevel,
+      dirs: dirs, picks: picks, entry: entry,
+      pushDays: pushDays, alive: alive, size: size, finished: finished, stars: stars,
+      level: level, reasons: reasons, style: style, other: other, codeBytes: coreBytes
+    };
+  }
+
+  var LEVEL_LABEL = { yes: '可以接', conditional: '有条件接', no: '不建议接' };
+  var LEVEL_CLASS = { yes: 'v-yes', conditional: 'v-cond', no: 'v-no' };
+
+  function render(r){
+    var p = parseRepo(r.slug);
+    var v = r.level;
+    var hoursMin = r.coreLines / 40; // 每分钟 40 行的精读速度
+
+    var palette = ['#3ddc97','#6fd3ff','#b18cff','#f5b453','#5d7f8c','#2f444d'];
+    var total = r.dirs.reduce(function(a,d){ return a + d.bytes; }, 0) || 1;
+    var top = r.dirs.slice(0,5);
+    var restBytes = r.dirs.slice(5).reduce(function(a,d){ return a + d.bytes; }, 0);
+    var barHtml = top.map(function(d,i){
+      var pct = d.bytes / total * 100;
+      return '<span style="width:' + pct.toFixed(2) + '%;background:' + palette[i] + '" title="' + esc(d.name) + ' · ' + pct.toFixed(0) + '%">' + (pct > 9 ? esc(d.name) : '') + '</span>';
+    }).join('');
+    if (restBytes > 0) {
+      var rp = restBytes / total * 100;
+      barHtml += '<span style="width:' + rp.toFixed(2) + '%;background:' + palette[5] + '" title="其他 ' + rp.toFixed(0) + '%">' + (rp > 9 ? '其他' : '') + '</span>';
+    }
+    var legendHtml = top.map(function(d,i){
+      return '<span><i style="background:' + palette[i] + '"></i><b>' + esc(d.name) + '</b> ' + (d.bytes/total*100).toFixed(0) + '%</span>';
+    }).join('');
+
+    var testLabel = { none:'没有测试', thin:'偏薄', fair:'中等', solid:'扎实' }[r.testLevel];
+    var testDisp = r.test === 0 ? '0'
+      : (r.testRatio >= 1 ? r.testRatio.toFixed(1) + '×' : Math.round(r.testRatio * 100) + '%');
+
+    var pickRows = r.picks.map(function(f,i){
+      var size = f.size ? (f.size > 1024 ? (f.size/1024).toFixed(1) + ' KB' : f.size + ' B') : '';
+      var isEntry = r.entry && f.path === r.entry.path;
+      var why = isEntry ? '入口：包管理器从这里加载'
+        : i === 1 ? '和入口同一个目录，读完入口顺手读它'
+        : '全仓最大的核心文件之一';
+      return '<tr><td class="num2">' + (i+1) + '</td><td class="path">' + esc(f.path) + '</td>' +
+        '<td>' + why +
+        '<span class="sub">' + size + ' · 约 ' + nf(Math.round((f.size||0)/33)) + ' 行</span></td></tr>';
+    }).join('');
+
+    var whyHtml = r.reasons.slice(1).map(function(x){
+      return '<li class="' + x[0] + '">' + esc(x[1]) + '</li>';
+    }).join('');
+
+    var truncNote = r.truncated
+      ? '<div class="note"><b>注意：</b>这个仓库的文件树太大，GitHub 接口只返回了前 10 万个条目，体量数字是下限，结论会偏保守。</div>' : '';
+
+    var html =
+      '<div class="rhead">' +
+        '<div>' +
+          '<div class="rname"><b>' + esc(p.name) + '</b> <span>/ ' + esc(p.owner) + '</span></div>' +
+          '<div class="rdesc">' + esc(r.meta.description || '（作者没写描述）') + '</div>' +
+        '</div>' +
+        '<span class="verdict ' + LEVEL_CLASS[v] + '"><i></i>' + LEVEL_LABEL[v] + '</span>' +
+      '</div>' +
+
+      '<div class="nums">' +
+        '<div class="num"><div class="k">核心代码</div><div class="v">' + nf(r.core) + '</div><div class="s">个文件</div></div>' +
+        '<div class="num"><div class="k">核心行数</div><div class="v">' + nf(r.coreLines) + '</div><div class="s">不含测试与文档</div></div>' +
+        '<div class="num"><div class="k">读通要多久</div><div class="v">' + hrs(hoursMin) + '</div><div class="s">按每分钟 40 行精读</div></div>' +
+        '<div class="num"><div class="k">测试体量</div><div class="v">' + testDisp + '</div><div class="s">' + testLabel + ' · ' + nf(r.test) + ' 个文件</div></div>' +
+      '</div>' +
+
+      '<div class="block">' +
+        '<h3>为什么是这个结论</h3>' +
+        '<p class="big">' + esc((r.reasons[0] || ['',''])[1]) + '</p>' +
+        (whyHtml ? '<ul class="why">' + whyHtml + '</ul>' : '') +
+      '</div>' +
+
+      (r.dirs.length > 1 ?
+      '<div class="block">' +
+        '<h3>代码都堆在哪</h3>' +
+        '<div class="bar">' + barHtml + '</div>' +
+        '<div class="legend">' + legendHtml + '</div>' +
+      '</div>' : '') +
+
+      (r.picks.length ?
+      '<div class="block">' +
+        '<h3>接手第一天，按这个顺序读</h3>' +
+        '<table><thead><tr><th>#</th><th>文件</th><th>为什么先读它</th></tr></thead><tbody>' + pickRows + '</tbody></table>' +
+      '</div>' : '') +
+
+      '<div class="block">' +
+        '<h3>维护状态</h3>' +
+        '<p class="big">' +
+          (r.pushDays == null ? '推送时间未知' :
+            (r.pushDays === 0 ? '今天有推送' : '最近 ' + r.pushDays + ' 天前有推送')) +
+          '，' + nf(r.stars) + ' star，' + nf(r.meta.forks_count || 0) + ' fork，' +
+          nf(r.meta.open_issues_count || 0) + ' 个未关 issue。' +
+          (r.finished ? '<em>这个体量已经写完了，不动是正常的。</em>' : '') +
+        '</p>' +
+      '</div>' +
+
+      '<div class="acts">' +
+        '<button class="btn" id="share">复制这份结论的链接</button>' +
+        '<button class="btn ghost" id="print">导出 / 打印成 PDF</button>' +
+        '<a class="btn ghost" href="/codedigger/appraisal/">要三页正式报告</a>' +
+      '</div>' +
+
+      '<div class="note">' +
+        '<b>怎么算的：</b>文件数与字节数来自 GitHub 的 <code>git/trees</code> 接口，行数按每行 33 字节折算（JS/TS 实测均值）。测试体量只统计 <code>test/</code>、<code>__tests__/</code>、<code>spec/</code> 等目录。类型声明（<code>.d.ts</code>）和压缩产物不计入核心。判定规则版本 ' + RULES_VERSION + '。' +
+        '<br><b>数据是实时的：</b>每次打开都重新取一次，所以这里的数字可能和我文章里写的不一样——文章里的都是当时的快照。' +
+        '<br><b>这个页面的边界：</b>它只算「体量、结构、维护、测试」四项可量化的事。问题密度、架构好坏、依赖风险，这些要读源码，这里给不了——所以叫体检，不叫诊断。' +
+      '</div>' +
+      truncNote;
+
+    var box = $('report');
+    box.innerHTML = html;
+    box.classList.add('on');
+
+    $('share').addEventListener('click', function(){
+      var url = location.origin + location.pathname + '?repo=' + encodeURIComponent(r.slug);
+      navigator.clipboard.writeText(url).then(function(){
+        var b = $('share'); var t = b.textContent;
+        b.textContent = '已复制';
+        setTimeout(function(){ b.textContent = t; }, 1500);
+      });
+      try { history.replaceState(null, '', '?repo=' + encodeURIComponent(r.slug)); } catch(e){}
+    });
+    $('print').addEventListener('click', function(){ window.print(); });
+
+    remember(r.slug, r.level);
+  }
+
+  function remember(slug, level){
+    try {
+      var key = 'cd_appraise_recent';
+      var list = JSON.parse(localStorage.getItem(key) || '[]');
+      list = list.filter(function(x){ return x.slug !== slug; });
+      list.unshift({ slug: slug, level: level, t: Date.now() });
+      localStorage.setItem(key, JSON.stringify(list.slice(0,6)));
+      paintRecent();
+    } catch(e){}
+  }
+  function paintRecent(){
+    try {
+      var list = JSON.parse(localStorage.getItem('cd_appraise_recent') || '[]');
+      if (!list.length) return;
+      $('recent').style.display = 'block';
+      $('chips').innerHTML = list.map(function(x){
+        return '<span class="chip" data-slug="' + esc(x.slug) + '">' + esc(x.slug) + '<span class="vv">' + (LEVEL_LABEL[x.level]||'') + '</span></span>';
+      }).join('');
+      [].forEach.call($('chips').children, function(c){
+        c.addEventListener('click', function(){ run(c.getAttribute('data-slug')); });
+      });
+    } catch(e){}
+  }
+
+  var running = false;
+  async function run(input){
+    if (running) return;
+    var p = parseRepo(input);
+    if (!p) { showErr('parse:要 owner/name 的形式，比如 lukeed/clsx'); return; }
+    running = true;
+    $('go').disabled = true;
+    $('go').textContent = '算…';
+    $('err').classList.remove('on');
+    document.body.classList.remove('has-report');
+    $('report').classList.remove('on');
+    $('scan').classList.add('on');
+    try {
+      var r = await analyze(p.slug);
+      render(r);
+      document.body.classList.add('has-report');
+      try { history.replaceState(null, '', '?repo=' + encodeURIComponent(p.slug)); } catch(e){}
+    } catch(ex) {
+      showErr(ex.message || String(ex));
+    } finally {
+      running = false;
+      $('go').disabled = false;
+      $('go').textContent = '评估';
+      $('scan').classList.remove('on');
+    }
+  }
+
+  function showErr(msg){
+    var m = String(msg || '');
+    var head = m.indexOf(':');
+    var code = head > 0 ? m.slice(0, head) : '';
+    var text = head > 0 ? m.slice(head + 1) : m;
+    var el = $('err');
+    if (code === 'rate' || code === '403') {
+      el.innerHTML = '<b>接口额度用完了。</b><br>' + esc(text) + '<br><br>GitHub 匿名接口每小时 60 次，这个页面每次评估用 2 次。' +
+        '打开 <a href="https://github.com" target="_blank" rel="noopener">github.com</a> 登录一下再回来，通常就恢复了。';
+    } else {
+      el.innerHTML = esc(text);
+    }
+    el.classList.add('on');
+  }
+
+  $('go').addEventListener('click', function(){ run($('q').value); });
+  $('q').addEventListener('keydown', function(e){ if (e.key === 'Enter') run($('q').value); });
+  [].forEach.call($('tries').children, function(c){
+    c.addEventListener('click', function(){ $('q').value = c.getAttribute('data-slug'); run(c.getAttribute('data-slug')); });
+  });
+
+  var preset = new URLSearchParams(location.search).get('repo');
+  if (preset) { $('q').value = preset; run(preset); }
+  paintRecent();
+})();
+</script>
+</body>
+</html>
