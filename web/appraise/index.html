@@ -266,7 +266,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
 (function(){
   'use strict';
 
-  var RULES_VERSION = 94;
+  var RULES_VERSION = 95;
   var EXCLUDE_DIR = new Set(['node_modules','dist','build','out','coverage','vendor','third_party','third-party',
     'bower_components','.git','.github','.next','.nuxt','.output','.svelte-kit','.cache','__pycache__','target','obj',
     'Pods','.venv','venv','site-packages','tmp','temp','logs','.idea','.vscode']);
@@ -540,6 +540,21 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       if (level === 'yes') level = 'conditional';
     }
     if (size === 'huge' && level !== 'no') reasons.push(['warn', '体量 ' + nf(core.length) + ' 文件 / ' + nf(coreLines) + ' 行，通读成本极高']);
+
+    // 时间维度收口：和卡库的 30 分钟 / 4 小时口径保持一致。
+    // 之前只看文件数与行数的绝对值（8000 文件才算 huge），26,213 行的仓库会判成「可以接」，
+    // 和站内「>30 分钟算硬骨头」自相矛盾。这里按读通时间再压一次。
+    var minutes = coreLines / 40;
+    if (level !== 'no' && minutes > 240) {
+      level = 'conditional';
+      reasons.push(['warn', '读通核心代码要 ' + hrs(minutes) + '（' + nf(coreLines) + ' 行）——超出一个人一次能接的范围，只能按目录切块，别整仓接手']);
+    } else if (level === 'yes' && minutes > 60) {
+      level = 'conditional';
+      reasons.push(['', '读通核心代码要 ' + hrs(minutes) + '，不是顺手就能接的体量——先排期，再动手']);
+    } else if (level === 'yes' && minutes <= 30) {
+      reasons.push(['', '核心代码 ' + hrs(minutes) + ' 能读完，接之前先通读一遍，成本很低']);
+    }
+
     if (meta.archived) { level = 'no'; reasons.push(['warn', '仓库已被作者归档，官方不再接受改动']); }
 
     var OUT = {
@@ -807,7 +822,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       '</div>' +
 
       '<div class="note">' +
-        '<b>怎么算的：</b>文件数与字节数来自 GitHub 的 <code>git/trees</code> 接口，行数按每行 33 字节折算（JS/TS 实测均值）。测试体量只统计 <code>test/</code>、<code>__tests__/</code>、<code>spec/</code> 等目录。类型声明（<code>.d.ts</code>）和压缩产物不计入核心。判定规则版本 ' + RULES_VERSION + '。' +
+        '<b>怎么算的：</b>文件数与字节数来自 GitHub 的 <code>git/trees</code> 接口，行数按每行 33 字节折算（JS/TS 实测均值）。测试体量只统计 <code>test/</code>、<code>__tests__/</code>、<code>spec/</code> 等目录。类型声明（<code>.d.ts</code>）和压缩产物不计入核心。结论三个档（可以接 / 有条件接 / 不建议接）<b>会再看读通时间</b>：超过 4 小时的一律降为「有条件接」，超过 1 小时的也不再说「可以接」——和卡库「30 分钟以上算硬骨头」是同一把尺。体检页规则版本 ' + RULES_VERSION + '（独立计数，卡库现为 v94）。' +
         '<br><b>数据是实时的：</b>每次打开都重新取一次，所以这里的数字可能和我文章里写的不一样——文章里的都是当时的快照。' +
         '<br><b>这个页面的边界：</b>它只算「体量、结构、维护、测试」四项可量化的事。问题密度、架构好坏、依赖风险，这些要读源码，这里给不了——所以叫体检，不叫诊断。' +
       '</div>' +
