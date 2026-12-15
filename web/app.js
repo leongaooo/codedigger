@@ -1374,20 +1374,13 @@ $('repo-form').onsubmit = async (event) => {
 // 首屏输入框：添加成功后直接等首屏报告自己刷新，不弹窗
 const heroForm = $('hero-form');
 if (heroForm) {
-  heroForm.onsubmit = async (event) => {
+  // 线上主域名跑在静态托管上，没有 /api 后端；索引又必须在服务端跑。
+  // 所以这里统一交给浏览器端的体检页：它自己调 GitHub 公开接口，不需要后端。
+  heroForm.onsubmit = (event) => {
     event.preventDefault();
-    const btn = heroForm.querySelector('button');
-    const tip = $('hero-note');
-    if (btn) { btn.disabled = true; btn.textContent = '正在拉取…'; }
-    if (tip) tip.textContent = '正在拉取并索引，通常几秒到一分钟；大仓库会更久。';
-    const ok = await addRepo($('hero-input').value.trim(), $('hero-err'), $('hero-input'));
-    if (btn) { btn.disabled = false; btn.textContent = '出一张卡'; }
-    if (tip) {
-      // 失败时别把"正在拉取…"留在原地：那句提示会让人以为还在跑
-      tip.innerHTML = ok
-        ? '已加进来，往下看报告；也可以点「判定」看侧栏的完整判定卡。'
-        : '公开仓库都行，不用注册。30 个主流仓库已经判过，也可以先看<a href="./cards/">判定卡库</a>。';
-    }
+    const value = $('hero-input').value.trim();
+    if (!value) { $('hero-input').focus(); return; }
+    location.href = 'appraise/?repo=' + encodeURIComponent(value);
   };
 }
 
