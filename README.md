@@ -2,7 +2,7 @@
 
 **丢一个 GitHub 仓库进去，先出五条判断（每条都能点回源码行），再回答你的具体问题；找不到就说找不到。**
 
-[在线 Demo](https://codedigger.leongao.me/) · [判定卡](#先判断值不值得读) · [卡库](https://codedigger.leongao.me/cards/) · [排行榜](https://codedigger.leongao.me/rank/) · [星图](https://codedigger.leongao.me/cards/map.html) · [免费体检](https://codedigger.leongao.me/appraise/) · [实战记录](https://codedigger.leongao.me/writing/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
+[在线 Demo](https://codedigger.leongao.me/) · [判定卡](#先判断值不值得读) · [卡库](https://codedigger.leongao.me/cards/) · [排行榜](https://codedigger.leongao.me/rank/) · [星图](https://codedigger.leongao.me/cards/map.html) · [徽章](https://codedigger.leongao.me/badges/) · [免费体检](https://codedigger.leongao.me/appraise/) · [实战记录](https://codedigger.leongao.me/writing/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
 
 ![首屏](docs/screenshots/home.jpg)
 
@@ -49,6 +49,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 - **[接手代价排行榜](https://codedigger.leongao.me/rank/)**：同样这 78 个仓库，换一个问题排——「我手上这点时间，先碰哪个」。四张榜：一小时能读完的（28 个）、一个人啃不动的（biome 100 万行）、很久没动但体量很小（完成 ≠ 停维）、star 最多代码最少（star ÷ 行数）。
 - **[方法](https://codedigger.leongao.me/cards/method.html)**：五条判断各自读什么、按什么口径算、规则版本从 v13 一路改到 v94 的演进，以及它不可能知道什么。
 - **[接手成本星图](https://codedigger.leongao.me/cards/map.html)**：77 个仓库铺在一张图上，横轴是多久没推送，纵轴是读通核心要多久。四个角分别是首选（好读还在动）、省心（好读但久未动）、硬骨头（难读但在维护）、雷区（难读还停更）。点任一点进判定卡；可按类别过滤。数据内联，断网可看。
+- **[README 徽章](https://codedigger.leongao.me/badges/)**：78 个仓库的接手成本做成纯静态 SVG，一行 Markdown 贴进自己的 README：`![接手成本](https://codedigger.leongao.me/badges/vitejs-vite.svg)`。不经第三方、不要 token、不占构建时间。同目录另有 `.json`，给想走 shields.io 的人用。
 - **[免费体检](https://codedigger.leongao.me/appraise/)**：任意公开仓库，输 `owner/name`，2 次 GitHub API 调用出结论。不 clone、不排队、不上传，全在浏览器里算。只算体量、结构、维护、测试四项——算不出来的不往上写。结论可以一键**存成图片**（canvas 手绘，1000px 宽竖版），文字不经过模型，所以不会写错。
 - **[两个库对比](https://codedigger.leongao.me/appraise/?repo=lukeed%2Fclsx&vs=honojs%2Fhono)**：选型时最常问的一句话是「这俩先读哪个」。把两个候选填进去，七行数据并排、标出哪边更优，再给一句结论——先读小的那个，但不是因为省时间，是因为读进去之前你还不知道它值不值。结果可分享（`?repo=A&vs=B`），重复评估走本地缓存，不重复消耗接口额度。
 - **[正式报告](https://codedigger.leongao.me/appraisal/)**：三页 A4，带先读清单和工时预算，用来报价、做尽调、拿去开会。

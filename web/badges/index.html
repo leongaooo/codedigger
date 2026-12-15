@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>给仓库贴一枚「接手成本」徽章 · 码探</title>
+<meta name="description" content="77 个主流开源仓库的接手成本，做成可以直接贴进 README 的 shields.io 徽章。">
+<link rel="canonical" href="https://codedigger.leongao.me/badges/">
+<style>
+:root{--bg:#0a0c0d;--fg:#e8eef0;--dim:#8fa1a8;--line:#1e2629;--acc:#37d3a6;--warn:#f0a35e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:44px 20px 90px}
+h1{font-size:27px;line-height:1.3;margin:0 0 14px;letter-spacing:-.4px}
+h2{font-size:17px;margin:42px 0 12px;color:#fff}
+p{color:#c8d4d8;margin:0 0 14px}
+.lede{color:var(--dim);font-size:15px}
+pre{background:#101618;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b9e8d8}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hint{font-size:13.5px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:12.5px;letter-spacing:.3px;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid #141a1c;vertical-align:middle}
+td.repo a{color:#dbe7ea;text-decoration:none;border-bottom:1px solid #2a3538}
+td.repo a:hover{color:var(--acc);border-color:var(--acc)}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums;color:#a9b8bd;width:96px}
+td.num.fast{color:var(--acc)}
+td.num.slow{color:var(--warn)}
+td.act{width:132px;text-align:right}
+td.badge{width:118px}
+td.badge img{display:block;height:20px}
+button.cp{background:#131b1d;color:#cfdde0;border:1px solid #263134;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;transition:.15s}
+button.cp:hover{border-color:var(--acc);color:var(--acc)}
+button.cp.done{border-color:var(--acc);color:var(--acc)}
+.lbl-m{display:none}
+.foot{margin-top:34px;color:#5f7078;font-size:12.5px;line-height:1.7}
+a{color:var(--acc)}
+@media(max-width:560px){
+  .wrap{padding:30px 14px 70px}
+  h1{font-size:22px}
+  th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}
+  td.act{width:64px}
+  .lbl{display:none}
+  .lbl-m{display:inline}
+  button.cp{padding:6px 9px;font-size:12px}
+  td.badge{width:112px}
+  td.repo a{font-size:12.5px;word-break:break-all}
+  td{padding:8px 5px}
+  th{padding:0 5px 8px;font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>给仓库贴一枚「接手成本」徽章</h1>
+  <p class="lede">78 个主流开源仓库，按「读通核心代码要多久」量过一遍。徽章是纯静态 SVG，不经过第三方、不需要 token、不占你的构建时间。</p>
+
+  <h2>怎么用</h2>
+  <p>在 README 里加一行：</p>
+  <pre>![接手成本](https://codedigger.leongao.me/badges/vitejs-vite.svg)</pre>
+  <p class="hint">把 <code>vitejs-vite</code> 换成下表里任意一个。渲染出来是「接手成本 | 4.6 小时」。</p>
+  <p>想做 HTML 版：</p>
+  <pre>&lt;img src="https://codedigger.leongao.me/badges/vitejs-vite.svg" alt="接手成本"&gt;</pre>
+
+  <h2>全部 78 个</h2>
+  <p class="hint">按接手成本从低到高。点仓库名看判定卡，右边一键复制 Markdown。</p>
+  <table>
+    <thead><tr><th>仓库</th><th>预览</th><th>接手成本</th><th>核心代码</th><th></th></tr></thead>
+    <tbody>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/lukeed-clsx.html" target="_blank" rel="noopener">lukeed/clsx</a></td>
+      <td class="badge"><img src="./lukeed-clsx.svg" alt="接手成本 1 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="1.1">1 分钟</td>
+      <td class="num">44 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/lukeed-clsx.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/ai-nanoid.html" target="_blank" rel="noopener">ai/nanoid</a></td>
+      <td class="badge"><img src="./ai-nanoid.svg" alt="接手成本 7 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="6.6">7 分钟</td>
+      <td class="num">264 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/ai-nanoid.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/sindresorhus-slugify.html" target="_blank" rel="noopener">sindresorhus/slugify</a></td>
+      <td class="badge"><img src="./sindresorhus-slugify.svg" alt="接手成本 12 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="12.45">12 分钟</td>
+      <td class="num">498 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/sindresorhus-slugify.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/spring-projects-spring-petclinic.html" target="_blank" rel="noopener">spring-projects/spring-petclinic</a></td>
+      <td class="badge"><img src="./spring-projects-spring-petclinic.svg" alt="接手成本 16 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="16.125">16 分钟</td>
+      <td class="num">645 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/spring-projects-spring-petclinic.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/chalk-chalk.html" target="_blank" rel="noopener">chalk/chalk</a></td>
+      <td class="badge"><img src="./chalk-chalk.svg" alt="接手成本 18 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="17.8">18 分钟</td>
+      <td class="num">712 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/chalk-chalk.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/unjs-ofetch.html" target="_blank" rel="noopener">unjs/ofetch</a></td>
+      <td class="badge"><img src="./unjs-ofetch.svg" alt="接手成本 18 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="18.05">18 分钟</td>
+      <td class="num">722 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/unjs-ofetch.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/sindresorhus-p-map.html" target="_blank" rel="noopener">sindresorhus/p-map</a></td>
+      <td class="badge"><img src="./sindresorhus-p-map.svg" alt="接手成本 18 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="18.475">18 分钟</td>
+      <td class="num">739 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/sindresorhus-p-map.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/axios-axios.html" target="_blank" rel="noopener">axios/axios</a></td>
+      <td class="badge"><img src="./axios-axios.svg" alt="接手成本 26 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="26.05">26 分钟</td>
+      <td class="num">1.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/axios-axios.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/mobxjs-mobx.html" target="_blank" rel="noopener">mobxjs/mobx</a></td>
+      <td class="badge"><img src="./mobxjs-mobx.svg" alt="接手成本 27 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="26.875">27 分钟</td>
+      <td class="num">1.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/mobxjs-mobx.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/alpinejs-alpine.html" target="_blank" rel="noopener">alpinejs/alpine</a></td>
+      <td class="badge"><img src="./alpinejs-alpine.svg" alt="接手成本 27 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="27.375">27 分钟</td>
+      <td class="num">1.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/alpinejs-alpine.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/pmndrs-valtio.html" target="_blank" rel="noopener">pmndrs/valtio</a></td>
+      <td class="badge"><img src="./pmndrs-valtio.svg" alt="接手成本 28 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="28.475">28 分钟</td>
+      <td class="num">1.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/pmndrs-valtio.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/moment-moment.html" target="_blank" rel="noopener">moment/moment</a></td>
+      <td class="badge"><img src="./moment-moment.svg" alt="接手成本 30 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="29.55">30 分钟</td>
+      <td class="num">1.2k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/moment-moment.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/iamkun-dayjs.html" target="_blank" rel="noopener">iamkun/dayjs</a></td>
+      <td class="badge"><img src="./iamkun-dayjs.svg" alt="接手成本 30 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="29.875">30 分钟</td>
+      <td class="num">1.2k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/iamkun-dayjs.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/pinojs-pino.html" target="_blank" rel="noopener">pinojs/pino</a></td>
+      <td class="badge"><img src="./pinojs-pino.svg" alt="接手成本 31 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="31.2">31 分钟</td>
+      <td class="num">1.2k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/pinojs-pino.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/pmndrs-zustand.html" target="_blank" rel="noopener">pmndrs/zustand</a></td>
+      <td class="badge"><img src="./pmndrs-zustand.svg" alt="接手成本 33 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="33.325">33 分钟</td>
+      <td class="num">1.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/pmndrs-zustand.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/preactjs-preact.html" target="_blank" rel="noopener">preactjs/preact</a></td>
+      <td class="badge"><img src="./preactjs-preact.svg" alt="接手成本 41 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="41.075">41 分钟</td>
+      <td class="num">1.6k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/preactjs-preact.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/vueuse-vueuse.html" target="_blank" rel="noopener">vueuse/vueuse</a></td>
+      <td class="badge"><img src="./vueuse-vueuse.svg" alt="接手成本 43 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="43.475">43 分钟</td>
+      <td class="num">1.7k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/vueuse-vueuse.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/immerjs-immer.html" target="_blank" rel="noopener">immerjs/immer</a></td>
+      <td class="badge"><img src="./immerjs-immer.svg" alt="接手成本 44 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="43.625">44 分钟</td>
+      <td class="num">1.7k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/immerjs-immer.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/postcss-postcss.html" target="_blank" rel="noopener">postcss/postcss</a></td>
+      <td class="badge"><img src="./postcss-postcss.svg" alt="接手成本 46 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="46.275">46 分钟</td>
+      <td class="num">1.9k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/postcss-postcss.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/vercel-swr.html" target="_blank" rel="noopener">vercel/swr</a></td>
+      <td class="badge"><img src="./vercel-swr.svg" alt="接手成本 49 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="49.3">49 分钟</td>
+      <td class="num">2.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/vercel-swr.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/sindresorhus-ky.html" target="_blank" rel="noopener">sindresorhus/ky</a></td>
+      <td class="badge"><img src="./sindresorhus-ky.svg" alt="接手成本 50 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="50.3">50 分钟</td>
+      <td class="num">2.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/sindresorhus-ky.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/pmndrs-jotai.html" target="_blank" rel="noopener">pmndrs/jotai</a></td>
+      <td class="badge"><img src="./pmndrs-jotai.svg" alt="接手成本 51 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="51.125">51 分钟</td>
+      <td class="num">2.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/pmndrs-jotai.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/unjs-h3.html" target="_blank" rel="noopener">unjs/h3</a></td>
+      <td class="badge"><img src="./unjs-h3.svg" alt="接手成本 52 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="51.85">52 分钟</td>
+      <td class="num">2.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/unjs-h3.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/date-fns-date-fns.html" target="_blank" rel="noopener">date-fns/date-fns</a></td>
+      <td class="badge"><img src="./date-fns-date-fns.svg" alt="接手成本 55 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="54.775">55 分钟</td>
+      <td class="num">2.2k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/date-fns-date-fns.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/sindresorhus-is.html" target="_blank" rel="noopener">sindresorhus/is</a></td>
+      <td class="badge"><img src="./sindresorhus-is.svg" alt="接手成本 56 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="56.075">56 分钟</td>
+      <td class="num">2.2k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/sindresorhus-is.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/vuejs-pinia.html" target="_blank" rel="noopener">vuejs/pinia</a></td>
+      <td class="badge"><img src="./vuejs-pinia.svg" alt="接手成本 57 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="57.05">57 分钟</td>
+      <td class="num">2.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/vuejs-pinia.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/ReactiveX-rxjs.html" target="_blank" rel="noopener">ReactiveX/rxjs</a></td>
+      <td class="badge"><img src="./ReactiveX-rxjs.svg" alt="接手成本 58 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="57.7">58 分钟</td>
+      <td class="num">2.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/ReactiveX-rxjs.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/denoland-fresh.html" target="_blank" rel="noopener">denoland/fresh</a></td>
+      <td class="badge"><img src="./denoland-fresh.svg" alt="接手成本 60 分钟" height="20" loading="lazy"></td>
+      <td class="num fast" data-mins="59.525">60 分钟</td>
+      <td class="num">2.4k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/denoland-fresh.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/expressjs-express.html" target="_blank" rel="noopener">expressjs/express</a></td>
+      <td class="badge"><img src="./expressjs-express.svg" alt="接手成本 1.0 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="62.075">1.0 小时</td>
+      <td class="num">2.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/expressjs-express.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/unjs-nitro.html" target="_blank" rel="noopener">unjs/nitro</a></td>
+      <td class="badge"><img src="./unjs-nitro.svg" alt="接手成本 1.0 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="62.125">1.0 小时</td>
+      <td class="num">2.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/unjs-nitro.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/vitest-dev-vitest.html" target="_blank" rel="noopener">vitest-dev/vitest</a></td>
+      <td class="badge"><img src="./vitest-dev-vitest.svg" alt="接手成本 1.1 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="64.225">1.1 小时</td>
+      <td class="num">2.6k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/vitest-dev-vitest.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/leongaooo-ai-graph.html" target="_blank" rel="noopener">leongaooo/ai-graph</a></td>
+      <td class="badge"><img src="./leongaooo-ai-graph.svg" alt="接手成本 1.2 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="69.825">1.2 小时</td>
+      <td class="num">2.8k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/leongaooo-ai-graph.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/honojs-hono.html" target="_blank" rel="noopener">honojs/hono</a></td>
+      <td class="badge"><img src="./honojs-hono.svg" alt="接手成本 1.2 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="73.25">1.2 小时</td>
+      <td class="num">2.9k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/honojs-hono.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/trpc-trpc.html" target="_blank" rel="noopener">trpc/trpc</a></td>
+      <td class="badge"><img src="./trpc-trpc.svg" alt="接手成本 1.3 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="75.95">1.3 小时</td>
+      <td class="num">3.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/trpc-trpc.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/socketio-socket.io.html" target="_blank" rel="noopener">socketio/socket.io</a></td>
+      <td class="badge"><img src="./socketio-socket.io.svg" alt="接手成本 1.4 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="83.375">1.4 小时</td>
+      <td class="num">3.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/socketio-socket.io.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/prettier-prettier.html" target="_blank" rel="noopener">prettier/prettier</a></td>
+      <td class="badge"><img src="./prettier-prettier.svg" alt="接手成本 1.5 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="87.45">1.5 小时</td>
+      <td class="num">3.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/prettier-prettier.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/jquery-jquery.html" target="_blank" rel="noopener">jquery/jquery</a></td>
+      <td class="badge"><img src="./jquery-jquery.svg" alt="接手成本 1.5 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="88.775">1.5 小时</td>
+      <td class="num">3.6k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/jquery-jquery.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/TanStack-table.html" target="_blank" rel="noopener">TanStack/table</a></td>
+      <td class="badge"><img src="./TanStack-table.svg" alt="接手成本 1.5 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="90.025">1.5 小时</td>
+      <td class="num">3.6k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/TanStack-table.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/gin-gonic-gin.html" target="_blank" rel="noopener">gin-gonic/gin</a></td>
+      <td class="badge"><img src="./gin-gonic-gin.svg" alt="接手成本 1.5 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="91.825">1.5 小时</td>
+      <td class="num">3.7k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/gin-gonic-gin.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/mswjs-msw.html" target="_blank" rel="noopener">mswjs/msw</a></td>
+      <td class="badge"><img src="./mswjs-msw.svg" alt="接手成本 1.5 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="92.75">1.5 小时</td>
+      <td class="num">3.7k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/mswjs-msw.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html" target="_blank" rel="noopener">tailwindlabs/headlessui</a></td>
+      <td class="badge"><img src="./tailwindlabs-headlessui.svg" alt="接手成本 1.6 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="97.875">1.6 小时</td>
+      <td class="num">3.9k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/tailwindlabs-headlessui.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/nuxt-nuxt.html" target="_blank" rel="noopener">nuxt/nuxt</a></td>
+      <td class="badge"><img src="./nuxt-nuxt.svg" alt="接手成本 1.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="99.6">1.7 小时</td>
+      <td class="num">4.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/nuxt-nuxt.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/TanStack-query.html" target="_blank" rel="noopener">TanStack/query</a></td>
+      <td class="badge"><img src="./TanStack-query.svg" alt="接手成本 1.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="101.225">1.7 小时</td>
+      <td class="num">4.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/TanStack-query.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/tj-commander.js.html" target="_blank" rel="noopener">tj/commander.js</a></td>
+      <td class="badge"><img src="./tj-commander.js.svg" alt="接手成本 1.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="101.65">1.7 小时</td>
+      <td class="num">4.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/tj-commander.js.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/fastify-fastify.html" target="_blank" rel="noopener">fastify/fastify</a></td>
+      <td class="badge"><img src="./fastify-fastify.svg" alt="接手成本 1.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="103.6">1.7 小时</td>
+      <td class="num">4.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/fastify-fastify.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/pnpm-pnpm.html" target="_blank" rel="noopener">pnpm/pnpm</a></td>
+      <td class="badge"><img src="./pnpm-pnpm.svg" alt="接手成本 1.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="103.6">1.7 小时</td>
+      <td class="num">4.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/pnpm-pnpm.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/leongaooo-codedigger.html" target="_blank" rel="noopener">leongaooo/codedigger</a></td>
+      <td class="badge"><img src="./leongaooo-codedigger.svg" alt="接手成本 1.8 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="105.75">1.8 小时</td>
+      <td class="num">4.2k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/leongaooo-codedigger.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/unocss-unocss.html" target="_blank" rel="noopener">unocss/unocss</a></td>
+      <td class="badge"><img src="./unocss-unocss.svg" alt="接手成本 1.8 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="106.675">1.8 小时</td>
+      <td class="num">4.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/unocss-unocss.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/shadcn-ui-ui.html" target="_blank" rel="noopener">shadcn-ui/ui</a></td>
+      <td class="badge"><img src="./shadcn-ui-ui.svg" alt="接手成本 1.8 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="106.75">1.8 小时</td>
+      <td class="num">4.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/shadcn-ui-ui.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/spf13-cobra.html" target="_blank" rel="noopener">spf13/cobra</a></td>
+      <td class="badge"><img src="./spf13-cobra.svg" alt="接手成本 1.8 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="107.325">1.8 小时</td>
+      <td class="num">4.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/spf13-cobra.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/denoland-std.html" target="_blank" rel="noopener">denoland/std</a></td>
+      <td class="badge"><img src="./denoland-std.svg" alt="接手成本 1.9 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="111.4">1.9 小时</td>
+      <td class="num">4.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/denoland-std.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/nestjs-nest.html" target="_blank" rel="noopener">nestjs/nest</a></td>
+      <td class="badge"><img src="./nestjs-nest.svg" alt="接手成本 1.9 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="115.325">1.9 小时</td>
+      <td class="num">4.6k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/nestjs-nest.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/drizzle-team-drizzle-orm.html" target="_blank" rel="noopener">drizzle-team/drizzle-orm</a></td>
+      <td class="badge"><img src="./drizzle-team-drizzle-orm.svg" alt="接手成本 1.9 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="115.425">1.9 小时</td>
+      <td class="num">4.6k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/drizzle-team-drizzle-orm.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/vuejs-router.html" target="_blank" rel="noopener">vuejs/router</a></td>
+      <td class="badge"><img src="./vuejs-router.svg" alt="接手成本 2.0 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="122.4">2.0 小时</td>
+      <td class="num">4.9k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/vuejs-router.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/rollup-rollup.html" target="_blank" rel="noopener">rollup/rollup</a></td>
+      <td class="badge"><img src="./rollup-rollup.svg" alt="接手成本 2.1 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="126.75">2.1 小时</td>
+      <td class="num">5.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/rollup-rollup.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/nodejs-undici.html" target="_blank" rel="noopener">nodejs/undici</a></td>
+      <td class="badge"><img src="./nodejs-undici.svg" alt="接手成本 2.1 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="127.5">2.1 小时</td>
+      <td class="num">5.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/nodejs-undici.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/reduxjs-redux-toolkit.html" target="_blank" rel="noopener">reduxjs/redux-toolkit</a></td>
+      <td class="badge"><img src="./reduxjs-redux-toolkit.svg" alt="接手成本 2.2 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="132.325">2.2 小时</td>
+      <td class="num">5.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/reduxjs-redux-toolkit.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/withastro-astro.html" target="_blank" rel="noopener">withastro/astro</a></td>
+      <td class="badge"><img src="./withastro-astro.svg" alt="接手成本 2.5 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="151.575">2.5 小时</td>
+      <td class="num">6.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/withastro-astro.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/statelyai-xstate.html" target="_blank" rel="noopener">statelyai/xstate</a></td>
+      <td class="badge"><img src="./statelyai-xstate.svg" alt="接手成本 2.6 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="157.225">2.6 小时</td>
+      <td class="num">6.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/statelyai-xstate.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/sveltejs-svelte.html" target="_blank" rel="noopener">sveltejs/svelte</a></td>
+      <td class="badge"><img src="./sveltejs-svelte.svg" alt="接手成本 2.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="160.55">2.7 小时</td>
+      <td class="num">6.4k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/sveltejs-svelte.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/sveltejs-kit.html" target="_blank" rel="noopener">sveltejs/kit</a></td>
+      <td class="badge"><img src="./sveltejs-kit.svg" alt="接手成本 2.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="162.025">2.7 小时</td>
+      <td class="num">6.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/sveltejs-kit.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/vuejs-core.html" target="_blank" rel="noopener">vuejs/core</a></td>
+      <td class="badge"><img src="./vuejs-core.svg" alt="接手成本 2.7 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="163.275">2.7 小时</td>
+      <td class="num">6.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/vuejs-core.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/eslint-eslint.html" target="_blank" rel="noopener">eslint/eslint</a></td>
+      <td class="badge"><img src="./eslint-eslint.svg" alt="接手成本 3.8 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="225">3.8 小时</td>
+      <td class="num">9.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/eslint-eslint.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/prisma-prisma.html" target="_blank" rel="noopener">prisma/prisma</a></td>
+      <td class="badge"><img src="./prisma-prisma.svg" alt="接手成本 3.8 小时" height="20" loading="lazy"></td>
+      <td class="num " data-mins="226.5">3.8 小时</td>
+      <td class="num">9.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/prisma-prisma.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/sindresorhus-got.html" target="_blank" rel="noopener">sindresorhus/got</a></td>
+      <td class="badge"><img src="./sindresorhus-got.svg" alt="接手成本 4.1 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="246.35">4.1 小时</td>
+      <td class="num">9.9k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/sindresorhus-got.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/graphql-graphql-js.html" target="_blank" rel="noopener">graphql/graphql-js</a></td>
+      <td class="badge"><img src="./graphql-graphql-js.svg" alt="接手成本 4.4 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="264.425">4.4 小时</td>
+      <td class="num">10.6k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/graphql-graphql-js.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/vitejs-vite.html" target="_blank" rel="noopener">vitejs/vite</a></td>
+      <td class="badge"><img src="./vitejs-vite.svg" alt="接手成本 4.6 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="275.425">4.6 小时</td>
+      <td class="num">11.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/vitejs-vite.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/evanw-esbuild.html" target="_blank" rel="noopener">evanw/esbuild</a></td>
+      <td class="badge"><img src="./evanw-esbuild.svg" alt="接手成本 4.9 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="295.45">4.9 小时</td>
+      <td class="num">11.8k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/evanw-esbuild.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html" target="_blank" rel="noopener">BurntSushi/ripgrep</a></td>
+      <td class="badge"><img src="./BurntSushi-ripgrep.svg" alt="接手成本 5.2 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="312.425">5.2 小时</td>
+      <td class="num">12.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/BurntSushi-ripgrep.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/mrdoob-three.js.html" target="_blank" rel="noopener">mrdoob/three.js</a></td>
+      <td class="badge"><img src="./mrdoob-three.js.svg" alt="接手成本 5.4 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="321.575">5.4 小时</td>
+      <td class="num">12.9k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/mrdoob-three.js.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/tailwindlabs-tailwindcss.html" target="_blank" rel="noopener">tailwindlabs/tailwindcss</a></td>
+      <td class="badge"><img src="./tailwindlabs-tailwindcss.svg" alt="接手成本 5.5 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="327.675">5.5 小时</td>
+      <td class="num">13.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/tailwindlabs-tailwindcss.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/colinhacks-zod.html" target="_blank" rel="noopener">colinhacks/zod</a></td>
+      <td class="badge"><img src="./colinhacks-zod.svg" alt="接手成本 6.6 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="395.075">6.6 小时</td>
+      <td class="num">15.8k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/colinhacks-zod.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/tiangolo-fastapi.html" target="_blank" rel="noopener">tiangolo/fastapi</a></td>
+      <td class="badge"><img src="./tiangolo-fastapi.svg" alt="接手成本 6.8 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="407.425">6.8 小时</td>
+      <td class="num">16.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/tiangolo-fastapi.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/remix-run-react-router.html" target="_blank" rel="noopener">remix-run/react-router</a></td>
+      <td class="badge"><img src="./remix-run-react-router.svg" alt="接手成本 6.8 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="409.05">6.8 小时</td>
+      <td class="num">16.4k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/remix-run-react-router.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/solidjs-solid.html" target="_blank" rel="noopener">solidjs/solid</a></td>
+      <td class="badge"><img src="./solidjs-solid.svg" alt="接手成本 7.1 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="426.95">7.1 小时</td>
+      <td class="num">17.1k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/solidjs-solid.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/lodash-lodash.html" target="_blank" rel="noopener">lodash/lodash</a></td>
+      <td class="badge"><img src="./lodash-lodash.svg" alt="接手成本 7.2 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="432.525">7.2 小时</td>
+      <td class="num">17.3k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/lodash-lodash.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/facebook-react.html" target="_blank" rel="noopener">facebook/react</a></td>
+      <td class="badge"><img src="./facebook-react.svg" alt="接手成本 7.3 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="438.425">7.3 小时</td>
+      <td class="num">17.5k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/facebook-react.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+<tr>
+      <td class="repo"><a href="https://codedigger.leongao.me/cards/biomejs-biome.html" target="_blank" rel="noopener">biomejs/biome</a></td>
+      <td class="badge"><img src="./biomejs-biome.svg" alt="接手成本 7.5 小时" height="20" loading="lazy"></td>
+      <td class="num slow" data-mins="449">7.5 小时</td>
+      <td class="num">18.0k 行</td>
+      <td class="act">
+        <button class="cp" data-markup="![接手成本](https://codedigger.leongao.me/badges/biomejs-biome.svg)"><span class="lbl">复制 Markdown</span><span class="lbl-m">复制</span></button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <p class="foot">
+    口径：核心代码行数 ÷ 40 行/分钟，排除测试、文档、构建产物。读不懂时按 1.5–2 倍估。<br>
+    这不是质量评分，只是「要花多少时间」。数据可自由引用（CC BY 4.0），署个名就行。<br>
+    想看两维分布？<a href="https://codedigger.leongao.me/cards/map.html">接手成本星图</a> · 想现算任意仓库？<a href="https://codedigger.leongao.me/appraise/">免费体检</a>
+  </p>
+</div>
+<script>
+document.querySelectorAll('button.cp').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.getAttribute('data-markup') || '';
+    var done = function () { var o = b.textContent; b.textContent = '已复制'; b.classList.add('done'); setTimeout(function () { b.textContent = o; b.classList.remove('done'); }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { fallback(t, done); }); }
+    else { fallback(t, done); }
+  });
+});
+function fallback(t, cb) {
+  var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); cb(); } catch (e) {} document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>

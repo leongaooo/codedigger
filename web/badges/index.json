@@ -1,0 +1,478 @@
+{
+  "generator": "tools/badges.mjs",
+  "generatedAt": "2026-12-15T14:27:15.647Z",
+  "origin": "https://codedigger.leongao.me",
+  "license": "CC BY 4.0",
+  "usage": "https://codedigger.leongao.me/badges/<slug>.json",
+  "count": 78,
+  "badges": [
+    {
+      "repo": "lukeed/clsx",
+      "slug": "lukeed-clsx",
+      "json": "https://codedigger.leongao.me/badges/lukeed-clsx.json",
+      "card": "https://codedigger.leongao.me/cards/lukeed-clsx.html"
+    },
+    {
+      "repo": "ai/nanoid",
+      "slug": "ai-nanoid",
+      "json": "https://codedigger.leongao.me/badges/ai-nanoid.json",
+      "card": "https://codedigger.leongao.me/cards/ai-nanoid.html"
+    },
+    {
+      "repo": "sindresorhus/slugify",
+      "slug": "sindresorhus-slugify",
+      "json": "https://codedigger.leongao.me/badges/sindresorhus-slugify.json",
+      "card": "https://codedigger.leongao.me/cards/sindresorhus-slugify.html"
+    },
+    {
+      "repo": "spring-projects/spring-petclinic",
+      "slug": "spring-projects-spring-petclinic",
+      "json": "https://codedigger.leongao.me/badges/spring-projects-spring-petclinic.json",
+      "card": "https://codedigger.leongao.me/cards/spring-projects-spring-petclinic.html"
+    },
+    {
+      "repo": "chalk/chalk",
+      "slug": "chalk-chalk",
+      "json": "https://codedigger.leongao.me/badges/chalk-chalk.json",
+      "card": "https://codedigger.leongao.me/cards/chalk-chalk.html"
+    },
+    {
+      "repo": "unjs/ofetch",
+      "slug": "unjs-ofetch",
+      "json": "https://codedigger.leongao.me/badges/unjs-ofetch.json",
+      "card": "https://codedigger.leongao.me/cards/unjs-ofetch.html"
+    },
+    {
+      "repo": "sindresorhus/p-map",
+      "slug": "sindresorhus-p-map",
+      "json": "https://codedigger.leongao.me/badges/sindresorhus-p-map.json",
+      "card": "https://codedigger.leongao.me/cards/sindresorhus-p-map.html"
+    },
+    {
+      "repo": "axios/axios",
+      "slug": "axios-axios",
+      "json": "https://codedigger.leongao.me/badges/axios-axios.json",
+      "card": "https://codedigger.leongao.me/cards/axios-axios.html"
+    },
+    {
+      "repo": "mobxjs/mobx",
+      "slug": "mobxjs-mobx",
+      "json": "https://codedigger.leongao.me/badges/mobxjs-mobx.json",
+      "card": "https://codedigger.leongao.me/cards/mobxjs-mobx.html"
+    },
+    {
+      "repo": "alpinejs/alpine",
+      "slug": "alpinejs-alpine",
+      "json": "https://codedigger.leongao.me/badges/alpinejs-alpine.json",
+      "card": "https://codedigger.leongao.me/cards/alpinejs-alpine.html"
+    },
+    {
+      "repo": "pmndrs/valtio",
+      "slug": "pmndrs-valtio",
+      "json": "https://codedigger.leongao.me/badges/pmndrs-valtio.json",
+      "card": "https://codedigger.leongao.me/cards/pmndrs-valtio.html"
+    },
+    {
+      "repo": "moment/moment",
+      "slug": "moment-moment",
+      "json": "https://codedigger.leongao.me/badges/moment-moment.json",
+      "card": "https://codedigger.leongao.me/cards/moment-moment.html"
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "slug": "iamkun-dayjs",
+      "json": "https://codedigger.leongao.me/badges/iamkun-dayjs.json",
+      "card": "https://codedigger.leongao.me/cards/iamkun-dayjs.html"
+    },
+    {
+      "repo": "pinojs/pino",
+      "slug": "pinojs-pino",
+      "json": "https://codedigger.leongao.me/badges/pinojs-pino.json",
+      "card": "https://codedigger.leongao.me/cards/pinojs-pino.html"
+    },
+    {
+      "repo": "pmndrs/zustand",
+      "slug": "pmndrs-zustand",
+      "json": "https://codedigger.leongao.me/badges/pmndrs-zustand.json",
+      "card": "https://codedigger.leongao.me/cards/pmndrs-zustand.html"
+    },
+    {
+      "repo": "preactjs/preact",
+      "slug": "preactjs-preact",
+      "json": "https://codedigger.leongao.me/badges/preactjs-preact.json",
+      "card": "https://codedigger.leongao.me/cards/preactjs-preact.html"
+    },
+    {
+      "repo": "vueuse/vueuse",
+      "slug": "vueuse-vueuse",
+      "json": "https://codedigger.leongao.me/badges/vueuse-vueuse.json",
+      "card": "https://codedigger.leongao.me/cards/vueuse-vueuse.html"
+    },
+    {
+      "repo": "immerjs/immer",
+      "slug": "immerjs-immer",
+      "json": "https://codedigger.leongao.me/badges/immerjs-immer.json",
+      "card": "https://codedigger.leongao.me/cards/immerjs-immer.html"
+    },
+    {
+      "repo": "postcss/postcss",
+      "slug": "postcss-postcss",
+      "json": "https://codedigger.leongao.me/badges/postcss-postcss.json",
+      "card": "https://codedigger.leongao.me/cards/postcss-postcss.html"
+    },
+    {
+      "repo": "vercel/swr",
+      "slug": "vercel-swr",
+      "json": "https://codedigger.leongao.me/badges/vercel-swr.json",
+      "card": "https://codedigger.leongao.me/cards/vercel-swr.html"
+    },
+    {
+      "repo": "sindresorhus/ky",
+      "slug": "sindresorhus-ky",
+      "json": "https://codedigger.leongao.me/badges/sindresorhus-ky.json",
+      "card": "https://codedigger.leongao.me/cards/sindresorhus-ky.html"
+    },
+    {
+      "repo": "pmndrs/jotai",
+      "slug": "pmndrs-jotai",
+      "json": "https://codedigger.leongao.me/badges/pmndrs-jotai.json",
+      "card": "https://codedigger.leongao.me/cards/pmndrs-jotai.html"
+    },
+    {
+      "repo": "unjs/h3",
+      "slug": "unjs-h3",
+      "json": "https://codedigger.leongao.me/badges/unjs-h3.json",
+      "card": "https://codedigger.leongao.me/cards/unjs-h3.html"
+    },
+    {
+      "repo": "date-fns/date-fns",
+      "slug": "date-fns-date-fns",
+      "json": "https://codedigger.leongao.me/badges/date-fns-date-fns.json",
+      "card": "https://codedigger.leongao.me/cards/date-fns-date-fns.html"
+    },
+    {
+      "repo": "sindresorhus/is",
+      "slug": "sindresorhus-is",
+      "json": "https://codedigger.leongao.me/badges/sindresorhus-is.json",
+      "card": "https://codedigger.leongao.me/cards/sindresorhus-is.html"
+    },
+    {
+      "repo": "vuejs/pinia",
+      "slug": "vuejs-pinia",
+      "json": "https://codedigger.leongao.me/badges/vuejs-pinia.json",
+      "card": "https://codedigger.leongao.me/cards/vuejs-pinia.html"
+    },
+    {
+      "repo": "ReactiveX/rxjs",
+      "slug": "ReactiveX-rxjs",
+      "json": "https://codedigger.leongao.me/badges/ReactiveX-rxjs.json",
+      "card": "https://codedigger.leongao.me/cards/ReactiveX-rxjs.html"
+    },
+    {
+      "repo": "denoland/fresh",
+      "slug": "denoland-fresh",
+      "json": "https://codedigger.leongao.me/badges/denoland-fresh.json",
+      "card": "https://codedigger.leongao.me/cards/denoland-fresh.html"
+    },
+    {
+      "repo": "expressjs/express",
+      "slug": "expressjs-express",
+      "json": "https://codedigger.leongao.me/badges/expressjs-express.json",
+      "card": "https://codedigger.leongao.me/cards/expressjs-express.html"
+    },
+    {
+      "repo": "unjs/nitro",
+      "slug": "unjs-nitro",
+      "json": "https://codedigger.leongao.me/badges/unjs-nitro.json",
+      "card": "https://codedigger.leongao.me/cards/unjs-nitro.html"
+    },
+    {
+      "repo": "vitest-dev/vitest",
+      "slug": "vitest-dev-vitest",
+      "json": "https://codedigger.leongao.me/badges/vitest-dev-vitest.json",
+      "card": "https://codedigger.leongao.me/cards/vitest-dev-vitest.html"
+    },
+    {
+      "repo": "leongaooo/ai-graph",
+      "slug": "leongaooo-ai-graph",
+      "json": "https://codedigger.leongao.me/badges/leongaooo-ai-graph.json",
+      "card": "https://codedigger.leongao.me/cards/leongaooo-ai-graph.html"
+    },
+    {
+      "repo": "honojs/hono",
+      "slug": "honojs-hono",
+      "json": "https://codedigger.leongao.me/badges/honojs-hono.json",
+      "card": "https://codedigger.leongao.me/cards/honojs-hono.html"
+    },
+    {
+      "repo": "trpc/trpc",
+      "slug": "trpc-trpc",
+      "json": "https://codedigger.leongao.me/badges/trpc-trpc.json",
+      "card": "https://codedigger.leongao.me/cards/trpc-trpc.html"
+    },
+    {
+      "repo": "socketio/socket.io",
+      "slug": "socketio-socket.io",
+      "json": "https://codedigger.leongao.me/badges/socketio-socket.io.json",
+      "card": "https://codedigger.leongao.me/cards/socketio-socket.io.html"
+    },
+    {
+      "repo": "prettier/prettier",
+      "slug": "prettier-prettier",
+      "json": "https://codedigger.leongao.me/badges/prettier-prettier.json",
+      "card": "https://codedigger.leongao.me/cards/prettier-prettier.html"
+    },
+    {
+      "repo": "jquery/jquery",
+      "slug": "jquery-jquery",
+      "json": "https://codedigger.leongao.me/badges/jquery-jquery.json",
+      "card": "https://codedigger.leongao.me/cards/jquery-jquery.html"
+    },
+    {
+      "repo": "TanStack/table",
+      "slug": "TanStack-table",
+      "json": "https://codedigger.leongao.me/badges/TanStack-table.json",
+      "card": "https://codedigger.leongao.me/cards/TanStack-table.html"
+    },
+    {
+      "repo": "gin-gonic/gin",
+      "slug": "gin-gonic-gin",
+      "json": "https://codedigger.leongao.me/badges/gin-gonic-gin.json",
+      "card": "https://codedigger.leongao.me/cards/gin-gonic-gin.html"
+    },
+    {
+      "repo": "mswjs/msw",
+      "slug": "mswjs-msw",
+      "json": "https://codedigger.leongao.me/badges/mswjs-msw.json",
+      "card": "https://codedigger.leongao.me/cards/mswjs-msw.html"
+    },
+    {
+      "repo": "tailwindlabs/headlessui",
+      "slug": "tailwindlabs-headlessui",
+      "json": "https://codedigger.leongao.me/badges/tailwindlabs-headlessui.json",
+      "card": "https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html"
+    },
+    {
+      "repo": "nuxt/nuxt",
+      "slug": "nuxt-nuxt",
+      "json": "https://codedigger.leongao.me/badges/nuxt-nuxt.json",
+      "card": "https://codedigger.leongao.me/cards/nuxt-nuxt.html"
+    },
+    {
+      "repo": "TanStack/query",
+      "slug": "TanStack-query",
+      "json": "https://codedigger.leongao.me/badges/TanStack-query.json",
+      "card": "https://codedigger.leongao.me/cards/TanStack-query.html"
+    },
+    {
+      "repo": "tj/commander.js",
+      "slug": "tj-commander.js",
+      "json": "https://codedigger.leongao.me/badges/tj-commander.js.json",
+      "card": "https://codedigger.leongao.me/cards/tj-commander.js.html"
+    },
+    {
+      "repo": "fastify/fastify",
+      "slug": "fastify-fastify",
+      "json": "https://codedigger.leongao.me/badges/fastify-fastify.json",
+      "card": "https://codedigger.leongao.me/cards/fastify-fastify.html"
+    },
+    {
+      "repo": "pnpm/pnpm",
+      "slug": "pnpm-pnpm",
+      "json": "https://codedigger.leongao.me/badges/pnpm-pnpm.json",
+      "card": "https://codedigger.leongao.me/cards/pnpm-pnpm.html"
+    },
+    {
+      "repo": "leongaooo/codedigger",
+      "slug": "leongaooo-codedigger",
+      "json": "https://codedigger.leongao.me/badges/leongaooo-codedigger.json",
+      "card": "https://codedigger.leongao.me/cards/leongaooo-codedigger.html"
+    },
+    {
+      "repo": "unocss/unocss",
+      "slug": "unocss-unocss",
+      "json": "https://codedigger.leongao.me/badges/unocss-unocss.json",
+      "card": "https://codedigger.leongao.me/cards/unocss-unocss.html"
+    },
+    {
+      "repo": "shadcn-ui/ui",
+      "slug": "shadcn-ui-ui",
+      "json": "https://codedigger.leongao.me/badges/shadcn-ui-ui.json",
+      "card": "https://codedigger.leongao.me/cards/shadcn-ui-ui.html"
+    },
+    {
+      "repo": "spf13/cobra",
+      "slug": "spf13-cobra",
+      "json": "https://codedigger.leongao.me/badges/spf13-cobra.json",
+      "card": "https://codedigger.leongao.me/cards/spf13-cobra.html"
+    },
+    {
+      "repo": "denoland/std",
+      "slug": "denoland-std",
+      "json": "https://codedigger.leongao.me/badges/denoland-std.json",
+      "card": "https://codedigger.leongao.me/cards/denoland-std.html"
+    },
+    {
+      "repo": "nestjs/nest",
+      "slug": "nestjs-nest",
+      "json": "https://codedigger.leongao.me/badges/nestjs-nest.json",
+      "card": "https://codedigger.leongao.me/cards/nestjs-nest.html"
+    },
+    {
+      "repo": "drizzle-team/drizzle-orm",
+      "slug": "drizzle-team-drizzle-orm",
+      "json": "https://codedigger.leongao.me/badges/drizzle-team-drizzle-orm.json",
+      "card": "https://codedigger.leongao.me/cards/drizzle-team-drizzle-orm.html"
+    },
+    {
+      "repo": "vuejs/router",
+      "slug": "vuejs-router",
+      "json": "https://codedigger.leongao.me/badges/vuejs-router.json",
+      "card": "https://codedigger.leongao.me/cards/vuejs-router.html"
+    },
+    {
+      "repo": "rollup/rollup",
+      "slug": "rollup-rollup",
+      "json": "https://codedigger.leongao.me/badges/rollup-rollup.json",
+      "card": "https://codedigger.leongao.me/cards/rollup-rollup.html"
+    },
+    {
+      "repo": "nodejs/undici",
+      "slug": "nodejs-undici",
+      "json": "https://codedigger.leongao.me/badges/nodejs-undici.json",
+      "card": "https://codedigger.leongao.me/cards/nodejs-undici.html"
+    },
+    {
+      "repo": "reduxjs/redux-toolkit",
+      "slug": "reduxjs-redux-toolkit",
+      "json": "https://codedigger.leongao.me/badges/reduxjs-redux-toolkit.json",
+      "card": "https://codedigger.leongao.me/cards/reduxjs-redux-toolkit.html"
+    },
+    {
+      "repo": "withastro/astro",
+      "slug": "withastro-astro",
+      "json": "https://codedigger.leongao.me/badges/withastro-astro.json",
+      "card": "https://codedigger.leongao.me/cards/withastro-astro.html"
+    },
+    {
+      "repo": "statelyai/xstate",
+      "slug": "statelyai-xstate",
+      "json": "https://codedigger.leongao.me/badges/statelyai-xstate.json",
+      "card": "https://codedigger.leongao.me/cards/statelyai-xstate.html"
+    },
+    {
+      "repo": "sveltejs/svelte",
+      "slug": "sveltejs-svelte",
+      "json": "https://codedigger.leongao.me/badges/sveltejs-svelte.json",
+      "card": "https://codedigger.leongao.me/cards/sveltejs-svelte.html"
+    },
+    {
+      "repo": "sveltejs/kit",
+      "slug": "sveltejs-kit",
+      "json": "https://codedigger.leongao.me/badges/sveltejs-kit.json",
+      "card": "https://codedigger.leongao.me/cards/sveltejs-kit.html"
+    },
+    {
+      "repo": "vuejs/core",
+      "slug": "vuejs-core",
+      "json": "https://codedigger.leongao.me/badges/vuejs-core.json",
+      "card": "https://codedigger.leongao.me/cards/vuejs-core.html"
+    },
+    {
+      "repo": "eslint/eslint",
+      "slug": "eslint-eslint",
+      "json": "https://codedigger.leongao.me/badges/eslint-eslint.json",
+      "card": "https://codedigger.leongao.me/cards/eslint-eslint.html"
+    },
+    {
+      "repo": "prisma/prisma",
+      "slug": "prisma-prisma",
+      "json": "https://codedigger.leongao.me/badges/prisma-prisma.json",
+      "card": "https://codedigger.leongao.me/cards/prisma-prisma.html"
+    },
+    {
+      "repo": "sindresorhus/got",
+      "slug": "sindresorhus-got",
+      "json": "https://codedigger.leongao.me/badges/sindresorhus-got.json",
+      "card": "https://codedigger.leongao.me/cards/sindresorhus-got.html"
+    },
+    {
+      "repo": "graphql/graphql-js",
+      "slug": "graphql-graphql-js",
+      "json": "https://codedigger.leongao.me/badges/graphql-graphql-js.json",
+      "card": "https://codedigger.leongao.me/cards/graphql-graphql-js.html"
+    },
+    {
+      "repo": "vitejs/vite",
+      "slug": "vitejs-vite",
+      "json": "https://codedigger.leongao.me/badges/vitejs-vite.json",
+      "card": "https://codedigger.leongao.me/cards/vitejs-vite.html"
+    },
+    {
+      "repo": "evanw/esbuild",
+      "slug": "evanw-esbuild",
+      "json": "https://codedigger.leongao.me/badges/evanw-esbuild.json",
+      "card": "https://codedigger.leongao.me/cards/evanw-esbuild.html"
+    },
+    {
+      "repo": "BurntSushi/ripgrep",
+      "slug": "BurntSushi-ripgrep",
+      "json": "https://codedigger.leongao.me/badges/BurntSushi-ripgrep.json",
+      "card": "https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html"
+    },
+    {
+      "repo": "mrdoob/three.js",
+      "slug": "mrdoob-three.js",
+      "json": "https://codedigger.leongao.me/badges/mrdoob-three.js.json",
+      "card": "https://codedigger.leongao.me/cards/mrdoob-three.js.html"
+    },
+    {
+      "repo": "tailwindlabs/tailwindcss",
+      "slug": "tailwindlabs-tailwindcss",
+      "json": "https://codedigger.leongao.me/badges/tailwindlabs-tailwindcss.json",
+      "card": "https://codedigger.leongao.me/cards/tailwindlabs-tailwindcss.html"
+    },
+    {
+      "repo": "colinhacks/zod",
+      "slug": "colinhacks-zod",
+      "json": "https://codedigger.leongao.me/badges/colinhacks-zod.json",
+      "card": "https://codedigger.leongao.me/cards/colinhacks-zod.html"
+    },
+    {
+      "repo": "tiangolo/fastapi",
+      "slug": "tiangolo-fastapi",
+      "json": "https://codedigger.leongao.me/badges/tiangolo-fastapi.json",
+      "card": "https://codedigger.leongao.me/cards/tiangolo-fastapi.html"
+    },
+    {
+      "repo": "remix-run/react-router",
+      "slug": "remix-run-react-router",
+      "json": "https://codedigger.leongao.me/badges/remix-run-react-router.json",
+      "card": "https://codedigger.leongao.me/cards/remix-run-react-router.html"
+    },
+    {
+      "repo": "solidjs/solid",
+      "slug": "solidjs-solid",
+      "json": "https://codedigger.leongao.me/badges/solidjs-solid.json",
+      "card": "https://codedigger.leongao.me/cards/solidjs-solid.html"
+    },
+    {
+      "repo": "lodash/lodash",
+      "slug": "lodash-lodash",
+      "json": "https://codedigger.leongao.me/badges/lodash-lodash.json",
+      "card": "https://codedigger.leongao.me/cards/lodash-lodash.html"
+    },
+    {
+      "repo": "facebook/react",
+      "slug": "facebook-react",
+      "json": "https://codedigger.leongao.me/badges/facebook-react.json",
+      "card": "https://codedigger.leongao.me/cards/facebook-react.html"
+    },
+    {
+      "repo": "biomejs/biome",
+      "slug": "biomejs-biome",
+      "json": "https://codedigger.leongao.me/badges/biomejs-biome.json",
+      "card": "https://codedigger.leongao.me/cards/biomejs-biome.html"
+    }
+  ]
+}
