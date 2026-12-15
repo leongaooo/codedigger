@@ -213,13 +213,13 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--faint);font-weight:500;margin:0 0 12px;
 }
-.rrow{display:grid;grid-template-columns:104px 1fr 132px;gap:12px;align-items:center;margin:9px 0}
+.rrow{display:grid;grid-template-columns:104px minmax(70px,1fr) auto;gap:12px;align-items:center;margin:9px 0}
 .rrow .who{font-family:var(--mono);font-size:12.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rrow .track{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;position:relative}
 .rrow .fill{display:block;height:100%;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .rrow.a .fill{background:linear-gradient(90deg,#3ddc97,#6fd3ff)}
 .rrow.b .fill{background:linear-gradient(90deg,#f5b453,#3ddc97);opacity:.75}
-.rrow .num{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap}
+.rrow .num{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 
 /* 两侧事实卡 */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:30px}
