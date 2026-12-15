@@ -40,7 +40,7 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std、prisma、pnpm、biome、eslint、prettier、msw、react、astro、swr、tailwindcss/ui（shadcn）、three.js、nest、TanStack/table 等 78 个（其中 20 组是成对读的，规则版本 v94），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std、prisma、pnpm、biome、eslint、prettier、msw、react、astro、swr、tailwindcss/ui（shadcn）、three.js、nest、TanStack/table 等 78 个（其中 35 组是成对读的，规则版本 v94），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 卡库之上还有两页：
 
