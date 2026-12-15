@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>陌生仓库体检 · 输一个仓库，出一份结论</title>
-<meta name="description" content="输入任意 GitHub 仓库，10 秒给出：该不该接、读通要多久、测试撑不撑得住、先读哪个文件。全部在浏览器里算，不上传、不排队。">
+<meta name="description" content="输入任意 GitHub 仓库，10 秒给出：该不该接、读通要多久、测试撑不撑得住、先读哪个文件。也可以把两个仓库放在一起比，直接回答「这俩先读哪个」。全部在浏览器里算，不上传、不排队。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="陌生仓库体检 · 输一个仓库，出一份结论">
-<meta property="og:description" content="该不该接、读通要多久、测试撑不撑得住、先读哪个文件。10 秒，浏览器里算完。">
+<meta property="og:description" content="该不该接、读通要多久、测试撑不撑得住、先读哪个文件；两个仓库还能并排比，直接回答先读哪个。10 秒，浏览器里算完。">
 <meta property="og:url" content="https://codedigger.leongao.me/appraise/">
 <link rel="canonical" href="https://codedigger.leongao.me/appraise/">
 <meta property="og:image" content="https://codedigger.leongao.me/appraise/og.png">
@@ -209,7 +209,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   <div class="hero">
     <div class="kicker">Repo Checkup · 免费</div>
     <h1>输一个仓库，<br>10 秒出<em>该不该接</em>。</h1>
-    <p class="lead">接手外包要报价、选型要拍板、尽调要给结论——都需要同一个东西：一个能站得住的判断。这里给出四条可核实的事实，和一句结论。</p>
+    <p class="lead">接手外包要报价、选型要拍板、尽调要给结论——都需要同一个东西：一个能站得住的判断。这里给出四条可核实的事实，和一句结论。选型时把两个候选放进来比，能直接回答「先读哪个」。</p>
   </div>
 
   <div class="finder">
@@ -774,8 +774,8 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
         '<div class="acts">' +
           '<button class="act" id="vsCopy" type="button">复制这个对比的链接</button>' +
           '<button class="act" id="vsPrint" type="button">打印 / 存 PDF</button>' +
-          '<a class="act" href="' + './?repo=' + encodeURIComponent(a.slug) + '" target="_blank">只看 ' + esc(a.slug.split('/')[1]) + '</a>' +
-          '<a class="act" href="' + './?repo=' + encodeURIComponent(b.slug) + '" target="_blank">只看 ' + esc(b.slug.split('/')[1]) + '</a>' +
+          '<a class="act" href="?repo=' + encodeURIComponent(a.slug) + '" target="_blank">只看 ' + esc(a.slug.split('/')[1]) + '</a>' +
+          '<a class="act" href="?repo=' + encodeURIComponent(b.slug) + '" target="_blank">只看 ' + esc(b.slug.split('/')[1]) + '</a>' +
         '</div>' +
       '</div>';
     $('report').classList.add('on');
