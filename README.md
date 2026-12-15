@@ -1,5 +1,7 @@
 # 码探 CodeDigger
 
+![接手成本](https://codedigger.leongao.me/badges/leongaooo-codedigger.svg)
+
 **丢一个 GitHub 仓库进去，先出五条判断（每条都能点回源码行），再回答你的具体问题；找不到就说找不到。**
 
 [在线 Demo](https://codedigger.leongao.me/) · [判定卡](#先判断值不值得读) · [卡库](https://codedigger.leongao.me/cards/) · [排行榜](https://codedigger.leongao.me/rank/) · [星图](https://codedigger.leongao.me/cards/map.html) · [徽章](https://codedigger.leongao.me/badges/) · [免费体检](https://codedigger.leongao.me/appraise/) · [实战记录](https://codedigger.leongao.me/writing/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
