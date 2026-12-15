@@ -6,6 +6,7 @@
 <title>接手成本星图 · 77 个仓库的「好不好读 × 还动不动」· 码探 CodeDigger</title>
 <meta name="description" content="77 个热门开源仓库按两维铺开：横轴是多久没推送，纵轴是读通核心代码要多久。四个角分别是雷区、硬骨头、首选、省心但可能没人管。点任一点进判定卡。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/map.html">
+<link rel="alternate" type="application/json" href="./map.json" title="星图原始数据">
 <meta property="og:title" content="接手成本星图 · 77 个仓库">
 <meta property="og:description" content="横轴：多久没动。纵轴：读通要多久。四个角，四种该不该碰。">
 <meta property="og:image" content="https://codedigger.leongao.me/cards/map-og.png">
@@ -116,7 +117,8 @@ svg{display:block;width:100%;height:auto;touch-action:pan-y}
   <div class="foot">
     数据：77 个仓库的公开索引结果，规则版本 v94，生成于 2026-12-13。<br>
     纵轴按核心代码行数换算成阅读分钟（每分钟 40 行，不含测试与文档）；横轴是对数刻度，越靠右越久没推送。<br>
-    气泡大小等于 star，只作参考——star 多不代表好读。口径与偏差见<a href="./method.html">方法</a>。
+    气泡大小等于 star，只作参考——star 多不代表好读。口径与偏差见<a href="./method.html">方法</a>。<br>
+    这张图的原始数据另存为 <a href="./map.json">map.json</a>（字段口径写在里面），要做统计或引用直接取，不用爬 HTML。
   </div>
 </div>
 

@@ -109,6 +109,7 @@ const HTML = `<!doctype html>
 <title>接手成本星图 · ${pts.length} 个仓库的「好不好读 × 还动不动」· 码探 CodeDigger</title>
 <meta name="description" content="${pts.length} 个热门开源仓库按两维铺开：横轴是多久没推送，纵轴是读通核心代码要多久。四个角分别是雷区、硬骨头、首选、省心但可能没人管。点任一点进判定卡。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/map.html">
+<link rel="alternate" type="application/json" href="./map.json" title="星图原始数据">
 <meta property="og:title" content="接手成本星图 · ${pts.length} 个仓库">
 <meta property="og:description" content="横轴：多久没动。纵轴：读通要多久。四个角，四种该不该碰。">
 <meta property="og:image" content="https://codedigger.leongao.me/cards/map-og.png">
@@ -219,7 +220,8 @@ svg{display:block;width:100%;height:auto;touch-action:pan-y}
   <div class="foot">
     数据：${pts.length} 个仓库的公开索引结果，规则版本 v${data.rulesVersion ?? '—'}，生成于 ${String(data.generatedAt || '').slice(0, 10)}。<br>
     纵轴按核心代码行数换算成阅读分钟（每分钟 40 行，不含测试与文档）；横轴是对数刻度，越靠右越久没推送。<br>
-    气泡大小等于 star，只作参考——star 多不代表好读。口径与偏差见<a href="./method.html">方法</a>。
+    气泡大小等于 star，只作参考——star 多不代表好读。口径与偏差见<a href="./method.html">方法</a>。<br>
+    这张图的原始数据另存为 <a href="./map.json">map.json</a>（字段口径写在里面），要做统计或引用直接取，不用爬 HTML。
   </div>
 </div>
 
@@ -361,4 +363,43 @@ svg{display:block;width:100%;height:auto;touch-action:pan-y}
 </html>`;
 
 writeFileSync(outPath, HTML, 'utf8');
-console.log(`星图 ${pts.length} 个点 → ${outPath}`);
+
+// 同一份数据另存一份 JSON：别人要做统计、做图、写文章引用，不用再爬 HTML。
+const jsonPath = outPath.replace(/\.html$/, '.json');
+writeFileSync(
+  jsonPath,
+  JSON.stringify(
+    {
+      generator: '码探 CodeDigger · star map',
+      rulesVersion: data.rulesVersion,
+      generatedAt: data.generatedAt,
+      origin: 'https://codedigger.leongao.me/cards/map.html',
+      license: data.license ?? 'CC BY 4.0',
+      fields: {
+        coreMinutes: '读通核心代码的分钟数，按每分钟 40 行精读，不含测试与文档',
+        coreLines: '核心代码行数（排除测试、文档、构建产物、vendored）',
+        pushedDays: '距最近一次推送的天数（0 = 今天）',
+        stars: 'GitHub star 数，抓取时点',
+        cat: '人工归的类别，只用于图上着色',
+      },
+      threshold: { easyMinutes: 30, activeDays: 180 },
+      count: pts.length,
+      points: pts.map((p) => ({
+        repo: p.repo,
+        card: `https://codedigger.leongao.me/cards/${p.slug}.html`,
+        coreLines: p.coreLines,
+        coreMinutes: Math.round(p.minutes * 10) / 10,
+        lines: p.lines,
+        files: p.files,
+        stars: p.stars,
+        pushedDays: p.pushed,
+        shape: p.shape,
+        cat: p.cat,
+      })),
+    },
+    null,
+    1,
+  ),
+  'utf8',
+);
+console.log(`星图 ${pts.length} 个点 → ${outPath} + ${jsonPath}`);
