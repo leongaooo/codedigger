@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unjs/ofetch 仓库评估 · 码探</title>
+<meta name="robots" content="index,follow">
+<style>
+:root{--ink:#12151a;--muted:#5b636e;--line:#dfe3e8;--soft:#f2f4f7;--green:#0e8a5f;--amber:#9a6b00;--red:#b23a24}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ecf0;color:var(--ink);
+  font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.page{width:210mm;min-height:297mm;margin:24px auto;background:#fff;padding:18mm 16mm;
+  box-shadow:0 2px 24px rgba(0,0,0,.08);position:relative}
+.cover{background:#12151a;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.cover .kicker{font-size:12px;letter-spacing:.18em;color:#8b939f;text-transform:uppercase}
+.cover h1{font-size:40px;line-height:1.2;margin:18px 0 10px;letter-spacing:-.02em}
+.cover .repo{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:#9aa3af}
+.cover .verdict{margin-top:28px;display:inline-flex;align-items:baseline;gap:14px;padding:14px 20px;
+  border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.04)}
+.cover .verdict b{font-size:26px}
+.cover .verdict span{font-size:12.5px;color:#9aa3af}
+.cover .foot{font-size:12px;color:#6f7885;display:flex;justify-content:space-between;margin-top:auto}
+.toc{list-style:none;margin:44px 0 0;padding:0;max-width:520px}
+.toc li{display:flex;gap:16px;align-items:baseline;padding:11px 0;border-top:1px solid rgba(255,255,255,.1);
+  font-size:14.5px;color:#c7cdd6}
+.toc li:last-child{border-bottom:1px solid rgba(255,255,255,.1)}
+.toc i{font-style:normal;font-family:ui-monospace,monospace;font-size:11.5px;color:#6f7885;letter-spacing:.08em}
+.cover-lead{max-width:520px;color:#b6bdc7;font-size:14.5px;line-height:1.75;margin:26px 0 0}
+.cover-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden;margin-top:34px}
+.cover-stats div{background:#12151a;padding:18px 16px}
+.cover-stats b{display:block;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.cover-stats span{font-size:11.5px;color:#8b939f}
+h2{font-size:13px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;
+  margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);font-weight:600}
+h2:first-of-type{margin-top:0}
+p{margin:0 0 12px}
+.lead{font-size:17px;line-height:1.65}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-bottom:1px solid var(--soft)}
+th{font-size:11.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;font-weight:600}
+td.num{width:24px;color:var(--muted);font-family:ui-monospace,monospace}
+td.path{width:38%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.sub{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 14px}
+.grid div{background:#fff;padding:14px 12px}
+.grid b{display:block;font-size:21px;letter-spacing:-.01em}
+.grid span{font-size:11.5px;color:var(--muted)}
+.callout{border-left:3px solid var(--green);background:var(--soft);padding:14px 16px;border-radius:0 8px 8px 0;margin:0 0 14px}
+.callout.warn{border-left-color:#d99a1f}
+.callout.bad{border-left-color:#c8503a}
+.foot{font-size:11.5px;color:var(--muted);margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);margin-right:6px}
+@media print{
+  body{background:#fff}
+  .page{margin:0;box-shadow:none;width:auto;min-height:auto;padding:0}
+  .cover{background:#12151a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:18mm 16mm}
+  @page{size:A4;margin:16mm}
+}
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div>
+    <div class="kicker">仓库评估报告 · Repository Appraisal</div>
+    <h1>ofetch<br>该不该接</h1>
+    <div class="repo">unjs/ofetch · https://github.com/unjs/ofetch</div>
+    <p class="cover-lead">这份报告只回答一件事：把它接进来会不会出问题。结论由三个能核实的量推出——维护是否还活着、体量能不能吃下、外部有没人用。每条都能回到具体文件。</p>
+    <div class="cover-stats">
+      <div><b>17</b><span>文件</span></div>
+      <div><b>809</b><span>行代码</span></div>
+      <div><b>5,530</b><span>star · 6 天前有推送</span></div>
+    </div>
+    <div class="verdict">
+      <b style="color:#3ddc97">可以接</b>
+      <span>依据：维护活跃度、体量、外部使用广度</span>
+    </div>
+    <ol class="toc">
+      <li><i>01</i>一句话结论与体量结构</li>
+      <li><i>02</i>先读清单：只要读这三处</li>
+      <li><i>03</i>工时预算与维护状态</li>
+      <li><i>04</i>风险面与接手边界</li>
+    </ol>
+  </div>
+  <div class="foot">
+    <span>评估日期 2026-12-13</span>
+    <span>码探 CodeDigger · 规则 v94</span>
+  </div>
+</section>
+
+<section class="page">
+  <h2>一句话结论</h2>
+  <p class="lead">维护活跃（6 天前有推送）、体量可控（17 文件 809 行），可以直接接。</p>
+  <p style="color:var(--muted);font-size:13.5px">这份结论由三项可核实的量推出：最近一次推送距今 6 天、17 个文件 809 行、5,530 star。下面是每一条的出处。</p>
+
+  <h2>体量与结构</h2>
+  <div class="grid">
+    <div><b>17</b><span>文件</span></div>
+    <div><b>809</b><span>行代码（不含测试与文档）</span></div>
+    <div><b>3</b><span>模块</span></div>
+    <div><b>167</b><span>关键文件行数</span></div>
+  </div>
+  <p>主体在 src/，809 行。7 个文件 · 占全仓 100%（分母 809 行，只算代码，不含测试与文档）。</p>
+  <p>形态判定为 <span class="tag">library</span>修订版本 <span class="tag">9102908</span></p>
+
+  <h2>先读清单</h2>
+  <p>接手这个库，只要读完这三个位置，就能做判断。顺序不能颠倒。</p>
+  <table>
+    <thead><tr><th></th><th>位置</th><th>为什么</th></tr></thead>
+    <tbody><tr>
+      <td class="num">1</td>
+      <td class="path">src/types.ts</td>
+      <td>先读 src/types.ts：167 行的地基<span class="sub">全仓 5 处引用指向它，它一改，这些地方都要跟着动</span></td>
+    </tr><tr>
+      <td class="num">2</td>
+      <td class="path">src/fetch.ts</td>
+      <td>全仓最大的 src/fetch.ts，静态引用只有 1 处<span class="sub">281 行，是最大的单文件；引用少不等于不重要——库的入口是给使用方 require 的，仓内静态图看不到外部引用，改前先 grep 一遍调用点</span></td>
+    </tr></tbody>
+  </table>
+
+  <div class="foot">
+    <span>unjs/ofetch · 第 3 / 4 份</span>
+    <span>码探 CodeDigger</span>
+  </div>
+</section>
+
+<section class="page">
+  <h2>读它要多少工时</h2>
+  <div class="grid">
+    <div><b>约 18 分钟</b><span>读通主线（骨架 → 主线）</span></div>
+    <div><b>约 20 分钟</b><span>全仓读完</span></div>
+    <div><b>722</b><span>主线行数</span></div>
+    <div><b>types.ts</b><span>主线入口</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:13px">时间按每分钟 40 行精读估算，行数是数出来的，分钟数是估的。真实接手时，先按「主线」读一遍就能上手改，不必全仓读完。</p>
+
+  <h2>维护状态</h2>
+  <p>最近一次推送在 6 天前，最新版本 1.5.1（407 天前发布），5,530 star。按提交频率看仍在活跃维护。</p>
+  <div class="grid">
+    <div><b>1.5.1</b><span>最新版本</span></div>
+    <div><b>407</b><span>距上次发版（天）</span></div>
+    <div><b>6</b><span>距上次推送（天）</span></div>
+    <div><b>5,530</b><span>star</span></div>
+  </div>
+
+  <h2>风险</h2>
+  <div class="callout ">
+    <p style="margin:0">全仓最大的 src/fetch.ts，静态引用只有 1 处。281 行，是最大的单文件；引用少不等于不重要——库的入口是给使用方 require 的，仓内静态图看不到外部引用，改前先 grep 一遍调用点。</p>
+  </div>
+  <p>直接装就行，运行时依赖 0 个。带类型声明。</p>
+
+  <h2>这份报告怎么来的</h2>
+  <p>所有数字来自仓库当前代码的静态分析，不看文档转述：文件与行数是数出来的，主体目录按「产品代码在哪」判定并剔掉测试、示例、构建脚本，引用关系按真实 import 统计。每一条都能回到具体文件——报告里出现的路径，都可以在仓库里打开核对。</p>
+  <p>这份是初判，交付前按你的具体场景复核一遍：是接手维护、做二次开发，还是只做技术选型对比，三种场景该看的重点不同。</p>
+
+  <div class="foot">
+    <span>码探 CodeDigger · codedigger.leongao.me · 规则 v94 · 公开样张</span>
+    <span>2026-12-13</span>
+  </div>
+</section>
+
+</body>
+</html>

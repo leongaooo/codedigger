@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陌生仓库评估报告 · 接之前先出一份结论</title>
+<meta name="description" content="接手一个陌生开源仓库之前，先拿到一份能拿去开会、报价、做决定的评估：能不能接、读通要多少工时、改哪里会疼。3 页，数据全部回指源码。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="陌生仓库评估报告 · 接之前先出一份结论">
+<meta property="og:description" content="能不能接、读通要多少工时、改哪里会疼。3 页，数据全部回指源码。">
+<meta property="og:url" content="https://codedigger.leongao.me/appraisal/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#161d21;--line:#2b3740;--text:#e7eef1;
+  --muted:#93a6ad;--faint:#6b7d84;--green:#3ddc97;--cyan:#6fd3ff;--amber:#f5b453;--red:#ef6f6f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:18px 0 8px;font-size:13.5px;color:var(--faint)}
+.top a{color:var(--muted)}
+.kicker{margin:34px 0 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:11.5px;letter-spacing:.16em;color:var(--green);text-transform:uppercase}
+h1{font-size:36px;line-height:1.28;letter-spacing:-.02em;margin:0 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:29px}}
+.lead{font-size:17px;color:var(--muted);margin:0 0 26px;line-height:1.8}
+.lead b{color:var(--text);font-weight:600}
+.price{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}
+.price b{font-size:40px;letter-spacing:-.03em;line-height:1}
+.price span{color:var(--faint);font-size:13.5px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#06231a;
+  font-weight:700;font-size:15px;padding:12px 22px;border-radius:999px;
+  box-shadow:0 8px 26px rgba(61,220,151,.22);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);text-decoration:none;box-shadow:0 12px 30px rgba(61,220,151,.3)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;margin:56px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:26px 0 8px;font-weight:650}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:19px}
+li{margin:7px 0;color:var(--muted)}
+li b{color:var(--text);font-weight:600}
+.cases{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cases div{background:var(--panel);padding:20px}
+.cases h3{margin:0 0 6px;font-size:15.5px}
+.cases p{margin:0;font-size:14px;color:var(--muted)}
+.samples{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.sample{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:16px 16px 14px;color:var(--text);transition:border-color .15s,transform .15s}
+.sample:hover{border-color:rgba(61,220,151,.5);transform:translateY(-2px);text-decoration:none}
+.sample .nm{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;font-weight:600}
+.sample .vd{font-size:12.5px;margin-top:6px;color:var(--green)}
+.sample .mt{font-size:12px;color:var(--faint);margin-top:8px;line-height:1.6}
+.tiers{display:grid;gap:12px}
+.tier{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel)}
+.tier .head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+.tier.main{border-color:rgba(61,220,151,.45);background:linear-gradient(180deg,rgba(61,220,151,.07),transparent)}
+.tier h3{margin:0 0 6px;font-size:16px}
+.tier .head h3{margin:0}
+.tier p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
+.tier .p{font-size:22px;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+.tier .body{margin-top:8px}
+.tier .p small{display:block;font-size:11.5px;color:var(--faint);font-weight:400;letter-spacing:0;margin-top:2px}
+@media(max-width:520px){.tier .p{font-size:19px}}
+.note{border-left:2px solid var(--line);padding:2px 0 2px 16px;color:var(--muted);font-size:14px;margin:18px 0}
+.note b{color:var(--text)}
+.about{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:32px 0 0}
+.about p:last-child{margin:0}
+footer{margin:64px 0 0;padding-top:20px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="../">← 码探 CodeDigger</a>
+    <a href="../cards/">78 个仓库的判定卡</a>
+  </div>
+
+  <div class="kicker">Repository Appraisal · 仓库评估报告</div>
+  <h1>接手一个陌生仓库之前<br>先花一顿饭钱买份结论</h1>
+  <p class="lead">外包接了个项目，代码是别人的；要不要引入某个库，团队里没人读过；尽调要做，可对方只给了个 GitHub 地址。
+    <b>这份报告只回答三件事：能不能接、读通要多少工时、改哪里会疼。</b>三页纸，每个数字都能回指到具体文件。</p>
+
+  <div class="price">
+    <b>599</b><span>元 / 份 · 3 个工作日交付 · 第 2 个仓库起 399</span>
+  </div>
+  <div class="cta">
+    <a class="btn" href="#order">要一份 →</a>
+    <a class="btn ghost" href="honojs-hono.html">先看样张（hono）</a>
+  </div>
+
+  <h2>什么情况下值得买</h2>
+  <div class="cases">
+    <div>
+      <h3>接了个不熟的代码库</h3>
+      <p>报价之前先知道要读多久、坑在哪。报价报低了，是因为没人告诉你有 28,000 行没文档。</p>
+    </div>
+    <div>
+      <h3>要引入一个依赖</h3>
+      <p>它能带来多少维护风险、上次发版是什么时候、最近一次推送在几天前。选型会上要的不是 star 数。</p>
+    </div>
+    <div>
+      <h3>做技术尽调</h3>
+      <p>对方给个仓库地址就要你出结论。能拿去开会的材料，比一段聊天记录有用。</p>
+    </div>
+  </div>
+
+  <h2>报告里有什么</h2>
+  <ul>
+    <li><b>一句话结论</b>：可以接 / 有条件接 / 不建议接，以及触发这个判断的那句话。</li>
+    <li><b>体量与结构</b>：文件数、代码行数、模块数、主体目录在哪、关键文件多少行。</li>
+    <li><b>先读清单</b>：只要读这三处就能做判断，顺序不能颠倒，每处都写明为什么是它。</li>
+    <li><b>工时预算</b>：读通主线要多久、全仓读完要多久。按每分钟 40 行精读估算，行数是数出来的。</li>
+    <li><b>维护状态</b>：最近推送、最新版本、发版节奏。区分「写完了的小库」和「没人管了」，这两件事经常被混为一谈。</li>
+    <li><b>风险面</b>：改哪里会疼、哪些地方静态分析看不见、接手时该先 grep 什么。</li>
+  </ul>
+
+  <h2>先看三份样张</h2>
+  <div class="samples">
+    <a class="sample" href="honojs-hono.html">
+      <div class="nm">honojs/hono</div>
+      <div class="vd">可以接</div>
+      <div class="mt">425 文件 / 28,114 行 / 33,457 star · 1 天前有推送</div>
+    </a>
+    <a class="sample" href="unjs/ofetch.html">
+      <div class="nm">unjs/ofetch</div>
+      <div class="vd">可以接</div>
+      <div class="mt">17 文件 / 809 行 / 5,530 star · 6 天前有推送</div>
+    </a>
+    <a class="sample" href="lukeed-clsx.html">
+      <div class="nm">lukeed/clsx</div>
+      <div class="vd">可以接</div>
+      <div class="mt">10 文件 / 76 行 / 9,854 star · 964 天没动</div>
+    </a>
+  </div>
+  <p class="note">第三份最能说明问题：<b>964 天没推送，但结论是「可以接」</b>。76 行的库、9,854 star，它不是在衰退，是写完了。把「长期不动」一律当成停维，是选型里最常见的误判。</p>
+
+  <h2>价格</h2>
+  <div class="tiers">
+    <div class="tier main">
+      <div class="head">
+        <h3>标准报告</h3>
+        <div class="p">599<small>3 个工作日</small></div>
+      </div>
+      <div class="body"><p>一个仓库，三页。能不能接、先读清单、工时预算、维护状态、风险面。</p></div>
+    </div>
+    <div class="tier">
+      <div class="head">
+        <h3>加急</h3>
+        <div class="p">999<small>1 个工作日</small></div>
+      </div>
+      <div class="body"><p>同上，24 小时内交付。</p></div>
+    </div>
+    <div class="tier">
+      <div class="head">
+        <h3>对比选型</h3>
+        <div class="p">1,499<small>5 个工作日</small></div>
+      </div>
+      <div class="body"><p>两到三个候选仓库并排出报告：体量、维护、上手成本、迁移代价放在一张表里，给出推荐项与理由。</p></div>
+    </div>
+  </div>
+
+  <h2 id="order">怎么下单</h2>
+  <p>发仓库地址（<code>owner/name</code> 或 GitHub 链接）+ 你的用途（接手维护 / 二次开发 / 选型对比）到微信：<b>Mintopia_</b>。</p>
+  <p>先回一句「这个仓库大概会是什么结论」——不合适的话不用买。确认后再收款、出报告；报告不满意，24 小时内全额退。</p>
+
+  <h2>这份能力是怎么来的</h2>
+  <p>底子是 <a href="../cards/">78 个真实仓库的判定卡</a>：每个仓库都按同一套规则判过一遍，指出主体目录、先读文件、引入代价、维护活跃度、风险面，每条判断下面都贴着它读到的源码前 30 行，路径本身就是一条指向 GitHub 对应行的链接。</p>
+  <p>报告是这套判定的产品化：机器出数据、按场景重写叙事、交付前人工复核一遍。所以每个数字都能查——你可以拿着报告里的任意一行路径，去仓库里打开核对。查出来是错的，全额退。</p>
+
+  <div class="about">
+    <p><b>不做什么</b>：不做安全审计、不做性能压测、不评价代码写得好不好看。这三件事需要跑起来看，静态分析给不了。<b>能保证什么</b>：报告里出现的每一个数字、每一条路径，都在仓库里真实存在。</p>
+  </div>
+
+  <footer>
+    <span>码探 CodeDigger · codedigger.leongao.me</span>
+    <span>判定规则 v94 · 78 个仓库的公开数据</span>
+  </footer>
+
+</div>
+</body>
+</html>
