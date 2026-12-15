@@ -58,6 +58,29 @@ h1 em{font-style:normal;color:var(--green)}
 .go:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(61,220,151,.3)}
 .go:disabled{opacity:.45;cursor:progress;transform:none;box-shadow:none}
 @media(max-width:600px){.finder{flex-direction:column}.go{padding:15px 0}}
+.vsrow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.vstog{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--line);
+  color:var(--dim);font:inherit;font-size:13px;padding:7px 13px;border-radius:8px;cursor:pointer;transition:.18s}
+.vstog span{color:var(--acc);font-size:14px;line-height:1}
+.vstog:hover{border-color:#2c4a3e;color:var(--text)}
+.vstog.on{border-color:var(--acc);color:var(--acc);background:rgba(61,220,151,.07)}
+.vsnote{font-size:12.5px;color:var(--faint)}
+.finder.vs{margin-top:10px}
+.finder.vs .pfx{color:var(--acc)}
+.vst{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.vst th,.vst td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right}
+.vst th:first-child,.vst td:first-child{text-align:left;color:var(--faint);font-weight:400;font-size:12.5px;letter-spacing:.02em}
+.vst thead th{color:var(--text);font-weight:600;font-size:13px;border-bottom:1px solid #223}
+.vst thead th:first-child{font-weight:400}
+.vst td.win{color:var(--acc);font-weight:600}
+.vst td.win::after{content:' ·';opacity:.55}
+.vst tbody tr:last-child td{border-bottom:none}
+.vswrap{border:1px solid var(--line);border-radius:14px;padding:6px 4px 2px;background:rgba(255,255,255,.012);overflow-x:auto}
+.vsverdict{margin:20px 0 0;padding:16px 18px;border-left:2px solid var(--acc);background:rgba(61,220,151,.055);
+  border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.85;color:#d6e2e8}
+.vsverdict b{color:var(--acc);font-weight:600}
+.vsverdict p{margin:0 0 9px}
+.vsverdict p:last-child{margin-bottom:0}
 .hint{margin:12px 0 0;font-size:13px;color:var(--faint);line-height:1.7}
 .hint code{background:#131a1e;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
@@ -196,6 +219,18 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     </label>
     <button class="go" id="go">评估</button>
   </div>
+  <div class="vsrow">
+    <button class="vstog" id="vstog" type="button"><span>⇄</span> 两个库比一比</button>
+    <span class="vsnote">选型最常问的一句：这俩先读哪个</span>
+  </div>
+  <div class="finder vs" id="vsBox" hidden>
+    <label class="field">
+      <span class="pfx">vs</span>
+      <input id="q2" type="text" spellcheck="false" autocomplete="off" placeholder="另一个 owner/name" aria-label="对比仓库地址">
+    </label>
+    <button class="go" id="go2" type="button">比较</button>
+  </div>
+
   <p class="hint">或者直接粘 GitHub 链接。随便试几个：</p>
   <div class="chips" id="tries" style="margin:10px 0 0">
     <span class="chip" data-slug="lukeed/clsx">lukeed/clsx</span>
@@ -315,9 +350,34 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     return r.json();
   }
 
+  var CACHE_KEY = 'cdg.ap.v1.';
+  var CACHE_TTL = 12 * 3600 * 1000;
+  function cacheGet(slug){
+    try {
+      var raw = localStorage.getItem(CACHE_KEY + slug);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.r || !o.t || Date.now() - o.t > CACHE_TTL) return null;
+      return o.r;
+    } catch(e){ return null; }
+  }
+  function cacheSet(slug, r){
+    try { localStorage.setItem(CACHE_KEY + slug, JSON.stringify({ t: Date.now(), r: r })); } catch(e){}
+  }
+
   async function analyze(slug, opts){
     var p = parseRepo(slug);
     if (!p) throw new Error('parse:看不懂这个地址。要 owner/name，比如 lukeed/clsx');
+
+    if (!(opts && opts.fresh)) {
+      var hit = cacheGet(slug);
+      if (hit) {
+        resetSteps();
+        ['meta', 'tree', 'calc', 'read'].forEach(function(k){ mark(k, 'done'); });
+        hit.fromCache = true;
+        return hit;
+      }
+    }
 
     resetSteps();
     mark('meta','on');
@@ -483,7 +543,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     if (size === 'huge' && level !== 'no') reasons.push(['warn', '体量 ' + nf(core.length) + ' 文件 / ' + nf(coreLines) + ' 行，通读成本极高']);
     if (meta.archived) { level = 'no'; reasons.push(['warn', '仓库已被作者归档，官方不再接受改动']); }
 
-    return {
+    var OUT = {
       slug: p.slug, meta: meta, branch: branch,
       truncated: !!tree.truncated,
       core: core.length, coreLines: coreLines,
@@ -492,6 +552,8 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       pushDays: pushDays, alive: alive, size: size, finished: finished, stars: stars,
       level: level, reasons: reasons, style: style, other: other, codeBytes: coreBytes
     };
+    cacheSet(p.slug, OUT);
+    return OUT;
   }
 
   var LEVEL_LABEL = { yes: '可以接', conditional: '有条件接', no: '不建议接' };
@@ -641,6 +703,93 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     } catch(e){}
   }
 
+  function renderCompare(a, b){
+    var ma = a.coreLines / 40, mb = b.coreLines / 40;
+    var lv = { yes: 3, conditional: 2, no: 1 };
+
+    function cell(v, better){
+      return '<td' + (better ? ' class="win"' : '') + '>' + v + '</td>';
+    }
+    function ratio(v){ return v >= 1 ? v.toFixed(1) + '×' : Math.round(v * 100) + '%'; }
+    function days(v){ return v == null ? '未知' : v + ' 天前'; }
+    function row(label, va, vb, aBetter){
+      var bBetter = aBetter === false;
+      return '<tr><td>' + label + '</td>' + cell(va, !!aBetter) + cell(vb, bBetter) + '</tr>';
+    }
+
+    var rows = '';
+    rows += row('核心代码文件', nf(a.core) + ' 个', nf(b.core) + ' 个', a.core < b.core ? true : (a.core === b.core ? null : false));
+    rows += row('核心代码行数', nf(a.coreLines), nf(b.coreLines), a.coreLines < b.coreLines ? true : (a.coreLines === b.coreLines ? null : false));
+    rows += row('读通要多久', hrs(ma), hrs(mb), ma < mb ? true : (ma === mb ? null : false));
+    rows += row('测试体量', ratio(a.testRatio), ratio(b.testRatio), a.testRatio > b.testRatio ? true : (a.testRatio === b.testRatio ? null : false));
+    rows += row('最近推送', days(a.pushDays), days(b.pushDays),
+      a.pushDays == null || b.pushDays == null ? null : (a.pushDays < b.pushDays ? true : (a.pushDays === b.pushDays ? null : false)));
+    rows += row('star', nf(a.stars), nf(b.stars),
+      a.stars == null || b.stars == null ? null : (a.stars > b.stars ? true : (a.stars === b.stars ? null : false)));
+    rows += row('结论', LEVEL_LABEL[a.level] || '—', LEVEL_LABEL[b.level] || '—',
+      lv[a.level] > lv[b.level] ? true : (lv[a.level] === lv[b.level] ? null : false));
+
+    var small = ma <= mb ? a : b;
+    var big = ma <= mb ? b : a;
+    var mSmall = Math.min(ma, mb), mBig = Math.max(ma, mb);
+    var out = [];
+
+    if (mSmall <= 0) {
+      out.push('<p>两个都算不出体量，可能仓库为空或分支未识别。</p>');
+    } else if (mBig / mSmall < 1.3) {
+      out.push('<p>体量差不多：<b>' + esc(a.slug) + '</b> ' + hrs(ma) + '，<b>' + esc(b.slug) + '</b> ' + hrs(mb) +
+        '。先读哪个不取决于大小，取决于你要改哪一块——' +
+        esc(a.slug) + ' 的入口在 <code>' + esc(a.entry || '未识别') + '</code>，' + esc(b.slug) + ' 在 <code>' + esc(b.entry || '未识别') + '</code>。</p>');
+    } else {
+      out.push('<p>先读 <b>' + esc(small.slug) + '</b>。' + hrs(mSmall) + '能摸到骨架，' + hrs(mBig) +
+        '的那个先放着——不是它难，是读进去之前你还不知道值不值。</p>');
+    }
+
+    if (mBig / mSmall >= 1.3 && big.pushDays != null && small.pushDays != null && big.pushDays + 90 < small.pushDays) {
+      out.push('<p>但 <b>' + esc(big.slug) + '</b> 更活跃（' + big.pushDays + ' 天前有推送），' + esc(small.slug) +
+        ' 已经 ' + small.pushDays + ' 天没动。小不等于省心：' + esc(small.slug) + ' 体量小，可能是写完了，也可能是没人管了——看它的 issue 和最近一次 release 决定。</p>');
+    }
+
+    if (small.testRatio < 0.15 && big.testRatio >= 0.5) {
+      out.push('<p>' + esc(small.slug) + ' 几乎没有测试，改核心逻辑要自己造验证；' + esc(big.slug) + ' 的测试是核心代码的 ' +
+        big.testRatio.toFixed(1) + ' 倍，改坏了有东西兜着。两边加起来：一个省读，一个省改。</p>');
+    }
+
+    if (a.level !== b.level) {
+      var strong = lv[a.level] > lv[b.level] ? a : b;
+      var weak = lv[a.level] > lv[b.level] ? b : a;
+      if (weak.level === 'no') {
+        out.push('<p>另外，<b>' + esc(weak.slug) + '</b> 的结论是「不建议接」——' +
+          esc((weak.reasons.filter(function(x){ return x[0] === 'warn'; })[0] || ['', '有硬性阻碍'])[1]) + '</p>');
+      }
+    }
+
+    $('report').innerHTML =
+      '<div class="rep-in">' +
+        '<div class="vswrap"><table class="vst">' +
+          '<thead><tr><th>对比项</th><th>' + esc(a.slug) + '</th><th>' + esc(b.slug) + '</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table></div>' +
+        '<div class="vsverdict">' + out.join('') + '</div>' +
+        '<div class="acts">' +
+          '<button class="act" id="vsCopy" type="button">复制这个对比的链接</button>' +
+          '<button class="act" id="vsPrint" type="button">打印 / 存 PDF</button>' +
+          '<a class="act" href="' + './?repo=' + encodeURIComponent(a.slug) + '" target="_blank">只看 ' + esc(a.slug.split('/')[1]) + '</a>' +
+          '<a class="act" href="' + './?repo=' + encodeURIComponent(b.slug) + '" target="_blank">只看 ' + esc(b.slug.split('/')[1]) + '</a>' +
+        '</div>' +
+      '</div>';
+    $('report').classList.add('on');
+
+    $('vsCopy').addEventListener('click', function(){
+      var u = location.origin + location.pathname + '?repo=' + encodeURIComponent(a.slug) + '&vs=' + encodeURIComponent(b.slug);
+      navigator.clipboard.writeText(u).then(function(){
+        $('vsCopy').textContent = '已复制';
+        setTimeout(function(){ $('vsCopy').textContent = '复制这个对比的链接'; }, 1800);
+      }).catch(function(){ window.prompt('复制这个链接：', u); });
+    });
+    $('vsPrint').addEventListener('click', function(){ window.print(); });
+  }
+
   var running = false;
   async function run(input){
     if (running) return;
@@ -663,7 +812,41 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     } finally {
       running = false;
       $('go').disabled = false;
+      $('go2').disabled = false;
       $('go').textContent = '评估';
+      $('go2').textContent = '比较';
+      $('scan').classList.remove('on');
+    }
+  }
+
+  async function runCompare(inA, inB){
+    if (running) return;
+    var pA = parseRepo(inA), pB = parseRepo(inB);
+    if (!pA) { showErr('parse:第一个要 owner/name 的形式'); return; }
+    if (!pB) { showErr('parse:第二个要 owner/name 的形式'); return; }
+    if (pA.slug === pB.slug) { showErr('parse:两个填的是同一个仓库'); return; }
+    running = true;
+    $('go').disabled = true;
+    $('go2').disabled = true;
+    $('go2').textContent = '算两个…';
+    $('err').classList.remove('on');
+    document.body.classList.remove('has-report');
+    $('report').classList.remove('on');
+    $('scan').classList.add('on');
+    try {
+      var a = await analyze(pA.slug);
+      var b = await analyze(pB.slug);
+      renderCompare(a, b);
+      document.body.classList.add('has-report');
+      try { history.replaceState(null, '', '?repo=' + encodeURIComponent(pA.slug) + '&vs=' + encodeURIComponent(pB.slug)); } catch(e){}
+    } catch(ex) {
+      showErr(ex.message || String(ex));
+    } finally {
+      running = false;
+      $('go').disabled = false;
+      $('go2').disabled = false;
+      $('go').textContent = '评估';
+      $('go2').textContent = '比较';
       $('scan').classList.remove('on');
     }
   }
@@ -683,14 +866,59 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     el.classList.add('on');
   }
 
-  $('go').addEventListener('click', function(){ run($('q').value); });
-  $('q').addEventListener('keydown', function(e){ if (e.key === 'Enter') run($('q').value); });
+  function goLabel(){
+    var on = !$('vsBox').hidden && $('q2').value.trim();
+    $('go').textContent = on ? '比较' : '评估';
+  }
+  function syncGo(){
+    var on = !$('vsBox').hidden;
+    $('go').style.display = on ? 'none' : '';
+    $('go2').style.display = on ? '' : 'none';
+  }
+  function submit(){
+    var b = $('q2').value.trim();
+    if (!$('vsBox').hidden && b) { runCompare($('q').value, b); return; }
+    run($('q').value);
+  }
+
+  $('go').addEventListener('click', submit);
+  $('go2').addEventListener('click', submit);
+  $('q').addEventListener('keydown', function(e){ if (e.key === 'Enter') submit(); });
+  $('q2').addEventListener('keydown', function(e){ if (e.key === 'Enter') submit(); });
+  $('q2').addEventListener('input', goLabel);
+  $('vstog').addEventListener('click', function(){
+    var box = $('vsBox');
+    box.hidden = !box.hidden;
+    $('vstog').classList.toggle('on', !box.hidden);
+    goLabel();
+    syncGo();
+    if (!box.hidden) $('q2').focus();
+  });
   [].forEach.call($('tries').children, function(c){
-    c.addEventListener('click', function(){ $('q').value = c.getAttribute('data-slug'); run(c.getAttribute('data-slug')); });
+    c.addEventListener('click', function(){
+      var sv = c.getAttribute('data-slug');
+      if (!$('vsBox').hidden && $('q').value.trim() && $('q').value.trim() !== sv) {
+        $('q2').value = sv; submit(); return;
+      }
+      $('q').value = sv; submit();
+    });
   });
 
-  var preset = new URLSearchParams(location.search).get('repo');
-  if (preset) { $('q').value = preset; run(preset); }
+  var qs = new URLSearchParams(location.search);
+  var preset = qs.get('repo');
+  var presetVs = qs.get('vs');
+  if (preset && presetVs) {
+    $('vsBox').hidden = false;
+    $('vstog').classList.add('on');
+    syncGo();
+    $('q').value = preset;
+    $('q2').value = presetVs;
+    goLabel();
+    runCompare(preset, presetVs);
+  } else if (preset) {
+    $('q').value = preset;
+    run(preset);
+  }
   paintRecent();
 })();
 </script>
