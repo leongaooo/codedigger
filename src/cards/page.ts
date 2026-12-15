@@ -324,9 +324,27 @@ export function renderCardPage(input: CardPageInput): string {
   const repoUrl = `https://github.com/${owner}/${name}`;
   const first = brief.lines[0];
 
-  const title = `${owner}/${name} 值不值得读？${brief.lines.length} 条判断，每条都能回指源码`;
+  // 标题写成人会去搜的那句话，而不是我们内部的措辞。
+  // 「值不值得读」是我们想说的；「源码怎么读、先看哪个文件」才是有人真的会敲进搜索框的。
+  const entryLine = brief.lines.find((l) => l.key === 'entry');
+  const entryRaw = (entryLine?.evidence ?? '').trim();
+  const entryPath = /^(GitHub 元数据|package\.json|go\.mod|Cargo\.toml)$/i.test(entryRaw) ? '' : entryRaw;
+  // 标题要能进搜索结果：先试两级路径，超 20 字符就退到文件名，再不行才截断
+  const shortPath = (() => {
+    if (!entryPath) return '';
+    const segs = entryPath.split('/').filter(Boolean);
+    for (const c of [segs.slice(-2).join('/'), segs.slice(-1).join('/')]) {
+      if (c.length <= 20) return c;
+    }
+    return segs.at(-1).slice(0, 20);
+  })();
+  const scopeRaw = (brief.lines.find((l) => l.key === 'scope')?.evidence ?? '').trim();
+
+  const title = shortPath
+    ? `${name} 源码怎么读：先看 ${shortPath}`
+    : `${owner}/${name} 值不值得读：${brief.lines.length} 条判断都回指源码`;
   const desc = first
-    ? `${first.claim}。${first.detail}`
+    ? `${owner}/${name}，${size.files} 个文件 ${size.lines.toLocaleString('en-US')} 行${scopeRaw ? `，主要写在 ${scopeRaw}` : ''}。${first.claim}${/[。！？.!?）)]$/.test(first.claim.trim()) ? '' : '。'}${shortPath ? `先读 ${entryPath}。` : ''}每条判断都回指源码。`
     : `${owner}/${name} 的代码结构判定：${card.headline}`;
 
   // 同一份文件只展开一次：两条判断指向同一个文件时，第二次不再重复贴同一段代码
@@ -375,11 +393,42 @@ export function renderCardPage(input: CardPageInput): string {
   const jsonld = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: `${owner}/${name} 值不值得读`,
+    headline: `${owner}/${name} 源码怎么读`,
     about: { '@type': 'SoftwareSourceCode', name: `${owner}/${name}`, codeRepository: repoUrl },
     datePublished: generatedAt,
+    dateModified: generatedAt,
+    inLanguage: 'zh-CN',
+    keywords: [owner, name, '源码阅读', '代码结构', '架构'].join(','),
     author: { '@type': 'Organization', name: '码探 CodeDigger' },
     publisher: { '@type': 'Organization', name: '码探 CodeDigger', url: origin },
+  };
+
+  // 两条问答单独成块：搜索结果里能直接出「答案」，不用点进来才看到。
+  const faqld = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: `${owner}/${name} 的代码主体在哪？`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `${first?.claim ?? card.headline}${/[。！？.!?）)]$/.test((first?.claim ?? '').trim()) ? '' : '。'}${first?.detail ?? ''}`,
+        },
+      },
+      ...(shortPath
+        ? [
+            {
+              '@type': 'Question',
+              name: `${owner}/${name} 的源码从哪个文件开始读？`,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: `先读 ${entryPath}${entryLine?.detail ? `。${entryLine.detail}` : ''}`,
+              },
+            },
+          ]
+        : []),
+    ],
   };
 
   return `<!doctype html>
@@ -397,6 +446,7 @@ ${ogMeta(origin, `/cards/${slug}.html`, title, desc)}
 <meta property="og:url" content="${esc(selfUrl)}">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+<script type="application/ld+json">${JSON.stringify(faqld)}</script>
 <style>${BASE_CSS}</style>
 </head>
 <body>

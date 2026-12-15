@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>prisma/prisma 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/3-targets/，111,767 行。803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 445,419 行，只算代码，不含测试与文档）">
+<title>prisma 源码怎么读：先看 op-factory-call.ts · 码探</title>
+<meta name="description" content="prisma/prisma，12913 个文件 425,226 行，主要写在 packages/3-targets/。主体在 packages/3-targets/，111,767 行。先读 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/prisma-prisma.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="prisma/prisma 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/3-targets/，111,767 行。803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 445,419 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="prisma 源码怎么读：先看 op-factory-call.ts">
+<meta property="og:description" content="prisma/prisma，12913 个文件 425,226 行，主要写在 packages/3-targets/。主体在 packages/3-targets/，111,767 行。先读 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/prisma-prisma.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="prisma/prisma 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 packages/3-targets/，111,767 行。803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 445,419 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 packages/3-targets/，111,767 行。803 个文件 · 被 2 个模块引用 · 占全仓 26%（分母 425,226 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="prisma/prisma 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/3-targets/，111,767 行。803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 445,419 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 packages/3-targets/，111,767 行。803 个文件 · 被 2 个模块引用 · 占全仓 26%（分母 425,226 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/prisma-prisma.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"prisma/prisma 值不值得读","about":{"@type":"SoftwareSourceCode","name":"prisma/prisma","codeRepository":"https://github.com/prisma/prisma"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"prisma/prisma 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"prisma/prisma","codeRepository":"https://github.com/prisma/prisma"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"prisma,prisma,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"prisma/prisma 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/3-targets/，111,767 行。803 个文件 · 被 2 个模块引用 · 占全仓 26%（分母 425,226 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"prisma/prisma 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts。3,263 行；被引用最多的是 packages/3-targets/postgres/1-target/src/core/postgres-schema.ts（95 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">Prisma 8 is a release candidate.</p>
     <div class="stats">
       <span class="stat"><b>12913</b> 文件</span>
-      <span class="stat"><b>445,419</b> 行代码</span>
+      <span class="stat"><b>425,226</b> 行代码</span>
       <span class="stat"><b>22</b> 模块</span>
       <span class="stat">修订 <b>c0b7668</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 packages/3-targets/，111,767 行</h2>
-          <p class="detail">803 个文件 · 被 2 个模块引用 · 占全仓 25%（分母 445,419 行，只算代码，不含测试与文档）</p>
+          <p class="detail">803 个文件 · 被 2 个模块引用 · 占全仓 26%（分母 425,226 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">packages/3-targets/</span>
@@ -238,7 +239,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
           <h2 class="claim">先读 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts：主体里最大的一份</h2>
-          <p class="detail">3,263 行；被引用最多的是 packages/3-extensions/sql-orm-client/src/types.ts（119 处），那是被复用的工具，不是骨架</p>
+          <p class="detail">3,263 行；被引用最多的是 packages/3-targets/postgres/1-target/src/core/postgres-schema.ts（95 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/prisma/prisma/blob/c0b7668/packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts ↗</a>
@@ -292,7 +293,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">47,825 star，3 天前有推送</h2>
+          <h2 class="claim">47,823 star，3 天前有推送</h2>
           <p class="detail">2637 fork · 已存在 7.5 年 · 提交频率要完整 git 历史才算得出</p>
           <div class="meta">
             <span class="basis">代码事实</span>
@@ -351,10 +352,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-n">01</div>
       <div class="route-body">
         <div class="route-label">骨架</div>
-        <div class="route-path">packages/3-extensions/sql-orm-client/src/types.ts</div>
-        <p class="route-note">全仓有 119 处引用指向它，先把这份读懂，后面几处才看得懂</p>
+        <div class="route-path">packages/3-targets/postgres/1-target/src/core/postgres-schema.ts</div>
+        <p class="route-note">全仓有 95 处引用指向它，先把这份读懂，后面几处才看得懂</p>
       </div>
-      <div class="route-meta"><b>3,387</b> 行<br>约 1.4 小时</div>
+      <div class="route-meta"><b>348</b> 行<br>约 10 分钟</div>
     </div><div class="route-step" data-k="主线">
       <div class="route-n">02</div>
       <div class="route-body">
@@ -370,10 +371,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>433,320</b> 行<br>按需</div>
+      <div class="route-meta"><b>416,166</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，12,099 行、占全仓 3%，约 5 小时——就够回答&quot;它怎么工作&quot;。剩下 433,320 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 186 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，9,060 行、占全仓 2%，约 3.8 小时——就够回答&quot;它怎么工作&quot;。剩下 416,166 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 177 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
@@ -392,18 +393,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./vitejs-vite.html">
-      <span class="nxh">vitejs/vite</span>
-      <span class="nxm">约 4.6 小时</span>
-    </a><a class="nx" href="./evanw-esbuild.html">
-      <span class="nxh">evanw/esbuild</span>
-      <span class="nxm">约 4.9 小时</span>
-    </a><a class="nx" href="./BurntSushi-ripgrep.html">
-      <span class="nxh">BurntSushi/ripgrep</span>
-      <span class="nxm">约 5.2 小时</span>
-    </a><a class="nx" href="./tailwindlabs-tailwindcss.html">
-      <span class="nxh">tailwindlabs/tailwindcss</span>
-      <span class="nxm">约 5.5 小时</span>
+    <a class="nx" href="./vuejs-core.html">
+      <span class="nxh">vuejs/core</span>
+      <span class="nxm">约 2.7 小时</span>
+    </a><a class="nx" href="./eslint-eslint.html">
+      <span class="nxh">eslint/eslint</span>
+      <span class="nxm">约 3.8 小时</span>
+    </a><a class="nx" href="./sindresorhus-got.html">
+      <span class="nxh">sindresorhus/got</span>
+      <span class="nxm">约 4.1 小时</span>
+    </a><a class="nx" href="./graphql-graphql-js.html">
+      <span class="nxh">graphql/graphql-js</span>
+      <span class="nxm">约 4.4 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

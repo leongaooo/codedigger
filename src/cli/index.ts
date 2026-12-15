@@ -904,19 +904,22 @@ async function cmdCards() {
   writeFileSync(join(outDir, 'index.html'), renderIndexPage(indexItems, origin, generatedAt, compareLinks));
 
   // sitemap 跟着卡一起生成：卡是内容，sitemap 是让爬虫知道这些内容存在的那张纸。
+  // 每条带 lastmod：没有 lastmod 的 sitemap，爬虫第二次来就没有理由重抓。
+  const lastmod = generatedAt;
+  const url = (loc: string) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`;
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    `  <url><loc>${origin}/cards/</loc><changefreq>weekly</changefreq></url>`,
-    ...indexItems.map((r) => `  <url><loc>${origin}/cards/${r.owner}-${r.name}.html</loc></url>`),
-    ...(compareLinks.length ? [`  <url><loc>${origin}/cards/compare/</loc></url>`] : []),
-    ...compareLinks.map((c) => `  <url><loc>${origin}/cards/compare/${c.slug}.html</loc></url>`),
-    `  <url><loc>${origin}/cards/report.html</loc></url>`,
-    `  <url><loc>${origin}/cards/method.html</loc></url>`,
-    `  <url><loc>${origin}/cards/hours.html</loc></url>`,
-    `  <url><loc>${origin}/cards/filter.html</loc></url>`,
-    `  <url><loc>${origin}/cards/facts.html</loc></url>`,
-    `  <url><loc>${origin}/cards/plan.html</loc></url>`,
+    `  <url><loc>${origin}/cards/</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>`,
+    ...indexItems.map((r) => url(`${origin}/cards/${r.owner}-${r.name}.html`)),
+    ...(compareLinks.length ? [url(`${origin}/cards/compare/`)] : []),
+    ...compareLinks.map((c) => url(`${origin}/cards/compare/${c.slug}.html`)),
+    url(`${origin}/cards/report.html`),
+    url(`${origin}/cards/method.html`),
+    url(`${origin}/cards/hours.html`),
+    url(`${origin}/cards/filter.html`),
+    url(`${origin}/cards/facts.html`),
+    url(`${origin}/cards/plan.html`),
     '</urlset>',
     '',
   ].join('\n');

@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tailwindlabs/headlessui 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/@headlessui-react/，21,564 行。169 个文件 · 占全仓 53%（分母 40,703 行，只算代码，不含测试与文档）">
+<title>headlessui 源码怎么读：先看 combobox.tsx · 码探</title>
+<meta name="description" content="tailwindlabs/headlessui，403 个文件 34,629 行，主要写在 packages/@headlessui-react/。主体在 packages/@headlessui-react/，18,389 行。先读 packages/@headlessui-react/src/components/combobox/combobox.tsx。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="tailwindlabs/headlessui 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/@headlessui-react/，21,564 行。169 个文件 · 占全仓 53%（分母 40,703 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="headlessui 源码怎么读：先看 combobox.tsx">
+<meta property="og:description" content="tailwindlabs/headlessui，403 个文件 34,629 行，主要写在 packages/@headlessui-react/。主体在 packages/@headlessui-react/，18,389 行。先读 packages/@headlessui-react/src/components/combobox/combobox.tsx。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="tailwindlabs/headlessui 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 packages/@headlessui-react/，21,564 行。169 个文件 · 占全仓 53%（分母 40,703 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 packages/@headlessui-react/，18,389 行。160 个文件 · 占全仓 53%（分母 34,629 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="tailwindlabs/headlessui 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/@headlessui-react/，21,564 行。169 个文件 · 占全仓 53%（分母 40,703 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 packages/@headlessui-react/，18,389 行。160 个文件 · 占全仓 53%（分母 34,629 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"tailwindlabs/headlessui 值不值得读","about":{"@type":"SoftwareSourceCode","name":"tailwindlabs/headlessui","codeRepository":"https://github.com/tailwindlabs/headlessui"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"tailwindlabs/headlessui 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"tailwindlabs/headlessui","codeRepository":"https://github.com/tailwindlabs/headlessui"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"tailwindlabs,headlessui,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"tailwindlabs/headlessui 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/@headlessui-react/，18,389 行。160 个文件 · 占全仓 53%（分母 34,629 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"tailwindlabs/headlessui 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/@headlessui-react/src/components/combobox/combobox.tsx。1,673 行；被引用最多的是 packages/@headlessui-react/src/types.ts（29 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -210,11 +211,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>tailwindlabs/headlessui</b> · 多包仓库</div>
     <h1 class="headline">headlessui 值不值得读？</h1>
-    <p class="verdict">tailwindlabs/headlessui 是多包仓库，主体在 packages/@headlessui-react/，最重的是 packages/@headlessui-react/src/test-utils/accessibility-assertions.ts</p>
+    <p class="verdict">tailwindlabs/headlessui 是多包仓库，主体在 packages/@headlessui-react/，最重的是 packages/@headlessui-react/src/components/combobox/combobox.tsx</p>
     <p class="about">Headless UI A set of completely unstyled, fully accessible UI components, designed to integrate beautifully with…</p>
     <div class="stats">
       <span class="stat"><b>403</b> 文件</span>
-      <span class="stat"><b>40,703</b> 行代码</span>
+      <span class="stat"><b>34,629</b> 行代码</span>
       <span class="stat"><b>7</b> 模块</span>
       <span class="stat">修订 <b>eea57cf</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -226,8 +227,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
-          <h2 class="claim">主体在 packages/@headlessui-react/，21,564 行</h2>
-          <p class="detail">169 个文件 · 占全仓 53%（分母 40,703 行，只算代码，不含测试与文档）</p>
+          <h2 class="claim">主体在 packages/@headlessui-react/，18,389 行</h2>
+          <p class="detail">160 个文件 · 占全仓 53%（分母 34,629 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">packages/@headlessui-react/</span>
@@ -237,51 +238,51 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/@headlessui-react/src/test-utils/accessibility-assertions.ts：全仓最大的一份</h2>
-          <p class="detail">1,952 行；被引用最多的是 packages/@headlessui-react/src/types.ts（29 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 packages/@headlessui-react/src/components/combobox/combobox.tsx：全仓最大的一份</h2>
+          <p class="detail">1,673 行；被引用最多的是 packages/@headlessui-react/src/types.ts（29 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/tailwindlabs/headlessui/blob/eea57cf/packages/@headlessui-react/src/test-utils/accessibility-assertions.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/@headlessui-react/src/test-utils/accessibility-assertions.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/tailwindlabs/headlessui/blob/eea57cf/packages/@headlessui-react/src/components/combobox/combobox.tsx#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/@headlessui-react/src/components/combobox/combobox.tsx ↗</a>
           </div>
             <details class="src">
-              <summary>看它读到的原文 · packages/@headlessui-react/src/test-utils/accessibility-assertions.ts</summary>
-              <pre><code><span class="ln"> 1</span>import { FocusableMode, isFocusableElement } from &#39;../utils/focus-management&#39;
-<span class="ln"> 2</span>import { getActiveElement } from &#39;../utils/owner&#39;
-<span class="ln"> 3</span>
-<span class="ln"> 4</span>function assertNever(x: never): never {
-<span class="ln"> 5</span>  throw new Error(&#39;Unexpected object: &#39; + x)
-<span class="ln"> 6</span>}
-<span class="ln"> 7</span>
-<span class="ln"> 8</span>// ---
-<span class="ln"> 9</span>
-<span class="ln">10</span>export function getLabel(): HTMLElement | null {
-<span class="ln">11</span>  return document.querySelector(&#39;label,[id^=&quot;headlessui-label-&quot;]&#39;)
-<span class="ln">12</span>}
-<span class="ln">13</span>
-<span class="ln">14</span>export function getLabels(): HTMLElement[] {
-<span class="ln">15</span>  return Array.from(document.querySelectorAll(&#39;label,[id^=&quot;headlessui-label-&quot;]&#39;))
-<span class="ln">16</span>}
-<span class="ln">17</span>
-<span class="ln">18</span>export function getDescription(): HTMLElement | null {
-<span class="ln">19</span>  return document.querySelector(&#39;[id^=&quot;headlessui-description-&quot;]&#39;)
-<span class="ln">20</span>}
-<span class="ln">21</span>
-<span class="ln">22</span>export function getDescriptions(): HTMLElement[] {
-<span class="ln">23</span>  return Array.from(document.querySelectorAll(&#39;[id^=&quot;headlessui-description-&quot;]&#39;))
-<span class="ln">24</span>}
-<span class="ln">25</span>
-<span class="ln">26</span>export function getControl(): HTMLElement | null {
-<span class="ln">27</span>  return document.querySelector(&#39;[id^=&quot;headlessui-control-&quot;]&#39;)
-<span class="ln">28</span>}
-<span class="ln">29</span>
-<span class="ln">30</span>export function getInput(): HTMLElement | null {</code></pre>
+              <summary>看它读到的原文 · packages/@headlessui-react/src/components/combobox/combobox.tsx</summary>
+              <pre><code><span class="ln"> 1</span>&#39;use client&#39;
+<span class="ln"> 2</span>
+<span class="ln"> 3</span>import { useFocusRing } from &#39;@react-aria/focus&#39;
+<span class="ln"> 4</span>import { useHover } from &#39;@react-aria/interactions&#39;
+<span class="ln"> 5</span>import { Virtualizer, useVirtualizer } from &#39;@tanstack/react-virtual&#39;
+<span class="ln"> 6</span>import React, {
+<span class="ln"> 7</span>  Fragment,
+<span class="ln"> 8</span>  createContext,
+<span class="ln"> 9</span>  useCallback,
+<span class="ln">10</span>  useContext,
+<span class="ln">11</span>  useMemo,
+<span class="ln">12</span>  useRef,
+<span class="ln">13</span>  useState,
+<span class="ln">14</span>  type CSSProperties,
+<span class="ln">15</span>  type ElementType,
+<span class="ln">16</span>  type MutableRefObject,
+<span class="ln">17</span>  type FocusEvent as ReactFocusEvent,
+<span class="ln">18</span>  type KeyboardEvent as ReactKeyboardEvent,
+<span class="ln">19</span>  type MouseEvent as ReactMouseEvent,
+<span class="ln">20</span>  type Ref,
+<span class="ln">21</span>} from &#39;react&#39;
+<span class="ln">22</span>import { flushSync } from &#39;react-dom&#39;
+<span class="ln">23</span>import { useActivePress } from &#39;../../hooks/use-active-press&#39;
+<span class="ln">24</span>import { useByComparator, type ByComparator } from &#39;../../hooks/use-by-comparator&#39;
+<span class="ln">25</span>import { useControllable } from &#39;../../hooks/use-controllable&#39;
+<span class="ln">26</span>import { useDefaultValue } from &#39;../../hooks/use-default-value&#39;
+<span class="ln">27</span>import { useDisposables } from &#39;../../hooks/use-disposables&#39;
+<span class="ln">28</span>import { useElementSize } from &#39;../../hooks/use-element-size&#39;
+<span class="ln">29</span>import { useEvent } from &#39;../../hooks/use-event&#39;
+<span class="ln">30</span>import { useHandleToggle } from &#39;../../hooks/use-handle-toggle&#39;</code></pre>
             </details>
         </div>
       </article>
       <article class="judge b-code">
         <div class="num" aria-hidden="true">03</div>
         <div class="body">
-          <h2 class="claim">根包是 private 壳；对外发的是 headlessui 0.0.0，装它就行</h2>
+          <h2 class="claim">根包是 private 壳；5 个子包里 3 个对外发布，最大的是 @headlessui/react</h2>
           <p class="detail">没有安装期脚本，npm i 不会额外执行代码</p>
           <div class="meta">
             <span class="basis">代码事实</span>
@@ -303,11 +304,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">05</div>
         <div class="body">
-          <h2 class="claim">改 packages/@headlessui-react/src/test-utils/accessibility-assertions.ts 会连累 18 处</h2>
-          <p class="detail">1,952 行，是全仓最大的单文件；它被 18 个文件引用，动之前先看这 18 处能不能一起改</p>
+          <h2 class="claim">改 packages/@headlessui-react/src/components/combobox/combobox.tsx 会连累 12 处</h2>
+          <p class="detail">1,673 行，是全仓最大的单文件；它被 12 个文件引用，动之前先看这 12 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/tailwindlabs/headlessui/blob/eea57cf/packages/@headlessui-react/src/test-utils/accessibility-assertions.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/@headlessui-react/src/test-utils/accessibility-assertions.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/tailwindlabs/headlessui/blob/eea57cf/packages/@headlessui-react/src/components/combobox/combobox.tsx#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/@headlessui-react/src/components/combobox/combobox.tsx ↗</a>
           </div>
         </div>
       </article>
@@ -327,9 +328,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">packages/@headlessui-react/</div>
-        <p class="route-note">这一层 169 个文件、21,564 行，先啃最重的 3 份：test-utils/accessibility-assertions.ts（1952）、combobox/combobox.tsx（1673）、popover/popover.tsx（1121）</p>
+        <p class="route-note">这一层 160 个文件、18,389 行，先啃最重的 3 份：combobox/combobox.tsx（1673）、popover/popover.tsx（1121）、listbox/listbox.tsx（1068）</p>
       </div>
-      <div class="route-meta"><b>4,746</b> 行<br>约 2 小时</div>
+      <div class="route-meta"><b>3,862</b> 行<br>约 1.6 小时</div>
     </div><div class="route-step" data-k="边界">
       <div class="route-n">03</div>
       <div class="route-body">
@@ -337,33 +338,33 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>35,904</b> 行<br>按需</div>
+      <div class="route-meta"><b>30,714</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，4,799 行、占全仓 12%，约 2 小时——就够回答&quot;它怎么工作&quot;。剩下 35,904 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 17 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，3,915 行、占全仓 11%，约 1.6 小时——就够回答&quot;它怎么工作&quot;。剩下 30,714 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 14 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
+      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
 
   
 
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./denoland-std.html">
-      <span class="nxh">denoland/std</span>
-      <span class="nxm">约 1.9 小时</span>
-    </a><a class="nx" href="./drizzle-team-drizzle-orm.html">
-      <span class="nxh">drizzle-team/drizzle-orm</span>
-      <span class="nxm">约 1.9 小时</span>
-    </a><a class="nx" href="./vuejs-router.html">
-      <span class="nxh">vuejs/router</span>
-      <span class="nxm">约 2 小时</span>
-    </a><a class="nx" href="./rollup-rollup.html">
-      <span class="nxh">rollup/rollup</span>
-      <span class="nxm">约 2.1 小时</span>
+    <a class="nx" href="./gin-gonic-gin.html">
+      <span class="nxh">gin-gonic/gin</span>
+      <span class="nxm">约 1.5 小时</span>
+    </a><a class="nx" href="./mswjs-msw.html">
+      <span class="nxh">mswjs/msw</span>
+      <span class="nxm">约 1.5 小时</span>
+    </a><a class="nx" href="./nuxt-nuxt.html">
+      <span class="nxh">nuxt/nuxt</span>
+      <span class="nxm">约 1.7 小时</span>
+    </a><a class="nx" href="./TanStack-query.html">
+      <span class="nxh">TanStack/query</span>
+      <span class="nxm">约 1.7 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

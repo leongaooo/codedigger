@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>rollup/rollup 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 src/，37,731 行。274 个文件 · 被 2 个模块引用 · 占全仓 74%（分母 50,767 行，只算代码，不含测试与文档）">
+<title>rollup 源码怎么读：先看 src/Chunk.ts · 码探</title>
+<meta name="description" content="rollup/rollup，13685 个文件 46,554 行，主要写在 src/。主体在 src/，37,731 行。先读 src/Chunk.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/rollup-rollup.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="rollup/rollup 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，37,731 行。274 个文件 · 被 2 个模块引用 · 占全仓 74%（分母 50,767 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="rollup 源码怎么读：先看 src/Chunk.ts">
+<meta property="og:description" content="rollup/rollup，13685 个文件 46,554 行，主要写在 src/。主体在 src/，37,731 行。先读 src/Chunk.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/rollup-rollup.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="rollup/rollup 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 src/，37,731 行。274 个文件 · 被 2 个模块引用 · 占全仓 74%（分母 50,767 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 src/，37,731 行。274 个文件 · 被 2 个模块引用 · 占全仓 81%（分母 46,554 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="rollup/rollup 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，37,731 行。274 个文件 · 被 2 个模块引用 · 占全仓 74%（分母 50,767 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 src/，37,731 行。274 个文件 · 被 2 个模块引用 · 占全仓 81%（分母 46,554 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/rollup-rollup.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"rollup/rollup 值不值得读","about":{"@type":"SoftwareSourceCode","name":"rollup/rollup","codeRepository":"https://github.com/rollup/rollup"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"rollup/rollup 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"rollup/rollup","codeRepository":"https://github.com/rollup/rollup"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"rollup,rollup,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"rollup/rollup 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 src/，37,731 行。274 个文件 · 被 2 个模块引用 · 占全仓 81%（分母 46,554 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"rollup/rollup 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 src/Chunk.ts。1,767 行；被引用最多的是 src/ast/nodes/shared/Node.ts（128 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">Rollup is a module bundler for JavaScript which compiles small pieces of code into something larger and more complex,…</p>
     <div class="stats">
       <span class="stat"><b>13685</b> 文件</span>
-      <span class="stat"><b>50,767</b> 行代码</span>
+      <span class="stat"><b>46,554</b> 行代码</span>
       <span class="stat"><b>13</b> 模块</span>
       <span class="stat">修订 <b>b8b6366</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 src/，37,731 行</h2>
-          <p class="detail">274 个文件 · 被 2 个模块引用 · 占全仓 74%（分母 50,767 行，只算代码，不含测试与文档）</p>
+          <p class="detail">274 个文件 · 被 2 个模块引用 · 占全仓 81%（分母 46,554 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">src/</span>
@@ -292,8 +293,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">26,312 star，今天有推送</h2>
-          <p class="detail">1953 fork · 已存在 11.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.70.2（4 天前发布）</p>
+          <h2 class="claim">26,313 star，今天有推送</h2>
+          <p class="detail">1954 fork · 已存在 11.6 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.70.2（4 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">GitHub 元数据</span>
@@ -337,10 +338,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>45,697</b> 行<br>按需</div>
+      <div class="route-meta"><b>41,484</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，5,070 行、占全仓 10%，约 2.1 小时——就够回答&quot;它怎么工作&quot;。剩下 45,697 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 21 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，5,070 行、占全仓 11%，约 2.1 小时——就够回答&quot;它怎么工作&quot;。剩下 41,484 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 19 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
@@ -359,9 +360,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./tailwindlabs-headlessui.html">
-      <span class="nxh">tailwindlabs/headlessui</span>
-      <span class="nxm">约 2 小时</span>
+    <a class="nx" href="./drizzle-team-drizzle-orm.html">
+      <span class="nxh">drizzle-team/drizzle-orm</span>
+      <span class="nxm">约 1.9 小时</span>
     </a><a class="nx" href="./vuejs-router.html">
       <span class="nxh">vuejs/router</span>
       <span class="nxm">约 2 小时</span>

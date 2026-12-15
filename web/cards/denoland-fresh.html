@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>denoland/fresh 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/fresh/，10,512 行。58 个文件 · 被 3 个模块引用 · 占全仓 61%（分母 17,279 行，只算代码，不含测试与文档）">
+<title>fresh 源码怎么读：先看 preact_hooks.ts · 码探</title>
+<meta name="description" content="denoland/fresh，516 个文件 17,279 行，主要写在 packages/fresh/。主体在 packages/fresh/，10,512 行。先读 packages/fresh/src/runtime/server/preact_hooks.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/denoland-fresh.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="denoland/fresh 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/fresh/，10,512 行。58 个文件 · 被 3 个模块引用 · 占全仓 61%（分母 17,279 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="fresh 源码怎么读：先看 preact_hooks.ts">
+<meta property="og:description" content="denoland/fresh，516 个文件 17,279 行，主要写在 packages/fresh/。主体在 packages/fresh/，10,512 行。先读 packages/fresh/src/runtime/server/preact_hooks.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/denoland-fresh.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 packages/fresh/，10,512 行。58 个文件 · 被 3 个模块引用 · 占全仓 61%（分母 17,279 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/denoland-fresh.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"denoland/fresh 值不值得读","about":{"@type":"SoftwareSourceCode","name":"denoland/fresh","codeRepository":"https://github.com/denoland/fresh"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"denoland/fresh 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"denoland/fresh","codeRepository":"https://github.com/denoland/fresh"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"denoland,fresh,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"denoland/fresh 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/fresh/，10,512 行。58 个文件 · 被 3 个模块引用 · 占全仓 61%（分母 17,279 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"denoland/fresh 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/fresh/src/runtime/server/preact_hooks.ts。829 行；被引用最多的是 packages/fresh/src/test_utils.ts（26 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -292,11 +293,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">最新版本 2.3.3，半年多没发版（229 天前）</h2>
-          <p class="detail">jsr 上的发布时间（2026-04-28） · 低频维护，别指望新特性 · 提交频率与贡献者仍需完整 git 历史</p>
+          <h2 class="claim">13,771 star，但已经 193 天没推送</h2>
+          <p class="detail">757 fork · 已存在 5.6 年 · 长期不动要按停更对待</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">https://jsr.io/@fresh/core</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -378,7 +379,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 jsr 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li><li>没有 package.json，依赖与运行环境无法核对</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 jsr 补到）</li><li>没有 package.json，依赖与运行环境无法核对</li></ul></div>
 
   <div class="sectitle">并排读</div>
   <div class="nexts">
@@ -392,12 +393,12 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./sindresorhus-is.html">
-      <span class="nxh">sindresorhus/is</span>
-      <span class="nxm">约 55 分钟</span>
-    </a><a class="nx" href="./vuejs-pinia.html">
+    <a class="nx" href="./vuejs-pinia.html">
       <span class="nxh">vuejs/pinia</span>
       <span class="nxm">约 55 分钟</span>
+    </a><a class="nx" href="./ReactiveX-rxjs.html">
+      <span class="nxh">ReactiveX/rxjs</span>
+      <span class="nxm">约 60 分钟</span>
     </a><a class="nx" href="./expressjs-express.html">
       <span class="nxh">expressjs/express</span>
       <span class="nxm">约 1 小时</span>

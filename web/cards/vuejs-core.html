@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vuejs/core 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/runtime-core/，21,732 行。66 个文件 · 被 2 个模块引用 · 占全仓 35%（分母 61,442 行，只算代码，不含测试与文档）">
+<title>core 源码怎么读：先看 src/component.ts · 码探</title>
+<meta name="description" content="vuejs/core，589 个文件 58,782 行，主要写在 packages/runtime-core/。主体在 packages/runtime-core/，21,732 行。先读 packages/runtime-core/src/component.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/vuejs-core.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="vuejs/core 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/runtime-core/，21,732 行。66 个文件 · 被 2 个模块引用 · 占全仓 35%（分母 61,442 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="core 源码怎么读：先看 src/component.ts">
+<meta property="og:description" content="vuejs/core，589 个文件 58,782 行，主要写在 packages/runtime-core/。主体在 packages/runtime-core/，21,732 行。先读 packages/runtime-core/src/component.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/vuejs-core.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="vuejs/core 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 packages/runtime-core/，21,732 行。66 个文件 · 被 2 个模块引用 · 占全仓 35%（分母 61,442 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 packages/runtime-core/，21,732 行。66 个文件 · 被 2 个模块引用 · 占全仓 37%（分母 58,782 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="vuejs/core 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/runtime-core/，21,732 行。66 个文件 · 被 2 个模块引用 · 占全仓 35%（分母 61,442 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 packages/runtime-core/，21,732 行。66 个文件 · 被 2 个模块引用 · 占全仓 37%（分母 58,782 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/vuejs-core.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"vuejs/core 值不值得读","about":{"@type":"SoftwareSourceCode","name":"vuejs/core","codeRepository":"https://github.com/vuejs/core"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"vuejs/core 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"vuejs/core","codeRepository":"https://github.com/vuejs/core"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"vuejs,core,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"vuejs/core 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/runtime-core/，21,732 行。66 个文件 · 被 2 个模块引用 · 占全仓 37%（分母 58,782 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"vuejs/core 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/runtime-core/src/component.ts。全仓 68 处引用指向它，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">Vue.js is an MIT-licensed open source project with its ongoing development made possible entirely by the support of…</p>
     <div class="stats">
       <span class="stat"><b>589</b> 文件</span>
-      <span class="stat"><b>61,442</b> 行代码</span>
+      <span class="stat"><b>58,782</b> 行代码</span>
       <span class="stat"><b>22</b> 模块</span>
       <span class="stat">修订 <b>c38f697</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 packages/runtime-core/，21,732 行</h2>
-          <p class="detail">66 个文件 · 被 2 个模块引用 · 占全仓 35%（分母 61,442 行，只算代码，不含测试与文档）</p>
+          <p class="detail">66 个文件 · 被 2 个模块引用 · 占全仓 37%（分母 58,782 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">packages/runtime-core/</span>
@@ -292,8 +293,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">55,153 star，今天有推送</h2>
-          <p class="detail">9331 fork · 已存在 8.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.5.47（10 天前发布）</p>
+          <h2 class="claim">55,155 star，今天有推送</h2>
+          <p class="detail">9332 fork · 已存在 8.5 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.5.47（10 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">GitHub 元数据</span>
@@ -370,10 +371,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>54,911</b> 行<br>按需</div>
+      <div class="route-meta"><b>52,251</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，6,531 行、占全仓 11%，约 2.7 小时——就够回答&quot;它怎么工作&quot;。剩下 54,911 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 26 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，6,531 行、占全仓 11%，约 2.7 小时——就够回答&quot;它怎么工作&quot;。剩下 52,251 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 24 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
@@ -401,12 +402,12 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a><a class="nx" href="./sveltejs-kit.html">
       <span class="nxh">sveltejs/kit</span>
       <span class="nxm">约 2.7 小时</span>
-    </a><a class="nx" href="./sindresorhus-got.html">
-      <span class="nxh">sindresorhus/got</span>
-      <span class="nxm">约 4.1 小时</span>
-    </a><a class="nx" href="./graphql-graphql-js.html">
-      <span class="nxh">graphql/graphql-js</span>
-      <span class="nxm">约 4.4 小时</span>
+    </a><a class="nx" href="./eslint-eslint.html">
+      <span class="nxh">eslint/eslint</span>
+      <span class="nxm">约 3.8 小时</span>
+    </a><a class="nx" href="./prisma-prisma.html">
+      <span class="nxh">prisma/prisma</span>
+      <span class="nxm">约 3.8 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

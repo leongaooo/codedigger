@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>unjs/h3 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 src/，14,916 行。86 个文件 · 占全仓 100%（分母 14,916 行，只算代码，不含测试与文档）">
+<title>h3 源码怎么读：先看 src/index.ts · 码探</title>
+<meta name="description" content="unjs/h3，239 个文件 14,916 行，主要写在 src/。主体在 src/，14,916 行。先读 src/index.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/unjs-h3.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="unjs/h3 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，14,916 行。86 个文件 · 占全仓 100%（分母 14,916 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="h3 源码怎么读：先看 src/index.ts">
+<meta property="og:description" content="unjs/h3，239 个文件 14,916 行，主要写在 src/。主体在 src/，14,916 行。先读 src/index.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/unjs-h3.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 src/，14,916 行。86 个文件 · 占全仓 100%（分母 14,916 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/unjs-h3.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/h3 值不值得读","about":{"@type":"SoftwareSourceCode","name":"unjs/h3","codeRepository":"https://github.com/unjs/h3"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/h3 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"unjs/h3","codeRepository":"https://github.com/unjs/h3"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"unjs,h3,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"unjs/h3 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 src/，14,916 行。86 个文件 · 占全仓 100%（分母 14,916 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"unjs/h3 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 src/index.ts。全仓 70 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -237,8 +238,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 src/index.ts：260 行的地基</h2>
-          <p class="detail">全仓 70 处引用指向它，它一改，这些地方都要跟着动</p>
+          <h2 class="claim">先读 src/index.ts：260 行的公开入口</h2>
+          <p class="detail">全仓 70 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/unjs/h3/blob/13f2211/src/index.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/index.ts ↗</a>
@@ -292,11 +293,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">最新版本 2.1.1，还在发版（2 天前）</h2>
-          <p class="detail">npm 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史</p>
+          <h2 class="claim">5,679 star，2 天前有推送</h2>
+          <p class="detail">440 fork · 已存在 6.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.1.1（2 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">https://www.npmjs.com/package/h3</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -378,7 +379,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
 
   
 

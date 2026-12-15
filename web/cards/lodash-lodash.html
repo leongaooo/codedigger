@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>lodash/lodash 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 仓库根目录，17,260 行。1 个文件 · 被 1 个模块引用 · 占全仓 90%（分母 19,079 行，只算代码，不含测试与文档）">
+<title>lodash 源码怎么读：先看 lodash.js · 码探</title>
+<meta name="description" content="lodash/lodash，32 个文件 19,079 行，主要写在 .。主体在 仓库根目录，17,260 行。先读 lodash.js。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/lodash-lodash.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="lodash/lodash 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 仓库根目录，17,260 行。1 个文件 · 被 1 个模块引用 · 占全仓 90%（分母 19,079 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="lodash 源码怎么读：先看 lodash.js">
+<meta property="og:description" content="lodash/lodash，32 个文件 19,079 行，主要写在 .。主体在 仓库根目录，17,260 行。先读 lodash.js。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/lodash-lodash.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 仓库根目录，17,260 行。1 个文件 · 被 1 个模块引用 · 占全仓 90%（分母 19,079 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/lodash-lodash.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"lodash/lodash 值不值得读","about":{"@type":"SoftwareSourceCode","name":"lodash/lodash","codeRepository":"https://github.com/lodash/lodash"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"lodash/lodash 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"lodash/lodash","codeRepository":"https://github.com/lodash/lodash"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"lodash,lodash,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"lodash/lodash 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 仓库根目录，17,260 行。1 个文件 · 被 1 个模块引用 · 占全仓 90%（分母 19,079 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"lodash/lodash 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 lodash.js。17,260 行，从它往下读"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -230,7 +231,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">1 个文件 · 被 1 个模块引用 · 占全仓 90%（分母 19,079 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">仓库根目录</span>
+            <span class="ev">.</span>
           </div>
         </div>
       </article>
@@ -238,7 +239,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
           <h2 class="claim">先读 lodash.js：全仓最大的一份</h2>
-          <p class="detail">17,260 行；被引用最多的是 lib/common/util.js（8 处），那是被复用的工具，不是骨架</p>
+          <p class="detail">17,260 行，从它往下读</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/lodash/lodash/blob/2b5e6f7/lodash.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">lodash.js ↗</a>
@@ -292,8 +293,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">61,290 star，73 天前有推送</h2>
-          <p class="detail">7690 fork · 已存在 14.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.18.1（256 天前发布）</p>
+          <h2 class="claim">61,289 star，73 天前有推送</h2>
+          <p class="detail">7698 fork · 已存在 14.7 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.18.1（256 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">GitHub 元数据</span>
@@ -365,6 +366,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a><a class="nx" href="./solidjs-solid.html">
       <span class="nxh">solidjs/solid</span>
       <span class="nxm">约 7.1 小时</span>
+    </a><a class="nx" href="./facebook-react.html">
+      <span class="nxh">facebook/react</span>
+      <span class="nxm">约 7.3 小时</span>
     </a><a class="nx" href="./biomejs-biome.html">
       <span class="nxh">biomejs/biome</span>
       <span class="nxm">约 7.5 小时</span>

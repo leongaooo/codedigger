@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>honojs/hono 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 src/，25,663 行。157 个文件 · 被 2 个模块引用 · 占全仓 91%（分母 28,114 行，只算代码，不含测试与文档）">
+<title>hono 源码怎么读：先看 src/context.ts · 码探</title>
+<meta name="description" content="honojs/hono，425 个文件 28,114 行，主要写在 src/。主体在 src/，25,663 行。先读 src/context.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/honojs-hono.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="honojs/hono 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，25,663 行。157 个文件 · 被 2 个模块引用 · 占全仓 91%（分母 28,114 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="hono 源码怎么读：先看 src/context.ts">
+<meta property="og:description" content="honojs/hono，425 个文件 28,114 行，主要写在 src/。主体在 src/，25,663 行。先读 src/context.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/honojs-hono.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 src/，25,663 行。157 个文件 · 被 2 个模块引用 · 占全仓 91%（分母 28,114 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/honojs-hono.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"honojs/hono 值不值得读","about":{"@type":"SoftwareSourceCode","name":"honojs/hono","codeRepository":"https://github.com/honojs/hono"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"honojs/hono 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"honojs/hono","codeRepository":"https://github.com/honojs/hono"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"honojs,hono,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"honojs/hono 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 src/，25,663 行。157 个文件 · 被 2 个模块引用 · 占全仓 91%（分母 28,114 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"honojs/hono 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 src/context.ts。全仓 65 处引用指向它，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -292,7 +293,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">33,456 star，昨天有推送</h2>
+          <h2 class="claim">33,457 star，昨天有推送</h2>
           <p class="detail">1580 fork · 已存在 5.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.0.2（1 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>

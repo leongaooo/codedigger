@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>lukeed/clsx 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 src/，58 行。2 个文件 · 占全仓 76%（分母 76 行，只算代码，不含测试与文档）">
+<title>clsx 源码怎么读：先看 src/index.js · 码探</title>
+<meta name="description" content="lukeed/clsx，10 个文件 76 行，主要写在 src/。主体在 src/，58 行。先读 src/index.js。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/lukeed-clsx.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="lukeed/clsx 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，58 行。2 个文件 · 占全仓 76%（分母 76 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="clsx 源码怎么读：先看 src/index.js">
+<meta property="og:description" content="lukeed/clsx，10 个文件 76 行，主要写在 src/。主体在 src/，58 行。先读 src/index.js。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/lukeed-clsx.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 src/，58 行。2 个文件 · 占全仓 76%（分母 76 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/lukeed-clsx.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"lukeed/clsx 值不值得读","about":{"@type":"SoftwareSourceCode","name":"lukeed/clsx","codeRepository":"https://github.com/lukeed/clsx"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"lukeed/clsx 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"lukeed/clsx","codeRepository":"https://github.com/lukeed/clsx"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"lukeed,clsx,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"lukeed/clsx 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 src/，58 行。2 个文件 · 占全仓 76%（分母 76 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"lukeed/clsx 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 src/index.js。全仓 2 处引用指向它，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -292,11 +293,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">最新版本 2.1.1，两年以上没发版，按停更对待</h2>
-          <p class="detail">npm 上的发布时间（2024-04-23） · 这通常意味着它只在被需要时做安全修复 · 提交频率与贡献者仍需完整 git 历史</p>
+          <h2 class="claim">9,854 star，但已经 964 天没推送</h2>
+          <p class="detail">191 fork · 已存在 8.0 年 · 长期不动要按停更对待</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">https://www.npmjs.com/package/clsx</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -337,7 +338,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
 
   
 

@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>unjs/nitro 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 src/，21,008 行。282 个文件 · 被 1 个模块引用 · 占全仓 95%（分母 22,023 行，只算代码，不含测试与文档）">
+<title>nitro 源码怎么读：先看 vercel/utils.ts · 码探</title>
+<meta name="description" content="unjs/nitro，1025 个文件 21,058 行，主要写在 src/。主体在 src/，21,008 行。先读 src/presets/vercel/utils.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/unjs-nitro.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="unjs/nitro 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，21,008 行。282 个文件 · 被 1 个模块引用 · 占全仓 95%（分母 22,023 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="nitro 源码怎么读：先看 vercel/utils.ts">
+<meta property="og:description" content="unjs/nitro，1025 个文件 21,058 行，主要写在 src/。主体在 src/，21,008 行。先读 src/presets/vercel/utils.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/unjs-nitro.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="unjs/nitro 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 src/，21,008 行。282 个文件 · 被 1 个模块引用 · 占全仓 95%（分母 22,023 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 src/，21,008 行。282 个文件 · 被 1 个模块引用 · 占全仓 100%（分母 21,058 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="unjs/nitro 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，21,008 行。282 个文件 · 被 1 个模块引用 · 占全仓 95%（分母 22,023 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 src/，21,008 行。282 个文件 · 被 1 个模块引用 · 占全仓 100%（分母 21,058 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/unjs-nitro.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/nitro 值不值得读","about":{"@type":"SoftwareSourceCode","name":"unjs/nitro","codeRepository":"https://github.com/unjs/nitro"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/nitro 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"unjs/nitro","codeRepository":"https://github.com/unjs/nitro"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"unjs,nitro,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"unjs/nitro 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 src/，21,008 行。282 个文件 · 被 1 个模块引用 · 占全仓 100%（分母 21,058 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"unjs/nitro 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 src/presets/vercel/utils.ts。1,049 行；被引用最多的是 src/utils/dep.ts（34 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">For the current stable release, see Nitro v2.</p>
     <div class="stats">
       <span class="stat"><b>1025</b> 文件</span>
-      <span class="stat"><b>22,023</b> 行代码</span>
+      <span class="stat"><b>21,058</b> 行代码</span>
       <span class="stat"><b>8</b> 模块</span>
       <span class="stat">修订 <b>d619855</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 src/，21,008 行</h2>
-          <p class="detail">282 个文件 · 被 1 个模块引用 · 占全仓 95%（分母 22,023 行，只算代码，不含测试与文档）</p>
+          <p class="detail">282 个文件 · 被 1 个模块引用 · 占全仓 100%（分母 21,058 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">src/</span>
@@ -292,11 +293,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">最新版本 3.0.261211-rc，还在发版（2 天前）</h2>
-          <p class="detail">npm 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史</p>
+          <h2 class="claim">11,590 star，2 天前有推送</h2>
+          <p class="detail">1000 fork · 已存在 4.9 年 · 提交频率要完整 git 历史才算得出 · 最新版本 3.0.261211-rc（2 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">https://www.npmjs.com/package/nitro</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -337,15 +338,15 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>19,538</b> 行<br>按需</div>
+      <div class="route-meta"><b>18,573</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，2,485 行、占全仓 11%，约 1 小时——就够回答&quot;它怎么工作&quot;。剩下 19,538 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 9.2 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，2,485 行、占全仓 12%，约 1 小时——就够回答&quot;它怎么工作&quot;。剩下 18,573 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 8.8 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
 
   
 

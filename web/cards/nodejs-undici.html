@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nodejs/undici 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 lib/web/，16,866 行。36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 43,111 行，只算代码，不含测试与文档）">
+<title>undici 源码怎么读：先看 fetch/index.js · 码探</title>
+<meta name="description" content="nodejs/undici，830 个文件 42,895 行，主要写在 lib/web/。主体在 lib/web/，16,866 行。先读 lib/web/fetch/index.js。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/nodejs-undici.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="nodejs/undici 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 lib/web/，16,866 行。36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 43,111 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="undici 源码怎么读：先看 fetch/index.js">
+<meta property="og:description" content="nodejs/undici，830 个文件 42,895 行，主要写在 lib/web/。主体在 lib/web/，16,866 行。先读 lib/web/fetch/index.js。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/nodejs-undici.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="nodejs/undici 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 lib/web/，16,866 行。36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 43,111 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 lib/web/，16,866 行。36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 42,895 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="nodejs/undici 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 lib/web/，16,866 行。36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 43,111 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 lib/web/，16,866 行。36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 42,895 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/nodejs-undici.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"nodejs/undici 值不值得读","about":{"@type":"SoftwareSourceCode","name":"nodejs/undici","codeRepository":"https://github.com/nodejs/undici"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"nodejs/undici 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"nodejs/undici","codeRepository":"https://github.com/nodejs/undici"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"nodejs,undici,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"nodejs/undici 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 lib/web/，16,866 行。36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 42,895 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"nodejs/undici 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 lib/web/fetch/index.js。2,468 行；被引用最多的是 lib/core/symbols.js（88 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">Start by reading the contributing guide npm i undici The benchmark is a simple getting data example using 50 TCP…</p>
     <div class="stats">
       <span class="stat"><b>830</b> 文件</span>
-      <span class="stat"><b>43,111</b> 行代码</span>
+      <span class="stat"><b>42,895</b> 行代码</span>
       <span class="stat"><b>19</b> 模块</span>
       <span class="stat">修订 <b>64f00d6</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 lib/web/，16,866 行</h2>
-          <p class="detail">36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 43,111 行，只算代码，不含测试与文档）</p>
+          <p class="detail">36 个文件 · 被 3 个模块引用 · 占全仓 39%（分母 42,895 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">lib/web/</span>
@@ -337,9 +338,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>38,011</b> 行<br>按需</div>
+      <div class="route-meta"><b>37,795</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，5,100 行、占全仓 12%，约 2.1 小时——就够回答&quot;它怎么工作&quot;。剩下 38,011 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-enough">读完前两步，5,100 行、占全仓 12%，约 2.1 小时——就够回答&quot;它怎么工作&quot;。剩下 37,795 行不影响这个答案，只在你要改它的时候才需要。</p>
     <p class="route-foot">全仓读完 约 18 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
@@ -361,9 +362,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a><a class="nx" href="./reduxjs-redux-toolkit.html">
       <span class="nxh">reduxjs/redux-toolkit</span>
       <span class="nxm">约 2.2 小时</span>
-    </a><a class="nx" href="./statelyai-xstate.html">
-      <span class="nxh">statelyai/xstate</span>
-      <span class="nxm">约 2.6 小时</span>
+    </a><a class="nx" href="./withastro-astro.html">
+      <span class="nxh">withastro/astro</span>
+      <span class="nxm">约 2.5 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

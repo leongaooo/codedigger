@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>statelyai/xstate 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/core/，41,995 行。93 个文件 · 占全仓 60%（分母 70,359 行，只算代码，不含测试与文档）">
+<title>xstate 源码怎么读：先看 src/index.ts · 码探</title>
+<meta name="description" content="statelyai/xstate，945 个文件 66,225 行，主要写在 packages/core/。主体在 packages/core/，41,995 行。先读 packages/core/src/index.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/statelyai-xstate.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="statelyai/xstate 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/core/，41,995 行。93 个文件 · 占全仓 60%（分母 70,359 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="xstate 源码怎么读：先看 src/index.ts">
+<meta property="og:description" content="statelyai/xstate，945 个文件 66,225 行，主要写在 packages/core/。主体在 packages/core/，41,995 行。先读 packages/core/src/index.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/statelyai-xstate.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="statelyai/xstate 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 packages/core/，41,995 行。93 个文件 · 占全仓 60%（分母 70,359 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 packages/core/，41,995 行。93 个文件 · 占全仓 63%（分母 66,225 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="statelyai/xstate 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/core/，41,995 行。93 个文件 · 占全仓 60%（分母 70,359 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 packages/core/，41,995 行。93 个文件 · 占全仓 63%（分母 66,225 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/statelyai-xstate.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"statelyai/xstate 值不值得读","about":{"@type":"SoftwareSourceCode","name":"statelyai/xstate","codeRepository":"https://github.com/statelyai/xstate"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"statelyai/xstate 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"statelyai/xstate","codeRepository":"https://github.com/statelyai/xstate"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"statelyai,xstate,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"statelyai/xstate 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/core/，41,995 行。93 个文件 · 占全仓 63%（分母 66,225 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"statelyai/xstate 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/core/src/index.ts。全仓 241 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -210,11 +211,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>statelyai/xstate</b> · 多包仓库</div>
     <h1 class="headline">xstate 值不值得读？</h1>
-    <p class="verdict">statelyai/xstate 是多包仓库，主体在 packages/core/，最重的是 packages/core/src/stateUtils.ts</p>
+    <p class="verdict">statelyai/xstate 是多包仓库，主体在 packages/core/，地基是 packages/core/src/index.ts</p>
     <p class="about">→ Documentation XState is a state management and orchestration solution for JavaScript and TypeScript apps.</p>
     <div class="stats">
       <span class="stat"><b>945</b> 文件</span>
-      <span class="stat"><b>70,359</b> 行代码</span>
+      <span class="stat"><b>66,225</b> 行代码</span>
       <span class="stat"><b>21</b> 模块</span>
       <span class="stat">修订 <b>801fd71</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 packages/core/，41,995 行</h2>
-          <p class="detail">93 个文件 · 占全仓 60%（分母 70,359 行，只算代码，不含测试与文档）</p>
+          <p class="detail">93 个文件 · 占全仓 63%（分母 66,225 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">packages/core/</span>
@@ -237,8 +238,74 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/core/src/stateUtils.ts：全仓最大的一份</h2>
-          <p class="detail">3,006 行；被引用最多的是 packages/core/src/index.ts（241 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 packages/core/src/index.ts：251 行的公开入口</h2>
+          <p class="detail">全仓 241 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/packages/core/src/index.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/core/src/index.ts ↗</a>
+          </div>
+            <details class="src">
+              <summary>看它读到的原文 · packages/core/src/index.ts</summary>
+              <pre><code><span class="ln"> 1</span>// Explicit named re-exports (not `export *`): the root entry must stay
+<span class="ln"> 2</span>// statically analyzable by Node&#39;s CJS export lexer, which loses names that
+<span class="ln"> 3</span>// only flow through a star re-export when this file is compiled to CJS
+<span class="ln"> 4</span>// (e.g. preconstruct dev mode under `tsx`).
+<span class="ln"> 5</span>export {
+<span class="ln"> 6</span>  createAsyncLogic,
+<span class="ln"> 7</span>  createCallbackLogic,
+<span class="ln"> 8</span>  createEmptyActor,
+<span class="ln"> 9</span>  createEventObservableLogic,
+<span class="ln">10</span>  createListenerLogic,
+<span class="ln">11</span>  createStepLogic,
+<span class="ln">12</span>  createObservableLogic,
+<span class="ln">13</span>  createSubscriptionLogic,
+<span class="ln">14</span>  TimeoutError,
+<span class="ln">15</span>  type AsyncActorLogic,
+<span class="ln">16</span>  type AsyncActorRef,
+<span class="ln">17</span>  type AsyncLogicArgs,
+<span class="ln">18</span>  type AsyncLogicConfig,
+<span class="ln">19</span>  type AsyncLogicEnqueue,
+<span class="ln">20</span>  type AsyncLogicFunction,
+<span class="ln">21</span>  type AsyncSnapshot,
+<span class="ln">22</span>  type CallbackActorLogic,
+<span class="ln">23</span>  type CallbackActorRef,
+<span class="ln">24</span>  type CallbackLogicConfig,
+<span class="ln">25</span>  type CallbackLogicFunction,
+<span class="ln">26</span>  type CallbackSnapshot,
+<span class="ln">27</span>  type EventObservableLogicConfig,
+<span class="ln">28</span>  type EventObservableLogicFunction,
+<span class="ln">29</span>  type ListenerActorLogic,
+<span class="ln">30</span>  type ListenerActorRef,</code></pre>
+            </details>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <h2 class="claim">根包是 private 壳；对外发的是 xstate 5.33.5，装它就行</h2>
+          <p class="detail">带 preinstall: node ./scripts/ensure-pnpm.js/postinstall: manypkg check &amp;&amp; preconstruct dev 安装期脚本 · 主要是 @babel/core / @babel/plugin-proposal-class-properties / @babel/plugin-transform-class-static-block 等 29 个</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">04</div>
+        <div class="body">
+          <h2 class="claim">30,643 star，昨天有推送</h2>
+          <p class="detail">1441 fork · 已存在 11.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.33.5（7 天前发布）</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">05</div>
+        <div class="body">
+          <h2 class="claim">改 packages/core/src/stateUtils.ts 会连累 12 处</h2>
+          <p class="detail">3,006 行，是全仓最大的单文件；它被 12 个文件引用，动之前先看这 12 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/packages/core/src/stateUtils.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/core/src/stateUtils.ts ↗</a>
@@ -278,39 +345,6 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
             </details>
         </div>
       </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">03</div>
-        <div class="body">
-          <h2 class="claim">根包是 private 壳；对外发的是 xstate 5.33.5，装它就行</h2>
-          <p class="detail">带 preinstall: node ./scripts/ensure-pnpm.js/postinstall: manypkg check &amp;&amp; preconstruct dev 安装期脚本 · 主要是 @babel/core / @babel/plugin-proposal-class-properties / @babel/plugin-transform-class-static-block 等 29 个</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">04</div>
-        <div class="body">
-          <h2 class="claim">最新版本 5.33.5，还在发版（7 天前）</h2>
-          <p class="detail">npm 上的发布时间（2026-12-06） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <span class="ev">https://www.npmjs.com/package/xstate</span>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">05</div>
-        <div class="body">
-          <h2 class="claim">改 packages/core/src/stateUtils.ts 会连累 12 处</h2>
-          <p class="detail">3,006 行，是全仓最大的单文件；它被 12 个文件引用，动之前先看这 12 处能不能一起改</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/statelyai/xstate/blob/801fd71/packages/core/src/stateUtils.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/core/src/stateUtils.ts ↗</a>
-          </div>
-        </div>
-      </article>
 
   <div class="sectitle">读完要多久 · 投入预算</div>
   <div class="route">
@@ -337,27 +371,27 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>64,070</b> 行<br>按需</div>
+      <div class="route-meta"><b>59,936</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，6,289 行、占全仓 9%，约 2.6 小时——就够回答&quot;它怎么工作&quot;。剩下 64,070 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 29 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，6,289 行、占全仓 9%，约 2.6 小时——就够回答&quot;它怎么工作&quot;。剩下 59,936 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 28 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
 
   
 
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./nodejs-undici.html">
-      <span class="nxh">nodejs/undici</span>
-      <span class="nxm">约 2.1 小时</span>
-    </a><a class="nx" href="./reduxjs-redux-toolkit.html">
+    <a class="nx" href="./reduxjs-redux-toolkit.html">
       <span class="nxh">reduxjs/redux-toolkit</span>
       <span class="nxm">约 2.2 小时</span>
+    </a><a class="nx" href="./withastro-astro.html">
+      <span class="nxh">withastro/astro</span>
+      <span class="nxm">约 2.5 小时</span>
     </a><a class="nx" href="./sveltejs-svelte.html">
       <span class="nxh">sveltejs/svelte</span>
       <span class="nxm">约 2.7 小时</span>

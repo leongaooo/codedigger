@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tiangolo/fastapi 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 fastapi/，24,002 行。54 个文件 · 被 1 个模块引用 · 占全仓 65%（分母 36,779 行，只算代码，不含测试与文档）">
+<title>fastapi 源码怎么读：先看 fastapi/routing.py · 码探</title>
+<meta name="description" content="tiangolo/fastapi，2997 个文件 36,779 行，主要写在 fastapi/。主体在 fastapi/，24,002 行。先读 fastapi/routing.py。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/tiangolo-fastapi.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="tiangolo/fastapi 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 fastapi/，24,002 行。54 个文件 · 被 1 个模块引用 · 占全仓 65%（分母 36,779 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="fastapi 源码怎么读：先看 fastapi/routing.py">
+<meta property="og:description" content="tiangolo/fastapi，2997 个文件 36,779 行，主要写在 fastapi/。主体在 fastapi/，24,002 行。先读 fastapi/routing.py。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/tiangolo-fastapi.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 fastapi/，24,002 行。54 个文件 · 被 1 个模块引用 · 占全仓 65%（分母 36,779 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/tiangolo-fastapi.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"tiangolo/fastapi 值不值得读","about":{"@type":"SoftwareSourceCode","name":"tiangolo/fastapi","codeRepository":"https://github.com/tiangolo/fastapi"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"tiangolo/fastapi 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"tiangolo/fastapi","codeRepository":"https://github.com/tiangolo/fastapi"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"tiangolo,fastapi,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"tiangolo/fastapi 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 fastapi/，24,002 行。54 个文件 · 被 1 个模块引用 · 占全仓 65%（分母 36,779 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"tiangolo/fastapi 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 fastapi/routing.py。7,000 行；被引用最多的是 fastapi/__init__.py（738 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -292,11 +293,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">最新版本 0.168.0，还在发版（2 天前）</h2>
-          <p class="detail">pypi 上的发布时间（2026-12-11） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史</p>
+          <h2 class="claim">105,358 star，2 天前有推送</h2>
+          <p class="detail">10386 fork · 已存在 8.0 年 · 提交频率要完整 git 历史才算得出 · 最新版本 0.168.0（2 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">https://pypi.org/project/fastapi/</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -345,7 +346,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 pypi 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 pypi 补到）</li></ul></div>
 
   <div class="sectitle">并排读</div>
   <div class="nexts">

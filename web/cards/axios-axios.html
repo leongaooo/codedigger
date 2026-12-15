@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>axios/axios 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 lib/helpers/，3,179 行。37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,243 行，只算代码，不含测试与文档）">
+<title>axios 源码怎么读：先看 adapters/http.js · 码探</title>
+<meta name="description" content="axios/axios，455 个文件 12,111 行，主要写在 lib/helpers/。主体在 lib/helpers/，3,179 行。先读 lib/adapters/http.js。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/axios-axios.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="axios/axios 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 lib/helpers/，3,179 行。37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,243 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="axios 源码怎么读：先看 adapters/http.js">
+<meta property="og:description" content="axios/axios，455 个文件 12,111 行，主要写在 lib/helpers/。主体在 lib/helpers/，3,179 行。先读 lib/adapters/http.js。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/axios-axios.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="axios/axios 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 lib/helpers/，3,179 行。37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,243 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 lib/helpers/，3,179 行。37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,111 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="axios/axios 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 lib/helpers/，3,179 行。37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,243 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 lib/helpers/，3,179 行。37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,111 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/axios-axios.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"axios/axios 值不值得读","about":{"@type":"SoftwareSourceCode","name":"axios/axios","codeRepository":"https://github.com/axios/axios"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"axios/axios 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"axios/axios","codeRepository":"https://github.com/axios/axios"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"axios,axios,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"axios/axios 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 lib/helpers/，3,179 行。37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,111 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"axios/axios 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 lib/adapters/http.js。1,789 行；被引用最多的是 index.js（49 处），那是被复用的工具，不是骨架；它不在主体目录 lib/helpers 里，是另一个自成一体的子系统"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">descope.com RxDB is a NoSQL database for JavaScript that runs directly in your app.</p>
     <div class="stats">
       <span class="stat"><b>455</b> 文件</span>
-      <span class="stat"><b>12,243</b> 行代码</span>
+      <span class="stat"><b>12,111</b> 行代码</span>
       <span class="stat"><b>13</b> 模块</span>
       <span class="stat">修订 <b>26fd9fd</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 lib/helpers/，3,179 行</h2>
-          <p class="detail">37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,243 行，只算代码，不含测试与文档）</p>
+          <p class="detail">37 个文件 · 被 5 个模块引用 · 占全仓 26%（分母 12,111 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">lib/helpers/</span>
@@ -293,7 +294,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
           <h2 class="claim">109,388 star，5 天前有推送</h2>
-          <p class="detail">12553 fork · 已存在 12.3 年 · 提交频率要完整 git 历史才算得出</p>
+          <p class="detail">12563 fork · 已存在 12.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 1.22.0（11 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">GitHub 元数据</span>
@@ -337,15 +338,15 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>11,201</b> 行<br>按需</div>
+      <div class="route-meta"><b>11,069</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，1,042 行、占全仓 9%，约 25 分钟——就够回答&quot;它怎么工作&quot;。剩下 11,201 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 5.1 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，1,042 行、占全仓 9%，约 25 分钟——就够回答&quot;它怎么工作&quot;。剩下 11,069 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 5 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史，活跃度与贡献者无法评估</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
 
   <div class="sectitle">并排读</div>
   <div class="nexts">
@@ -362,11 +363,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./sindresorhus-p-map.html">
-      <span class="nxh">sindresorhus/p-map</span>
+    <a class="nx" href="./unjs-ofetch.html">
+      <span class="nxh">unjs/ofetch</span>
       <span class="nxm">约 20 分钟</span>
-    </a><a class="nx" href="./ReactiveX-rxjs.html">
-      <span class="nxh">ReactiveX/rxjs</span>
+    </a><a class="nx" href="./sindresorhus-p-map.html">
+      <span class="nxh">sindresorhus/p-map</span>
       <span class="nxm">约 20 分钟</span>
     </a><a class="nx" href="./mobxjs-mobx.html">
       <span class="nxh">mobxjs/mobx</span>

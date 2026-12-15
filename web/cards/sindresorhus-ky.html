@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sindresorhus/ky 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 source/，2,799 行。21 个文件 · 占全仓 98%（分母 2,856 行，只算代码，不含测试与文档）">
+<title>ky 源码怎么读：先看 core/Ky.ts · 码探</title>
+<meta name="description" content="sindresorhus/ky，59 个文件 2,856 行，主要写在 source/。主体在 source/，2,799 行。先读 source/core/Ky.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/sindresorhus-ky.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="sindresorhus/ky 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 source/，2,799 行。21 个文件 · 占全仓 98%（分母 2,856 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="ky 源码怎么读：先看 core/Ky.ts">
+<meta property="og:description" content="sindresorhus/ky，59 个文件 2,856 行，主要写在 source/。主体在 source/，2,799 行。先读 source/core/Ky.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/sindresorhus-ky.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 source/，2,799 行。21 个文件 · 占全仓 98%（分母 2,856 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/sindresorhus-ky.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"sindresorhus/ky 值不值得读","about":{"@type":"SoftwareSourceCode","name":"sindresorhus/ky","codeRepository":"https://github.com/sindresorhus/ky"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"sindresorhus/ky 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"sindresorhus/ky","codeRepository":"https://github.com/sindresorhus/ky"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"sindresorhus,ky,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"sindresorhus/ky 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 source/，2,799 行。21 个文件 · 占全仓 98%（分母 2,856 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"sindresorhus/ky 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 source/core/Ky.ts。1,223 行；仓库里没有文件引用它——入口由使用方或框架调起，从它往下读"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -292,11 +293,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">最新版本 2.3.0，还在发版（4 天前）</h2>
-          <p class="detail">npm 上的发布时间（2026-12-09） · 有发布节奏，至少说明还在维护 · 提交频率与贡献者仍需完整 git 历史</p>
+          <h2 class="claim">17,328 star，4 天前有推送</h2>
+          <p class="detail">1043 fork · 已存在 8.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 2.3.0（4 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">https://www.npmjs.com/package/ky</span>
+            <span class="ev">GitHub 元数据</span>
           </div>
         </div>
       </article>
@@ -345,7 +346,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
 
   <div class="sectitle">边界</div><div class="unknowns">
       <h3>这里我不知道</h3>
-      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li><li>拿不到外部共识（star / fork / 归档状态），不代表它没人用</li></ul></div>
+      <ul><li>没有 git 历史：提交频率与贡献者数无法统计（发版节奏已从 npm 补到）</li></ul></div>
 
   <div class="sectitle">并排读</div>
   <div class="nexts">
@@ -359,12 +360,12 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./immerjs-immer.html">
-      <span class="nxh">immerjs/immer</span>
-      <span class="nxm">约 45 分钟</span>
-    </a><a class="nx" href="./postcss-postcss.html">
+    <a class="nx" href="./postcss-postcss.html">
       <span class="nxh">postcss/postcss</span>
       <span class="nxm">约 45 分钟</span>
+    </a><a class="nx" href="./vercel-swr.html">
+      <span class="nxh">vercel/swr</span>
+      <span class="nxm">约 50 分钟</span>
     </a><a class="nx" href="./pmndrs-jotai.html">
       <span class="nxh">pmndrs/jotai</span>
       <span class="nxm">约 50 分钟</span>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>unjs/ofetch 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 src/，809 行。7 个文件 · 占全仓 100%（分母 809 行，只算代码，不含测试与文档）">
+<title>ofetch 源码怎么读：先看 src/types.ts · 码探</title>
+<meta name="description" content="unjs/ofetch，17 个文件 809 行，主要写在 src/。主体在 src/，809 行。先读 src/types.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/unjs-ofetch.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="unjs/ofetch 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 src/，809 行。7 个文件 · 占全仓 100%（分母 809 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="ofetch 源码怎么读：先看 src/types.ts">
+<meta property="og:description" content="unjs/ofetch，17 个文件 809 行，主要写在 src/。主体在 src/，809 行。先读 src/types.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/unjs-ofetch.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 src/，809 行。7 个文件 · 占全仓 100%（分母 809 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/unjs-ofetch.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/ofetch 值不值得读","about":{"@type":"SoftwareSourceCode","name":"unjs/ofetch","codeRepository":"https://github.com/unjs/ofetch"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/ofetch 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"unjs/ofetch","codeRepository":"https://github.com/unjs/ofetch"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"unjs,ofetch,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"unjs/ofetch 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 src/，809 行。7 个文件 · 占全仓 100%（分母 809 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"unjs/ofetch 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 src/types.ts。全仓 5 处引用指向它，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -392,18 +393,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./sindresorhus-slugify.html">
-      <span class="nxh">sindresorhus/slugify</span>
-      <span class="nxm">约 10 分钟</span>
+    <a class="nx" href="./spring-projects-spring-petclinic.html">
+      <span class="nxh">spring-projects/spring-petclinic</span>
+      <span class="nxm">约 15 分钟</span>
     </a><a class="nx" href="./chalk-chalk.html">
       <span class="nxh">chalk/chalk</span>
       <span class="nxm">约 20 分钟</span>
     </a><a class="nx" href="./sindresorhus-p-map.html">
       <span class="nxh">sindresorhus/p-map</span>
       <span class="nxm">约 20 分钟</span>
-    </a><a class="nx" href="./ReactiveX-rxjs.html">
-      <span class="nxh">ReactiveX/rxjs</span>
-      <span class="nxm">约 20 分钟</span>
+    </a><a class="nx" href="./axios-axios.html">
+      <span class="nxh">axios/axios</span>
+      <span class="nxm">约 25 分钟</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

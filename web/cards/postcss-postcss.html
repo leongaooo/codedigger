@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>postcss/postcss 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 lib/，8,617 行。52 个文件 · 占全仓 100%（分母 8,617 行，只算代码，不含测试与文档）">
+<title>postcss 源码怎么读：先看 lib/postcss.js · 码探</title>
+<meta name="description" content="postcss/postcss，105 个文件 8,617 行，主要写在 lib/。主体在 lib/，8,617 行。先读 lib/postcss.js。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/postcss-postcss.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="postcss/postcss 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 lib/，8,617 行。52 个文件 · 占全仓 100%（分母 8,617 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="postcss 源码怎么读：先看 lib/postcss.js">
+<meta property="og:description" content="postcss/postcss，105 个文件 8,617 行，主要写在 lib/。主体在 lib/，8,617 行。先读 lib/postcss.js。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/postcss-postcss.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 lib/，8,617 行。52 个文件 · 占全仓 100%（分母 8,617 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/postcss-postcss.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"postcss/postcss 值不值得读","about":{"@type":"SoftwareSourceCode","name":"postcss/postcss","codeRepository":"https://github.com/postcss/postcss"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"postcss/postcss 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"postcss/postcss","codeRepository":"https://github.com/postcss/postcss"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"postcss,postcss,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"postcss/postcss 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 lib/，8,617 行。52 个文件 · 占全仓 100%（分母 8,617 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"postcss/postcss 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 lib/postcss.js。全仓 45 处引用指向它，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -391,11 +392,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a><a class="nx" href="./immerjs-immer.html">
       <span class="nxh">immerjs/immer</span>
       <span class="nxm">约 45 分钟</span>
+    </a><a class="nx" href="./vercel-swr.html">
+      <span class="nxh">vercel/swr</span>
+      <span class="nxm">约 50 分钟</span>
     </a><a class="nx" href="./sindresorhus-ky.html">
       <span class="nxh">sindresorhus/ky</span>
-      <span class="nxm">约 50 分钟</span>
-    </a><a class="nx" href="./pmndrs-jotai.html">
-      <span class="nxh">pmndrs/jotai</span>
       <span class="nxm">约 50 分钟</span>
     </a>
     <a class="nx ghost" href="./plan.html">

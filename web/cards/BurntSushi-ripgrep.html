@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BurntSushi/ripgrep 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,393 行，只算代码，不含测试与文档）">
+<title>ripgrep 源码怎么读：先看 flags/defs.rs · 码探</title>
+<meta name="description" content="BurntSushi/ripgrep，146 个文件 51,359 行，主要写在 crates/core/。主体在 crates/core/，13,353 行。先读 crates/core/flags/defs.rs。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="BurntSushi/ripgrep 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,393 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="ripgrep 源码怎么读：先看 flags/defs.rs">
+<meta property="og:description" content="BurntSushi/ripgrep，146 个文件 51,359 行，主要写在 crates/core/。主体在 crates/core/，13,353 行。先读 crates/core/flags/defs.rs。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BurntSushi/ripgrep 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,393 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,359 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="BurntSushi/ripgrep 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,393 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,359 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/BurntSushi-ripgrep.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"BurntSushi/ripgrep 值不值得读","about":{"@type":"SoftwareSourceCode","name":"BurntSushi/ripgrep","codeRepository":"https://github.com/BurntSushi/ripgrep"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"BurntSushi/ripgrep 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"BurntSushi/ripgrep","codeRepository":"https://github.com/BurntSushi/ripgrep"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"BurntSushi,ripgrep,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"BurntSushi/ripgrep 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 crates/core/，13,353 行。17 个文件 · 占全仓 26%（分母 51,359 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"BurntSushi/ripgrep 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 crates/core/flags/defs.rs。8,149 行，从它往下读"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">ripgrep (rg) ripgrep is a line-oriented search tool that recursively searches the current directory for a regex pattern.</p>
     <div class="stats">
       <span class="stat"><b>146</b> 文件</span>
-      <span class="stat"><b>51,393</b> 行代码</span>
+      <span class="stat"><b>51,359</b> 行代码</span>
       <span class="stat"><b>18</b> 模块</span>
       <span class="stat">修订 <b>0856f39</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 crates/core/，13,353 行</h2>
-          <p class="detail">17 个文件 · 占全仓 26%（分母 51,393 行，只算代码，不含测试与文档）</p>
+          <p class="detail">17 个文件 · 占全仓 26%（分母 51,359 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">crates/core/</span>
@@ -238,7 +239,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
           <h2 class="claim">先读 crates/core/flags/defs.rs：全仓最大的一份</h2>
-          <p class="detail">8,149 行；被引用最多的是 crates/globset/src/glob.rs（3 处），那是被复用的工具，不是骨架</p>
+          <p class="detail">8,149 行，从它往下读</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/BurntSushi/ripgrep/blob/0856f39/crates/core/flags/defs.rs#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">crates/core/flags/defs.rs ↗</a>
@@ -337,9 +338,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>38,896</b> 行<br>按需</div>
+      <div class="route-meta"><b>38,862</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，12,497 行、占全仓 24%，约 5.2 小时——就够回答&quot;它怎么工作&quot;。剩下 38,896 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-enough">读完前两步，12,497 行、占全仓 24%，约 5.2 小时——就够回答&quot;它怎么工作&quot;。剩下 38,862 行不影响这个答案，只在你要改它的时候才需要。</p>
     <p class="route-foot">全仓读完 约 21 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
@@ -352,18 +353,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./evanw-esbuild.html">
+    <a class="nx" href="./vitejs-vite.html">
+      <span class="nxh">vitejs/vite</span>
+      <span class="nxm">约 4.6 小时</span>
+    </a><a class="nx" href="./evanw-esbuild.html">
       <span class="nxh">evanw/esbuild</span>
       <span class="nxm">约 4.9 小时</span>
-    </a><a class="nx" href="./prisma-prisma.html">
-      <span class="nxh">prisma/prisma</span>
-      <span class="nxm">约 5 小时</span>
+    </a><a class="nx" href="./mrdoob-three.js.html">
+      <span class="nxh">mrdoob/three.js</span>
+      <span class="nxm">约 5.4 小时</span>
     </a><a class="nx" href="./tailwindlabs-tailwindcss.html">
       <span class="nxh">tailwindlabs/tailwindcss</span>
       <span class="nxm">约 5.5 小时</span>
-    </a><a class="nx" href="./colinhacks-zod.html">
-      <span class="nxh">colinhacks/zod</span>
-      <span class="nxm">约 6.6 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

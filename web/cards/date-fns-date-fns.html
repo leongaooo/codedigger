@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>date-fns/date-fns 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 pkgs/core/，75,645 行。1410 个文件 · 占全仓 97%（分母 77,635 行，只算代码，不含测试与文档）">
+<title>date-fns 源码怎么读：先看 formatters/index.ts · 码探</title>
+<meta name="description" content="date-fns/date-fns，1992 个文件 77,635 行，主要写在 pkgs/core/。主体在 pkgs/core/，75,645 行。先读 pkgs/core/src/_lib/format/formatters/index.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/date-fns-date-fns.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="date-fns/date-fns 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 pkgs/core/，75,645 行。1410 个文件 · 占全仓 97%（分母 77,635 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="date-fns 源码怎么读：先看 formatters/index.ts">
+<meta property="og:description" content="date-fns/date-fns，1992 个文件 77,635 行，主要写在 pkgs/core/。主体在 pkgs/core/，75,645 行。先读 pkgs/core/src/_lib/format/formatters/index.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/date-fns-date-fns.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 pkgs/core/，75,645 行。1410 个文件 · 占全仓 97%（分母 77,635 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/date-fns-date-fns.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"date-fns/date-fns 值不值得读","about":{"@type":"SoftwareSourceCode","name":"date-fns/date-fns","codeRepository":"https://github.com/date-fns/date-fns"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"date-fns/date-fns 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"date-fns/date-fns","codeRepository":"https://github.com/date-fns/date-fns"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"date-fns,date-fns,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"date-fns/date-fns 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 pkgs/core/，75,645 行。1410 个文件 · 占全仓 97%（分母 77,635 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"date-fns/date-fns 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 pkgs/core/src/_lib/format/formatters/index.ts。798 行；被引用最多的是 pkgs/core/src/locale/types.ts（568 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>socketio/socket.io 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/socket.io/，4,947 行。11 个文件 · 占全仓 24%（分母 20,206 行，只算代码，不含测试与文档）">
+<title>socket.io 源码怎么读：先看 lib/index.ts · 码探</title>
+<meta name="description" content="socketio/socket.io，317 个文件 20,206 行，主要写在 packages/socket.io/。主体在 packages/socket.io/，4,947 行。先读 packages/socket.io/lib/index.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/socketio-socket.io.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="socketio/socket.io 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/socket.io/，4,947 行。11 个文件 · 占全仓 24%（分母 20,206 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="socket.io 源码怎么读：先看 lib/index.ts">
+<meta property="og:description" content="socketio/socket.io，317 个文件 20,206 行，主要写在 packages/socket.io/。主体在 packages/socket.io/，4,947 行。先读 packages/socket.io/lib/index.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/socketio-socket.io.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 packages/socket.io/，4,947 行。11 个文件 · 占全仓 24%（分母 20,206 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/socketio-socket.io.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"socketio/socket.io 值不值得读","about":{"@type":"SoftwareSourceCode","name":"socketio/socket.io","codeRepository":"https://github.com/socketio/socket.io"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"socketio/socket.io 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"socketio/socket.io","codeRepository":"https://github.com/socketio/socket.io"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"socketio,socket.io,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"socketio/socket.io 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/socket.io/，4,947 行。11 个文件 · 占全仓 24%（分母 20,206 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"socketio/socket.io 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/socket.io/lib/index.ts。1,220 行；被引用最多的是 packages/engine.io/lib/transport.ts（11 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -293,7 +294,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
           <h2 class="claim">63,293 star，2 天前有推送</h2>
-          <p class="detail">10206 fork · 已存在 16.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.8.4（79 天前发布）</p>
+          <p class="detail">10207 fork · 已存在 16.8 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.8.4（79 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">GitHub 元数据</span>
@@ -358,11 +359,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a><a class="nx" href="./trpc-trpc.html">
       <span class="nxh">trpc/trpc</span>
       <span class="nxm">约 1.3 小时</span>
+    </a><a class="nx" href="./prettier-prettier.html">
+      <span class="nxh">prettier/prettier</span>
+      <span class="nxm">约 1.5 小时</span>
     </a><a class="nx" href="./jquery-jquery.html">
       <span class="nxh">jquery/jquery</span>
-      <span class="nxm">约 1.5 小时</span>
-    </a><a class="nx" href="./gin-gonic-gin.html">
-      <span class="nxh">gin-gonic/gin</span>
       <span class="nxm">约 1.5 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">

@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>spf13/cobra 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）">
+<title>cobra 源码怎么读：先看 command.go · 码探</title>
+<meta name="description" content="spf13/cobra，53 个文件 6,152 行，主要写在 .。主体在 仓库根目录，6,152 行。先读 command.go。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/spf13-cobra.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="spf13/cobra 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="cobra 源码怎么读：先看 command.go">
+<meta property="og:description" content="spf13/cobra，53 个文件 6,152 行，主要写在 .。主体在 仓库根目录，6,152 行。先读 command.go。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/spf13-cobra.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/spf13-cobra.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"spf13/cobra 值不值得读","about":{"@type":"SoftwareSourceCode","name":"spf13/cobra","codeRepository":"https://github.com/spf13/cobra"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"spf13/cobra 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"spf13/cobra","codeRepository":"https://github.com/spf13/cobra"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"spf13,cobra,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"spf13/cobra 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 仓库根目录，6,152 行。14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"spf13/cobra 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 command.go。2,073 行；仓库里没有文件引用它——入口由使用方或框架调起，从它往下读"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -230,7 +231,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">14 个文件 · 占全仓 100%（分母 6,152 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <span class="ev">仓库根目录</span>
+            <span class="ev">.</span>
           </div>
         </div>
       </article>
@@ -292,8 +293,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">45,021 star，昨天有推送</h2>
-          <p class="detail">3586 fork · 已存在 13.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 v1.10.2（374 天前发布）</p>
+          <h2 class="claim">45,023 star，昨天有推送</h2>
+          <p class="detail">3586 fork · 已存在 13.3 年 · 提交频率要完整 git 历史才算得出 · 最新版本 v1.10.2（375 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">GitHub 元数据</span>
@@ -352,17 +353,17 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./leongaooo-codedigger.html">
-      <span class="nxh">leongaooo/codedigger</span>
-      <span class="nxm">约 1.8 小时</span>
-    </a><a class="nx" href="./unocss-unocss.html">
+    <a class="nx" href="./unocss-unocss.html">
       <span class="nxh">unocss/unocss</span>
+      <span class="nxm">约 1.8 小时</span>
+    </a><a class="nx" href="./shadcn-ui-ui.html">
+      <span class="nxh">shadcn-ui/ui</span>
       <span class="nxm">约 1.8 小时</span>
     </a><a class="nx" href="./denoland-std.html">
       <span class="nxh">denoland/std</span>
       <span class="nxm">约 1.9 小时</span>
-    </a><a class="nx" href="./drizzle-team-drizzle-orm.html">
-      <span class="nxh">drizzle-team/drizzle-orm</span>
+    </a><a class="nx" href="./nestjs-nest.html">
+      <span class="nxh">nestjs/nest</span>
       <span class="nxm">约 1.9 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">

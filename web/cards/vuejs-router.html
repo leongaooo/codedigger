@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vuejs/router 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/router/，24,790 行。130 个文件 · 占全仓 84%（分母 29,541 行，只算代码，不含测试与文档）">
+<title>router 源码怎么读：先看 src/router.ts · 码探</title>
+<meta name="description" content="vuejs/router，544 个文件 28,659 行，主要写在 packages/router/。主体在 packages/router/，24,790 行。先读 packages/router/src/router.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/vuejs-router.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="vuejs/router 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/router/，24,790 行。130 个文件 · 占全仓 84%（分母 29,541 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="router 源码怎么读：先看 src/router.ts">
+<meta property="og:description" content="vuejs/router，544 个文件 28,659 行，主要写在 packages/router/。主体在 packages/router/，24,790 行。先读 packages/router/src/router.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/vuejs-router.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="vuejs/router 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 packages/router/，24,790 行。130 个文件 · 占全仓 84%（分母 29,541 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 packages/router/，24,790 行。130 个文件 · 占全仓 86%（分母 28,659 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="vuejs/router 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/router/，24,790 行。130 个文件 · 占全仓 84%（分母 29,541 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 packages/router/，24,790 行。130 个文件 · 占全仓 86%（分母 28,659 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/vuejs-router.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"vuejs/router 值不值得读","about":{"@type":"SoftwareSourceCode","name":"vuejs/router","codeRepository":"https://github.com/vuejs/router"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"vuejs/router 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"vuejs/router","codeRepository":"https://github.com/vuejs/router"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"vuejs,router,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"vuejs/router 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/router/，24,790 行。130 个文件 · 占全仓 86%（分母 28,659 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"vuejs/router 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/router/src/router.ts。全仓 46 处引用指向它，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -210,11 +211,11 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>vuejs/router</b> · 多包仓库</div>
     <h1 class="headline">router 值不值得读？</h1>
-    <p class="verdict">vuejs/router 是多包仓库，主体在 packages/router/，最重的是 packages/router/src/experimental/router.ts</p>
+    <p class="verdict">vuejs/router 是多包仓库，主体在 packages/router/，地基是 packages/router/src/router.ts</p>
     <p class="about">Supporting Vue Router Vue Router is part of the Vue Ecosystem and is an MIT-licensed open source project with its…</p>
     <div class="stats">
       <span class="stat"><b>544</b> 文件</span>
-      <span class="stat"><b>29,541</b> 行代码</span>
+      <span class="stat"><b>28,659</b> 行代码</span>
       <span class="stat"><b>8</b> 模块</span>
       <span class="stat">修订 <b>8639d4c</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 packages/router/，24,790 行</h2>
-          <p class="detail">130 个文件 · 占全仓 84%（分母 29,541 行，只算代码，不含测试与文档）</p>
+          <p class="detail">130 个文件 · 占全仓 86%（分母 28,659 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">packages/router/</span>
@@ -237,8 +238,74 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/router/src/experimental/router.ts：全仓最大的一份</h2>
-          <p class="detail">1,495 行；被引用最多的是 packages/router/src/typed-routes/index.ts（48 处），那是被复用的工具，不是骨架</p>
+          <h2 class="claim">先读 packages/router/src/router.ts：1137 行的地基</h2>
+          <p class="detail">全仓 46 处引用指向它，它一改，这些地方都要跟着动</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/vuejs/router/blob/8639d4c/packages/router/src/router.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/router/src/router.ts ↗</a>
+          </div>
+            <details class="src">
+              <summary>看它读到的原文 · packages/router/src/router.ts</summary>
+              <pre><code><span class="ln"> 1</span>import type {
+<span class="ln"> 2</span>  RouteRecordRaw,
+<span class="ln"> 3</span>  Lazy,
+<span class="ln"> 4</span>  RouteLocationOptions,
+<span class="ln"> 5</span>  MatcherLocationRaw,
+<span class="ln"> 6</span>  RouteParamsRawGeneric,
+<span class="ln"> 7</span>} from &#39;./types&#39;
+<span class="ln"> 8</span>import { isRouteLocation, isRouteName } from &#39;./types&#39;
+<span class="ln"> 9</span>import type {
+<span class="ln">10</span>  RouteLocation,
+<span class="ln">11</span>  RouteLocationRaw,
+<span class="ln">12</span>  RouteParams,
+<span class="ln">13</span>  RouteLocationNormalized,
+<span class="ln">14</span>  RouteLocationNormalizedLoaded,
+<span class="ln">15</span>  NavigationGuardWithThis,
+<span class="ln">16</span>  NavigationHookAfter,
+<span class="ln">17</span>  RouteLocationResolved,
+<span class="ln">18</span>  RouteRecordNameGeneric,
+<span class="ln">19</span>} from &#39;./typed-routes&#39;
+<span class="ln">20</span>import type { HistoryState, RouterHistory } from &#39;./history/common&#39;
+<span class="ln">21</span>import { NavigationType } from &#39;./history/common&#39;
+<span class="ln">22</span>import type { _ScrollPositionNormalized } from &#39;./scrollBehavior&#39;
+<span class="ln">23</span>import {
+<span class="ln">24</span>  getSavedScrollPosition,
+<span class="ln">25</span>  saveScrollPosition,
+<span class="ln">26</span>  scrollToPosition,
+<span class="ln">27</span>} from &#39;./scrollBehavior&#39;
+<span class="ln">28</span>import { createRouterMatcher } from &#39;./matcher&#39;
+<span class="ln">29</span>import type { RouterMatcher } from &#39;./matcher&#39;
+<span class="ln">30</span>import type {</code></pre>
+            </details>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">03</div>
+        <div class="body">
+          <h2 class="claim">根包是 private 壳；对外发的是 vue-router 5.7.1，装它就行</h2>
+          <p class="detail">带 postinstall: simple-git-hooks 安装期脚本 · 运行环境 node ^22.22.2 || ^24.15.0 || &gt;=26.0.0</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <a class="ev ev-go" href="https://github.com/vuejs/router/blob/8639d4c/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">04</div>
+        <div class="body">
+          <h2 class="claim">4,721 star，昨天有推送</h2>
+          <p class="detail">1330 fork · 已存在 7.9 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.7.1（2 天前发布）</p>
+          <div class="meta">
+            <span class="basis">代码事实</span>
+            <span class="ev">GitHub 元数据</span>
+          </div>
+        </div>
+      </article>
+      <article class="judge b-code">
+        <div class="num" aria-hidden="true">05</div>
+        <div class="body">
+          <h2 class="claim">改 packages/router/src/experimental/router.ts 会连累 18 处</h2>
+          <p class="detail">1,495 行，是全仓最大的单文件；它被 18 个文件引用，动之前先看这 18 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/vuejs/router/blob/8639d4c/packages/router/src/experimental/router.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/router/src/experimental/router.ts ↗</a>
@@ -278,39 +345,6 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
             </details>
         </div>
       </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">03</div>
-        <div class="body">
-          <h2 class="claim">根包是 private 壳；对外发的是 vue-router 5.7.1，装它就行</h2>
-          <p class="detail">带 postinstall: simple-git-hooks 安装期脚本 · 运行环境 node ^22.22.2 || ^24.15.0 || &gt;=26.0.0</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/vuejs/router/blob/8639d4c/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">04</div>
-        <div class="body">
-          <h2 class="claim">4,721 star，昨天有推送</h2>
-          <p class="detail">1330 fork · 已存在 7.9 年 · 提交频率要完整 git 历史才算得出 · 最新版本 5.7.1（2 天前发布）</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <span class="ev">GitHub 元数据</span>
-          </div>
-        </div>
-      </article>
-      <article class="judge b-code">
-        <div class="num" aria-hidden="true">05</div>
-        <div class="body">
-          <h2 class="claim">改 packages/router/src/experimental/router.ts 会连累 18 处</h2>
-          <p class="detail">1,495 行，是全仓最大的单文件；它被 18 个文件引用，动之前先看这 18 处能不能一起改</p>
-          <div class="meta">
-            <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/vuejs/router/blob/8639d4c/packages/router/src/experimental/router.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/router/src/experimental/router.ts ↗</a>
-          </div>
-        </div>
-      </article>
 
   <div class="sectitle">读完要多久 · 投入预算</div>
   <div class="route">
@@ -318,18 +352,18 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <div class="route-n">01</div>
       <div class="route-body">
         <div class="route-label">骨架</div>
-        <div class="route-path">packages/router/src/experimental/router.ts</div>
-        <p class="route-note">全仓最重的一份（18 处引用）：这个仓库没有集中的地基文件，只能从它切进去</p>
+        <div class="route-path">packages/router/src/router.ts</div>
+        <p class="route-note">全仓有 46 处引用指向它，先把这份读懂，后面几处才看得懂</p>
       </div>
-      <div class="route-meta"><b>1,495</b> 行<br>约 35 分钟</div>
+      <div class="route-meta"><b>1,137</b> 行<br>约 30 分钟</div>
     </div><div class="route-step" data-k="主线">
       <div class="route-n">02</div>
       <div class="route-body">
         <div class="route-label">主线</div>
         <div class="route-path">packages/router/</div>
-        <p class="route-note">这一层 130 个文件、24,790 行，先啃最重的 3 份：core/treeNodeValue.ts（1325）、src/router.ts（1137）、core/tree.ts（939）</p>
+        <p class="route-note">这一层 130 个文件、24,790 行，先啃最重的 3 份：experimental/router.ts（1495）、core/treeNodeValue.ts（1325）、core/tree.ts（939）</p>
       </div>
-      <div class="route-meta"><b>3,401</b> 行<br>约 1.4 小时</div>
+      <div class="route-meta"><b>3,759</b> 行<br>约 1.6 小时</div>
     </div><div class="route-step" data-k="边界">
       <div class="route-n">03</div>
       <div class="route-body">
@@ -337,9 +371,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>24,645</b> 行<br>按需</div>
+      <div class="route-meta"><b>23,763</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，4,896 行、占全仓 17%，约 2 小时——就够回答&quot;它怎么工作&quot;。剩下 24,645 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-enough">读完前两步，4,896 行、占全仓 17%，约 2 小时——就够回答&quot;它怎么工作&quot;。剩下 23,763 行不影响这个答案，只在你要改它的时候才需要。</p>
     <p class="route-foot">全仓读完 约 12 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
@@ -352,12 +386,12 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="sectitle">读完这张，下一步</div>
   <div class="nexts">
     <p>这几张的投入相近，顺手接着读不会打乱节奏：</p>
-    <a class="nx" href="./drizzle-team-drizzle-orm.html">
+    <a class="nx" href="./nestjs-nest.html">
+      <span class="nxh">nestjs/nest</span>
+      <span class="nxm">约 1.9 小时</span>
+    </a><a class="nx" href="./drizzle-team-drizzle-orm.html">
       <span class="nxh">drizzle-team/drizzle-orm</span>
       <span class="nxm">约 1.9 小时</span>
-    </a><a class="nx" href="./tailwindlabs-headlessui.html">
-      <span class="nxh">tailwindlabs/headlessui</span>
-      <span class="nxm">约 2 小时</span>
     </a><a class="nx" href="./rollup-rollup.html">
       <span class="nxh">rollup/rollup</span>
       <span class="nxm">约 2.1 小时</span>

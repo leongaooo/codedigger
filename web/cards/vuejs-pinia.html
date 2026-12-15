@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vuejs/pinia 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 packages/pinia/，4,277 行。20 个文件 · 占全仓 74%（分母 5,786 行，只算代码，不含测试与文档）">
+<title>pinia 源码怎么读：先看 src/index.ts · 码探</title>
+<meta name="description" content="vuejs/pinia，231 个文件 4,991 行，主要写在 packages/pinia/。主体在 packages/pinia/，4,277 行。先读 packages/pinia/src/index.ts。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/vuejs-pinia.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="vuejs/pinia 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/pinia/，4,277 行。20 个文件 · 占全仓 74%（分母 5,786 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="pinia 源码怎么读：先看 src/index.ts">
+<meta property="og:description" content="vuejs/pinia，231 个文件 4,991 行，主要写在 packages/pinia/。主体在 packages/pinia/，4,277 行。先读 packages/pinia/src/index.ts。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/vuejs-pinia.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="vuejs/pinia 值不值得读？5 条判断，每条都能回指源码">
-<meta name="twitter:description" content="主体在 packages/pinia/，4,277 行。20 个文件 · 占全仓 74%（分母 5,786 行，只算代码，不含测试与文档）">
+<meta name="twitter:description" content="主体在 packages/pinia/，4,277 行。20 个文件 · 占全仓 86%（分母 4,991 行，只算代码，不含测试与文档）">
 <meta name="twitter:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="vuejs/pinia 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 packages/pinia/，4,277 行。20 个文件 · 占全仓 74%（分母 5,786 行，只算代码，不含测试与文档）">
+<meta property="og:description" content="主体在 packages/pinia/，4,277 行。20 个文件 · 占全仓 86%（分母 4,991 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/vuejs-pinia.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"vuejs/pinia 值不值得读","about":{"@type":"SoftwareSourceCode","name":"vuejs/pinia","codeRepository":"https://github.com/vuejs/pinia"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"vuejs/pinia 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"vuejs/pinia","codeRepository":"https://github.com/vuejs/pinia"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"vuejs,pinia,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"vuejs/pinia 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/pinia/，4,277 行。20 个文件 · 占全仓 86%（分母 4,991 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"vuejs/pinia 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/pinia/src/index.ts。全仓 22 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
@@ -214,7 +215,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <p class="about">Pinia is the most similar English pronunciation of the word pineapple in Spanish: piña.</p>
     <div class="stats">
       <span class="stat"><b>231</b> 文件</span>
-      <span class="stat"><b>5,786</b> 行代码</span>
+      <span class="stat"><b>4,991</b> 行代码</span>
       <span class="stat"><b>9</b> 模块</span>
       <span class="stat">修订 <b>6a42c76</b></span>
       <span class="stat">判定于 <b>2026-12-13</b></span>
@@ -227,7 +228,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="num" aria-hidden="true">01</div>
         <div class="body">
           <h2 class="claim">主体在 packages/pinia/，4,277 行</h2>
-          <p class="detail">20 个文件 · 占全仓 74%（分母 5,786 行，只算代码，不含测试与文档）</p>
+          <p class="detail">20 个文件 · 占全仓 86%（分母 4,991 行，只算代码，不含测试与文档）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <span class="ev">packages/pinia/</span>
@@ -237,8 +238,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
-          <h2 class="claim">先读 packages/pinia/src/index.ts：85 行的地基</h2>
-          <p class="detail">全仓 22 处引用指向它，它一改，这些地方都要跟着动</p>
+          <h2 class="claim">先读 packages/pinia/src/index.ts：85 行的公开入口</h2>
+          <p class="detail">全仓 22 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动</p>
           <div class="meta">
             <span class="basis">代码事实</span>
             <a class="ev ev-go" href="https://github.com/vuejs/pinia/blob/6a42c76/packages/pinia/src/index.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/pinia/src/index.ts ↗</a>
@@ -292,7 +293,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">04</div>
         <div class="body">
-          <h2 class="claim">14,785 star，5 天前有推送</h2>
+          <h2 class="claim">14,783 star，5 天前有推送</h2>
           <p class="detail">1219 fork · 已存在 7.1 年 · 提交频率要完整 git 历史才算得出 · 最新版本 4.1.0（60 天前发布）</p>
           <div class="meta">
             <span class="basis">代码事实</span>
@@ -370,10 +371,10 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
         <div class="route-path">其余全仓</div>
         <p class="route-note">测试、示例、类型与边角工具：不影响你回答&quot;它怎么工作&quot;，等你要改它的时候再看</p>
       </div>
-      <div class="route-meta"><b>3,504</b> 行<br>按需</div>
+      <div class="route-meta"><b>2,709</b> 行<br>按需</div>
     </div>
-    <p class="route-enough">读完前两步，2,282 行、占全仓 39%，约 55 分钟——就够回答&quot;它怎么工作&quot;。剩下 3,504 行不影响这个答案，只在你要改它的时候才需要。</p>
-    <p class="route-foot">全仓读完 约 2.4 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
+    <p class="route-enough">读完前两步，2,282 行、占全仓 46%，约 55 分钟——就够回答&quot;它怎么工作&quot;。剩下 2,709 行不影响这个答案，只在你要改它的时候才需要。</p>
+    <p class="route-foot">全仓读完 约 2.1 小时 · 时间按 40 行/分钟精读估算，行数是数出来的，分钟数是估的</p>
   </div>
 
   <div class="sectitle">边界</div><div class="unknowns">
@@ -391,12 +392,12 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     </a><a class="nx" href="./sindresorhus-is.html">
       <span class="nxh">sindresorhus/is</span>
       <span class="nxm">约 55 分钟</span>
+    </a><a class="nx" href="./ReactiveX-rxjs.html">
+      <span class="nxh">ReactiveX/rxjs</span>
+      <span class="nxm">约 60 分钟</span>
     </a><a class="nx" href="./denoland-fresh.html">
       <span class="nxh">denoland/fresh</span>
       <span class="nxm">约 60 分钟</span>
-    </a><a class="nx" href="./expressjs-express.html">
-      <span class="nxh">expressjs/express</span>
-      <span class="nxm">约 1 小时</span>
     </a>
     <a class="nx ghost" href="./plan.html">
       <span class="nxh">或者按三周路线走</span>

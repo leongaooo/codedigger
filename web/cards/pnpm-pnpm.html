@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pnpm/pnpm 值不值得读？5 条判断，每条都能回指源码 · 码探</title>
-<meta name="description" content="主体在 pnpm/，598,796 行。2703 个文件 · 占全仓 83%（分母 725,686 行，只算代码，不含测试与文档）">
+<title>pnpm 源码怎么读：先看 src/settings.rs · 码探</title>
+<meta name="description" content="pnpm/pnpm，6177 个文件 725,686 行，主要写在 pnpm/。主体在 pnpm/，598,796 行。先读 pnpm/crates/config/src/settings.rs。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/pnpm-pnpm.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
-<meta property="og:title" content="pnpm/pnpm 值不值得读？5 条判断，每条都能回指源码">
-<meta property="og:description" content="主体在 pnpm/，598,796 行。2703 个文件 · 占全仓 83%（分母 725,686 行，只算代码，不含测试与文档）">
+<meta property="og:title" content="pnpm 源码怎么读：先看 src/settings.rs">
+<meta property="og:description" content="pnpm/pnpm，6177 个文件 725,686 行，主要写在 pnpm/。主体在 pnpm/，598,796 行。先读 pnpm/crates/config/src/settings.rs。每条判断都回指源码。">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/pnpm-pnpm.html">
 <meta property="og:image" content="https://codedigger.leongao.me/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 pnpm/，598,796 行。2703 个文件 · 占全仓 83%（分母 725,686 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/pnpm-pnpm.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"pnpm/pnpm 值不值得读","about":{"@type":"SoftwareSourceCode","name":"pnpm/pnpm","codeRepository":"https://github.com/pnpm/pnpm"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"pnpm/pnpm 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"pnpm/pnpm","codeRepository":"https://github.com/pnpm/pnpm"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"pnpm,pnpm,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -197,6 +197,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   .judge,.unknowns,.cta{border-color:#ddd;background:#fff}
   a{color:#111}
 }</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"pnpm/pnpm 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 pnpm/，598,796 行。2703 个文件 · 占全仓 83%（分母 725,686 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"pnpm/pnpm 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 pnpm/crates/config/src/settings.rs。2,068 行；被引用最多的是 pnpm/crates/cli/src/cli_args.rs（58 处），那是被复用的工具，不是骨架"}}]}</script>
 </head>
 <body>
 <div class="edge"></div>
