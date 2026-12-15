@@ -19,6 +19,9 @@ a{color:var(--green);text-decoration:none}
 a:hover{text-decoration:underline}
 .wrap{max-width:1000px;margin:0 auto;padding:44px 22px 90px}
 h1{font-size:28px;line-height:1.3;margin:0 0 12px;letter-spacing:-.01em}
+.ok{display:inline-block;margin-left:10px;padding:2px 9px;border:1px solid rgba(61,220,151,.42);
+  border-radius:999px;color:var(--green);font-size:11.5px;font-weight:400;vertical-align:5px;
+  letter-spacing:.02em;white-space:nowrap}
 .lede{color:var(--muted);margin:0 0 8px;font-size:15px}
 .lede b{color:var(--text);font-weight:600}
 .nav{margin:0 0 26px;font-size:13px;color:var(--faint)}
@@ -69,6 +72,7 @@ tbody td{padding:11px 10px;vertical-align:middle}
   .cp{margin-left:6px;padding:1px 6px;font-size:10px}
   .c-star{width:auto;margin-top:2px;text-align:left;font-size:11px;color:var(--faint)}
   .c-star::after{content:" star"}
+  .ok{display:block;margin:8px 0 0;width:fit-content;vertical-align:0}
 }
 </style>
 </head>
@@ -76,7 +80,7 @@ tbody td{padding:11px 10px;vertical-align:middle}
 <div class="wrap">
   <nav class="nav"><a href="./../">码探</a> / <a href="./../cards/">判定卡</a> / <a href="./../cards/map.html">星图</a> / <a href="./../appraise/">现算</a> / <a href="./../badges/">徽章</a></nav>
 
-  <h1>78 个仓库，从哪个文件开始读</h1>
+  <h1>78 个仓库，从哪个文件开始读<span class="ok">✓ 路径已逐条验证</span></h1>
   <p class="lede">每个仓库只给一个文件。不是最重要的文件，是<b>最先该打开的那个</b>——读完它，你就知道这东西怎么转起来了。</p>
   <p class="lede" style="font-size:13.5px;color:var(--faint)">按读通核心代码的时间升序排。路径可直接复制，粘到 GitHub 的搜索框或 <code>?plain=1</code> 链接里看。</p>
 
@@ -564,6 +568,7 @@ tbody td{padding:11px 10px;vertical-align:middle}
     <b>为什么只给一个文件。</b>一个仓库的入口通常是"定义类型的地方"或"串起所有分支的那个函数"。从这里出发，跳转两三次就能到主干；从 README 出发，你只会得到一个"怎么用"的印象。<br>
     <b>读通要多长时间怎么算的。</b>排除测试、文档、构建产物后的核心行数 ÷ 40 行/分钟，是最低下限，真动手改要乘 1.5–2。口径与 <a href="./../cards/">判定卡</a> 一致。<br>
     <b>数据。</b>78 张判定卡，卡库规则 v94，采集于 2026-12-13。原始数据 <a href="./../cards/data.json">data.json</a>（CC BY 4.0）。<br>
+    <b>这 78 条路径验证过。</b>2026-12-15 逐条对仓库 HEAD 发请求，全部返回 200 ——不是拼出来的路径，是仓库里真实存在的文件。脚本在 <a href="https://github.com/leongaooo/codedigger/blob/main/tools/verify-keypaths.py">tools/verify-keypaths.py</a>，可以自己跑。<br>
     <b>要贴到 README 的徽章。</b>78 个仓库的接手成本都有现成 SVG，<a href="./../badges/">在这里拿</a>。
   </div>
 </div>
