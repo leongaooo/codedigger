@@ -2,7 +2,7 @@
 
 **丢一个 GitHub 仓库进去，先出五条判断（每条都能点回源码行），再回答你的具体问题；找不到就说找不到。**
 
-[在线 Demo](https://codedigger.leongao.me/) · [判定卡](#先判断值不值得读) · [卡库](https://codedigger.leongao.me/cards/) · [实战记录](https://codedigger.leongao.me/writing/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
+[在线 Demo](https://codedigger.leongao.me/) · [判定卡](#先判断值不值得读) · [卡库](https://codedigger.leongao.me/cards/) · [排行榜](https://codedigger.leongao.me/rank/) · [免费体检](https://codedigger.leongao.me/appraise/) · [实战记录](https://codedigger.leongao.me/writing/) · [评估 14/14](#评估) · [架构说明](docs/architecture.md)
 
 ![首屏](docs/screenshots/home.jpg)
 
@@ -40,13 +40,16 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 
 卡片可以「存成图片」（1080×1350，直接发群或贴进文档）和「复制 Markdown」。判断完还有具体问题，接着走下面的问答链路。
 
-已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std、prisma、pnpm、biome、eslint、prettier、msw、react、astro、swr、tailwindcss/ui（shadcn）、three.js、nest、TanStack/table 等 78 个（其中 20 组是成对读的），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
+已经判过的仓库都留在**[判定卡库](https://codedigger.leongao.me/cards/)**里：express、vite、gin、cobra、ripgrep、spring-petclinic、lodash、moment、zod、jquery、chalk、postcss、preact、alpine、socket.io、nanoid、dayjs、zustand、immer、ofetch、redux-toolkit、TanStack Query、jotai、h3、trpc、pinia、svelte、hono、unocss、nuxt、esbuild、react-router、sveltekit、vitest、nitro、mobx、fresh、rxjs、date-fns、pino、undici、graphql-js、valtio、drizzle-orm、fastapi、axios、vueuse、tailwindcss、xstate、ky、clsx、denoland/std、prisma、pnpm、biome、eslint、prettier、msw、react、astro、swr、tailwindcss/ui（shadcn）、three.js、nest、TanStack/table 等 78 个（其中 20 组是成对读的，规则版本 v94），一页一个仓库，纯静态、不跑 JS、断网也能读，可按仓库类型筛选、按名字搜。关键判断下面能直接展开**它判定时读到的前 30 行源码**，出处路径本身就是一条**指向 GitHub 对应行的链接**——主张「能回指源码」，就把原文和能点开的地址放在旁边。这些页面同时是产品的公开证据，说错了可以当面对。
 
 卡库之上还有两页：
 
 - **[对读](https://codedigger.leongao.me/cards/compare/expressjs-express-vs-fastify-fastify.html)**：两份卡并排，同一序号的判断左右对照，回答「这两个，先读哪个」。
-- **[横向体检](https://codedigger.leongao.me/cards/report.html)**：50 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
-- **[方法](https://codedigger.leongao.me/cards/method.html)**：五条判断各自读什么、按什么口径算、规则版本 v13→v19 的演进，以及它不可能知道什么。
+- **[横向体检](https://codedigger.leongao.me/cards/report.html)**：78 张卡的数字放一张表上，类型分布、主体占比、依赖数量、谁被引用最多。
+- **[接手代价排行榜](https://codedigger.leongao.me/rank/)**：同样这 78 个仓库，换一个问题排——「我手上这点时间，先碰哪个」。四张榜：一小时能读完的（28 个）、一个人啃不动的（biome 100 万行）、很久没动但体量很小（完成 ≠ 停维）、star 最多代码最少（star ÷ 行数）。
+- **[方法](https://codedigger.leongao.me/cards/method.html)**：五条判断各自读什么、按什么口径算、规则版本从 v13 一路改到 v94 的演进，以及它不可能知道什么。
+- **[免费体检](https://codedigger.leongao.me/appraise/)**：任意公开仓库，输 `owner/name`，2 次 GitHub API 调用出结论。不 clone、不排队、不上传，全在浏览器里算。只算体量、结构、维护、测试四项——算不出来的不往上写。
+- **[正式报告](https://codedigger.leongao.me/appraisal/)**：三页 A4，带先读清单和工时预算，用来报价、做尽调、拿去开会。
 
 判定器也认**仓库自己的表态**：README 里写明「已弃用 / 进入维护模式」时，这条会顶掉 star 数排在健康度第一句（moment、got 都命中过）。版本级弃用（"Got v11 is no longer maintained"）不算，那句说的是某个大版本，不是这个仓库。
 
