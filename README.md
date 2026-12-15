@@ -52,6 +52,10 @@ CodeDigger 把这件事反过来做：**先定位，再措辞**。
 - **[两个库对比](https://codedigger.leongao.me/appraise/?repo=lukeed%2Fclsx&vs=honojs%2Fhono)**：选型时最常问的一句话是「这俩先读哪个」。把两个候选填进去，七行数据并排、标出哪边更优，再给一句结论——先读小的那个，但不是因为省时间，是因为读进去之前你还不知道它值不值。结果可分享（`?repo=A&vs=B`），重复评估走本地缓存，不重复消耗接口额度。
 - **[正式报告](https://codedigger.leongao.me/appraisal/)**：三页 A4，带先读清单和工时预算，用来报价、做尽调、拿去开会。
 
+**两个仓库比一比**（clsx vs hono，真实接口、真实数字）：
+
+![两个仓库对比](docs/demo-compare.gif)
+
 判定器也认**仓库自己的表态**：README 里写明「已弃用 / 进入维护模式」时，这条会顶掉 star 数排在健康度第一句（moment、got 都命中过）。版本级弃用（"Got v11 is no longer maintained"）不算，那句说的是某个大版本，不是这个仓库。
 
 ## 写作记录
