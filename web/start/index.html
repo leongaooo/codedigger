@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从哪个文件开始读 · 78 个热门仓库的源码入口 · 码探 CodeDigger</title>
+<meta name="description" content="78 个热门开源仓库，每个只给一个文件——从这里开始读，就能看懂它怎么工作。附读通要多久、star 数、逐仓判定卡。">
+<link rel="canonical" href="https://codedigger.leongao.me/start/">
+<meta property="og:title" content="78 个仓库，从哪个文件开始读">
+<meta property="og:description" content="每个仓库只给一个入口文件，以及读通它要多久。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070a0c">
+<style>
+:root{--page:#070a0c;--panel:#0e1417;--line:#243038;--text:#e7eef1;--muted:#93a6ad;--faint:#65777e;--green:#3ddc97}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--text)}
+body{font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1000px;margin:0 auto;padding:44px 22px 90px}
+h1{font-size:28px;line-height:1.3;margin:0 0 12px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 8px;font-size:15px}
+.lede b{color:var(--text);font-weight:600}
+.nav{margin:0 0 26px;font-size:13px;color:var(--faint)}
+.nav a{color:var(--muted)}
+.nav a:hover{color:var(--green)}
+.bar{display:flex;gap:10px;align-items:center;margin:22px 0 14px;flex-wrap:wrap}
+input[type=search]{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  color:var(--text);padding:10px 13px;font-size:14px;font-family:inherit;outline:none}
+input[type=search]:focus{border-color:var(--green)}
+input[type=search]::placeholder{color:var(--faint)}
+.count{font:12px/1 ui-monospace,Menlo,monospace;color:var(--faint);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;font-weight:500;font-size:12px;color:var(--faint);letter-spacing:.06em;
+  padding:0 10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr{border-bottom:1px solid #171f23;transition:background .12s}
+tbody tr:hover{background:#0b1114}
+tbody td{padding:11px 10px;vertical-align:middle}
+.c-repo{width:24%;font-weight:500}
+.c-repo a{color:var(--text)}
+.c-repo a:hover{color:var(--green)}
+.c-path code{font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#b9cdd4;overflow-wrap:anywhere}
+.cp{margin-left:8px;background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--faint);
+  font-size:11px;padding:2px 7px;cursor:pointer;font-family:inherit;vertical-align:1px;transition:.12s}
+.cp:hover{border-color:var(--green);color:var(--green)}
+.cp.done{border-color:var(--green);color:var(--green)}
+.c-min{width:96px;white-space:nowrap;text-align:right}
+.c-min b{display:block;color:var(--green);font:13px/1.4 ui-monospace,Menlo,monospace}
+.c-min span{display:block;color:var(--faint);font:11px/1.4 ui-monospace,Menlo,monospace}
+.c-star{width:86px;text-align:right;color:var(--muted);font:12.5px ui-monospace,Menlo,monospace;white-space:nowrap}
+.empty{padding:40px 0;color:var(--faint);text-align:center}
+.foot{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;line-height:1.9}
+.foot b{color:var(--muted);font-weight:500}
+@media(max-width:720px){
+  .wrap{padding:30px 16px 70px}
+  h1{font-size:22px}
+  table,tbody,tr,td{display:block;width:auto}
+  thead{display:none}
+  tbody{border-top:1px solid #171f23}
+  tbody tr{position:relative;padding:12px 0}
+  tbody tr:hover{background:transparent}
+  tbody td{padding:0;border:0}
+  .c-repo{width:auto;font-size:14px;line-height:1.35;padding-right:96px;overflow-wrap:break-word}
+  .c-min{position:absolute;right:0;top:11px;width:88px;text-align:right;white-space:normal}
+  .c-min b{font-size:12px}
+  .c-min span{font-size:10px}
+  .c-path{margin-top:4px;line-height:1.45}
+  .c-path code{font-size:11.5px;overflow-wrap:break-word}
+  .cp{margin-left:6px;padding:1px 6px;font-size:10px}
+  .c-star{width:auto;margin-top:2px;text-align:left;font-size:11px;color:var(--faint)}
+  .c-star::after{content:" star"}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a href="./../">码探</a> / <a href="./../cards/">判定卡</a> / <a href="./../cards/map.html">星图</a> / <a href="./../appraise/">现算</a> / <a href="./../badges/">徽章</a></nav>
+
+  <h1>78 个仓库，从哪个文件开始读</h1>
+  <p class="lede">每个仓库只给一个文件。不是最重要的文件，是<b>最先该打开的那个</b>——读完它，你就知道这东西怎么转起来了。</p>
+  <p class="lede" style="font-size:13.5px;color:var(--faint)">按读通核心代码的时间升序排。路径可直接复制，粘到 GitHub 的搜索框或 <code>?plain=1</code> 链接里看。</p>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜仓库名或路径，比如 zustand、component.ts" autocomplete="off">
+    <span class="count" id="c">78 个</span>
+  </div>
+
+  <table>
+    <thead><tr><th>仓库</th><th>先读这个文件</th><th>读通</th><th style="text-align:right">star</th></tr></thead>
+    <tbody id="tb">
+<tr data-k="lukeed/clsx src/index.js">
+  <td class="c-repo"><a href="./../cards/lukeed-clsx.html">lukeed/clsx</a></td>
+  <td class="c-path"><code>src/index.js</code><button class="cp" data-p="src/index.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1 分钟</b><span>44 行</span></td>
+  <td class="c-star" data-l="star">9,854</td>
+</tr>
+<tr data-k="ai/nanoid index.js">
+  <td class="c-repo"><a href="./../cards/ai-nanoid.html">ai/nanoid</a></td>
+  <td class="c-path"><code>index.js</code><button class="cp" data-p="index.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>7 分钟</b><span>264 行</span></td>
+  <td class="c-star" data-l="star">27,150</td>
+</tr>
+<tr data-k="sindresorhus/slugify index.js">
+  <td class="c-repo"><a href="./../cards/sindresorhus-slugify.html">sindresorhus/slugify</a></td>
+  <td class="c-path"><code>index.js</code><button class="cp" data-p="index.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>12 分钟</b><span>498 行</span></td>
+  <td class="c-star" data-l="star">2,711</td>
+</tr>
+<tr data-k="spring-projects/spring-petclinic src/main/java/org/springframework/samples/petclinic/vet/vetrepository.java">
+  <td class="c-repo"><a href="./../cards/spring-projects-spring-petclinic.html">spring-projects/spring-petclinic</a></td>
+  <td class="c-path"><code>src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java</code><button class="cp" data-p="src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>16 分钟</b><span>645 行</span></td>
+  <td class="c-star" data-l="star">9,712</td>
+</tr>
+<tr data-k="chalk/chalk source/index.js">
+  <td class="c-repo"><a href="./../cards/chalk-chalk.html">chalk/chalk</a></td>
+  <td class="c-path"><code>source/index.js</code><button class="cp" data-p="source/index.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>18 分钟</b><span>712 行</span></td>
+  <td class="c-star" data-l="star">23,348</td>
+</tr>
+<tr data-k="unjs/ofetch src/types.ts">
+  <td class="c-repo"><a href="./../cards/unjs-ofetch.html">unjs/ofetch</a></td>
+  <td class="c-path"><code>src/types.ts</code><button class="cp" data-p="src/types.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>18 分钟</b><span>722 行</span></td>
+  <td class="c-star" data-l="star">5,530</td>
+</tr>
+<tr data-k="sindresorhus/p-map index.js">
+  <td class="c-repo"><a href="./../cards/sindresorhus-p-map.html">sindresorhus/p-map</a></td>
+  <td class="c-path"><code>index.js</code><button class="cp" data-p="index.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>18 分钟</b><span>739 行</span></td>
+  <td class="c-star" data-l="star">1,523</td>
+</tr>
+<tr data-k="axios/axios index.js">
+  <td class="c-repo"><a href="./../cards/axios-axios.html">axios/axios</a></td>
+  <td class="c-path"><code>index.js</code><button class="cp" data-p="index.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>26 分钟</b><span>1,042 行</span></td>
+  <td class="c-star" data-l="star">109,388</td>
+</tr>
+<tr data-k="mobxjs/mobx packages/mobx/src/internal.ts">
+  <td class="c-repo"><a href="./../cards/mobxjs-mobx.html">mobxjs/mobx</a></td>
+  <td class="c-path"><code>packages/mobx/src/internal.ts</code><button class="cp" data-p="packages/mobx/src/internal.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>27 分钟</b><span>1,075 行</span></td>
+  <td class="c-star" data-l="star">28,205</td>
+</tr>
+<tr data-k="alpinejs/alpine packages/alpinejs/src/directives.js">
+  <td class="c-repo"><a href="./../cards/alpinejs-alpine.html">alpinejs/alpine</a></td>
+  <td class="c-path"><code>packages/alpinejs/src/directives.js</code><button class="cp" data-p="packages/alpinejs/src/directives.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>27 分钟</b><span>1,095 行</span></td>
+  <td class="c-star" data-l="star">32,060</td>
+</tr>
+<tr data-k="pmndrs/valtio src/vanilla.ts">
+  <td class="c-repo"><a href="./../cards/pmndrs-valtio.html">pmndrs/valtio</a></td>
+  <td class="c-path"><code>src/vanilla.ts</code><button class="cp" data-p="src/vanilla.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>28 分钟</b><span>1,139 行</span></td>
+  <td class="c-star" data-l="star">10,251</td>
+</tr>
+<tr data-k="moment/moment src/moment.js">
+  <td class="c-repo"><a href="./../cards/moment-moment.html">moment/moment</a></td>
+  <td class="c-path"><code>src/moment.js</code><button class="cp" data-p="src/moment.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>30 分钟</b><span>1,182 行</span></td>
+  <td class="c-star" data-l="star">47,850</td>
+</tr>
+<tr data-k="iamkun/dayjs src/index.js">
+  <td class="c-repo"><a href="./../cards/iamkun-dayjs.html">iamkun/dayjs</a></td>
+  <td class="c-path"><code>src/index.js</code><button class="cp" data-p="src/index.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>30 分钟</b><span>1,195 行</span></td>
+  <td class="c-star" data-l="star">48,623</td>
+</tr>
+<tr data-k="pinojs/pino pino.js">
+  <td class="c-repo"><a href="./../cards/pinojs-pino.html">pinojs/pino</a></td>
+  <td class="c-path"><code>pino.js</code><button class="cp" data-p="pino.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>31 分钟</b><span>1,248 行</span></td>
+  <td class="c-star" data-l="star">18,338</td>
+</tr>
+<tr data-k="pmndrs/zustand src/vanilla.ts">
+  <td class="c-repo"><a href="./../cards/pmndrs-zustand.html">pmndrs/zustand</a></td>
+  <td class="c-path"><code>src/vanilla.ts</code><button class="cp" data-p="src/vanilla.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>33 分钟</b><span>1,333 行</span></td>
+  <td class="c-star" data-l="star">59,184</td>
+</tr>
+<tr data-k="preactjs/preact src/constants.js">
+  <td class="c-repo"><a href="./../cards/preactjs-preact.html">preactjs/preact</a></td>
+  <td class="c-path"><code>src/constants.js</code><button class="cp" data-p="src/constants.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>41 分钟</b><span>1,643 行</span></td>
+  <td class="c-star" data-l="star">39,051</td>
+</tr>
+<tr data-k="vueuse/vueuse packages/core/_configurable.ts">
+  <td class="c-repo"><a href="./../cards/vueuse-vueuse.html">vueuse/vueuse</a></td>
+  <td class="c-path"><code>packages/core/_configurable.ts</code><button class="cp" data-p="packages/core/_configurable.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>43 分钟</b><span>1,739 行</span></td>
+  <td class="c-star" data-l="star">22,396</td>
+</tr>
+<tr data-k="immerjs/immer src/plugins/arraymethods.ts">
+  <td class="c-repo"><a href="./../cards/immerjs-immer.html">immerjs/immer</a></td>
+  <td class="c-path"><code>src/plugins/arrayMethods.ts</code><button class="cp" data-p="src/plugins/arrayMethods.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>44 分钟</b><span>1,745 行</span></td>
+  <td class="c-star" data-l="star">29,000</td>
+</tr>
+<tr data-k="postcss/postcss lib/postcss.js">
+  <td class="c-repo"><a href="./../cards/postcss-postcss.html">postcss/postcss</a></td>
+  <td class="c-path"><code>lib/postcss.js</code><button class="cp" data-p="lib/postcss.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>46 分钟</b><span>1,851 行</span></td>
+  <td class="c-star" data-l="star">28,979</td>
+</tr>
+<tr data-k="vercel/swr src/index/use-swr.ts">
+  <td class="c-repo"><a href="./../cards/vercel-swr.html">vercel/swr</a></td>
+  <td class="c-path"><code>src/index/use-swr.ts</code><button class="cp" data-p="src/index/use-swr.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>49 分钟</b><span>1,972 行</span></td>
+  <td class="c-star" data-l="star">32,499</td>
+</tr>
+<tr data-k="sindresorhus/ky source/core/ky.ts">
+  <td class="c-repo"><a href="./../cards/sindresorhus-ky.html">sindresorhus/ky</a></td>
+  <td class="c-path"><code>source/core/Ky.ts</code><button class="cp" data-p="source/core/Ky.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>50 分钟</b><span>2,012 行</span></td>
+  <td class="c-star" data-l="star">17,328</td>
+</tr>
+<tr data-k="pmndrs/jotai src/vanilla/internals.ts">
+  <td class="c-repo"><a href="./../cards/pmndrs-jotai.html">pmndrs/jotai</a></td>
+  <td class="c-path"><code>src/vanilla/internals.ts</code><button class="cp" data-p="src/vanilla/internals.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>51 分钟</b><span>2,045 行</span></td>
+  <td class="c-star" data-l="star">21,476</td>
+</tr>
+<tr data-k="unjs/h3 src/index.ts">
+  <td class="c-repo"><a href="./../cards/unjs-h3.html">unjs/h3</a></td>
+  <td class="c-path"><code>src/index.ts</code><button class="cp" data-p="src/index.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>52 分钟</b><span>2,074 行</span></td>
+  <td class="c-star" data-l="star">5,679</td>
+</tr>
+<tr data-k="date-fns/date-fns pkgs/core/src/locale/types.ts">
+  <td class="c-repo"><a href="./../cards/date-fns-date-fns.html">date-fns/date-fns</a></td>
+  <td class="c-path"><code>pkgs/core/src/locale/types.ts</code><button class="cp" data-p="pkgs/core/src/locale/types.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>55 分钟</b><span>2,191 行</span></td>
+  <td class="c-star" data-l="star">36,657</td>
+</tr>
+<tr data-k="sindresorhus/is source/index.ts">
+  <td class="c-repo"><a href="./../cards/sindresorhus-is.html">sindresorhus/is</a></td>
+  <td class="c-path"><code>source/index.ts</code><button class="cp" data-p="source/index.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>56 分钟</b><span>2,243 行</span></td>
+  <td class="c-star" data-l="star">1,804</td>
+</tr>
+<tr data-k="vuejs/pinia packages/pinia/src/index.ts">
+  <td class="c-repo"><a href="./../cards/vuejs-pinia.html">vuejs/pinia</a></td>
+  <td class="c-path"><code>packages/pinia/src/index.ts</code><button class="cp" data-p="packages/pinia/src/index.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>57 分钟</b><span>2,282 行</span></td>
+  <td class="c-star" data-l="star">14,783</td>
+</tr>
+<tr data-k="reactivex/rxjs packages/observable-polyfill/src/index.ts">
+  <td class="c-repo"><a href="./../cards/ReactiveX-rxjs.html">ReactiveX/rxjs</a></td>
+  <td class="c-path"><code>packages/observable-polyfill/src/index.ts</code><button class="cp" data-p="packages/observable-polyfill/src/index.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>58 分钟</b><span>2,308 行</span></td>
+  <td class="c-star" data-l="star">31,737</td>
+</tr>
+<tr data-k="denoland/fresh packages/fresh/src/test_utils.ts">
+  <td class="c-repo"><a href="./../cards/denoland-fresh.html">denoland/fresh</a></td>
+  <td class="c-path"><code>packages/fresh/src/test_utils.ts</code><button class="cp" data-p="packages/fresh/src/test_utils.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>60 分钟</b><span>2,381 行</span></td>
+  <td class="c-star" data-l="star">13,771</td>
+</tr>
+<tr data-k="expressjs/express lib/utils.js">
+  <td class="c-repo"><a href="./../cards/expressjs-express.html">expressjs/express</a></td>
+  <td class="c-path"><code>lib/utils.js</code><button class="cp" data-p="lib/utils.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.0 小时</b><span>2,483 行</span></td>
+  <td class="c-star" data-l="star">69,708</td>
+</tr>
+<tr data-k="unjs/nitro src/utils/dep.ts">
+  <td class="c-repo"><a href="./../cards/unjs-nitro.html">unjs/nitro</a></td>
+  <td class="c-path"><code>src/utils/dep.ts</code><button class="cp" data-p="src/utils/dep.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.0 小时</b><span>2,485 行</span></td>
+  <td class="c-star" data-l="star">11,590</td>
+</tr>
+<tr data-k="vitest-dev/vitest packages/browser/src/client/tester/locators.ts">
+  <td class="c-repo"><a href="./../cards/vitest-dev-vitest.html">vitest-dev/vitest</a></td>
+  <td class="c-path"><code>packages/browser/src/client/tester/locators.ts</code><button class="cp" data-p="packages/browser/src/client/tester/locators.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.1 小时</b><span>2,569 行</span></td>
+  <td class="c-star" data-l="star">17,670</td>
+</tr>
+<tr data-k="leongaooo/ai-graph tools/lib/ink.mjs">
+  <td class="c-repo"><a href="./../cards/leongaooo-ai-graph.html">leongaooo/ai-graph</a></td>
+  <td class="c-path"><code>tools/lib/ink.mjs</code><button class="cp" data-p="tools/lib/ink.mjs" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.2 小时</b><span>2,793 行</span></td>
+  <td class="c-star" data-l="star">35</td>
+</tr>
+<tr data-k="honojs/hono src/context.ts">
+  <td class="c-repo"><a href="./../cards/honojs-hono.html">honojs/hono</a></td>
+  <td class="c-path"><code>src/context.ts</code><button class="cp" data-p="src/context.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.2 小时</b><span>2,930 行</span></td>
+  <td class="c-star" data-l="star">33,457</td>
+</tr>
+<tr data-k="trpc/trpc packages/server/src/@trpc/server/index.ts">
+  <td class="c-repo"><a href="./../cards/trpc-trpc.html">trpc/trpc</a></td>
+  <td class="c-path"><code>packages/server/src/@trpc/server/index.ts</code><button class="cp" data-p="packages/server/src/@trpc/server/index.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.3 小时</b><span>3,038 行</span></td>
+  <td class="c-star" data-l="star">41,015</td>
+</tr>
+<tr data-k="socketio/socket.io packages/engine.io/lib/transport.ts">
+  <td class="c-repo"><a href="./../cards/socketio-socket.io.html">socketio/socket.io</a></td>
+  <td class="c-path"><code>packages/engine.io/lib/transport.ts</code><button class="cp" data-p="packages/engine.io/lib/transport.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.4 小时</b><span>3,335 行</span></td>
+  <td class="c-star" data-l="star">63,293</td>
+</tr>
+<tr data-k="prettier/prettier src/language-js/utilities/node-types.js">
+  <td class="c-repo"><a href="./../cards/prettier-prettier.html">prettier/prettier</a></td>
+  <td class="c-path"><code>src/language-js/utilities/node-types.js</code><button class="cp" data-p="src/language-js/utilities/node-types.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.5 小时</b><span>3,498 行</span></td>
+  <td class="c-star" data-l="star">52,809</td>
+</tr>
+<tr data-k="jquery/jquery src/core.js">
+  <td class="c-repo"><a href="./../cards/jquery-jquery.html">jquery/jquery</a></td>
+  <td class="c-path"><code>src/core.js</code><button class="cp" data-p="src/core.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.5 小时</b><span>3,551 行</span></td>
+  <td class="c-star" data-l="star">60,058</td>
+</tr>
+<tr data-k="tanstack/table packages/table-core/src/index.ts">
+  <td class="c-repo"><a href="./../cards/TanStack-table.html">TanStack/table</a></td>
+  <td class="c-path"><code>packages/table-core/src/index.ts</code><button class="cp" data-p="packages/table-core/src/index.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.5 小时</b><span>3,601 行</span></td>
+  <td class="c-star" data-l="star">28,789</td>
+</tr>
+<tr data-k="gin-gonic/gin context.go">
+  <td class="c-repo"><a href="./../cards/gin-gonic-gin.html">gin-gonic/gin</a></td>
+  <td class="c-path"><code>context.go</code><button class="cp" data-p="context.go" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.5 小时</b><span>3,673 行</span></td>
+  <td class="c-star" data-l="star">89,771</td>
+</tr>
+<tr data-k="mswjs/msw src/core/experimental/handlers-controller.ts">
+  <td class="c-repo"><a href="./../cards/mswjs-msw.html">mswjs/msw</a></td>
+  <td class="c-path"><code>src/core/experimental/handlers-controller.ts</code><button class="cp" data-p="src/core/experimental/handlers-controller.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.5 小时</b><span>3,710 行</span></td>
+  <td class="c-star" data-l="star">18,387</td>
+</tr>
+<tr data-k="tailwindlabs/headlessui packages/@headlessui-react/src/types.ts">
+  <td class="c-repo"><a href="./../cards/tailwindlabs-headlessui.html">tailwindlabs/headlessui</a></td>
+  <td class="c-path"><code>packages/@headlessui-react/src/types.ts</code><button class="cp" data-p="packages/@headlessui-react/src/types.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.6 小时</b><span>3,915 行</span></td>
+  <td class="c-star" data-l="star">28,863</td>
+</tr>
+<tr data-k="nuxt/nuxt packages/nuxt/src/app/nuxt.ts">
+  <td class="c-repo"><a href="./../cards/nuxt-nuxt.html">nuxt/nuxt</a></td>
+  <td class="c-path"><code>packages/nuxt/src/app/nuxt.ts</code><button class="cp" data-p="packages/nuxt/src/app/nuxt.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.7 小时</b><span>3,984 行</span></td>
+  <td class="c-star" data-l="star">61,134</td>
+</tr>
+<tr data-k="tanstack/query packages/query-core/src/utils.ts">
+  <td class="c-repo"><a href="./../cards/TanStack-query.html">TanStack/query</a></td>
+  <td class="c-path"><code>packages/query-core/src/utils.ts</code><button class="cp" data-p="packages/query-core/src/utils.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.7 小时</b><span>4,049 行</span></td>
+  <td class="c-star" data-l="star">50,802</td>
+</tr>
+<tr data-k="tj/commander.js lib/option.js">
+  <td class="c-repo"><a href="./../cards/tj-commander.js.html">tj/commander.js</a></td>
+  <td class="c-path"><code>lib/option.js</code><button class="cp" data-p="lib/option.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.7 小时</b><span>4,066 行</span></td>
+  <td class="c-star" data-l="star">28,469</td>
+</tr>
+<tr data-k="fastify/fastify fastify.js">
+  <td class="c-repo"><a href="./../cards/fastify-fastify.html">fastify/fastify</a></td>
+  <td class="c-path"><code>fastify.js</code><button class="cp" data-p="fastify.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.7 小时</b><span>4,144 行</span></td>
+  <td class="c-star" data-l="star">37,492</td>
+</tr>
+<tr data-k="pnpm/pnpm pnpm/crates/cli/src/cli_args.rs">
+  <td class="c-repo"><a href="./../cards/pnpm-pnpm.html">pnpm/pnpm</a></td>
+  <td class="c-path"><code>pnpm/crates/cli/src/cli_args.rs</code><button class="cp" data-p="pnpm/crates/cli/src/cli_args.rs" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.7 小时</b><span>4,144 行</span></td>
+  <td class="c-star" data-l="star">37,257</td>
+</tr>
+<tr data-k="leongaooo/codedigger web/app.js">
+  <td class="c-repo"><a href="./../cards/leongaooo-codedigger.html">leongaooo/codedigger</a></td>
+  <td class="c-path"><code>web/app.js</code><button class="cp" data-p="web/app.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.8 小时</b><span>4,230 行</span></td>
+  <td class="c-star" data-l="star">0</td>
+</tr>
+<tr data-k="unocss/unocss packages-engine/core/src/generator.ts">
+  <td class="c-repo"><a href="./../cards/unocss-unocss.html">unocss/unocss</a></td>
+  <td class="c-path"><code>packages-engine/core/src/generator.ts</code><button class="cp" data-p="packages-engine/core/src/generator.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.8 小时</b><span>4,267 行</span></td>
+  <td class="c-star" data-l="star">18,999</td>
+</tr>
+<tr data-k="shadcn-ui/ui packages/registry/src/codemod/parse.ts">
+  <td class="c-repo"><a href="./../cards/shadcn-ui-ui.html">shadcn-ui/ui</a></td>
+  <td class="c-path"><code>packages/registry/src/codemod/parse.ts</code><button class="cp" data-p="packages/registry/src/codemod/parse.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.8 小时</b><span>4,270 行</span></td>
+  <td class="c-star" data-l="star">130,524</td>
+</tr>
+<tr data-k="spf13/cobra command.go">
+  <td class="c-repo"><a href="./../cards/spf13-cobra.html">spf13/cobra</a></td>
+  <td class="c-path"><code>command.go</code><button class="cp" data-p="command.go" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.8 小时</b><span>4,293 行</span></td>
+  <td class="c-star" data-l="star">45,023</td>
+</tr>
+<tr data-k="denoland/std expect/expect.ts">
+  <td class="c-repo"><a href="./../cards/denoland-std.html">denoland/std</a></td>
+  <td class="c-path"><code>expect/expect.ts</code><button class="cp" data-p="expect/expect.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.9 小时</b><span>4,456 行</span></td>
+  <td class="c-star" data-l="star">3,558</td>
+</tr>
+<tr data-k="nestjs/nest packages/core/injector/instance-wrapper.ts">
+  <td class="c-repo"><a href="./../cards/nestjs-nest.html">nestjs/nest</a></td>
+  <td class="c-path"><code>packages/core/injector/instance-wrapper.ts</code><button class="cp" data-p="packages/core/injector/instance-wrapper.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.9 小时</b><span>4,613 行</span></td>
+  <td class="c-star" data-l="star">77,194</td>
+</tr>
+<tr data-k="drizzle-team/drizzle-orm drizzle-orm/src/pg-core/columns/common.ts">
+  <td class="c-repo"><a href="./../cards/drizzle-team-drizzle-orm.html">drizzle-team/drizzle-orm</a></td>
+  <td class="c-path"><code>drizzle-orm/src/pg-core/columns/common.ts</code><button class="cp" data-p="drizzle-orm/src/pg-core/columns/common.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>1.9 小时</b><span>4,617 行</span></td>
+  <td class="c-star" data-l="star">36,599</td>
+</tr>
+<tr data-k="vuejs/router packages/router/src/router.ts">
+  <td class="c-repo"><a href="./../cards/vuejs-router.html">vuejs/router</a></td>
+  <td class="c-path"><code>packages/router/src/router.ts</code><button class="cp" data-p="packages/router/src/router.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.0 小时</b><span>4,896 行</span></td>
+  <td class="c-star" data-l="star">4,721</td>
+</tr>
+<tr data-k="rollup/rollup src/ast/nodes/shared/node.ts">
+  <td class="c-repo"><a href="./../cards/rollup-rollup.html">rollup/rollup</a></td>
+  <td class="c-path"><code>src/ast/nodes/shared/Node.ts</code><button class="cp" data-p="src/ast/nodes/shared/Node.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.1 小时</b><span>5,070 行</span></td>
+  <td class="c-star" data-l="star">26,313</td>
+</tr>
+<tr data-k="nodejs/undici lib/core/symbols.js">
+  <td class="c-repo"><a href="./../cards/nodejs-undici.html">nodejs/undici</a></td>
+  <td class="c-path"><code>lib/core/symbols.js</code><button class="cp" data-p="lib/core/symbols.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.1 小时</b><span>5,100 行</span></td>
+  <td class="c-star" data-l="star">7,829</td>
+</tr>
+<tr data-k="reduxjs/redux-toolkit packages/toolkit/src/query/core/apistate.ts">
+  <td class="c-repo"><a href="./../cards/reduxjs-redux-toolkit.html">reduxjs/redux-toolkit</a></td>
+  <td class="c-path"><code>packages/toolkit/src/query/core/apiState.ts</code><button class="cp" data-p="packages/toolkit/src/query/core/apiState.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.2 小时</b><span>5,293 行</span></td>
+  <td class="c-star" data-l="star">11,246</td>
+</tr>
+<tr data-k="withastro/astro packages/runtime/src/internal/core/errors/errors-data.ts">
+  <td class="c-repo"><a href="./../cards/withastro-astro.html">withastro/astro</a></td>
+  <td class="c-path"><code>packages/runtime/src/internal/core/errors/errors-data.ts</code><button class="cp" data-p="packages/runtime/src/internal/core/errors/errors-data.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.5 小时</b><span>6,063 行</span></td>
+  <td class="c-star" data-l="star">64,642</td>
+</tr>
+<tr data-k="statelyai/xstate packages/core/src/index.ts">
+  <td class="c-repo"><a href="./../cards/statelyai-xstate.html">statelyai/xstate</a></td>
+  <td class="c-path"><code>packages/core/src/index.ts</code><button class="cp" data-p="packages/core/src/index.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.6 小时</b><span>6,289 行</span></td>
+  <td class="c-star" data-l="star">30,643</td>
+</tr>
+<tr data-k="sveltejs/svelte packages/svelte/src/compiler/state.js">
+  <td class="c-repo"><a href="./../cards/sveltejs-svelte.html">sveltejs/svelte</a></td>
+  <td class="c-path"><code>packages/svelte/src/compiler/state.js</code><button class="cp" data-p="packages/svelte/src/compiler/state.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.7 小时</b><span>6,422 行</span></td>
+  <td class="c-star" data-l="star">90,219</td>
+</tr>
+<tr data-k="sveltejs/kit packages/kit/src/messages/server-errors.js">
+  <td class="c-repo"><a href="./../cards/sveltejs-kit.html">sveltejs/kit</a></td>
+  <td class="c-path"><code>packages/kit/src/messages/server-errors.js</code><button class="cp" data-p="packages/kit/src/messages/server-errors.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.7 小时</b><span>6,481 行</span></td>
+  <td class="c-star" data-l="star">20,945</td>
+</tr>
+<tr data-k="vuejs/core packages/runtime-core/src/component.ts">
+  <td class="c-repo"><a href="./../cards/vuejs-core.html">vuejs/core</a></td>
+  <td class="c-path"><code>packages/runtime-core/src/component.ts</code><button class="cp" data-p="packages/runtime-core/src/component.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>2.7 小时</b><span>6,531 行</span></td>
+  <td class="c-star" data-l="star">55,155</td>
+</tr>
+<tr data-k="eslint/eslint lib/rules/utils/ast-utils.js">
+  <td class="c-repo"><a href="./../cards/eslint-eslint.html">eslint/eslint</a></td>
+  <td class="c-path"><code>lib/rules/utils/ast-utils.js</code><button class="cp" data-p="lib/rules/utils/ast-utils.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>3.8 小时</b><span>9,000 行</span></td>
+  <td class="c-star" data-l="star">27,716</td>
+</tr>
+<tr data-k="prisma/prisma packages/3-targets/postgres/1-target/src/core/postgres-schema.ts">
+  <td class="c-repo"><a href="./../cards/prisma-prisma.html">prisma/prisma</a></td>
+  <td class="c-path"><code>packages/3-targets/postgres/1-target/src/core/postgres-schema.ts</code><button class="cp" data-p="packages/3-targets/postgres/1-target/src/core/postgres-schema.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>3.8 小时</b><span>9,060 行</span></td>
+  <td class="c-star" data-l="star">47,823</td>
+</tr>
+<tr data-k="sindresorhus/got source/core/options.ts">
+  <td class="c-repo"><a href="./../cards/sindresorhus-got.html">sindresorhus/got</a></td>
+  <td class="c-path"><code>source/core/options.ts</code><button class="cp" data-p="source/core/options.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>4.1 小时</b><span>9,854 行</span></td>
+  <td class="c-star" data-l="star">14,976</td>
+</tr>
+<tr data-k="graphql/graphql-js src/type/definition.ts">
+  <td class="c-repo"><a href="./../cards/graphql-graphql-js.html">graphql/graphql-js</a></td>
+  <td class="c-path"><code>src/type/definition.ts</code><button class="cp" data-p="src/type/definition.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>4.4 小时</b><span>10,577 行</span></td>
+  <td class="c-star" data-l="star">20,357</td>
+</tr>
+<tr data-k="vitejs/vite packages/vite/src/node/utils.ts">
+  <td class="c-repo"><a href="./../cards/vitejs-vite.html">vitejs/vite</a></td>
+  <td class="c-path"><code>packages/vite/src/node/utils.ts</code><button class="cp" data-p="packages/vite/src/node/utils.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>4.6 小时</b><span>11,017 行</span></td>
+  <td class="c-star" data-l="star">84,534</td>
+</tr>
+<tr data-k="evanw/esbuild internal/linker/linker.go">
+  <td class="c-repo"><a href="./../cards/evanw-esbuild.html">evanw/esbuild</a></td>
+  <td class="c-path"><code>internal/linker/linker.go</code><button class="cp" data-p="internal/linker/linker.go" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>4.9 小时</b><span>11,818 行</span></td>
+  <td class="c-star" data-l="star">40,330</td>
+</tr>
+<tr data-k="burntsushi/ripgrep crates/globset/src/glob.rs">
+  <td class="c-repo"><a href="./../cards/BurntSushi-ripgrep.html">BurntSushi/ripgrep</a></td>
+  <td class="c-path"><code>crates/globset/src/glob.rs</code><button class="cp" data-p="crates/globset/src/glob.rs" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>5.2 小时</b><span>12,497 行</span></td>
+  <td class="c-star" data-l="star">71,016</td>
+</tr>
+<tr data-k="mrdoob/three.js src/utils.js">
+  <td class="c-repo"><a href="./../cards/mrdoob-three.js.html">mrdoob/three.js</a></td>
+  <td class="c-path"><code>src/utils.js</code><button class="cp" data-p="src/utils.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>5.4 小时</b><span>12,863 行</span></td>
+  <td class="c-star" data-l="star">121,040</td>
+</tr>
+<tr data-k="tailwindlabs/tailwindcss packages/tailwindcss/src/design-system.ts">
+  <td class="c-repo"><a href="./../cards/tailwindlabs-tailwindcss.html">tailwindlabs/tailwindcss</a></td>
+  <td class="c-path"><code>packages/tailwindcss/src/design-system.ts</code><button class="cp" data-p="packages/tailwindcss/src/design-system.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>5.5 小时</b><span>13,107 行</span></td>
+  <td class="c-star" data-l="star">99,153</td>
+</tr>
+<tr data-k="colinhacks/zod packages/zod/src/v4/core/schemas.ts">
+  <td class="c-repo"><a href="./../cards/colinhacks-zod.html">colinhacks/zod</a></td>
+  <td class="c-path"><code>packages/zod/src/v4/core/schemas.ts</code><button class="cp" data-p="packages/zod/src/v4/core/schemas.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>6.6 小时</b><span>15,803 行</span></td>
+  <td class="c-star" data-l="star">44,605</td>
+</tr>
+<tr data-k="tiangolo/fastapi fastapi/routing.py">
+  <td class="c-repo"><a href="./../cards/tiangolo-fastapi.html">tiangolo/fastapi</a></td>
+  <td class="c-path"><code>fastapi/routing.py</code><button class="cp" data-p="fastapi/routing.py" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>6.8 小时</b><span>16,297 行</span></td>
+  <td class="c-star" data-l="star">105,358</td>
+</tr>
+<tr data-k="remix-run/react-router packages/react-router/lib/router/utils.ts">
+  <td class="c-repo"><a href="./../cards/remix-run-react-router.html">remix-run/react-router</a></td>
+  <td class="c-path"><code>packages/react-router/lib/router/utils.ts</code><button class="cp" data-p="packages/react-router/lib/router/utils.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>6.8 小时</b><span>16,362 行</span></td>
+  <td class="c-star" data-l="star">56,668</td>
+</tr>
+<tr data-k="solidjs/solid packages/babel-plugin/src/types.ts">
+  <td class="c-repo"><a href="./../cards/solidjs-solid.html">solidjs/solid</a></td>
+  <td class="c-path"><code>packages/babel-plugin/src/types.ts</code><button class="cp" data-p="packages/babel-plugin/src/types.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>7.1 小时</b><span>17,078 行</span></td>
+  <td class="c-star" data-l="star">37,086</td>
+</tr>
+<tr data-k="lodash/lodash lib/common/util.js">
+  <td class="c-repo"><a href="./../cards/lodash-lodash.html">lodash/lodash</a></td>
+  <td class="c-path"><code>lib/common/util.js</code><button class="cp" data-p="lib/common/util.js" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>7.2 小时</b><span>17,301 行</span></td>
+  <td class="c-star" data-l="star">61,289</td>
+</tr>
+<tr data-k="facebook/react compiler/packages/babel-plugin-react-compiler/src/compilererror.ts">
+  <td class="c-repo"><a href="./../cards/facebook-react.html">facebook/react</a></td>
+  <td class="c-path"><code>compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts</code><button class="cp" data-p="compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>7.3 小时</b><span>17,537 行</span></td>
+  <td class="c-star" data-l="star">252,563</td>
+</tr>
+<tr data-k="biomejs/biome crates/biome_css_analyze/src/baseline_data.rs">
+  <td class="c-repo"><a href="./../cards/biomejs-biome.html">biomejs/biome</a></td>
+  <td class="c-path"><code>crates/biome_css_analyze/src/baseline_data.rs</code><button class="cp" data-p="crates/biome_css_analyze/src/baseline_data.rs" aria-label="复制路径">复制</button></td>
+  <td class="c-min" data-l="读通"><b>7.5 小时</b><span>17,960 行</span></td>
+  <td class="c-star" data-l="star">26,437</td>
+</tr>
+    </tbody>
+  </table>
+  <div class="empty" id="e" hidden>没有匹配的仓库。换个关键词，或者<a href="./../appraise/">输入任意仓库现算</a>。</div>
+
+  <div class="foot">
+    <b>为什么只给一个文件。</b>一个仓库的入口通常是"定义类型的地方"或"串起所有分支的那个函数"。从这里出发，跳转两三次就能到主干；从 README 出发，你只会得到一个"怎么用"的印象。<br>
+    <b>读通要多长时间怎么算的。</b>排除测试、文档、构建产物后的核心行数 ÷ 40 行/分钟，是最低下限，真动手改要乘 1.5–2。口径与 <a href="./../cards/">判定卡</a> 一致。<br>
+    <b>数据。</b>78 张判定卡，卡库规则 v94，采集于 2026-12-13。原始数据 <a href="./../cards/data.json">data.json</a>（CC BY 4.0）。<br>
+    <b>要贴到 README 的徽章。</b>78 个仓库的接手成本都有现成 SVG，<a href="./../badges/">在这里拿</a>。
+  </div>
+</div>
+<script>
+const q = document.getElementById('q'), tb = document.getElementById('tb'),
+      c = document.getElementById('c'), e = document.getElementById('e');
+const rows = [...tb.querySelectorAll('tr')];
+q.addEventListener('input', () => {
+  const kw = q.value.trim().toLowerCase();
+  let n = 0;
+  for (const r of rows) {
+    const hit = !kw || r.dataset.k.includes(kw);
+    r.hidden = !hit;
+    if (hit) n++;
+  }
+  c.textContent = n + ' 个';
+  e.hidden = n > 0;
+});
+tb.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('.cp');
+  if (!b) return;
+  const p = b.dataset.p;
+  try { await navigator.clipboard.writeText(p); } catch { }
+  const old = b.textContent;
+  b.textContent = '已复制'; b.classList.add('done');
+  setTimeout(() => { b.textContent = old; b.classList.remove('done'); }, 1200);
+});
+</script>
+</body>
+</html>
