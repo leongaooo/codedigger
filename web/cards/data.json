@@ -270,7 +270,14 @@
         "coreLines": 1042,
         "coreMinutes": 26.05,
         "keyPath": "index.js",
-        "keyLines": 46
+        "keyLines": 46,
+        "keyPathReview": {
+          "published": "index.js",
+          "read": "lib/axios.js",
+          "why": "根 index.js 只做重新导出；卡片正文另指 adapters/http.js，那是传输实现不是入口",
+          "status": "corrected",
+          "verifiedAt": "2026-12-17"
+        }
       },
       "judgments": [
         {
@@ -1054,7 +1061,14 @@
         "coreLines": 1643,
         "coreMinutes": 41.075,
         "keyPath": "src/constants.js",
-        "keyLines": 40
+        "keyLines": 40,
+        "keyPathReview": {
+          "published": "src/constants.js",
+          "read": "src/diff/index.js",
+          "why": "constants.js 只有位标志常量；卡片正文已经指向 diff/index.js，是数据集这条没跟上",
+          "status": "corrected",
+          "verifiedAt": "2026-12-17"
+        }
       },
       "judgments": [
         {
@@ -1495,7 +1509,14 @@
         "coreLines": 722,
         "coreMinutes": 18.05,
         "keyPath": "src/types.ts",
-        "keyLines": 167
+        "keyLines": 167,
+        "keyPathReview": {
+          "published": "src/types.ts",
+          "read": "src/fetch.ts",
+          "why": "类型定义文件，没有实现",
+          "status": "corrected",
+          "verifiedAt": "2026-12-17"
+        }
       },
       "judgments": [
         {
@@ -2573,7 +2594,14 @@
         "coreLines": 1075,
         "coreMinutes": 26.875,
         "keyPath": "packages/mobx/src/internal.ts",
-        "keyLines": 59
+        "keyLines": 59,
+        "keyPathReview": {
+          "published": "packages/mobx/src/internal.ts",
+          "read": "packages/mobx/src/mobx.ts",
+          "why": "internal.ts 是给 rollup 排打包顺序的汇总文件，91% 是 re-export；卡片正文另指 react-plugin/transform.ts，跟内核无关",
+          "status": "corrected",
+          "verifiedAt": "2026-12-17"
+        }
       },
       "judgments": [
         {
@@ -3798,7 +3826,14 @@
         "coreLines": 3601,
         "coreMinutes": 90.025,
         "keyPath": "packages/table-core/src/index.ts",
-        "keyLines": 147
+        "keyLines": 147,
+        "keyPathReview": {
+          "published": "packages/table-core/src/index.ts",
+          "read": "packages/table-core/src/core/table/constructTable.ts",
+          "why": "index.ts 是纯 barrel，84 行全是 export * from",
+          "status": "corrected",
+          "verifiedAt": "2026-12-17"
+        }
       },
       "judgments": [
         {

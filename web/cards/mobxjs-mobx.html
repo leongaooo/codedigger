@@ -238,6 +238,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
+          <p class="detail kp-fix"><b>入口更正（2026-12-17）：</b>transform.ts 属于 mobx-react-plugin，是编译期改 React 组件的 Babel 插件，跟响应式内核无关。读 mobx 从 packages/mobx/src/mobx.ts 进，observable/action/computed 都在它的导出面上。</p>
           <h2 class="claim">先读 packages/mobx-react-plugin/src/transform.ts：全仓最大的一份</h2>
           <p class="detail">1,011 行；被引用最多的是 packages/mobx/src/internal.ts（52 处），那是被复用的工具，不是骨架；它不在主体目录 packages/mobx 里，是另一个自成一体的子系统</p>
           <div class="meta">

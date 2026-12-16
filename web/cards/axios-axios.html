@@ -238,6 +238,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
+          <p class="detail kp-fix"><b>入口更正（2026-12-17）：</b>lib/adapters/http.js 确实最大，但它是 Node 侧的传输实现，不是入口。要读懂 axios 这一整套请求链路，先看 lib/axios.js（工厂，2.5KB）→ lib/core/Axios.js（组装 dispatchRequest）。另外数据集里这条记的是根目录 index.js，那是个只做重新导出的壳，两边口径都要以这里为准。</p>
           <h2 class="claim">先读 lib/adapters/http.js：全仓最大的一份</h2>
           <p class="detail">1,789 行；被引用最多的是 index.js（49 处），那是被复用的工具，不是骨架；它不在主体目录 lib/helpers 里，是另一个自成一体的子系统</p>
           <div class="meta">

@@ -238,6 +238,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
       <article class="judge b-code">
         <div class="num" aria-hidden="true">02</div>
         <div class="body">
+          <p class="detail kp-fix"><b>入口更正（2026-12-17）：</b>index.ts 是纯 barrel，84 行全是 export * from。建表的工厂在 packages/table-core/src/core/table/constructTable.ts（8.5KB）。 下面这段原文仍是从旧入口截的，读的时候请以 packages/table-core/src/core/table/constructTable.ts 为准。</p>
           <h2 class="claim">先读 packages/table-core/src/index.ts：147 行的公开入口</h2>
           <p class="detail">全仓 122 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动</p>
           <div class="meta">
