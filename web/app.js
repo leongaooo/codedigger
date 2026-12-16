@@ -1844,3 +1844,23 @@ function saveJudgeImage(card, btn) {
     setTimeout(() => { btn.textContent = '存成图片'; }, 1800);
   }
 }
+
+// 移动端入口菜单
+(() => {
+  const t = document.getElementById('nav-toggle');
+  const n = document.getElementById('mnav');
+  if (!t || !n) return;
+  const close = () => { n.classList.remove('open'); t.setAttribute('aria-expanded', 'false'); };
+  t.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const on = n.classList.toggle('open');
+    t.setAttribute('aria-expanded', String(on));
+  });
+  n.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+  document.addEventListener('click', (e) => {
+    if (!n.classList.contains('open')) return;
+    if (n.contains(e.target) || t.contains(e.target)) return;
+    close();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();
