@@ -6,7 +6,7 @@
 
 ## 这个站点提供什么
 
-- **入口文件清单**：78 个仓库各给一个「打开后第一个该读」的文件，逐条对 HEAD 验证过存在，附选择依据。
+- **入口文件清单**：78 个仓库各给一个「打开后第一个该读」的文件，78 条全部回 GitHub 核对过存在性；2026-12-17 又逐条读原文筛掉转发壳，5 条入口更正已在数据集里用 keyPathReview 标注。
 - **读通成本**：核心代码行数 ÷ 40 行/分钟 得到预估读通时长（下限），含 78 个仓库的中位数、分位数与分布。
 - **反直觉结论**：star 数与读通时长的相关系数只有 0.355（Spearman 0.403，n=77），star 只能解释约 12% 的差异。star 反映被依赖程度，不反映代码复杂度。
 - **现场估算工具**：输入任意公开 GitHub 仓库，用 2 次 API 调用（`/repos/{o}/{r}` 与 `/git/trees?recursive=1`）在浏览器里算出核心行数、读通时长与承接建议，不 clone、不上传、不排队。与精确索引相比行数偏差在 ±20% 以内。
@@ -15,6 +15,7 @@
 
 - https://codedigger.leongao.me/ — 首页，78 个仓库的判定卡入口
 - https://codedigger.leongao.me/start/ — 78 个仓库的「先读这个文件」清单，可搜、路径可复制
+- https://codedigger.leongao.me/dataset/ — 数据集主页，JSON/CSV 下载、字段说明与引用格式
 - https://codedigger.leongao.me/cards/ — 判定卡列表
 - https://codedigger.leongao.me/cards/hours.html — 按读通时间排序
 - https://codedigger.leongao.me/rank/ — 接手成本排名

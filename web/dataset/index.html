@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据集：78 个前端仓库的读通成本 · 码探</title>
+<meta name="description" content="78 个主流前端仓库逐仓精读后的成本数据：核心代码行数、读完要多少分钟、star 与维护状态、先读哪个文件。CC BY 4.0，可直接下载 JSON/CSV 引用。中位 92.8 分钟，star 与读通时间的相关系数 0.355。">
+<link rel="canonical" href="https://codedigger.leongao.me/dataset/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="数据集：78 个前端仓库的读通成本">
+<meta property="og:description" content="中位 92.8 分钟，p90 321.6 分钟；star 和读通时间几乎没关系（Pearson 0.355）。JSON/CSV 开放下载，CC BY 4.0。">
+<style>
+:root{--bg:#0e1316;--panel:#161d21;--panel2:#212c32;--line:#2b3740;--text:#e7eef1;--muted:#93a6ad;--faint:#6b7d84;--green:#3ddc97;--cyan:#6fd3ff;--amber:#f5b453;--code:#0b1012;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.72 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px}
+header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#101a1e,#0e1316)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{font-weight:700;letter-spacing:.02em}
+.brand i{color:var(--green);font-style:normal}
+nav a{color:var(--muted);margin-left:18px;font-size:13px}
+h1{font-size:clamp(24px,4.6vw,34px);line-height:1.28;margin:34px 0 10px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 26px;max-width:44em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 30px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:600 26px/1.2 var(--mono);color:var(--green);letter-spacing:-.02em}
+.stat span{display:block;margin-top:6px;color:var(--faint);font-size:12px}
+h2{font-size:17px;margin:36px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line-soft,#202a30)}
+p{margin:0 0 12px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:14px 0 6px}
+.dl a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--text)}
+.dl a.card:hover{border-color:var(--green);text-decoration:none}
+.dl b{display:block;font-family:var(--mono);font-size:14px;color:var(--green)}
+.dl span{display:block;color:var(--faint);font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 4px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft,#202a30);vertical-align:top}
+th{color:var(--faint);font-weight:500;font-size:12px;white-space:nowrap}
+td code{font-family:var(--mono);font-size:12.5px;color:var(--amber)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tw table{margin:0}
+.note{background:var(--panel);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:12px 16px;color:var(--muted);font-size:13.5px;margin:14px 0}
+.cite{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;color:#c6d4d9;white-space:pre-wrap;word-break:break-all}
+footer{margin:44px 0 60px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">码探<i> / </i>CodeDigger</div>
+  <nav><a href="/">首页</a><a href="/cards/method.html">怎么算的</a><a href="/cards/">78 张卡</a></nav>
+</div></header>
+
+<main class="wrap">
+  <h1>78 个前端仓库，读通各要多久</h1>
+  <p class="lede">这不是 star 榜。每个仓库都先剔掉测试、文档、构建产物和类型声明，再看剩下的代码要读多少行、按每分钟 40 行精读需要多少分钟，最后落到「先读哪个文件」。所有数字都能逐仓回指到源码。</p>
+
+  <div class="stats">
+    <div class="stat"><b>92.8</b><span>中位读通时间（分钟）</span></div>
+    <div class="stat"><b>321.6</b><span>p90：十个里有一个超过这个数</span></div>
+    <div class="stat"><b>0.355</b><span>star 与读通时间的 Pearson（log-log，n=77）</span></div>
+    <div class="stat"><b>78</b><span>逐仓精读的仓库数</span></div>
+  </div>
+
+  <h2>下载</h2>
+  <div class="dl">
+    <a class="card" href="./read-cost.json" download><b>read-cost.json</b><span>78 条完整记录，含每条判断的依据字段</span></a>
+    <a class="card" href="./read-cost.csv" download><b>read-cost.csv</b><span>一张表，方便直接扔进 Excel 或 pandas</span></a>
+    <a class="card" href="/cards/data.json"><b>/cards/data.json</b><span>站内卡片使用的同一份数据（字段更全，带链）</span></a>
+  </div>
+
+  <h2>字段</h2>
+  <div class="tw"><table>
+    <thead><tr><th>字段</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td><code>repo</code></td><td>owner/name</td></tr>
+      <tr><td><code>stars</code> <code>files</code> <code>lines</code></td><td>GitHub 元数据：星数、文件数、代码行数（不含测试文档）</td></tr>
+      <tr><td><code>coreLines</code></td><td>「核心」部分的代码行数。核心由一组人工规则划定，逐仓可在卡片上核对</td></tr>
+      <tr><td><code>coreMinutes</code></td><td><code>coreLines ÷ 40</code>。这是精读下限，真动手改按 1.5–2 倍估</td></tr>
+      <tr><td><code>pushedDays</code> <code>lastPushISO</code></td><td>距最近一次推送的天数、日期</td></tr>
+      <tr><td><code>shape</code> <code>category</code></td><td>仓库形态（库 / 框架 / 工具链）与用途分类</td></tr>
+      <tr><td><code>readCostLevel</code></td><td>半小时内 / 一小时内 / 半天 / 一天以上</td></tr>
+      <tr><td><code>quadrant</code></td><td>四个象限：起步就读 / 值得啃 / 轻松但停更 / 雷区</td></tr>
+      <tr><td><code>keyPath</code></td><td>建议从哪个文件读起</td></tr>
+      <tr><td><code>keyPathReview</code></td><td>2026-12-17 复核结论。只在发现入口指错时出现：<code>published</code> 是当时发布的路径，<code>read</code> 是该读的路径，<code>why</code> 是原因</td></tr>
+      <tr><td><code>card</code></td><td>对应卡片页地址，每条判断的依据都在那一页</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>口径与边界</h2>
+  <p><b>行数是折算的。</b>GitHub 的树接口不返回行数，按字节数 ÷ 33 折算。对压缩产物和短行语言会偏。</p>
+  <p><b>超大仓库是下限。</b>文件树会被接口截断（truncated），这类仓库的数字只会少不会多。</p>
+  <p><b>样本不是随机抽样。</b>78 个仓库是人工挑的主流前端项目。相关系数去掉任意一条会动 0.01–0.03，只当方向看，别当定律。</p>
+  <div class="note">
+    2026-12-17 把 78 条 <code>keyPath</code> 全部回 GitHub 核了一遍：逐条读原文件，按「纯 re-export 行占比」和「是否只有类型定义」筛出转发壳。78 条路径全部存在，其中 5 条指向的是壳或类型文件（ofetch、axios、mobx、TanStack table、preact），已用 <code>keyPathReview</code> 标注，对应卡片正文也加了更正说明。原值不覆盖——数据集描述的是当时发出去的东西，订正单列。
+  </div>
+
+  <h2>引用</h2>
+  <p>数据以 CC BY 4.0 发布：可以复制、改编、商用，署名即可。</p>
+  <div class="cite">码探 CodeDigger（2026）。78 个前端仓库的读通成本数据集。
+https://codedigger.leongao.me/dataset/
+CC BY 4.0</div>
+
+  <footer>
+    算法规格、逐版修订记录见 <a href="/cards/method.html">怎么算的</a>。每条数字的原文依据在对应的 <a href="/cards/">卡片</a> 里。
+  </footer>
+</main>
+</body>
+</html>

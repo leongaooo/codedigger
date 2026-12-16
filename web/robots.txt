@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /cards/
+Allow: /dataset/
 Allow: /rank/
 Allow: /appraise/
 Allow: /appraisal/
