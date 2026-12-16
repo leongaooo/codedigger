@@ -1,0 +1,39 @@
+# 码探 CodeDigger
+
+> 78 个热门开源仓库的「接手成本」数据集：每个仓库标一个入口文件、算清核心代码行数与预估读通分钟数。回答的是一个问题——手上这点时间，够不够碰它。
+
+创作者：LeonGao（https://github.com/leongaooo）。数据以 CC BY 4.0 发布，可引用，署名即可。
+
+## 这个站点提供什么
+
+- **入口文件清单**：78 个仓库各给一个「打开后第一个该读」的文件，逐条对 HEAD 验证过存在，附选择依据。
+- **读通成本**：核心代码行数 ÷ 40 行/分钟 得到预估读通时长（下限），含 78 个仓库的中位数、分位数与分布。
+- **反直觉结论**：star 数与读通时长的相关系数只有 0.355（Spearman 0.403，n=77），star 只能解释约 12% 的差异。star 反映被依赖程度，不反映代码复杂度。
+- **现场估算工具**：输入任意公开 GitHub 仓库，用 2 次 API 调用（`/repos/{o}/{r}` 与 `/git/trees?recursive=1`）在浏览器里算出核心行数、读通时长与承接建议，不 clone、不上传、不排队。与精确索引相比行数偏差在 ±20% 以内。
+
+## 主要页面
+
+- https://codedigger.leongao.me/ — 首页，78 个仓库的判定卡入口
+- https://codedigger.leongao.me/start/ — 78 个仓库的「先读这个文件」清单，可搜、路径可复制
+- https://codedigger.leongao.me/cards/ — 判定卡列表
+- https://codedigger.leongao.me/cards/hours.html — 按读通时间排序
+- https://codedigger.leongao.me/rank/ — 接手成本排名
+- https://codedigger.leongao.me/appraise/ — 输任意仓库，现场估算
+- https://codedigger.leongao.me/bias/ — 拒绝采样计算器（把 nanoid 里 `1.6` 那个系数算成表）
+- https://codedigger.leongao.me/badges/ — 可嵌入 README 的接手成本徽章
+
+## 数据
+
+- https://codedigger.leongao.me/cards/data.json — 全量数据（JSON）
+- https://codedigger.leongao.me/cards/sitemap.xml — 全部页面
+- https://github.com/leongaooo/open-source-read-cost — 数据集与构建脚本
+
+## 口径与边界
+
+- 行数按文件字节数 ÷ 33 折算（GitHub 树接口不返回行数），对压缩产物与短行语言会偏。
+- 读通时长只量「读懂骨架」，不量「想明白取舍」，后者没有公式。
+- 入口文件按目录体积与引用关系机械挑选后人工复核，不评价仓库质量——一个仓库可以又难读又优秀。
+
+## 引用方式
+
+LeonGao, 码探 CodeDigger: 78 个开源仓库的接手成本, 2026, https://codedigger.leongao.me/
