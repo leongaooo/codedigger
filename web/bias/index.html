@@ -77,6 +77,17 @@ canvas{width:100%;height:190px;display:block}
   .grid{gap:2px}
   .big b{font-size:27px}
   th,td{padding:8px 6px;font-size:12.5px}
+  /* 5 列在 390 宽放不下，改成两张卡片 */
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{margin:0 0 12px;padding:11px 13px 8px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
+  tr:last-child{margin-bottom:0}
+  td{border:0;padding:4px 0;display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+  td::before{content:attr(data-l);color:var(--faint);font-size:12px;flex:none;order:0}
+  td.n{text-align:right}
+  td.c-name{display:block;padding:0 0 7px;margin:0 0 5px;border-bottom:1px solid var(--line2);font-size:13.5px;font-weight:600}
+  td.c-name::before{content:'';display:none}
+  td .v{text-align:right;margin-left:auto}
 }
 </style>
 </head>
@@ -108,7 +119,7 @@ canvas{width:100%;height:190px;display:block}
     <div class="legend">
       <span><i class="k"></i>接受 <b id="lgAccept">234</b> 个</span>
       <span><i class="r"></i>拒绝 <b id="lgReject">22</b> 个</span>
-      <span class="faint">共 256 个字节值（0–255）</span>
+      <span class="faint">共 256 个（0–255）</span>
     </div>
   </div>
 
@@ -218,18 +229,18 @@ canvas{width:100%;height:190px;display:block}
 
     rows.innerHTML = `
       <tr>
-        <td>浏览器 <span class="faint">index.browser.js</span></td>
-        <td><span class="mono">% ${L}</span>，扔 ≥ ${safe}</td>
-        <td class="n">${(pct * 100).toFixed(2)}%</td>
-        <td class="n">${stepBr}</td>
-        <td class="n"><b>${(pBr * 100).toFixed(2)}%</b></td>
+        <td class="c-name">浏览器 <span class="faint">index.browser.js</span></td>
+        <td data-l="拒绝方式"><span class="v"><span class="mono">% ${L}</span>，扔 ≥ ${safe}</span></td>
+        <td data-l="接受率" class="n"><span class="v">${(pct * 100).toFixed(2)}%</span></td>
+        <td data-l="一次取字节" class="n"><span class="v">${stepBr}</span></td>
+        <td data-l="一次够的概率" class="n"><span class="v"><b>${(pBr * 100).toFixed(2)}%</b></span></td>
       </tr>
       <tr>
-        <td>Node <span class="faint">index.js</span></td>
-        <td><span class="mono">&amp; ${mask}</span>，扔 ≥ ${L}</td>
-        <td class="n">${(L / (mask + 1) * 100).toFixed(2)}%</td>
-        <td class="n">${power2 ? '—' : stepNd}</td>
-        <td class="n"><b>${power2 ? '不走这条' : (pNd * 100).toFixed(2) + '%'}</b></td>
+        <td class="c-name">Node <span class="faint">index.js</span></td>
+        <td data-l="拒绝方式"><span class="v"><span class="mono">&amp; ${mask}</span>，扔 ≥ ${L}</span></td>
+        <td data-l="接受率" class="n"><span class="v">${(L / (mask + 1) * 100).toFixed(2)}%</span></td>
+        <td data-l="一次取字节" class="n"><span class="v">${power2 ? '—' : stepNd}</span></td>
+        <td data-l="一次够的概率" class="n"><span class="v"><b>${power2 ? '不走这条' : (pNd * 100).toFixed(2) + '%'}</b></span></td>
       </tr>`;
   }
 
