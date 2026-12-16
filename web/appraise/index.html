@@ -824,6 +824,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       '<div class="note">' +
         '<b>怎么算的：</b>文件数与字节数来自 GitHub 的 <code>git/trees</code> 接口，行数按每行 33 字节折算（JS/TS 实测均值）。测试体量只统计 <code>test/</code>、<code>__tests__/</code>、<code>spec/</code> 等目录。类型声明（<code>.d.ts</code>）和压缩产物不计入核心。结论三个档（可以接 / 有条件接 / 不建议接）<b>会再看读通时间</b>：超过 4 小时的一律降为「有条件接」，超过 1 小时的也不再说「可以接」——和卡库「30 分钟以上算硬骨头」是同一把尺。体检页规则版本 ' + RULES_VERSION + '（独立计数，卡库现为 v94）。' +
         '<br><b>数据是实时的：</b>每次打开都重新取一次，所以这里的数字可能和我文章里写的不一样——文章里的都是当时的快照。' +
+        '<br><b>口径也不一样：</b>这一页是不克隆的快速估算（按字节折算行数），<a href="https://codedigger.leongao.me/cards/map.html">78 仓数据集</a>是逐仓精读后的口径（排掉测试、示例、生成代码、纯类型声明）。同一个库两个数差一倍是正常的，要引用请用数据集那个。' +
         '<br><b>这个页面的边界：</b>它只算「体量、结构、维护、测试」四项可量化的事。问题密度、架构好坏、依赖风险，这些要读源码，这里给不了——所以叫体检，不叫诊断。' +
       '</div>' +
       truncNote;
