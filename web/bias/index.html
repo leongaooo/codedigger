@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拒绝采样：256 个字节里扔掉多少 · 码探 CodeDigger</title>
+<meta name="description" content="调字母表长度和系数，看 nanoid 的拒绝采样到底扔掉多少字节、为什么那个 1.6 只在部分路径生效。浏览器与 Node 两种算法的接受率对比，全部在你浏览器里算。">
+<link rel="canonical" href="https://codedigger.leongao.me/bias/">
+<meta property="og:title" content="256 个字节里扔掉多少">
+<meta property="og:description" content="调参看拒绝采样的账：字母表长度、目标长度、系数 k。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070a0c">
+<style>
+:root{--page:#070a0c;--panel:#0e1417;--panel2:#121a1e;--line:#243038;--line2:#1a2429;--text:#e7eef1;--muted:#93a6ad;--faint:#65777e;--green:#3ddc97;--red:#ff5d5d;--amber:#f2b544}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--text)}
+body{font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:920px;margin:0 auto;padding:44px 22px 90px}
+h1{font-size:27px;line-height:1.32;margin:0 0 10px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 6px;font-size:15px}
+.lede b{color:var(--text);font-weight:600}
+.nav{margin:0 0 24px;font-size:13px;color:var(--faint)}
+.nav a{color:var(--muted)}
+.nav a:hover{color:var(--green)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin:0 0 18px}
+.panel h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:0 0 14px}
+
+.ctrl{display:grid;grid-template-columns:104px 1fr 74px;gap:12px;align-items:center;margin:0 0 13px}
+.ctrl label{font-size:13.5px;color:var(--muted)}
+.ctrl output{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;color:var(--text);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--green);border:0;box-shadow:0 0 0 4px rgba(61,220,151,.14)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--green);border:0}
+
+/* 256 格字节图 */
+.grid{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin:2px 0 14px;max-width:480px}
+.cell{aspect-ratio:1;border-radius:1.5px;background:rgba(61,220,151,.55)}
+.cell.no{background:rgba(255,93,93,.5)}
+.cell.edge{outline:1px solid rgba(255,255,255,.35)}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.legend .k{background:rgba(61,220,151,.55)}
+.legend .r{background:rgba(255,93,93,.5)}
+
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.big b{font-size:34px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big span{color:var(--muted);font-size:13.5px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{color:var(--faint);font-weight:500;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+td.n,th.n{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;border:1px solid}
+.pill.g{color:var(--green);border-color:rgba(61,220,151,.4)}
+.pill.r{color:var(--red);border-color:rgba(255,93,93,.4)}
+.pill.a{color:var(--amber);border-color:rgba(242,181,68,.4)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.faint{color:var(--faint)}
+.note{font-size:13px;color:var(--muted);line-height:1.85}
+.note b{color:var(--text)}
+.note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--panel2);padding:1px 5px;border-radius:4px;color:#b9d6c9}
+canvas{width:100%;height:190px;display:block}
+.foot{margin-top:38px;padding-top:16px;border-top:1px solid var(--line2);color:var(--faint);font-size:12.5px;line-height:1.9}
+@media (max-width:560px){
+  .wrap{padding:28px 16px 70px}
+  h1{font-size:22px}
+  .ctrl{grid-template-columns:84px 1fr 62px;gap:8px}
+  .ctrl label{font-size:12.5px}
+  .ctrl output{font-size:12.5px}
+  .grid{gap:2px}
+  .big b{font-size:27px}
+  th,td{padding:8px 6px;font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="nav"><a href="../">码探</a> · <a href="../start/">先读哪个文件</a> · <a href="../cards/">判定卡库</a></p>
+
+  <h1>256 个字节里，扔掉多少个</h1>
+  <p class="lede">nanoid 的 <b>customAlphabet</b> 怎么把随机字节变成字符，以及为什么它要先扔掉一部分。下面全部在你浏览器里算，改参数就变。</p>
+
+  <div class="panel">
+    <h2>调参</h2>
+    <div class="ctrl">
+      <label for="len">字母表长度</label>
+      <input id="len" type="range" min="2" max="256" step="1" value="26">
+      <output id="lenOut">26</output>
+    </div>
+    <div class="ctrl">
+      <label for="size">目标长度</label>
+      <input id="size" type="range" min="1" max="64" step="1" value="21">
+      <output id="sizeOut">21</output>
+    </div>
+    <div class="ctrl">
+      <label for="k">系数 k</label>
+      <input id="k" type="range" min="1" max="2.5" step="0.05" value="1.6">
+      <output id="kOut">1.60</output>
+    </div>
+    <div class="grid" id="grid" aria-hidden="true"></div>
+    <div class="legend">
+      <span><i class="k"></i>接受 <b id="lgAccept">234</b> 个</span>
+      <span><i class="r"></i>拒绝 <b id="lgReject">22</b> 个</span>
+      <span class="faint">共 256 个字节值（0–255）</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>这笔账</h2>
+    <div class="big"><b id="bigP">100.00%</b><span>一次调用就攒够 <b id="bigSize">21</b> 个字符的概率</span></div>
+    <p class="note" id="verdict" style="margin:8px 0 0"></p>
+    <table style="margin-top:14px">
+      <thead><tr><th>路径</th><th>拒绝方式</th><th class="n">接受率</th><th class="n">一次取字节</th><th class="n">一次够的概率</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>系数 k 的作用</h2>
+    <canvas id="curve" width="1200" height="380"></canvas>
+    <p class="note" style="margin:10px 0 0">横轴是系数 k，纵轴是「一次调用就够概率」。<b>k 越大，越不会二次取随机数，但每次要多要字节。</b>两条线是同一组参数下浏览器版（<span class="mono">%</span> 取模）和 Node 版（<span class="mono">&amp; mask</span>）的差别。虚线标的是 nanoid 里那个 <span class="mono">1.6</span>。</p>
+  </div>
+
+  <div class="panel">
+    <h2>为什么会有 1.6 这个数</h2>
+    <p class="note">
+      <code>crypto.getRandomValues</code> 取随机字节是系统调用，进内核要熵，比多读几个字节贵得多。所以 nanoid 宁可<b>一次多要一些</b>，也不愿因为字节不够而再调一次。<br><br>
+      把系数设成 1.0（理论最少），上面那个概率会掉到六七成——也就是每三次调用就有一次要重来。设成 1.6，基本一次性成功。中间那 40% 的字节，买的就是「不重试」。<br><br>
+      <b>但 1.6 不总是生效。</b>当字母表长度能整除 256（2、4、8、16、32、64、128、256），<code>safeByteCutoff</code> 正好是 256，一个字节都不用扔，代码走 <span class="mono">&amp; mask</span> 快路径，那个 1.6 连读都不会读到。默认的 <code>nanoid()</code> 用的就是 64 字符字母表——<b>你天天调的默认路径，从来没执行过 1.6</b>。把上面的字母表长度滑到 64 试试。
+    </p>
+  </div>
+
+  <p class="foot">
+    数值来源：nanoid 主仓 <span class="mono">index.browser.js</span>（87 行）与 <span class="mono">index.js</span>（174 行）的 HEAD 版本。
+    「一次够的概率」按二项分布精确计算：<span class="mono">P(Binomial(step, p) ≥ size)</span>，其中 <span class="mono">p = safeByteCutoff / 256</span>。
+    Node 版接受率为 <span class="mono">alphabetLen / (mask + 1)</span>，<span class="mono">mask = 2^⌈log₂ len⌉ − 1</span>。<br>
+    它只算概率，不算时间——真实耗时取决于运行时和调用频率。想按行数估算读通成本，去 <a href="../start/">78 个仓库的入口清单</a>。
+  </p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const elLen = $('len'), elSize = $('size'), elK = $('k');
+  const outLen = $('lenOut'), outSize = $('sizeOut'), outK = $('kOut');
+  const grid = $('grid'), rows = $('rows');
+
+  const maskOf = n => {
+    // 最小覆盖 0..n-1 的 2^m - 1
+    let m = 1;
+    while (m < n) m <<= 1;
+    return m - 1;
+  };
+
+  // P(X >= need), X ~ Binomial(n, p)，对数递推避免溢出
+  function pAtLeast(need, n, p) {
+    if (need <= 0) return 1;
+    if (p <= 0) return 0;
+    if (p >= 1) return need <= n ? 1 : 0;
+    if (need > n) return 0;
+    // P(X <= need-1) 累加
+    let logp = n * Math.log1p(-p);       // x = 0
+    let sum = Math.exp(logp);
+    for (let i = 1; i <= need - 1; i++) {
+      logp += Math.log((n - i + 1) / i) + Math.log(p) - Math.log1p(-p);
+      sum += Math.exp(logp);
+      if (sum > 1) { sum = 1; break; }
+    }
+    return Math.max(0, 1 - sum);
+  }
+
+  function calc() {
+    const L = +elLen.value, size = +elSize.value, k = +elK.value;
+    outLen.textContent = L; outSize.textContent = size; outK.textContent = k.toFixed(2);
+
+    const safe = 256 - (256 % L);
+    const power2 = safe === 256;
+    const pct = safe / 256;
+
+    // 浏览器版：% 取模，扔掉 >= safe 的字节
+    const stepBr = Math.max(1, Math.ceil(k * 256 * size / safe));
+    // Node 版：& mask，扔掉 index >= L 的
+    const mask = maskOf(L);
+    const stepNd = Math.max(1, Math.ceil(k * (mask + 1) * size / L));
+
+    const pBr = pAtLeast(size, stepBr, pct);
+    const pNd = pAtLeast(size, stepNd, L / (mask + 1));
+
+    // 256 格
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 256; i++) {
+      const d = document.createElement('div');
+      d.className = 'cell' + (i < safe ? '' : ' no') + ((i === safe - 1 || i === 255) ? ' edge' : '');
+      frag.appendChild(d);
+    }
+    grid.appendChild(frag);
+    $('lgAccept').textContent = safe;
+    $('lgReject').textContent = 256 - safe;
+
+    $('bigSize').textContent = size;
+    $('bigP').textContent = (pBr * 100).toFixed(2) + '%';
+
+    const v = $('verdict');
+    if (power2) {
+      v.innerHTML = '<span class="pill g">2 的幂</span> 字母表长度整除 256，<b>一个字节都不用扔</b>，走 <span class="mono">&amp; mask</span> 快路径——那个 1.6 不会被读到。';
+    } else {
+      const lost = (100 - pct * 100).toFixed(2);
+      v.innerHTML = `<span class="pill a">要拒绝采样</span> 256 个字节里有 <b>${256 - safe}</b> 个（${lost}%）必须扔掉，否则字符分布会偏向靠前的几位。`;
+    }
+
+    rows.innerHTML = `
+      <tr>
+        <td>浏览器 <span class="faint">index.browser.js</span></td>
+        <td><span class="mono">% ${L}</span>，扔 ≥ ${safe}</td>
+        <td class="n">${(pct * 100).toFixed(2)}%</td>
+        <td class="n">${stepBr}</td>
+        <td class="n"><b>${(pBr * 100).toFixed(2)}%</b></td>
+      </tr>
+      <tr>
+        <td>Node <span class="faint">index.js</span></td>
+        <td><span class="mono">&amp; ${mask}</span>，扔 ≥ ${L}</td>
+        <td class="n">${(L / (mask + 1) * 100).toFixed(2)}%</td>
+        <td class="n">${power2 ? '—' : stepNd}</td>
+        <td class="n"><b>${power2 ? '不走这条' : (pNd * 100).toFixed(2) + '%'}</b></td>
+      </tr>`;
+  }
+
+  // 曲线
+  const cv = $('curve');
+  function drawCurve() {
+    const L = +elLen.value, size = +elSize.value;
+    const safe = 256 - (256 % L);
+    const mask = maskOf(L);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = cv.clientWidth || 800, H = 190;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+
+    const padL = 38, padR = 12, padT = 12, padB = 26;
+    const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+    const kMin = 1, kMax = 2;
+    const sBr = kk => Math.max(1, Math.ceil(kk * 256 * size / safe));
+    const sNd = kk => Math.max(1, Math.ceil(kk * (mask + 1) * size / L));
+    // 先采样求最低点，纵轴从它下方起，避免整张图挤在上沿
+    let mn = 1;
+    for (let kk = kMin; kk <= kMax + 1e-9; kk += 0.005) {
+      mn = Math.min(mn, pAtLeast(size, sBr(kk), safe / 256), pAtLeast(size, sNd(kk), L / (mask + 1)));
+    }
+    const yMin = Math.max(0, Math.min(0.85, Math.floor(mn * 10) / 10 - 0.05));
+
+    // 网格 + 纵轴刻度
+    g.font = '10px ui-monospace,Menlo,monospace';
+    g.textBaseline = 'middle';
+    const yOf = pv => y1 - ((pv - yMin) / Math.max(0.05, 1 - yMin)) * (y1 - y0);
+    const ticks = [1, Math.round(((1 + yMin) / 2) * 20) / 20, yMin];
+    for (const p of ticks) {
+      const y = yOf(p);
+      g.strokeStyle = 'rgba(255,255,255,.07)';
+      g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+      g.fillStyle = '#65777e';
+      g.fillText((p * 100).toFixed(0) + '%', 4, y);
+    }
+    // 横轴刻度
+    g.textBaseline = 'top';
+    for (const kk of [1, 1.25, 1.5, 1.75, 2]) {
+      const x = x0 + (kk - kMin) / (kMax - kMin) * (x1 - x0);
+      g.strokeStyle = 'rgba(255,255,255,.04)';
+      g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke();
+      g.fillStyle = '#65777e';
+      g.fillText(kk.toFixed(2).replace(/0$/,''), x - 10, y1 + 6);
+    }
+
+    const drawSeries = (color, stepFn, accFn) => {
+      g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
+      let first = true;
+      for (let kk = kMin; kk <= kMax + 1e-9; kk += 0.005) {
+        const n = stepFn(kk);
+        const pv = accFn(n);
+        const x = x0 + (kk - kMin) / (kMax - kMin) * (x1 - x0);
+        const y = yOf(pv);
+        if (first) { g.moveTo(x, y); first = false; } else g.lineTo(x, y);
+      }
+      g.stroke();
+    };
+    drawSeries('#3ddc97', sBr, n => pAtLeast(size, n, safe / 256));
+    drawSeries('#7aa7ff', sNd, n => pAtLeast(size, n, L / (mask + 1)));
+
+    // k=1.6 虚线
+    const xk = x0 + (1.6 - kMin) / (kMax - kMin) * (x1 - x0);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1;
+    g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(xk, y0); g.lineTo(xk, y1); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    g.textBaseline = 'top';
+    g.fillText('1.6', xk + 4, y0 + 2);
+
+    // 图例
+    g.fillStyle = '#3ddc97'; g.fillRect(x1 - 118, y0 + 2, 8, 8);
+    g.fillStyle = '#93a6ad'; g.font = '11px -apple-system,PingFang SC,sans-serif';
+    g.fillText('浏览器 %', x1 - 106, y0 + 1);
+    g.fillStyle = '#7aa7ff'; g.fillRect(x1 - 118, y0 + 18, 8, 8);
+    g.fillStyle = '#93a6ad'; g.fillText('Node &', x1 - 106, y0 + 17);
+  }
+
+  let raf = 0;
+  const update = () => {
+    calc();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(drawCurve);
+  };
+  [elLen, elSize, elK].forEach(el => el.addEventListener('input', update));
+  window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawCurve); });
+  update();
+})();
+</script>
+</body>
+</html>
