@@ -226,7 +226,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <p><b>40 行/分钟</b>是精读速度，一行不漏地看，不是扫。这个数字是估的，所以每张卡都把它写在页面上——你若是 80 行/分钟，时间直接减半。<b>行数是数出来的，分钟数是估的</b>，两者在卡上分开。</p>
   <p>单层超过 <b>4,000 行</b>（约 1 小时 40 分）会截断，并把截断写在明面上。理由很直接：vite 的 <code>packages/vite/</code> 有 4.9 万行，说"这一层全读完要 20 小时"不是信息，是劝退。真正可执行的预算是"先啃最重的 3 份，8,809 行，3.7 小时"。</p>
   <p><b>够用线</b>是这一层存在的意义：它告诉你"读完前两步，3,335 行、占全仓 15%、约 1.4 小时，就够回答它怎么工作"——而不是丢给你一句全仓 2.2 万行。</p>
-  <p>当前 76 张卡里，两端都很极端，而且两端的理由都不是"质量"：</p>
+  <p>当前 78 张卡里，两端都很极端，而且两端的理由都不是"质量"：</p>
   <ul>
     <li><b>lodash 91%</b>（17,301 行、7.2 小时）：它是单文件库，<code>lodash.js</code> 本身就是手写源码，没有可以整段跳过的部分。我一度以为那是打包产物，写了规则去排它——排完主体只剩 1,819 行，等于把真信号删了。规则停在 v42：只有仓库里还存着 <code>src/&lt;同名&gt;</code> 模块版时，根目录那份才算产物。</li>
     <li><b>moment 3%</b>（1,182 行、30 分钟）：主体在 <code>src/</code>，剩下 3.6 万行几乎全是 <code>src/locale/</code> 下几百个语言包。它们不是"深层实现"，是同一套逻辑的翻译表——读两三个就够，全读完只会记住各国月份写法。</li>
@@ -246,9 +246,9 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
   <p>webpack 和 next.js 的缺口写在这里，不假装支持：它们的卡讲不出"该不该读"的实话，硬塞一部免责声明没有价值。<b>唯一诚实的解法是改索引</b>——让代码块流式落盘，峰值内存和仓库大小脱钩；那是一个代码问题，不花钱，但还没做完。</p>
 
   <div class="cta">
-    <a class="btn primary" href="./">看 76 张判定卡 →</a>
-    <a class="btn" href="./report.html">横向体检：76 个仓库摆一起</a>
-    <a class="btn" href="./facts.html">76 个仓库的数字</a>
+    <a class="btn primary" href="./">看 78 张判定卡 →</a>
+    <a class="btn" href="./report.html">横向体检：78 个仓库摆一起</a>
+    <a class="btn" href="./facts.html">78 个仓库的数字</a>
     <a class="btn" href="./compare/">35 组对读</a> <a class="btn" href="./map.html">接手成本星图</a>
     <a class="btn" href="../writing/">实战记录：每一版错在哪</a>
   </div>
