@@ -359,7 +359,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     'e2e','cypress','__mocks__','mocks','bench','benchmark','benchmarks','benchmarking']);
   var DOC_DIR = new Set(['docs','doc','documentation','website','www','playground','demo','demos','example','examples','samples']);
   // 仓库里自带的第三方代码：不算这个库自己的可读逻辑
-  var VENDOR_DIR = new Set(['libs','vendor','vendors','external','externals','thirdparty','deps','dependencies','bundled']);
+  var VENDOR_DIR = new Set(['libs','vendor','vendors','external','externals','thirdparty','deps','dependencies','bundled','compiled']);
   var CODE_EXT = new Set(['js','mjs','cjs','jsx','ts','tsx','mts','cts','vue','svelte','astro','go','rs','py','java','kt','kts',
     'c','h','cc','cpp','cxx','hpp','cs','rb','php','swift','scala','sh','bash','zsh','sql','lua','dart','ex','exs','erl',
     'hs','ml','clj','zig','nim','jl','r','pl','tf','hcl','sol','groovy','fs','fsx','vb']);
@@ -375,6 +375,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     if (m < 5) return '不到 5 分钟';
     if (m < 60) return '约 ' + Math.round(m) + ' 分钟';
     var h = m / 60;
+    if (h >= 40) return '40 小时以上';
     return (h < 10 ? h.toFixed(1) : Math.round(h)) + ' 小时';
   };
 
@@ -865,7 +866,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       '<div class="nums">' +
         '<div class="num"><div class="k">核心代码</div><div class="v">' + nf(r.core) + '</div><div class="s">个文件</div></div>' +
         '<div class="num"><div class="k">核心行数</div><div class="v">' + nf(r.coreLines) + '</div><div class="s">不含测试与文档</div></div>' +
-        '<div class="num"><div class="k">读通要多久</div><div class="v">' + hrs(hoursMin) + '</div><div class="s">按每分钟 40 行精读</div></div>' +
+        '<div class="num"><div class="k">读通要多久</div><div class="v">' + hrs(hoursMin) + '</div><div class="s">' + (hoursMin > 2400 ? '已超通读范围 · 看下面的先读清单' : '按每分钟 40 行精读') + '</div></div>' +
         '<div class="num"><div class="k">测试体量</div><div class="v">' + testDisp + '</div><div class="s">' + testLabel + ' · ' + nf(r.test) + ' 个文件</div></div>' +
       '</div>' +
 
