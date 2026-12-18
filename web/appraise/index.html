@@ -267,6 +267,91 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   'use strict';
 
   var RULES_VERSION = 95;
+
+  // 已有静态徽章的仓库（badges/<owner>-<repo>.svg），用 owner-repo 小写匹配
+  var BADGED = [
+    "ai-nanoid",
+    "alpinejs-alpine",
+    "axios-axios",
+    "biomejs-biome",
+    "BurntSushi-ripgrep",
+    "chalk-chalk",
+    "colinhacks-zod",
+    "date-fns-date-fns",
+    "denoland-fresh",
+    "denoland-std",
+    "drizzle-team-drizzle-orm",
+    "eslint-eslint",
+    "evanw-esbuild",
+    "expressjs-express",
+    "facebook-react",
+    "fastify-fastify",
+    "gin-gonic-gin",
+    "graphql-graphql-js",
+    "honojs-hono",
+    "iamkun-dayjs",
+    "immerjs-immer",
+    "jquery-jquery",
+    "leongaooo-ai-graph",
+    "leongaooo-codedigger",
+    "lodash-lodash",
+    "lukeed-clsx",
+    "mobxjs-mobx",
+    "moment-moment",
+    "mrdoob-three.js",
+    "mswjs-msw",
+    "nestjs-nest",
+    "nodejs-undici",
+    "nuxt-nuxt",
+    "pinojs-pino",
+    "pmndrs-jotai",
+    "pmndrs-valtio",
+    "pmndrs-zustand",
+    "pnpm-pnpm",
+    "postcss-postcss",
+    "preactjs-preact",
+    "prettier-prettier",
+    "prisma-prisma",
+    "ReactiveX-rxjs",
+    "reduxjs-redux-toolkit",
+    "remix-run-react-router",
+    "rollup-rollup",
+    "shadcn-ui-ui",
+    "sindresorhus-got",
+    "sindresorhus-is",
+    "sindresorhus-ky",
+    "sindresorhus-p-map",
+    "sindresorhus-slugify",
+    "socketio-socket.io",
+    "solidjs-solid",
+    "spf13-cobra",
+    "spring-projects-spring-petclinic",
+    "statelyai-xstate",
+    "sveltejs-kit",
+    "sveltejs-svelte",
+    "tailwindlabs-headlessui",
+    "tailwindlabs-tailwindcss",
+    "TanStack-query",
+    "TanStack-table",
+    "tiangolo-fastapi",
+    "tj-commander.js",
+    "trpc-trpc",
+    "unjs-h3",
+    "unjs-nitro",
+    "unjs-ofetch",
+    "unocss-unocss",
+    "vercel-swr",
+    "vitejs-vite",
+    "vitest-dev-vitest",
+    "vuejs-core",
+    "vuejs-pinia",
+    "vuejs-router",
+    "vueuse-vueuse",
+    "withastro-astro"
+  ];
+  function hasBadge(slug){
+    return BADGED.indexOf(String(slug||'').toLowerCase().replace('/', '-')) >= 0;
+  }
   var EXCLUDE_DIR = new Set(['node_modules','dist','build','out','coverage','vendor','third_party','third-party',
     'bower_components','.git','.github','.next','.nuxt','.output','.svelte-kit','.cache','__pycache__','target','obj',
     'Pods','.venv','venv','site-packages','tmp','temp','logs','.idea','.vscode']);
@@ -818,13 +903,14 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
         '<button class="btn" id="share">复制这份结论的链接</button>' +
         '<button class="btn ghost" id="print">导出 / 打印成 PDF</button>' +
         '<button class="btn ghost" id="poster">存成图片</button>' +
+        (hasBadge(r.slug) ? '<button class="btn ghost" id="badge">把这枚徽章贴到 README</button>' : '') +
         '<a class="btn ghost" href="../appraisal/">要三页正式报告</a>' +
       '</div>' +
 
       '<div class="note">' +
         '<b>怎么算的：</b>文件数与字节数来自 GitHub 的 <code>git/trees</code> 接口，行数按每行 33 字节折算（JS/TS 实测均值）。测试体量只统计 <code>test/</code>、<code>__tests__/</code>、<code>spec/</code> 等目录。类型声明（<code>.d.ts</code>）和压缩产物不计入核心。结论三个档（可以接 / 有条件接 / 不建议接）<b>会再看读通时间</b>：超过 4 小时的一律降为「有条件接」，超过 1 小时的也不再说「可以接」——和卡库「30 分钟以上算硬骨头」是同一把尺。体检页规则版本 ' + RULES_VERSION + '（独立计数，卡库现为 v94）。' +
         '<br><b>数据是实时的：</b>每次打开都重新取一次，所以这里的数字可能和我文章里写的不一样——文章里的都是当时的快照。' +
-        '<br><b>口径也不一样：</b>这一页是不克隆的快速估算（按字节折算行数），<a href="https://codedigger.leongao.me/cards/map.html">78 仓数据集</a>是逐仓精读后的口径（排掉测试、示例、生成代码、纯类型声明）。同一个库两个数差一倍是正常的，要引用请用数据集那个。' +
+        '<br><b>口径也不一样：</b>这一页是不克隆的快速估算（按字节折算行数），<a href="https://codedigger.leongao.me/cards/map.html">78 仓数据集</a>是逐仓精读后的口径（排掉测试、示例、生成代码、纯类型声明）。同一个库两个数差一倍是正常的，要引用请用数据集那个。想把这些数放进自己的文章，<a href="https://codedigger.leongao.me/embed/">这里有能直接嵌的静态图</a>。' +
         '<br><b>这个页面的边界：</b>它只算「体量、结构、维护、测试」四项可量化的事。问题密度、架构好坏、依赖风险，这些要读源码，这里给不了——所以叫体检，不叫诊断。' +
       '</div>' +
       truncNote;
@@ -843,6 +929,15 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       try { history.replaceState(null, '', '?repo=' + encodeURIComponent(r.slug)); } catch(e){}
     });
     $('print').addEventListener('click', function(){ window.print(); });
+    var bb = $('badge');
+    if (bb) bb.addEventListener('click', function(){
+      var s = r.slug.toLowerCase().replace('/', '-');
+      var md = '![接手成本](https://codedigger.leongao.me/badges/' + s + '.svg)';
+      var t = bb.textContent;
+      function done(){ bb.textContent = '已复制，贴进 README 即可'; setTimeout(function(){ bb.textContent = t; }, 2200); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(done, done);
+      else done();
+    });
     $('poster').addEventListener('click', function(){
       var b = this, t = b.textContent;
       b.textContent = '正在出图…';

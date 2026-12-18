@@ -45,6 +45,8 @@ for (const r of data.repos) {
   }
 
   const scope = r.judgments?.[0]?.evidence?.trim() ?? '';
+
+  const scopeText = scope === '.' ? '仓库根目录' : scope;
   const entryLine = r.judgments?.[1];
   const entryRaw = (entryLine?.evidence ?? '').trim();
   const entryPath = nonPath.test(entryRaw) ? '' : entryRaw;
@@ -62,7 +64,7 @@ for (const r of data.repos) {
     ? `${name} 源码怎么读：先看 ${shortPath}`
     : `${owner}/${name} 值不值得读：${r.judgments?.length ?? 5} 条判断都回指源码`;
   const desc = first
-    ? `${owner}/${name}，${r.files} 个文件 ${Number(r.lines).toLocaleString('en-US')} 行${scope ? `，主要写在 ${scope}` : ''}。${first.claim}${endsWithPunct(first.claim) ? '' : '。'}${shortPath ? `先读 ${entryPath}。` : ''}每条判断都回指源码。`
+    ? `${owner}/${name}，${r.files} 个文件 ${Number(r.lines).toLocaleString('en-US')} 行${scopeText ? `，主要写在 ${scopeText}` : ''}。${first.claim}${endsWithPunct(first.claim) ? '' : '。'}${shortPath ? `先读 ${entryPath}。` : ''}每条判断都回指源码。`
     : `${owner}/${name} 的代码结构判定。`;
 
   const before = html;

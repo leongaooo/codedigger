@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1110" viewBox="0 0 1000 1110" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif">
+<rect width="1000" height="1110" fill="#070a0c"/>
+<text x="70" y="52" fill="#e7eef1" font-size="24" font-weight="700">接手成本：最好读的 15 个 / 最难啃的 8 个</text>
+<text x="70" y="82" fill="#7d9098" font-size="15">核心行数 ÷ 每分钟 40 行 · 中位 93 分钟 · p90 322 分钟 · n=78</text>
+<text x="70" y="176" fill="#37d3a6" font-size="15" font-weight="600" letter-spacing="1">最好读的 15 个（≤ 40 分钟）</text>
+<text x="70" y="198" fill="#e7eef1" font-size="17">lukeed/clsx</text>
+<rect x="330" y="184" width="16" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="358" y="198" fill="#37d3a6" font-size="16" font-weight="700">1.1 分钟</text>
+<text x="930" y="198" fill="#4d5c62" font-size="14" text-anchor="end">44 行</text>
+<text x="70" y="232" fill="#e7eef1" font-size="17">ai/nanoid</text>
+<rect x="330" y="218" width="40" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="382" y="232" fill="#37d3a6" font-size="16" font-weight="700">6.6 分钟</text>
+<text x="930" y="232" fill="#4d5c62" font-size="14" text-anchor="end">264 行</text>
+<text x="70" y="266" fill="#e7eef1" font-size="17">sindresorhus/slugify</text>
+<rect x="330" y="252" width="55" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="397" y="266" fill="#37d3a6" font-size="16" font-weight="700">12 分钟</text>
+<text x="930" y="266" fill="#4d5c62" font-size="14" text-anchor="end">498 行</text>
+<text x="70" y="300" fill="#e7eef1" font-size="17">spring-projects/spring-petclinic</text>
+<rect x="330" y="286" width="62" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="404" y="300" fill="#37d3a6" font-size="16" font-weight="700">16 分钟</text>
+<text x="930" y="300" fill="#4d5c62" font-size="14" text-anchor="end">645 行</text>
+<text x="70" y="334" fill="#e7eef1" font-size="17">chalk/chalk</text>
+<rect x="330" y="320" width="66" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="408" y="334" fill="#37d3a6" font-size="16" font-weight="700">18 分钟</text>
+<text x="930" y="334" fill="#4d5c62" font-size="14" text-anchor="end">712 行</text>
+<text x="70" y="368" fill="#e7eef1" font-size="17">unjs/ofetch</text>
+<rect x="330" y="354" width="66" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="408" y="368" fill="#37d3a6" font-size="16" font-weight="700">18 分钟</text>
+<text x="930" y="368" fill="#4d5c62" font-size="14" text-anchor="end">722 行</text>
+<text x="70" y="402" fill="#e7eef1" font-size="17">sindresorhus/p-map</text>
+<rect x="330" y="388" width="67" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="409" y="402" fill="#37d3a6" font-size="16" font-weight="700">18 分钟</text>
+<text x="930" y="402" fill="#4d5c62" font-size="14" text-anchor="end">739 行</text>
+<text x="70" y="436" fill="#e7eef1" font-size="17">axios/axios</text>
+<rect x="330" y="422" width="80" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="422" y="436" fill="#37d3a6" font-size="16" font-weight="700">26 分钟</text>
+<text x="930" y="436" fill="#4d5c62" font-size="14" text-anchor="end">1,042 行</text>
+<text x="70" y="470" fill="#e7eef1" font-size="17">mobxjs/mobx</text>
+<rect x="330" y="456" width="81" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="423" y="470" fill="#37d3a6" font-size="16" font-weight="700">27 分钟</text>
+<text x="930" y="470" fill="#4d5c62" font-size="14" text-anchor="end">1,075 行</text>
+<text x="70" y="504" fill="#e7eef1" font-size="17">alpinejs/alpine</text>
+<rect x="330" y="490" width="82" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="424" y="504" fill="#37d3a6" font-size="16" font-weight="700">27 分钟</text>
+<text x="930" y="504" fill="#4d5c62" font-size="14" text-anchor="end">1,095 行</text>
+<text x="70" y="538" fill="#e7eef1" font-size="17">pmndrs/valtio</text>
+<rect x="330" y="524" width="83" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="425" y="538" fill="#37d3a6" font-size="16" font-weight="700">28 分钟</text>
+<text x="930" y="538" fill="#4d5c62" font-size="14" text-anchor="end">1,139 行</text>
+<text x="70" y="572" fill="#e7eef1" font-size="17">moment/moment</text>
+<rect x="330" y="558" width="85" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="427" y="572" fill="#37d3a6" font-size="16" font-weight="700">30 分钟</text>
+<text x="930" y="572" fill="#4d5c62" font-size="14" text-anchor="end">1,182 行</text>
+<text x="70" y="606" fill="#e7eef1" font-size="17">iamkun/dayjs</text>
+<rect x="330" y="592" width="85" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="427" y="606" fill="#37d3a6" font-size="16" font-weight="700">30 分钟</text>
+<text x="930" y="606" fill="#4d5c62" font-size="14" text-anchor="end">1,195 行</text>
+<text x="70" y="640" fill="#e7eef1" font-size="17">pinojs/pino</text>
+<rect x="330" y="626" width="87" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="429" y="640" fill="#37d3a6" font-size="16" font-weight="700">31 分钟</text>
+<text x="930" y="640" fill="#4d5c62" font-size="14" text-anchor="end">1,248 行</text>
+<text x="70" y="674" fill="#e7eef1" font-size="17">pmndrs/zustand</text>
+<rect x="330" y="660" width="90" height="16" rx="4" fill="#37d3a6" opacity=".85"/>
+<text x="432" y="674" fill="#37d3a6" font-size="16" font-weight="700">33 分钟</text>
+<text x="930" y="674" fill="#4d5c62" font-size="14" text-anchor="end">1,333 行</text>
+<line x1="70" y1="721" x2="930" y2="721" stroke="#1b2426"/>
+<text x="70" y="747" fill="#f0a35e" font-size="15" font-weight="600" letter-spacing="1">最难啃的 8 个（> 6 小时）</text>
+<text x="70" y="769" fill="#e7eef1" font-size="17">biomejs/biome</text>
+<rect x="330" y="755" width="330" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="672" y="769" fill="#f0a35e" font-size="16" font-weight="700">7.5 小时</text>
+<text x="930" y="769" fill="#4d5c62" font-size="14" text-anchor="end">17,960 行</text>
+<text x="70" y="803" fill="#e7eef1" font-size="17">facebook/react</text>
+<rect x="330" y="789" width="326" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="668" y="803" fill="#f0a35e" font-size="16" font-weight="700">7.3 小时</text>
+<text x="930" y="803" fill="#4d5c62" font-size="14" text-anchor="end">17,537 行</text>
+<text x="70" y="837" fill="#e7eef1" font-size="17">lodash/lodash</text>
+<rect x="330" y="823" width="324" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="666" y="837" fill="#f0a35e" font-size="16" font-weight="700">7.2 小时</text>
+<text x="930" y="837" fill="#4d5c62" font-size="14" text-anchor="end">17,301 行</text>
+<text x="70" y="871" fill="#e7eef1" font-size="17">solidjs/solid</text>
+<rect x="330" y="857" width="322" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="664" y="871" fill="#f0a35e" font-size="16" font-weight="700">7.1 小时</text>
+<text x="930" y="871" fill="#4d5c62" font-size="14" text-anchor="end">17,078 行</text>
+<text x="70" y="905" fill="#e7eef1" font-size="17">remix-run/react-router</text>
+<rect x="330" y="891" width="315" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="657" y="905" fill="#f0a35e" font-size="16" font-weight="700">6.8 小时</text>
+<text x="930" y="905" fill="#4d5c62" font-size="14" text-anchor="end">16,362 行</text>
+<text x="70" y="939" fill="#e7eef1" font-size="17">tiangolo/fastapi</text>
+<rect x="330" y="925" width="314" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="656" y="939" fill="#f0a35e" font-size="16" font-weight="700">6.8 小时</text>
+<text x="930" y="939" fill="#4d5c62" font-size="14" text-anchor="end">16,297 行</text>
+<text x="70" y="973" fill="#e7eef1" font-size="17">colinhacks/zod</text>
+<rect x="330" y="959" width="310" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="652" y="973" fill="#f0a35e" font-size="16" font-weight="700">6.6 小时</text>
+<text x="930" y="973" fill="#4d5c62" font-size="14" text-anchor="end">15,803 行</text>
+<text x="70" y="1007" fill="#e7eef1" font-size="17">tailwindlabs/tailwindcss</text>
+<rect x="330" y="993" width="282" height="16" rx="4" fill="#f0a35e" opacity=".85"/>
+<text x="624" y="1007" fill="#f0a35e" font-size="16" font-weight="700">5.5 小时</text>
+<text x="930" y="1007" fill="#4d5c62" font-size="14" text-anchor="end">13,107 行</text>
+<text x="70" y="1080" fill="#4d5c62" font-size="13">CC BY 4.0 · codedigger.leongao.me · 条形按平方根缩放，只为让小库看得见 · 快照 2026-12-15</text>
+</svg>

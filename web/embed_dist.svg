@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif">
+<rect width="1000" height="420" fill="#070a0c"/>
+<text x="80" y="56" fill="#e7eef1" font-size="24" font-weight="700">78 个开源仓库：读通核心代码要多久</text>
+<text x="80" y="88" fill="#7d9098" font-size="15">剔掉测试、文档、构建产物、类型声明后的核心行数 ÷ 每分钟 40 行</text>
+<text x="80" y="150" fill="#37d3a6" font-size="44" font-weight="800">93 分钟</text>
+<text x="258" y="148" fill="#7d9098" font-size="16">中位数</text>
+  <text x="258" y="172" fill="#7d9098" font-size="16">p90 322 分钟</text>
+<rect x="80" y="314" width="110" height="16" rx="6" fill="#37d3a6" opacity="0.59"/>
+<text x="135" y="300" fill="#8ee7cd" font-size="18" font-weight="700" text-anchor="middle">2</text>
+<text x="135" y="356" fill="#7d9098" font-size="15" text-anchor="middle">&lt;10 分</text>
+<rect x="226" y="242" width="110" height="88" rx="6" fill="#37d3a6" opacity="0.75"/>
+<text x="281" y="228" fill="#8ee7cd" font-size="18" font-weight="700" text-anchor="middle">11</text>
+<text x="281" y="356" fill="#7d9098" font-size="15" text-anchor="middle">10–30</text>
+<rect x="372" y="210" width="110" height="120" rx="6" fill="#37d3a6" opacity="0.82"/>
+<text x="427" y="196" fill="#8ee7cd" font-size="18" font-weight="700" text-anchor="middle">15</text>
+<text x="427" y="356" fill="#7d9098" font-size="15" text-anchor="middle">30–60</text>
+<rect x="518" y="130" width="110" height="200" rx="6" fill="#37d3a6" opacity="1.00"/>
+<text x="573" y="116" fill="#8ee7cd" font-size="18" font-weight="700" text-anchor="middle">25</text>
+<text x="573" y="356" fill="#7d9098" font-size="15" text-anchor="middle">1–2 时</text>
+<rect x="664" y="242" width="110" height="88" rx="6" fill="#37d3a6" opacity="0.75"/>
+<text x="719" y="228" fill="#8ee7cd" font-size="18" font-weight="700" text-anchor="middle">11</text>
+<text x="719" y="356" fill="#7d9098" font-size="15" text-anchor="middle">2–4 时</text>
+<rect x="810" y="218" width="110" height="112" rx="6" fill="#37d3a6" opacity="0.80"/>
+<text x="865" y="204" fill="#8ee7cd" font-size="18" font-weight="700" text-anchor="middle">14</text>
+<text x="865" y="356" fill="#7d9098" font-size="15" text-anchor="middle">>4 时</text>
+<line x1="80" y1="330" x2="920" y2="330" stroke="#1b2426"/>
+<text x="80" y="396" fill="#4d5c62" font-size="13">数据 CC BY 4.0 · codedigger.leongao.me/appraise · 快照 2026-12-15</text>
+</svg>

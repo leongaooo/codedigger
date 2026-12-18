@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把「接手成本」数据嵌进你的文章 · 码探</title>
+<meta name="description" content="78 个开源仓库的接手成本数据，做成可以直接嵌进文章的静态 SVG：分布图、榜单单、星图，还有能贴进 README 的徽章。一行 HTML 就能用，CC BY 4.0。">
+<link rel="canonical" href="https://codedigger.leongao.me/embed/">
+<style>
+:root{--bg:#070a0c;--panel:#0d1416;--fg:#e7eef1;--dim:#93a6ad;--faint:#5f7078;--line:#1b2426;--acc:#37d3a6;--warn:#f0a35e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:52px 22px 100px}
+h1{font-size:30px;line-height:1.3;margin:0 0 14px;letter-spacing:-.4px}
+h2{font-size:17px;margin:46px 0 10px;color:#fff}
+p{color:#bccbd0;margin:0 0 14px}
+.lede{color:var(--dim);font-size:16px}
+a{color:var(--acc)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;overflow-x:auto;font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b9e8d8;margin:10px 0 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0 0;background:#0b1012}
+.meta{font-size:13px;color:var(--faint);margin-top:8px}
+.hr{height:1px;background:var(--line);margin:40px 0 0}
+.foot{margin-top:44px;color:var(--faint);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>把「接手成本」数据嵌进你的文章</h1>
+  <p class="lede">78 个主流开源仓库，一个人读通核心代码要多久。下面几张图都是纯静态 SVG，不引脚本、不带追踪、不依赖第三方，一行 HTML 就能用。</p>
+  <p class="lede">许可是 CC BY 4.0：署名 + 链回本页就行。别把它当质量排名用，它不是。</p>
+
+  <h2>1 · 分布图（1000×420）</h2>
+  <img class="shot" src="/embed_dist.svg" alt="78 个开源仓库接手成本分布" width="1000" height="420" loading="lazy">
+  <pre>&lt;img src="https://codedigger.leongao.me/embed_dist.svg" alt="78 个开源仓库接手成本分布" width="1000" height="420"&gt;</pre>
+
+  <h2>2 · 榜单（1000×1110）</h2>
+  <img class="shot" src="/embed_rank.svg" alt="最好读的 15 个与最难啃的 8 个" width="1000" height="1110" loading="lazy">
+  <pre>&lt;img src="https://codedigger.leongao.me/embed_rank.svg" alt="接手成本榜单" width="1000" height="1110"&gt;</pre>
+
+  <h2>3 · 星图（star × 接手成本）</h2>
+  <img class="shot" src="https://github.com/leongaooo/open-source-read-cost/raw/main/chart.svg" alt="star 与接手成本的散点图" loading="lazy">
+  <p class="meta">这张在数据集仓库里，可以直接引 raw 链接，或者下载后自己托管。</p>
+
+  <h2>4 · 单个仓库的徽章</h2>
+  <p>每个仓库一枚 shields 风格徽章，写清「核心代码多少行 / 读通多久」。库作者可以直接贴进 README。</p>
+  <pre>&lt;img src="https://codedigger.leongao.me/badges/ai-nanoid.svg" alt="接手成本"&gt;</pre>
+  <p class="meta">完整清单在 <a href="/badges/">/badges/</a>，78 个仓库任选，右侧一键复制。</p>
+
+  <h2>5 · 自己算一个</h2>
+  <p>不在名单里的仓库，<a href="/appraise/">/appraise/</a> 输仓库名 10 秒出结论；在结果页可以直接复制那枚徽章的 Markdown。</p>
+
+  <div class="hr"></div>
+  <div class="foot">
+    数据：<a href="https://github.com/leongaooo/open-source-read-cost">leongaooo/open-source-read-cost</a>（CSV / JSON，逐条可核对口径）<br>
+    口径：剔掉测试、文档、构建产物、<code>*.d.ts</code> 后的核心行数 ÷ 每分钟 40 行，是下限。<br>
+    引用示例：接手成本（2026-12，n=78，中位 93 分钟），码探 CodeDigger，https://codedigger.leongao.me/embed/
+  </div>
+</div>
+</body>
+</html>

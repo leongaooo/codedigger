@@ -338,7 +338,9 @@ export function renderCardPage(input: CardPageInput): string {
     }
     return segs.at(-1).slice(0, 20);
   })();
-  const scopeRaw = (brief.lines.find((l) => l.key === 'scope')?.evidence ?? '').trim();
+  const scopeRawRaw = (brief.lines.find((l) => l.key === 'scope')?.evidence ?? '').trim();
+  // scope 为 "." 时原样拼会得到「主要写在 .」这种半句话，统一说成仓库根目录
+  const scopeRaw = scopeRawRaw === '.' ? '仓库根目录' : scopeRawRaw;
 
   const title = shortPath
     ? `${name} 源码怎么读：先看 ${shortPath}`
