@@ -87,6 +87,7 @@ h1 em{font-style:normal;color:var(--green)}
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
 
 /* 进度 */
+.step[hidden]{display:none}
 .step{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .step li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--faint);
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;transition:color .2s}
@@ -198,6 +199,18 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   td.path{color:#0b6}
   .report{margin-top:0}
 }
+
+.smp{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.smp a{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;padding:11px 15px;text-decoration:none;color:var(--text);border-top:1px solid var(--line)}
+.smp a:first-child{border-top:0}
+.smp a:hover{background:rgba(61,220,151,.06)}
+.smp .rn{font-family:ui-monospace,monospace;font-size:13.5px}
+.smp .rl{color:var(--faint);font-size:12px}
+.smp .rt{font-family:ui-monospace,monospace;font-size:13.5px;color:var(--green);text-align:right;white-space:nowrap}
+.smp .rt.hot{color:var(--red)}
+.smp .rt.warm{color:var(--amber)}
+.smphead{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 0}
+@media (prefers-color-scheme:light){.smp a:hover{background:rgba(0,150,100,.06)}}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"陌生仓库体检 · 码探 CodeDigger","url":"https://codedigger.leongao.me/appraise/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (browser)","description":"输入任意公开 GitHub 仓库，算出接手要读多久、测试撑不撑得住、先读哪几个文件；两个仓库可并排比较。浏览器直连 GitHub，不上传代码。","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"creator":{"@type":"Person","name":"LeonGao"}}</script>
@@ -243,7 +256,19 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     <span class="chip" data-slug="mrdoob/three.js">mrdoob/three.js</span>
   </div>
 
-  <ul class="step" id="step">
+  <div class="smphead">
+    <p class="hint" style="margin:0">已经量过的 78 个前端库里，抽五个看真实读数（点开是完整判定卡）：</p>
+    <a class="hint" href="../cards/" style="margin:0;text-decoration:none">全部 78 个 →</a>
+  </div>
+  <div class="smp">
+    <a href="../cards/lukeed-clsx.html"><span class="rn">lukeed/clsx <span class="rl">9.8k★ · 44 行</span></span><span class="rl">先读 src/index.js</span><span class="rt">1 分钟</span></a>
+    <a href="../cards/ai-nanoid.html"><span class="rn">ai/nanoid <span class="rl">27.2k★ · 264 行</span></span><span class="rl">一周能读透</span><span class="rt">7 分钟</span></a>
+    <a href="../cards/axios-axios.html"><span class="rn">axios/axios <span class="rl">109k★ · 1,042 行</span></span><span class="rl">半天，读完敢改</span><span class="rt">26 分钟</span></a>
+    <a href="../cards/lodash-lodash.html"><span class="rn">lodash/lodash <span class="rl">61.3k★ · 17,301 行</span></span><span class="rl">一个工作日</span><span class="rt warm">7.2 小时</span></a>
+    <a href="../cards/biomejs-biome.html"><span class="rn">biomejs/biome <span class="rl">26.4k★ · 17,960 行</span></span><span class="rl">已超通读范围</span><span class="rt hot">7.5 小时</span></a>
+  </div>
+
+  <ul class="step" id="step" hidden>
     <li data-k="meta"><span class="dot"></span>取仓库元数据</li>
     <li data-k="tree"><span class="dot"></span>拉全量文件树</li>
     <li data-k="calc"><span class="dot"></span>算体量与测试面</li>
@@ -425,6 +450,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   }
   function resetSteps(){
     [].forEach.call(stepEl.children, function(li){ li.className = ''; });
+    stepEl.hidden = false;
   }
 
   async function getJSON(url){
