@@ -213,7 +213,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <h1 class="headline">react 值不值得读？</h1>
 <p class="moved-note">地址已迁移（2026-12-20 核对）：GitHub 上现在叫 <a href="https://github.com/react/react" target="_blank" rel="noopener">react/react</a>。本卡读数记录的是迁移前抓取的那次快照。</p>
 
-    <p class="verdict">facebook/react 是多包仓库，主体在 packages/react-reconciler/，最重的是 packages/react-reconciler/src/ReactFiberWorkLoop.js。整仓手写实现 323,198 行，约是这一块的 18.4 倍——接手通常只需要上面这一块，其余按需再看。</p>
+    <p class="verdict">facebook/react 是多包仓库，主体在 packages/react-reconciler/，最重的是 packages/react-reconciler/src/ReactFiberWorkLoop.js。整仓手写实现 323,198 行，约是这一块的 18.4 倍——接手通常只需要上面这一块，其余按需再看。</p><p class="caliber" style="margin:14px 0 0;padding:11px 14px;border-left:2px solid #f5b453;background:rgba(245,180,83,.05);font-size:13px;line-height:1.7;color:#93a6ad">整仓行数这里有两套：下面判断里的占比按 GitHub 树接口折算（405,541 行），正文那句用逐文件复算的（323,198 行，差 20%）。要引用请用复算那个；两套都在，不藏。</p>
     <p class="about">React is a JavaScript library for building user interfaces.</p>
     <div class="stats">
       <span class="stat"><b>6388</b> 文件</span>

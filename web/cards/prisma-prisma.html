@@ -213,7 +213,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <h1 class="headline">prisma 值不值得读？</h1>
 <p class="moved-note">地址已迁移（2026-12-20 核对）：GitHub 上现在叫 <a href="https://github.com/prisma/orm" target="_blank" rel="noopener">prisma/orm</a>。本卡读数记录的是迁移前抓取的那次快照。</p>
 
-    <p class="verdict">prisma/prisma 是多包仓库，主体在 packages/3-targets/，最重的是 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts。整仓手写实现 364,542 行，约是这一块的 40.2 倍——接手通常只需要上面这一块，其余按需再看。</p>
+    <p class="verdict">prisma/prisma 是多包仓库，主体在 packages/3-targets/，最重的是 packages/3-targets/postgres/1-target/src/core/migrations/op-factory-call.ts。整仓手写实现 364,542 行，约是这一块的 40.2 倍——接手通常只需要上面这一块，其余按需再看。</p><p class="caliber" style="margin:14px 0 0;padding:11px 14px;border-left:2px solid #f5b453;background:rgba(245,180,83,.05);font-size:13px;line-height:1.7;color:#93a6ad">整仓行数这里有两套：下面判断里的占比按 GitHub 树接口折算（425,226 行），正文那句用逐文件复算的（364,542 行，差 14%）。要引用请用复算那个；两套都在，不藏。</p>
     <p class="about">Prisma 8 is a release candidate.</p>
     <div class="stats">
       <span class="stat"><b>12913</b> 文件</span>
