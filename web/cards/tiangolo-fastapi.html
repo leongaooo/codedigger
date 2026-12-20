@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>fastapi 源码怎么读：6.8 小时，先看 fastapi/routing.py · 码探</title>
-<meta name="description" content="tiangolo/fastapi，2997 个文件，核心代码在 fastapi/，共 24,002 行。先读 fastapi/routing.py。每条判断都回指源码，通读约 6.8 小时。">
+<title>fastapi 源码怎么读：6.8 小时，先看 routing.py · 码探</title>
+<meta name="description" content="tiangolo/fastapi，2,997 个文件，核心代码 16,297 行（不含测试与文档）。先读 fastapi/routing.py，一个人通读约 6.8 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/tiangolo-fastapi.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 fastapi/，24,002 行。54 个文件 · 被 1 个模块引用 · 占全仓 65%（分母 36,779 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/tiangolo-fastapi.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"tiangolo/fastapi 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"tiangolo/fastapi","codeRepository":"https://github.com/tiangolo/fastapi"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"tiangolo,fastapi,源码阅读,代码结构,架构"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"tiangolo/fastapi 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"tiangolo/fastapi","codeRepository":"https://github.com/fastapi/fastapi"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"tiangolo,fastapi,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -198,7 +198,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   a{color:#111}
 }</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"tiangolo/fastapi 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 fastapi/，24,002 行。54 个文件 · 被 1 个模块引用 · 占全仓 65%（分母 36,779 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"tiangolo/fastapi 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 fastapi/routing.py。7,000 行；被引用最多的是 fastapi/__init__.py（738 处），那是被复用的工具，不是骨架"}}]}</script>
-</head>
+<style>.moved-note{background:#20140f;border-left:3px solid #f5b453;padding:10px 14px;margin:14px 0;color:#f0d9b5;font-size:14px;line-height:1.6}.moved-note a{color:#f5b453}</style></head>
 <body>
 <div class="edge"></div>
 <div class="wrap">
@@ -211,6 +211,8 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>tiangolo/fastapi</b> · 可安装的库</div>
     <h1 class="headline">fastapi 值不值得读？</h1>
+<p class="moved-note">地址已迁移（2026-12-20 核对）：GitHub 上现在叫 <a href="https://github.com/fastapi/fastapi" target="_blank" rel="noopener">fastapi/fastapi</a>。本卡读数记录的是迁移前抓取的那次快照。</p>
+
     <p class="verdict">tiangolo/fastapi 是可安装的库，主体在 fastapi/，最重的是 fastapi/routing.py</p>
     <p class="about">FastAPI framework, high performance, easy to learn, fast to code, ready for production Documentation:…</p>
     <div class="stats">
@@ -242,7 +244,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">7,000 行；被引用最多的是 fastapi/__init__.py（738 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/tiangolo/fastapi/blob/a11076c/fastapi/routing.py#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">fastapi/routing.py ↗</a>
+            <a class="ev ev-go" href="https://github.com/fastapi/fastapi/blob/a11076c/fastapi/routing.py#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">fastapi/routing.py ↗</a>
           </div>
             <details class="src">
               <summary>看它读到的原文 · fastapi/routing.py</summary>
@@ -286,7 +288,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">运行环境 python &gt;=3.11 · 主要是 starlette&gt;=1.6.0 / anyio&gt;=4.1.0 / pydantic&gt;=2.9.0 等 7 个</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/tiangolo/fastapi/blob/a11076c/pyproject.toml#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">pyproject.toml ↗</a>
+            <a class="ev ev-go" href="https://github.com/fastapi/fastapi/blob/a11076c/pyproject.toml#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">pyproject.toml ↗</a>
           </div>
         </div>
       </article>
@@ -308,7 +310,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">7,000 行，是全仓最大的单文件；它被 19 个文件引用，动之前先看这 19 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/tiangolo/fastapi/blob/a11076c/fastapi/routing.py#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">fastapi/routing.py ↗</a>
+            <a class="ev ev-go" href="https://github.com/fastapi/fastapi/blob/a11076c/fastapi/routing.py#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">fastapi/routing.py ↗</a>
           </div>
         </div>
       </article>
@@ -382,7 +384,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
     <a class="btn" href="../appraise/?repo=tiangolo%2Ffastapi">换个仓库再判一次 →</a>
-    <a class="btn ghost" href="https://github.com/tiangolo/fastapi" rel="nofollow noopener">看源码</a>
+    <a class="btn ghost" href="https://github.com/fastapi/fastapi" rel="nofollow noopener">看源码</a>
     <a class="btn ghost" href="./method.html">这些判断怎么算的</a>
   </div>
 
@@ -391,5 +393,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "tiangolo/fastapi", "slug": "tiangolo-fastapi.html", "coreLines": 16297, "coreMinutes": 407.425, "keyPath": "fastapi/routing.py", "lines": 36779, "movedTo": "fastapi/fastapi"}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

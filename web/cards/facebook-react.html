@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>react 源码怎么读：7.3 小时，先看 ReactFiberWorkLoop.j · 码探</title>
-<meta name="description" content="facebook/react，6388 个文件，核心代码在 packages/react-reconciler/，共 51,027 行。先读 packages/react-reconciler/src/ReactFiberWorkLoop.js。每条判断都回指源码，通读约 7.3 小时。">
+<title>react 源码怎么读：7.3 小时，先看 ReactFiberWorkLoop.js · 码探</title>
+<meta name="description" content="facebook/react，6,388 个文件，核心代码 17,537 行（不含测试与文档）。先读 packages/react-reconciler/src/ReactFiberWorkLoop.js，一个人通读约 7.3 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/facebook-react.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 packages/react-reconciler/，51,027 行。94 个文件 · 占全仓 13%（分母 405,541 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/facebook-react.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"facebook/react 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"facebook/react","codeRepository":"https://github.com/facebook/react"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"facebook,react,源码阅读,代码结构,架构"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"facebook/react 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"facebook/react","codeRepository":"https://github.com/react/react"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"facebook,react,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -198,7 +198,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   a{color:#111}
 }</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"facebook/react 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 packages/react-reconciler/，51,027 行。94 个文件 · 占全仓 13%（分母 405,541 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"facebook/react 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 packages/react-reconciler/src/ReactFiberWorkLoop.js。5,640 行；被引用最多的是 compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts（60 处），那是被复用的工具，不是骨架"}}]}</script>
-</head>
+<style>.moved-note{background:#20140f;border-left:3px solid #f5b453;padding:10px 14px;margin:14px 0;color:#f0d9b5;font-size:14px;line-height:1.6}.moved-note a{color:#f5b453}</style></head>
 <body>
 <div class="edge"></div>
 <div class="wrap">
@@ -211,7 +211,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>facebook/react</b> · 多包仓库</div>
     <h1 class="headline">react 值不值得读？</h1>
-    <p class="verdict">facebook/react 是多包仓库，主体在 packages/react-reconciler/，最重的是 packages/react-reconciler/src/ReactFiberWorkLoop.js</p>
+<p class="moved-note">地址已迁移（2026-12-20 核对）：GitHub 上现在叫 <a href="https://github.com/react/react" target="_blank" rel="noopener">react/react</a>。本卡读数记录的是迁移前抓取的那次快照。</p>
+
+    <p class="verdict">facebook/react 是多包仓库，主体在 packages/react-reconciler/，最重的是 packages/react-reconciler/src/ReactFiberWorkLoop.js。整仓手写实现 323,198 行，约是这一块的 18.4 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">React is a JavaScript library for building user interfaces.</p>
     <div class="stats">
       <span class="stat"><b>6388</b> 文件</span>
@@ -242,7 +244,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">5,640 行；被引用最多的是 compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts（60 处），那是被复用的工具，不是骨架</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/facebook/react/blob/bd1b10d/packages/react-reconciler/src/ReactFiberWorkLoop.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/react-reconciler/src/ReactFiberWorkLoop.js ↗</a>
+            <a class="ev ev-go" href="https://github.com/react/react/blob/bd1b10d/packages/react-reconciler/src/ReactFiberWorkLoop.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/react-reconciler/src/ReactFiberWorkLoop.js ↗</a>
           </div>
             <details class="src">
               <summary>看它读到的原文 · packages/react-reconciler/src/ReactFiberWorkLoop.js</summary>
@@ -286,7 +288,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">带 postinstall: node ./scripts/flow/createFlowConfigs.js 安装期脚本</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/facebook/react/blob/bd1b10d/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
+            <a class="ev ev-go" href="https://github.com/react/react/blob/bd1b10d/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
           </div>
         </div>
       </article>
@@ -308,7 +310,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">8,681 行，是全仓最大的单文件；它被 6 个文件引用，动之前先看这 6 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/facebook/react/blob/bd1b10d/packages/react-server/src/ReactFlightServer.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/react-server/src/ReactFlightServer.js ↗</a>
+            <a class="ev ev-go" href="https://github.com/react/react/blob/bd1b10d/packages/react-server/src/ReactFlightServer.js#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">packages/react-server/src/ReactFlightServer.js ↗</a>
           </div>
             <details class="src">
               <summary>看它读到的原文 · packages/react-server/src/ReactFlightServer.js</summary>
@@ -422,7 +424,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
     <a class="btn" href="../appraise/?repo=facebook%2Freact">换个仓库再判一次 →</a>
-    <a class="btn ghost" href="https://github.com/facebook/react" rel="nofollow noopener">看源码</a>
+    <a class="btn ghost" href="https://github.com/react/react" rel="nofollow noopener">看源码</a>
     <a class="btn ghost" href="./method.html">这些判断怎么算的</a>
   </div>
 
@@ -431,5 +433,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "facebook/react", "slug": "facebook-react.html", "coreLines": 17537, "coreMinutes": 438.425, "keyPath": "compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts", "lines": 405541, "movedTo": "react/react"}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

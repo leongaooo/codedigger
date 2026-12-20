@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kit 源码怎么读：2.7 小时，先看 client/client.js · 码探</title>
-<meta name="description" content="sveltejs/kit，1977 个文件，核心代码在 packages/kit/，共 42,490 行。先读 packages/kit/src/runtime/client/client.js。每条判断都回指源码，通读约 2.7 小时。">
+<title>kit 源码怎么读：2.7 小时，先看 client.js · 码探</title>
+<meta name="description" content="sveltejs/kit，1,977 个文件，核心代码 6,481 行（不含测试与文档）。先读 packages/kit/src/runtime/client/client.js，一个人通读约 2.7 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/sveltejs-kit.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>sveltejs/kit</b> · 多包仓库</div>
     <h1 class="headline">kit 值不值得读？</h1>
-    <p class="verdict">sveltejs/kit 是多包仓库，主体在 packages/kit/，最重的是 packages/kit/src/runtime/client/client.js</p>
+    <p class="verdict">sveltejs/kit 是多包仓库，主体在 packages/kit/，最重的是 packages/kit/src/runtime/client/client.js。整仓手写实现 47,001 行，约是这一块的 7.3 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">Svelte is an MIT-licensed open source project with its ongoing development made possible entirely by fantastic…</p>
     <div class="stats">
       <span class="stat"><b>1977</b> 文件</span>
@@ -384,5 +384,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "sveltejs/kit", "slug": "sveltejs-kit.html", "coreLines": 6481, "coreMinutes": 162.025, "keyPath": "packages/kit/src/messages/server-errors.js", "lines": 50359, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

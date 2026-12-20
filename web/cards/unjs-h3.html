@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>h3 源码怎么读：52 分钟，先看 src/index.ts · 码探</title>
-<meta name="description" content="unjs/h3，239 个文件，核心代码在 src/，共 14,916 行。先读 src/index.ts。每条判断都回指源码，通读约 52 分钟。">
+<title>h3 源码怎么读：52 分钟，先看 index.ts · 码探</title>
+<meta name="description" content="unjs/h3，239 个文件，核心代码 2,074 行（不含测试与文档）。先读 src/index.ts，一个人通读约 52 分钟。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/unjs-h3.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -23,7 +23,7 @@
 <meta property="og:description" content="主体在 src/，14,916 行。86 个文件 · 占全仓 100%（分母 14,916 行，只算代码，不含测试与文档）">
 <meta property="og:url" content="https://codedigger.leongao.me/cards/unjs-h3.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/h3 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"unjs/h3","codeRepository":"https://github.com/unjs/h3"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"unjs,h3,源码阅读,代码结构,架构"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"unjs/h3 源码怎么读","about":{"@type":"SoftwareSourceCode","name":"unjs/h3","codeRepository":"https://github.com/h3js/h3"},"datePublished":"2026-12-13","author":{"@type":"Organization","name":"码探 CodeDigger"},"publisher":{"@type":"Organization","name":"码探 CodeDigger","url":"https://codedigger.leongao.me"},"dateModified":"2026-12-13","inLanguage":"zh-CN","keywords":"unjs,h3,源码阅读,代码结构,架构"}</script>
 <style>:root{
   --page:#070a0c;--bg:#0e1316;--panel:#111a1e;--panel2:#182329;
   --line:#243138;--soft:#1a242a;
@@ -198,7 +198,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   a{color:#111}
 }</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"unjs/h3 的代码主体在哪？","acceptedAnswer":{"@type":"Answer","text":"主体在 src/，14,916 行。86 个文件 · 占全仓 100%（分母 14,916 行，只算代码，不含测试与文档）"}},{"@type":"Question","name":"unjs/h3 的源码从哪个文件开始读？","acceptedAnswer":{"@type":"Answer","text":"先读 src/index.ts。全仓 70 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动"}}]}</script>
-</head>
+<style>.moved-note{background:#20140f;border-left:3px solid #f5b453;padding:10px 14px;margin:14px 0;color:#f0d9b5;font-size:14px;line-height:1.6}.moved-note a{color:#f5b453}</style></head>
 <body>
 <div class="edge"></div>
 <div class="wrap">
@@ -211,7 +211,9 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>unjs/h3</b> · 多包仓库</div>
     <h1 class="headline">h3 值不值得读？</h1>
-    <p class="verdict">unjs/h3 是多包仓库，主体在 src/，地基是 src/index.ts</p>
+<p class="moved-note">地址已迁移（2026-12-20 核对）：GitHub 上现在叫 <a href="https://github.com/h3js/h3" target="_blank" rel="noopener">h3js/h3</a>。本卡读数记录的是迁移前抓取的那次快照。</p>
+
+    <p class="verdict">unjs/h3 是多包仓库，主体在 src/，地基是 src/index.ts。整仓手写实现 15,418 行，约是这一块的 7.4 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">H3 (pronounced as /eɪtʃθriː/, like h-3) is a minimal h(ttp) framework built for high performance and portability.</p>
     <div class="stats">
       <span class="stat"><b>239</b> 文件</span>
@@ -242,7 +244,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">全仓 70 处引用指向它——对外的东西都从这里出去，它一改，这些地方都要跟着动</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/unjs/h3/blob/13f2211/src/index.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/index.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/h3js/h3/blob/13f2211/src/index.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/index.ts ↗</a>
           </div>
             <details class="src">
               <summary>看它读到的原文 · src/index.ts</summary>
@@ -286,7 +288,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">运行环境 node &gt;=20.19.0 · 带类型声明 · 主要是 rou3 / srvx</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/unjs/h3/blob/13f2211/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
+            <a class="ev ev-go" href="https://github.com/h3js/h3/blob/13f2211/package.json#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">package.json ↗</a>
           </div>
         </div>
       </article>
@@ -308,7 +310,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
           <p class="detail">631 行，是全仓最大的单文件；它被 8 个文件引用，动之前先看这 8 处能不能一起改</p>
           <div class="meta">
             <span class="basis">代码事实</span>
-            <a class="ev ev-go" href="https://github.com/unjs/h3/blob/13f2211/src/utils/request.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/utils/request.ts ↗</a>
+            <a class="ev ev-go" href="https://github.com/h3js/h3/blob/13f2211/src/utils/request.ts#L1-L30" target="_blank" rel="noopener noreferrer" title="在 GitHub 上看这个文件">src/utils/request.ts ↗</a>
           </div>
             <details class="src">
               <summary>看它读到的原文 · src/utils/request.ts</summary>
@@ -408,7 +410,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <div class="cta">
     <p>这张卡是机器读代码读出来的，不是读后感：路径和行号来自检索命中并回读校验，读不到的地方写"不知道"。</p>
     <a class="btn" href="../appraise/?repo=unjs%2Fh3">换个仓库再判一次 →</a>
-    <a class="btn ghost" href="https://github.com/unjs/h3" rel="nofollow noopener">看源码</a>
+    <a class="btn ghost" href="https://github.com/h3js/h3" rel="nofollow noopener">看源码</a>
     <a class="btn ghost" href="./method.html">这些判断怎么算的</a>
   </div>
 
@@ -417,5 +419,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "unjs/h3", "slug": "unjs-h3.html", "coreLines": 2074, "coreMinutes": 51.85, "keyPath": "src/index.ts", "lines": 14916, "movedTo": "h3js/h3"}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

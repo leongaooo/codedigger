@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>core 源码怎么读：2.7 小时，先看 src/component.ts · 码探</title>
-<meta name="description" content="vuejs/core，589 个文件，核心代码在 packages/runtime-core/，共 21,732 行。先读 packages/runtime-core/src/component.ts。每条判断都回指源码，通读约 2.7 小时。">
+<title>core 源码怎么读：2.7 小时，先看 component.ts · 码探</title>
+<meta name="description" content="vuejs/core，589 个文件，核心代码 6,531 行（不含测试与文档）。先读 packages/runtime-core/src/component.ts，一个人通读约 2.7 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/vuejs-core.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>vuejs/core</b> · 多包仓库</div>
     <h1 class="headline">core 值不值得读？</h1>
-    <p class="verdict">vuejs/core 是多包仓库，主体在 packages/runtime-core/，地基是 packages/runtime-core/src/component.ts</p>
+    <p class="verdict">vuejs/core 是多包仓库，主体在 packages/runtime-core/，地基是 packages/runtime-core/src/component.ts。整仓手写实现 66,402 行，约是这一块的 10.2 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">Vue.js is an MIT-licensed open source project with its ongoing development made possible entirely by the support of…</p>
     <div class="stats">
       <span class="stat"><b>589</b> 文件</span>
@@ -434,5 +434,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "vuejs/core", "slug": "vuejs-core.html", "coreLines": 6531, "coreMinutes": 163.275, "keyPath": "packages/runtime-core/src/component.ts", "lines": 58782, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

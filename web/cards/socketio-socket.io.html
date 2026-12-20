@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>socket.io 源码怎么读：1.4 小时，先看 lib/index.ts · 码探</title>
-<meta name="description" content="socketio/socket.io，317 个文件，核心代码在 packages/socket.io/，共 4,947 行。先读 packages/socket.io/lib/index.ts。每条判断都回指源码，通读约 1.4 小时。">
+<title>socket.io 源码怎么读：1.4 小时，先看 index.ts · 码探</title>
+<meta name="description" content="socketio/socket.io，317 个文件，核心代码 3,335 行（不含测试与文档）。先读 packages/socket.io/lib/index.ts，一个人通读约 1.4 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/socketio-socket.io.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>socketio/socket.io</b> · 多包仓库</div>
     <h1 class="headline">socket.io 值不值得读？</h1>
-    <p class="verdict">socketio/socket.io 是多包仓库，主体在 packages/socket.io/，最重的是 packages/socket.io/lib/index.ts</p>
+    <p class="verdict">socketio/socket.io 是多包仓库，主体在 packages/socket.io/，最重的是 packages/socket.io/lib/index.ts。整仓手写实现 25,450 行，约是这一块的 7.6 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">Please check our documentation here.</p>
     <div class="stats">
       <span class="stat"><b>317</b> 文件</span>
@@ -384,5 +384,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "socketio/socket.io", "slug": "socketio-socket.io.html", "coreLines": 3335, "coreMinutes": 83.375, "keyPath": "packages/engine.io/lib/transport.ts", "lines": 20206, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

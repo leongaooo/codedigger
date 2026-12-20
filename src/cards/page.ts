@@ -523,6 +523,15 @@ ${ogMeta(origin, `/cards/${slug}.html`, title, desc)}
     <a href="../">${esc(origin.replace(/^https?:\/\//, ''))}</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">${JSON.stringify({
+    repo: `${owner}/${name}`,
+    slug: `${owner}-${name}.html`,
+    coreLines: card.route?.coreLines ?? null,
+    coreMinutes: card.route?.coreMinutes ?? null,
+    keyPath: card.route?.steps?.[0]?.path ?? null,
+    lines: size.lines,
+  }).replace(/</g, '\u003c')}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>`;
 }

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mobx 源码怎么读：27 分钟，先看 src/transform.ts · 码探</title>
-<meta name="description" content="mobxjs/mobx，286 个文件，核心代码在 packages/mobx/，共 4,659 行。先读 packages/mobx-react-plugin/src/transform.ts。每条判断都回指源码，通读约 27 分钟。">
+<title>mobx 源码怎么读：27 分钟，先看 transform.ts · 码探</title>
+<meta name="description" content="mobxjs/mobx，286 个文件，核心代码 1,075 行（不含测试与文档）。先读 packages/mobx-react-plugin/src/transform.ts，一个人通读约 27 分钟。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/mobxjs-mobx.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>mobxjs/mobx</b> · 多包仓库</div>
     <h1 class="headline">mobx 值不值得读？</h1>
-    <p class="verdict">mobxjs/mobx 是多包仓库，主体在 packages/mobx/，最重的是 packages/mobx-react-plugin/src/transform.ts</p>
+    <p class="verdict">mobxjs/mobx 是多包仓库，主体在 packages/mobx/，最重的是 packages/mobx-react-plugin/src/transform.ts。整仓手写实现 11,407 行，约是这一块的 10.6 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">Automatically.</p>
     <div class="stats">
       <span class="stat"><b>286</b> 文件</span>
@@ -392,5 +392,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "mobxjs/mobx", "slug": "mobxjs-mobx.html", "coreLines": 1075, "coreMinutes": 26.875, "keyPath": "packages/mobx/src/internal.ts", "lines": 7828, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

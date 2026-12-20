@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>redux-toolkit 源码怎么读：2.2 小时，先看 core/apiState.ts · 码探</title>
-<meta name="description" content="reduxjs/redux-toolkit，487 个文件，核心代码在 packages/toolkit/，共 28,575 行。先读 packages/toolkit/src/query/core/apiState.ts。每条判断都回指源码，通读约 2.2 小时。">
+<title>redux-toolkit 源码怎么读：2.2 小时，先看 apiState.ts · 码探</title>
+<meta name="description" content="reduxjs/redux-toolkit，487 个文件，核心代码 5,293 行（不含测试与文档）。先读 packages/toolkit/src/query/core/apiState.ts，一个人通读约 2.2 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/reduxjs-redux-toolkit.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>reduxjs/redux-toolkit</b> · 多包仓库</div>
     <h1 class="headline">redux-toolkit 值不值得读？</h1>
-    <p class="verdict">reduxjs/redux-toolkit 是多包仓库，主体在 packages/toolkit/，地基是 packages/toolkit/src/query/core/apiState.ts</p>
+    <p class="verdict">reduxjs/redux-toolkit 是多包仓库，主体在 packages/toolkit/，地基是 packages/toolkit/src/query/core/apiState.ts。整仓手写实现 28,320 行，约是这一块的 5.4 倍——接手通常只需要上面这一块，其余按需再看。</p>
     
     <div class="stats">
       <span class="stat"><b>487</b> 文件</span>
@@ -421,5 +421,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "reduxjs/redux-toolkit", "slug": "reduxjs-redux-toolkit.html", "coreLines": 5293, "coreMinutes": 132.325, "keyPath": "packages/toolkit/src/query/core/apiState.ts", "lines": 32184, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

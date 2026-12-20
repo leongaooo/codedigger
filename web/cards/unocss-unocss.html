@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>unocss 源码怎么读：1.8 小时，先看 src/generator.ts · 码探</title>
-<meta name="description" content="unocss/unocss，1185 个文件，核心代码在 packages-presets/preset-wind4/，共 7,955 行。先读 packages-engine/core/src/generator.ts。每条判断都回指源码，通读约 1.8 小时。">
+<title>unocss 源码怎么读：1.8 小时，先看 generator.ts · 码探</title>
+<meta name="description" content="unocss/unocss，1,185 个文件，核心代码 4,267 行（不含测试与文档）。先读 packages-engine/core/src/generator.ts，一个人通读约 1.8 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/unocss-unocss.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>unocss/unocss</b> · 多包仓库</div>
     <h1 class="headline">unocss 值不值得读？</h1>
-    <p class="verdict">unocss/unocss 是多包仓库，主体在 packages-presets/preset-wind4/，最重的是 packages-engine/core/src/generator.ts</p>
+    <p class="verdict">unocss/unocss 是多包仓库，主体在 packages-presets/preset-wind4/，最重的是 packages-engine/core/src/generator.ts。整仓手写实现 43,022 行，约是这一块的 10.1 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">packages-presets/unocss/README.md</p>
     <div class="stats">
       <span class="stat"><b>1185</b> 文件</span>
@@ -391,5 +391,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "unocss/unocss", "slug": "unocss-unocss.html", "coreLines": 4267, "coreMinutes": 106.675, "keyPath": "packages-engine/core/src/generator.ts", "lines": 43579, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

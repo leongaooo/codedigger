@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>headlessui 源码怎么读：1.6 小时，先看 combobox.tsx · 码探</title>
-<meta name="description" content="tailwindlabs/headlessui，403 个文件，核心代码在 packages/@headlessui-react/，共 18,389 行。先读 packages/@headlessui-react/src/components/combobox/combobox.tsx。每条判断都回指源码，通读约 1.6 小时。">
+<title>headlessui 源码怎么读：1.6 小时，先看 types.ts · 码探</title>
+<meta name="description" content="tailwindlabs/headlessui，403 个文件，核心代码 3,915 行（不含测试与文档）。先读 packages/@headlessui-react/src/types.ts，一个人通读约 1.6 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/tailwindlabs-headlessui.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>tailwindlabs/headlessui</b> · 多包仓库</div>
     <h1 class="headline">headlessui 值不值得读？</h1>
-    <p class="verdict">tailwindlabs/headlessui 是多包仓库，主体在 packages/@headlessui-react/，最重的是 packages/@headlessui-react/src/components/combobox/combobox.tsx</p>
+    <p class="verdict">tailwindlabs/headlessui 是多包仓库，主体在 packages/@headlessui-react/，最重的是 packages/@headlessui-react/src/components/combobox/combobox.tsx。整仓手写实现 40,179 行，约是这一块的 10.3 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">Headless UI A set of completely unstyled, fully accessible UI components, designed to integrate beautifully with…</p>
     <div class="stats">
       <span class="stat"><b>403</b> 文件</span>
@@ -384,5 +384,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "tailwindlabs/headlessui", "slug": "tailwindlabs-headlessui.html", "coreLines": 3915, "coreMinutes": 97.875, "keyPath": "packages/@headlessui-react/src/types.ts", "lines": 34629, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

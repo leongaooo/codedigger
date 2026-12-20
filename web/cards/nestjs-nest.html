@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nest 源码怎么读：1.9 小时，先看 injector/injector.ts · 码探</title>
-<meta name="description" content="nestjs/nest，2695 个文件，核心代码在 packages/core/，共 23,921 行。先读 packages/core/injector/injector.ts。每条判断都回指源码，通读约 1.9 小时。">
+<title>nest 源码怎么读：1.9 小时，先看 injector.ts · 码探</title>
+<meta name="description" content="nestjs/nest，2,695 个文件，核心代码 4,613 行（不含测试与文档）。先读 packages/core/injector/injector.ts，一个人通读约 1.9 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/nestjs-nest.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>nestjs/nest</b> · 多包仓库</div>
     <h1 class="headline">nest 值不值得读？</h1>
-    <p class="verdict">nestjs/nest 是多包仓库，主体在 packages/core/，最重的是 packages/core/injector/injector.ts</p>
+    <p class="verdict">nestjs/nest 是多包仓库，主体在 packages/core/，最重的是 packages/core/injector/injector.ts。整仓手写实现 99,728 行，约是这一块的 21.6 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">However, on the server-side, while there are a lot of superb libraries, helpers, and tools for Node, none of them…</p>
     <div class="stats">
       <span class="stat"><b>2695</b> 文件</span>
@@ -424,5 +424,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "nestjs/nest", "slug": "nestjs-nest.html", "coreLines": 4613, "coreMinutes": 115.325, "keyPath": "packages/core/injector/instance-wrapper.ts", "lines": 87230, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>

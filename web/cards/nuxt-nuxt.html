@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nuxt 源码怎么读：1.7 小时，先看 asyncData.ts · 码探</title>
-<meta name="description" content="nuxt/nuxt，2209 个文件，核心代码在 packages/nuxt/，共 45,496 行。先读 packages/nuxt/src/app/composables/asyncData.ts。每条判断都回指源码，通读约 1.7 小时。">
+<meta name="description" content="nuxt/nuxt，2,209 个文件，核心代码 3,984 行（不含测试与文档）。先读 packages/nuxt/src/app/composables/asyncData.ts，一个人通读约 1.7 小时。每条判断都回指源码。">
 <link rel="canonical" href="https://codedigger.leongao.me/cards/nuxt-nuxt.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="码探 CodeDigger">
@@ -211,7 +211,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
   <header class="hero">
     <div class="reponame"><b>nuxt/nuxt</b> · 多包仓库</div>
     <h1 class="headline">nuxt 值不值得读？</h1>
-    <p class="verdict">nuxt/nuxt 是多包仓库，主体在 packages/nuxt/，最重的是 packages/nuxt/src/app/composables/asyncData.ts</p>
+    <p class="verdict">nuxt/nuxt 是多包仓库，主体在 packages/nuxt/，最重的是 packages/nuxt/src/app/composables/asyncData.ts。整仓手写实现 98,700 行，约是这一块的 24.8 倍——接手通常只需要上面这一块，其余按需再看。</p>
     <p class="about">Nuxt is a free and open-source framework with an intuitive and extendable way to create type-safe, performant and…</p>
     <div class="stats">
       <span class="stat"><b>2209</b> 文件</span>
@@ -428,5 +428,7 @@ footer{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--soft);color:v
     <a href="../">codedigger.leongao.me</a>
   </footer>
 </div>
+<script id="cd-shot-data" type="application/json">{"repo": "nuxt/nuxt", "slug": "nuxt-nuxt.html", "coreLines": 3984, "coreMinutes": 99.6, "keyPath": "packages/nuxt/src/app/nuxt.ts", "lines": 90843, "movedTo": null}</script>
+<script src="./shot.js" defer></script>
 </body>
 </html>
