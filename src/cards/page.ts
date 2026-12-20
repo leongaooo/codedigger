@@ -532,6 +532,7 @@ ${ogMeta(origin, `/cards/${slug}.html`, title, desc)}
     files: size.files,
   }).replace(/</g, '\u003c')}</script>
 <script src="./shot.js" defer></script>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>`;
 }

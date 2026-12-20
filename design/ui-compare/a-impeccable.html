@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案 A · impeccable 打法</title>
+<style>
+:root{
+  --page:#080b0d; --surface:#0e1215; --raised:#141a1e;
+  --line:#232c31; --line-2:#1a2226;
+  --ink:#e9eef0; --ink-2:#a8b6bc; --ink-3:#7d8c93;
+  --accent:#3ddc97; --accent-dim:#1f6f52;
+  --warn:#f5b453;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+  --r:10px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --z-sticky:40; --z-modal:60;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+::selection{background:var(--accent-dim);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ── 顶栏：一条线，一个层级 ── */
+.bar{
+  position:sticky;top:0;z-index:var(--z-sticky);
+  display:flex;align-items:center;gap:16px;
+  height:52px;padding:0 22px;
+  background:color-mix(in srgb,var(--page) 88%,transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line-2);
+}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.01em;font-size:14px;flex:none}
+.brand i{width:8px;height:8px;border-radius:2px;background:var(--accent);display:block}
+.bar nav{display:flex;gap:20px;margin-left:auto;font-size:13px}
+.bar nav a{color:var(--ink-3);text-decoration:none;transition:color .18s var(--ease)}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a:first-child{color:var(--ink-2)}
+
+/* ── 主体：单列，一条阅读轴 ── */
+main{max-width:760px;margin:0 auto;padding:0 22px}
+
+.hero{padding:76px 0 44px;border-bottom:1px solid var(--line-2)}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:22px;
+}
+.kicker::before{content:"";width:18px;height:1px;background:var(--accent)}
+h1{
+  margin:0 0 18px;
+  font-size:clamp(2rem,5.2vw,3.15rem);
+  line-height:1.14;letter-spacing:-.022em;font-weight:680;
+  text-wrap:balance;
+}
+.lede{margin:0 0 32px;max-width:56ch;color:var(--ink-2);font-size:16.5px;line-height:1.7}
+
+.field{display:flex;gap:10px;max-width:560px}
+.field input{
+  flex:1;min-width:0;height:46px;padding:0 16px;
+  font:inherit;font-size:14.5px;
+  color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);
+  transition:border-color .18s var(--ease),background-color .18s var(--ease);
+}
+.field input::placeholder{color:var(--ink-3)}
+.field input:hover{border-color:#2e3a40}
+.field input:focus{outline:none;border-color:var(--accent);background:var(--raised)}
+.field button{
+  flex:none;height:46px;padding:0 22px;
+  font:inherit;font-size:14.5px;font-weight:600;
+  color:#04150e;background:var(--accent);border:0;border-radius:var(--r);
+  cursor:pointer;
+  transition:transform .12s var(--ease),filter .18s var(--ease);
+}
+.field button:hover{filter:brightness(1.08)}
+.field button:active{transform:scale(.975)}
+.note{margin:16px 0 0;font-size:13.5px;color:var(--ink-3);max-width:58ch}
+.note a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+
+/* ── 判定卡：不是卡片，是四条带编号的条目 ── */
+.sect{padding:52px 0;border-bottom:1px solid var(--line-2)}
+.sect-head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px}
+.sect-head h2{margin:0;font-size:19px;font-weight:620;letter-spacing:-.01em}
+.sect-head span{font-size:12.5px;color:var(--ink-3)}
+
+.judge{display:grid;gap:0;border-left:1px solid var(--line);margin-left:2px}
+.judge div{
+  position:relative;padding:16px 0 16px 24px;
+  border-bottom:1px solid var(--line-2);
+}
+.judge div:last-child{border-bottom:0}
+.judge div::before{
+  content:"";position:absolute;left:-4px;top:26px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--page);border:1px solid var(--line);
+  transition:background-color .2s var(--ease),border-color .2s var(--ease);
+}
+.judge div:hover::before{background:var(--accent);border-color:var(--accent)}
+.judge b{display:block;font-size:15.5px;font-weight:600;margin-bottom:3px}
+.judge p{margin:0;font-size:14.5px;color:var(--ink-2);max-width:62ch}
+
+/* ── 样本 ── */
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.samples a{
+  padding:7px 13px;font-family:var(--mono);font-size:12.5px;
+  color:var(--ink-2);text-decoration:none;
+  border:1px solid var(--line);border-radius:999px;
+  transition:color .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease);
+}
+.samples a:hover{color:var(--ink);border-color:#33424a;background:var(--surface)}
+.samples a b{font-weight:500;color:var(--ink)}
+
+/* ── 目录：对齐的表格，不用盒子 ── */
+.toc{display:grid;gap:0}
+.toc a{
+  display:flex;align-items:baseline;gap:16px;
+  padding:11px 0;text-decoration:none;
+  border-bottom:1px solid var(--line-2);
+  transition:padding-left .18s var(--ease),border-color .18s var(--ease);
+}
+.toc a:hover{padding-left:6px;border-color:var(--line)}
+.toc .n{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);width:20px;flex:none}
+.toc .t{font-size:15px;font-weight:500}
+.toc .d{margin-left:auto;text-align:right;font-size:13px;color:var(--ink-3);max-width:52%}
+
+/* ── 目标分栏：两列，靠间距分，不靠边框 ── */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 44px}
+.goal{padding:18px 0;border-bottom:1px solid var(--line-2)}
+.goal h3{margin:0 0 6px;font-size:14.5px;font-weight:600}
+.goal p{margin:0;font-size:13.5px;line-height:2;color:var(--ink-3)}
+.goal a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent;transition:color .16s var(--ease),border-color .16s var(--ease)}
+.goal a:hover{color:var(--accent);border-color:var(--accent-dim)}
+
+/* ── 证据：数字是唯一的视觉重量 ── */
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:2px;margin:0}
+.proof div{padding:20px 0 20px 20px;border-left:1px solid var(--line)}
+.proof b{display:block;font-family:var(--mono);font-size:26px;font-weight:500;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+.proof b em{font-style:normal;color:var(--accent)}
+.proof span{display:block;margin-top:5px;font-size:12.5px;color:var(--ink-3);line-height:1.5}
+
+footer{
+  max-width:760px;margin:0 auto;padding:34px 22px 64px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  font-size:12.5px;color:var(--ink-3);
+}
+footer .sp{margin-left:auto;font-family:var(--mono)}
+
+@media (max-width:640px){
+  .hero{padding:48px 0 36px}
+  .bar{padding:0 16px;gap:12px}
+  .bar nav{display:none}
+  .sect{padding:40px 0}
+  .sect-head{flex-direction:column;align-items:flex-start;gap:4px}
+  .field{flex-direction:column}
+  .field button{width:100%}
+  .toc a{display:grid;grid-template-columns:20px 1fr;gap:2px 12px;align-items:start}
+  .toc .d{display:block;grid-column:2;text-align:left;margin-left:0;max-width:none}
+  .goals{gap:0}
+  .proof{grid-template-columns:1fr}
+  .proof div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><i></i>码探 CodeDigger</div>
+  <nav>
+    <a href="#">开始读</a>
+    <a href="#">判定卡库</a>
+    <a href="#">星图</a>
+    <a href="#">实战记录</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="kicker">78 个热门仓库 · 接手成本数据集</span>
+    <h1>打开一个仓库，<br>先出一份体检报告</h1>
+    <p class="lede">不用想问题。五条判断，每条都能点回代码；再给一份“读完要多久”的预算。</p>
+
+    <div class="field">
+      <input placeholder="owner/repo，比如 sindresorhus/is" aria-label="GitHub 仓库">
+      <button type="button">出一张卡</button>
+    </div>
+    <p class="note">公开仓库都行，不用注册，不出网也能算——全部在你浏览器里跑。选型纠结时把两个候选填进去，它会直接说先读哪个。想看已经判过的 78 个，去<a href="#">判定卡库</a>。</p>
+
+    <div class="samples">
+      <a href="#"><b>vitejs/vite</b> · 多包</a>
+      <a href="#"><b>lodash/lodash</b> · 单文件</a>
+      <a href="#"><b>spring-petclinic</b> · 应用</a>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-head">
+      <h2>五条判断</h2>
+      <span>每条回指文件与行号</span>
+    </div>
+    <div class="judge">
+      <div>
+        <b>核心在哪</b>
+        <p>哪个文件被引用最多，该从哪读起。不是猜，是数出来的。</p>
+      </div>
+      <div>
+        <b>自述对照</b>
+        <p>README 说的，代码是否支持。对不上的地方直接标出来。</p>
+      </div>
+      <div>
+        <b>能不能用</b>
+        <p>依赖、类型、维护活跃度，以及什么时候别选它。</p>
+      </div>
+      <div>
+        <b>读多久</b>
+        <p>骨架 → 主线 → 边界，估到分钟，给出够用线。</p>
+      </div>
+      <div>
+        <b>值不值得读</b>
+        <p>star 数和读通成本经常不成正比，这个差值就是答案。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-head">
+      <h2>按目标挑</h2>
+      <span>你想搞懂哪一块</span>
+    </div>
+    <div class="goals">
+      <div class="goal">
+        <h3>状态管理：为什么会算出不同的东西</h3>
+        <p><a href="#">zustand vs mobx</a> · <a href="#">zustand vs valtio</a> · <a href="#">jotai</a> · <a href="#">xstate</a></p>
+      </div>
+      <div class="goal">
+        <h3>构建工具：谁在把模块拼成文件</h3>
+        <p><a href="#">rollup vs esbuild</a> · <a href="#">vite</a> · <a href="#">unocss</a> · <a href="#">tailwindcss</a></p>
+      </div>
+      <div class="goal">
+        <h3>HTTP：请求从哪进、从哪出</h3>
+        <p><a href="#">express vs fastify</a> · <a href="#">hono vs express</a> · <a href="#">axios vs ky</a></p>
+      </div>
+      <div class="goal">
+        <h3>数据与类型：校验、日期、不可变</h3>
+        <p><a href="#">dayjs vs date-fns</a> · <a href="#">zod</a> · <a href="#">immer</a> · <a href="#">drizzle-orm</a></p>
+      </div>
+      <div class="goal">
+        <h3>框架内核：响应式是怎么长出来的</h3>
+        <p><a href="#">preact vs vue</a> · <a href="#">solid vs preact</a> · <a href="#">react-router</a></p>
+      </div>
+      <div class="goal">
+        <h3>小工具与大工程：两种写法</h3>
+        <p><a href="#">clsx（58 行）</a> · <a href="#">ky</a> · <a href="#">pino</a> · <a href="#">vitest</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-head">
+      <h2>目录</h2>
+      <span>每条都通向一份可验证的产出</span>
+    </div>
+    <div class="toc">
+      <a href="#"><span class="n">01</span><span class="t">先读哪个文件</span><span class="d">78 个仓库，每个只给一个入口</span></a>
+      <a href="#"><span class="n">02</span><span class="t">判定卡库</span><span class="d">判过的仓库，每个五条判断</span></a>
+      <a href="#"><span class="n">03</span><span class="t">星图</span><span class="d">多久没推送 × 读通要多久</span></a>
+      <a href="#"><span class="n">04</span><span class="t">三周读完 10 个仓库</span><span class="d">每周 4 小时</span></a>
+      <a href="#"><span class="n">05</span><span class="t">对读目录</span><span class="d">20 组该并排看的仓库</span></a>
+      <a href="#"><span class="n">06</span><span class="t">徽章</span><span class="d">复制一行贴进 README</span></a>
+    </div>
+  </section>
+
+  <section class="sect" style="border-bottom:0">
+    <div class="sect-head">
+      <h2>每一版规则都在线上跑过断言</h2>
+      <span>不是标语，是可复核的计数</span>
+    </div>
+    <div class="proof">
+      <div><b>78<em> / 0</em></b><span>路径与行数逐项核对<br>零失败</span></div>
+      <div><b>78<em> / 0</em></b><span>独立审计<br>零高危写法</span></div>
+      <div><b>78<em> / 78</em></b><span>能回答“它还在发版吗”<br>9 张拿不到版本号的直接写原因</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>只读 · 不生成修改</span>
+  <span class="sp">A / 单技能</span>
+</footer>
+
+</body>
+</html>

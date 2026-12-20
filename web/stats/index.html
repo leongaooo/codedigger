@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>访问计数 · 码探</title>
+<style>
+:root{--bg:#0a0c0b;--panel:#111514;--line:#232928;--text:#e8e6e1;--dim:#9aa09c;--faint:#6b716d;--green:#5ee6a8;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:56px 22px 80px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.3px}
+.sub{color:var(--faint);font-size:13px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cell{background:var(--panel);padding:18px 20px}
+.cell b{display:block;font:600 34px/1.1 var(--mono);color:var(--green)}
+.cell span{display:block;color:var(--faint);font-size:12px;margin-top:6px}
+.note{margin-top:24px;color:var(--dim);font-size:13.5px;line-height:1.75}
+.note code{font-family:var(--mono);background:#171b1a;padding:1px 5px;border-radius:4px;font-size:12.5px}
+a{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>访问计数</h1>
+  <p class="sub">给自己看的数。不上导航，不进 sitemap。</p>
+  <div class="grid">
+    <div class="cell"><b id="busuanzi_value_site_pv">—</b><span>站点总浏览（页面被打开的次数）</span></div>
+    <div class="cell"><b id="busuanzi_value_site_uv">—</b><span>站点独立访客（按浏览器算）</span></div>
+    <div class="cell"><b id="busuanzi_value_page_pv">—</b><span>本页浏览</span></div>
+    <div class="cell"><b id="busuanzi_value_page_uv">—</b><span>本页访客</span></div>
+  </div>
+  <p class="note">脚本来自 <code>busuanzi.ibruce.info</code>，一个公开的共享计数服务，不需要注册账号，按域名聚合。它只能给个粗数：同一个浏览器的多次访问算一个访客，被墙或装了拦截插件的访问不计数。<br>
+  要更细的数据（来源、落地页、时长）得自己搭统计，或者接 Cloudflare Web Analytics，两边都要账号，等你方便时再弄。<br>
+  这页 <code>noindex</code>，也不链出。</p>
+  <p class="note"><a href="../">← 回首页</a></p>
+</div>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案 B · 全组合打法</title>
+<style>
+:root{
+  --void:#07070a;
+  --ink:#f2f4ef;
+  --ink-2:#a9b0a6;
+  --ink-3:#7c8478;
+  --acid:#d9ff57;
+  --acid-deep:#7a9a00;
+  --rule:#232522;
+  --rule-hot:#3a3f36;
+  --panel:#0d0e11;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --z-base:1;--z-sticky:20;--z-float:40;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--void);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+}
+/* 网格底纹：极轻，只在桌面显示 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(to right,rgba(255,255,255,.028) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(120% 80% at 50% 0%,#000 0%,transparent 78%);
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--acid);color:#0a0c06}
+:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+
+/* ── 报头：不是 hero，是刊头 ── */
+.mast{
+  position:relative;z-index:var(--z-base);
+  padding:26px 20px 0;
+  border-bottom:1px solid var(--rule);
+}
+.mast-top{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-3);
+  padding-bottom:18px;
+}
+.mast-top .dot{display:inline-block;width:6px;height:6px;background:var(--acid);border-radius:50%;margin-right:7px;vertical-align:1px}
+.mast-title{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+  flex-wrap:wrap;
+}
+.mast-title h1{
+  margin:0;
+  font-size:clamp(3.4rem,11vw,7.6rem);
+  line-height:.86;letter-spacing:-.045em;font-weight:700;
+  text-wrap:balance;
+}
+.mast-title h1 span{display:block;font-size:.26em;letter-spacing:-.01em;font-weight:500;color:var(--ink-2);margin-top:.95em;line-height:1.3}
+.mast-side{
+  display:grid;gap:2px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  color:var(--ink-3);text-align:right;padding-bottom:8px;
+}
+.mast-side b{color:var(--acid);font-size:22px;letter-spacing:-.02em;line-height:1.1;font-weight:500}
+
+/* ── 跑马灯 ── */
+.tape{
+  position:relative;z-index:var(--z-base);
+  display:flex;overflow:hidden;
+  border-bottom:1px solid var(--rule);
+  background:var(--panel);
+}
+.tape-track{
+  display:flex;flex:none;gap:0;
+  animation:slide 46s linear infinite;
+  will-change:transform;
+}
+.tape:hover .tape-track{animation-play-state:paused}
+.tape::before,.tape::after{
+  content:"";position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none;
+}
+.tape::before{left:0;background:linear-gradient(to right,var(--panel) 38%,transparent)}
+.tape::after{right:0;background:linear-gradient(to left,var(--panel) 38%,transparent)}
+.tape-track span{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 18px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--ink-2);
+  white-space:nowrap;
+  border-right:1px solid var(--rule);
+}
+.tape-track span::before{content:"";width:4px;height:4px;background:var(--acid-deep);border-radius:50%}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── 三栏工作台 ── */
+.wrap{
+  position:relative;z-index:var(--z-base);
+  max-width:1440px;margin:0 auto;padding:0 20px;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,.9fr);
+  gap:0;
+}
+.col{
+  padding:46px 30px 52px 0;
+  border-right:1px solid var(--rule);
+}
+.col:first-child{position:sticky;top:0;align-self:start;padding-top:46px}
+.col:last-child{border-right:0;padding-right:0;padding-left:30px}
+
+.mark{
+  display:flex;align-items:baseline;gap:10px;margin-bottom:26px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+.mark b{
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  color:#0a0c06;background:var(--acid);
+  padding:2px 6px;border-radius:2px;letter-spacing:.06em;
+}
+.mark::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+/* 命令行输入 */
+.cmd{
+  position:relative;display:flex;align-items:center;gap:0;
+  border:1px solid var(--rule-hot);border-radius:3px;
+  background:var(--panel);
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease);
+}
+.cmd:focus-within{
+  border-color:var(--acid);
+  box-shadow:0 0 0 4px rgba(217,255,87,.08);
+}
+.cmd .pfx{
+  flex:none;padding:0 0 0 14px;
+  font-family:var(--mono);font-size:15px;color:var(--acid);
+  user-select:none;
+}
+.cmd input{
+  flex:1;min-width:0;height:54px;padding:0 12px;
+  font-family:var(--mono);font-size:14px;
+  color:var(--ink);background:transparent;border:0;
+}
+.cmd input::placeholder{color:var(--ink-3)}
+.cmd input:focus{outline:none}
+.cmd .caret{
+  flex:none;width:1px;height:18px;background:var(--acid);margin-right:12px;
+  animation:blink 1.1s steps(1) infinite;
+}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.cmd button{
+  flex:none;height:54px;padding:0 22px;margin:-1px -1px -1px 0;
+  font-family:var(--mono);font-size:13px;letter-spacing:.06em;
+  color:#0a0c06;background:var(--acid);border:0;border-radius:0 2px 2px 0;
+  cursor:pointer;
+  transition:transform .12s var(--ease),filter .2s var(--ease);
+}
+.cmd button:hover{filter:brightness(1.1)}
+.cmd button:active{transform:scale(.97)}
+
+.cap{margin:16px 0 0;font-size:13.5px;line-height:1.75;color:var(--ink-3)}
+.cap a{color:var(--ink-2);position:relative;padding-bottom:1px}
+.cap a::after{
+  content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--acid);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .34s var(--ease);
+}
+.cap a:hover::after{transform:scaleX(1)}
+
+.chips{display:flex;flex-wrap:wrap;gap:0;margin-top:24px;border-top:1px solid var(--rule)}
+.chips a{
+  display:flex;flex-direction:column;gap:2px;
+  flex:1 1 140px;padding:14px 14px 14px 0;
+  border-bottom:1px solid var(--rule);
+  transition:padding-left .3s var(--ease),background-color .3s var(--ease);
+}
+.chips a:hover{padding-left:10px;background:rgba(217,255,87,.035)}
+.chips b{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink)}
+.chips i{font-style:normal;font-size:11.5px;color:var(--ink-3)}
+
+/* 读通预算：把“读多久”变成可看的三段 */
+.budget{margin-top:24px;border-top:1px solid var(--rule);padding-top:18px;display:grid;gap:13px}
+.budget .bhead{
+  display:flex;align-items:baseline;justify-content:space-between;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:2px;
+}
+.budget .bhead em{font-style:normal;color:var(--acid)}
+.budget .brow{
+  display:grid;grid-template-columns:44px 1fr 52px;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);
+}
+.budget .brow span{white-space:nowrap}
+.budget .brow b{color:var(--ink);font-weight:500;text-align:right;letter-spacing:.02em}
+.budget .track{height:3px;background:var(--rule);position:relative;overflow:hidden}
+.budget .track i{
+  position:absolute;inset:0 auto 0 0;background:var(--acid);opacity:.5;
+  transform:scaleX(var(--w));transform-origin:left;
+  transition:transform 1s var(--ease) .1s;
+}
+.js .budget .track i{transform:scaleX(0)}
+.js .budget.in .track i{transform:scaleX(var(--w))}
+.budget .bfoot{margin-top:4px;font-size:11.5px;line-height:1.7;color:var(--ink-3)}
+
+/* 编号列表 */
+.reel{display:grid;gap:0;border-top:1px solid var(--rule)}
+.reel .it{
+  position:relative;display:grid;grid-template-columns:34px 1fr;gap:14px;
+  padding:18px 0;
+  border-bottom:1px solid var(--rule);
+  transition:background-color .3s var(--ease);
+  cursor:default;
+}
+.reel .it::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--acid);
+  transform:scaleY(0);transform-origin:top;
+  transition:transform .42s var(--ease);
+}
+.reel .it:hover::before{transform:scaleY(1)}
+.reel .it:hover{padding-left:12px}
+.reel .it{transition:padding-left .42s var(--ease),background-color .3s var(--ease)}
+.reel .no{
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:3px;letter-spacing:.08em;
+}
+.reel h3{margin:0 0 4px;font-size:16.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.reel p{margin:0;font-size:14px;color:var(--ink-3);line-height:1.7;max-width:40ch}
+
+/* 目标列表 */
+.goal{
+  display:block;padding:15px 0;
+  border-bottom:1px solid var(--rule);
+  transition:transform .3s var(--ease);
+}
+.goal:hover{transform:translateX(3px)}
+.goal h3{
+  margin:0 0 5px;font-size:14.5px;font-weight:600;
+  display:flex;align-items:baseline;gap:8px;
+}
+.goal h3::after{
+  content:"↗";font-size:12px;color:var(--acid);
+  opacity:0;transform:translate(-3px,3px);
+  transition:opacity .26s var(--ease),transform .26s var(--ease);
+}
+.goal:hover h3::after{opacity:1;transform:translate(0,0)}
+.goal p{margin:0;font-size:12.5px;line-height:1.9;color:var(--ink-3)}
+.goal p a{border-bottom:1px solid transparent;transition:color .2s var(--ease),border-color .2s var(--ease)}
+.goal p a:hover{color:var(--ink);border-color:var(--acid-deep)}
+
+/* ── 证据带 ── */
+.claims{
+  position:relative;z-index:var(--z-base);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  display:grid;grid-template-columns:repeat(3,1fr);
+}
+.claim{
+  padding:34px 30px;border-right:1px solid var(--rule);
+  position:relative;overflow:hidden;
+}
+.claim:last-child{border-right:0}
+.claim b{
+  display:block;font-family:var(--mono);font-size:clamp(2.2rem,5vw,3.4rem);
+  line-height:1;letter-spacing:-.03em;font-weight:500;color:var(--ink);
+}
+.claim b em{font-style:normal;color:var(--acid)}
+.claim span{
+  display:block;margin-top:10px;font-size:12.5px;line-height:1.65;color:var(--ink-3);max-width:34ch;
+}
+.claim::after{
+  content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;
+  background:var(--acid);transform:scaleX(0);transform-origin:left;
+  transition:transform .6s var(--ease);
+}
+.claim:hover::after{transform:scaleX(1)}
+
+/* ── 页脚 ── */
+.foot{
+  position:relative;z-index:var(--z-base);
+  max-width:1440px;margin:0 auto;padding:26px 20px 60px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+}
+.foot .r{margin-left:auto}
+
+/* ── 入场动效：默认可见，脚本接管后才隐藏 ── */
+.rv{transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0) * 65ms)}
+.js .rv{opacity:0;transform:translateY(20px)}
+.js .rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transform:none}
+  .tape-track{animation:none}
+  .cmd .caret{animation:none}
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* ── 窄屏：单列，粘性取消 ── */
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:0 18px}
+  .col,.col:last-child{
+    border-right:0;border-bottom:1px solid var(--rule);
+    padding:30px 0 34px;position:static;
+  }
+  .col:last-child{border-bottom:0;padding-left:0}
+  .mast{padding:22px 18px 0}
+  .mast-title h1{font-size:clamp(3rem,15vw,5rem)}
+  .claims{grid-template-columns:1fr}
+  .claim{border-right:0;border-bottom:1px solid var(--rule);padding:26px 18px}
+  .claim:last-child{border-bottom:0}
+  .foot{padding:22px 18px 48px}
+}
+@media (max-width:520px){
+  .cmd{flex-wrap:wrap}
+  .cmd button{width:100%;margin:0;border-radius:0 0 2px 2px;height:48px}
+  .cmd input{height:50px}
+}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-top">
+    <span><i class="dot"></i>只读 · 不生成修改</span>
+    <span>v72 / 2026-12</span>
+  </div>
+  <div class="mast-title">
+    <h1>码探<span>CodeDigger — 打开一个仓库，先出一份体检报告</span></h1>
+    <div class="mast-side">
+      <span>已判仓库</span><b>78</b>
+      <span>线上失败</span><b>0</b>
+    </div>
+  </div>
+</header>
+
+<div class="tape" aria-hidden="true">
+  <div class="tape-track">
+    <span>vitejs/vite</span><span>lodash/lodash</span><span>facebook/react</span><span>vuejs/core</span><span>sveltejs/svelte</span><span>pmndrs/zustand</span><span>colinhacks/zod</span><span>honojs/hono</span><span>expressjs/express</span><span>prisma/prisma</span><span>tailwindlabs/tailwindcss</span><span>unjs/nitro</span>
+    <span>vitejs/vite</span><span>lodash/lodash</span><span>facebook/react</span><span>vuejs/core</span><span>sveltejs/svelte</span><span>pmndrs/zustand</span><span>colinhacks/zod</span><span>honojs/hono</span><span>expressjs/express</span><span>prisma/prisma</span><span>tailwindlabs/tailwindcss</span><span>unjs/nitro</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="col">
+    <div class="mark"><b>01</b>体检</div>
+    <div class="cmd rv" style="--i:0">
+      <span class="pfx">▸</span>
+      <input placeholder="owner/repo，比如 sindresorhus/is" aria-label="GitHub 仓库">
+      <span class="caret" aria-hidden="true"></span>
+      <button type="button">出一张卡</button>
+    </div>
+    <p class="cap rv" style="--i:1;margin-top:18px">公开仓库都行，不用注册，不出网也能算——全部在你浏览器里跑。选型纠结时把两个候选填进去，它会直接说先读哪个。想看已经判过的 78 个，去<a href="#">判定卡库</a>。</p>
+    <div class="chips rv" style="--i:2">
+      <a href="#"><b>vitejs/vite</b><i>多包 · 主体在 packages/vite</i></a>
+      <a href="#"><b>lodash/lodash</b><i>单文件 · 一个 lodash.js 占九成</i></a>
+      <a href="#"><b>spring-petclinic</b><i>应用 · 先从 owner/ 读起</i></a>
+    </div>
+
+    <div class="budget rv" style="--i:3">
+      <div class="bhead"><span>读通预算</span><em>按分钟</em></div>
+      <div class="brow"><span>骨架</span><span class="track"><i style="--w:.25"></i></span><b>25%</b></div>
+      <div class="brow"><span>主线</span><span class="track"><i style="--w:.5"></i></span><b>50%</b></div>
+      <div class="brow"><span>边界</span><span class="track"><i style="--w:.25"></i></span><b>25%</b></div>
+      <p class="bfoot">每一段都给出够用线：到线就停，不必读完。</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="mark"><b>02</b>五条判断</div>
+    <div class="reel">
+      <div class="it rv" style="--i:0">
+        <span class="no">01</span>
+        <div><h3>核心在哪</h3><p>哪个文件被引用最多，该从哪读起。不是猜，是数出来的。</p></div>
+      </div>
+      <div class="it rv" style="--i:1">
+        <span class="no">02</span>
+        <div><h3>自述对照</h3><p>README 说的，代码是否支持。对不上的地方直接标出来。</p></div>
+      </div>
+      <div class="it rv" style="--i:2">
+        <span class="no">03</span>
+        <div><h3>能不能用</h3><p>依赖、类型、维护活跃度，以及什么时候别选它。</p></div>
+      </div>
+      <div class="it rv" style="--i:3">
+        <span class="no">04</span>
+        <div><h3>读多久</h3><p>骨架 → 主线 → 边界，估到分钟，给出够用线。</p></div>
+      </div>
+      <div class="it rv" style="--i:4">
+        <span class="no">05</span>
+        <div><h3>值不值得读</h3><p>star 数和读通成本经常不成正比，这个差值就是答案。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="mark"><b>03</b>按目标挑</div>
+    <div class="rv" style="--i:0">
+      <a class="goal" href="#">
+        <h3>状态管理：为什么会算出不同的东西</h3>
+        <p>zustand vs mobx · zustand vs valtio · jotai · xstate</p>
+      </a>
+      <a class="goal" href="#">
+        <h3>构建工具：谁在把模块拼成文件</h3>
+        <p>rollup vs esbuild · vite · unocss · tailwindcss</p>
+      </a>
+      <a class="goal" href="#">
+        <h3>HTTP：请求从哪进、从哪出</h3>
+        <p>express vs fastify · hono vs express · axios vs ky</p>
+      </a>
+      <a class="goal" href="#">
+        <h3>数据与类型：校验、日期、不可变</h3>
+        <p>dayjs vs date-fns · zod · immer · drizzle-orm</p>
+      </a>
+      <a class="goal" href="#" style="border-bottom:0">
+        <h3>框架内核：响应式是怎么长出来的</h3>
+        <p>preact vs vue · solid vs preact · react-router</p>
+      </a>
+    </div>
+  </section>
+</div>
+
+<div class="claims">
+  <div class="claim rv" style="--i:0">
+    <b data-count="78">0<em> / 0</em></b>
+    <span>路径与行数逐项核对，线上零失败</span>
+  </div>
+  <div class="claim rv" style="--i:1">
+    <b data-count="78">0<em> / 0</em></b>
+    <span>独立审计“该不该这么写”，零高危</span>
+  </div>
+  <div class="claim rv" style="--i:2">
+    <b data-count="78">0<em> / 78</em></b>
+    <span>能回答“它还在发版吗”，9 张拿不到版本号的直接写原因</span>
+  </div>
+</div>
+
+<footer class="foot">
+  <span>码探 CodeDigger</span>
+  <span class="r">B / 全组合</span>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 入场：stagger + 只触发一次
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+},{threshold:.12, rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// 数字滚动
+const cio = new IntersectionObserver((es)=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el = e.target, target = +el.dataset.count;
+    const tail = el.querySelector('em')?.outerHTML ?? '';
+    if(reduce){ el.innerHTML = target + tail; cio.unobserve(el); return; }
+    const dur = 900, t0 = performance.now();
+    const tick = (t)=>{
+      const p = Math.min(1,(t-t0)/dur);
+      const eased = 1 - Math.pow(1-p,3);
+      el.innerHTML = Math.round(target*eased) + tail;
+      if(p<1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    cio.unobserve(el);
+  });
+},{threshold:.4});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+</script>
+</body>
+</html>

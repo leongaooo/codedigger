@@ -47,6 +47,10 @@ tbody td{padding:11px 10px;vertical-align:middle}
   font-size:11px;padding:2px 7px;cursor:pointer;font-family:inherit;vertical-align:1px;transition:.12s}
 .cp:hover{border-color:var(--green);color:var(--green)}
 .cp.done{border-color:var(--green);color:var(--green)}
+#cpall{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--dim);
+  font-size:12px;padding:5px 10px;cursor:pointer;font-family:inherit;transition:.12s}
+#cpall:hover{border-color:var(--green);color:var(--green)}
+#cpall.done{border-color:var(--green);color:var(--green)}
 .c-min{width:96px;white-space:nowrap;text-align:right}
 .c-min b{display:block;color:var(--green);font:13px/1.4 ui-monospace,Menlo,monospace}
 .c-min span{display:block;color:var(--faint);font:11px/1.4 ui-monospace,Menlo,monospace}
@@ -81,13 +85,14 @@ tbody td{padding:11px 10px;vertical-align:middle}
 <div class="wrap">
   <nav class="nav"><a href="./../">码探</a> / <a href="./../cards/">判定卡</a> / <a href="./../cards/map.html">星图</a> / <a href="./../appraise/">现算</a> / <a href="./../badges/">徽章</a></nav>
 
-  <h1>78 个仓库，从哪个文件开始读<span class="ok">✓ 路径已逐条验证</span></h1>
+  <h1>78 个仓库，从哪个文件开始读<span class="ok">✓ 路径已逐条验证 · 12-20 复核</span></h1>
   <p class="lede">每个仓库只给一个文件。不是最重要的文件，是<b>最先该打开的那个</b>——读完它，你就知道这东西怎么转起来了。</p>
   <p class="lede" style="font-size:13.5px;color:var(--faint)">按读通核心代码的时间升序排。路径可直接复制，粘到 GitHub 的搜索框或 <code>?plain=1</code> 链接里看。</p>
 
   <div class="bar">
     <input type="search" id="q" placeholder="搜仓库名或路径，比如 zustand、component.ts" autocomplete="off">
     <span class="count" id="c">78 个</span>
+    <button id="cpall" title="复制成 Markdown 表格，粘到笔记里">复制全表</button>
   </div>
 
   <table>
@@ -598,6 +603,32 @@ tb.addEventListener('click', async (ev) => {
   b.textContent = '已复制'; b.classList.add('done');
   setTimeout(() => { b.textContent = old; b.classList.remove('done'); }, 1200);
 });
+function cpFallback(t){
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();let ok=false;
+  try{ok=document.execCommand('copy')}catch(e){ok=false}
+  document.body.removeChild(ta);return ok;
+}
+document.getElementById('cpall').addEventListener('click', (ev) => {
+  const b = ev.currentTarget;
+  const lines = ['| 仓库 | 先读这个文件 | 读通 | 行数 |', '| --- | --- | --- | --- |'];
+  for (const r of rows) {
+    if (r.hidden) continue;
+    const repo = r.querySelector('.c-repo').textContent.trim();
+    const path = r.querySelector('.c-path code').textContent.trim();
+    const min = r.querySelector('.c-min b').textContent.trim();
+    const ln = r.querySelector('.c-min span').textContent.trim();
+    lines.push('| ' + repo + ' | `' + path + '` | ' + min + ' | ' + ln + ' |');
+  }
+  const txt = lines.join('\n');
+  const old = b.textContent;
+  b.textContent = '已复制 ' + (lines.length - 2) + ' 行'; b.classList.add('done');
+  setTimeout(() => { b.textContent = old; b.classList.remove('done'); }, 1600);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => cpFallback(txt));
+  } else { cpFallback(txt); }
+});
 </script>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

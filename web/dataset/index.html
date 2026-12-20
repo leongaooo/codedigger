@@ -97,7 +97,8 @@ footer{margin:44px 0 60px;padding-top:18px;border-top:1px solid var(--line);colo
   <p>2026-12-19 这份数据被 <a href="https://github.com/1c7/chinese-independent-developer" target="_blank" rel="noopener">中国独立开发者项目列表</a>（6.2 万 star，程序员版）收录。</p>
   <h2>口径与边界</h2>
   <p><b>行数是折算的。</b>GitHub 的树接口不返回行数，按字节数 ÷ 33 折算。对压缩产物和短行语言会偏。</p>
-  <p><b>多包仓库按主体子树算，读数偏低。</b>**78 个仓库里有 51 个是多包仓库**，这些取的是判定卡里写的「主体在 X」那一棵子树，不是整仓核心代码。例：<code>facebook/react</code> 在本数据集里是 17,537 行 / 7.3 小时（react-reconciler 子树）；整仓 <code>.js/.ts</code> 去掉测试、文档、示例、脚本实测 323,198 行 / 1,444 个文件（与 <code>data/recount-whole-v11.json</code> 同一口径）。要看整仓口径，用<a href="/appraise/">体检页现算</a>。重算多包仓库是待办，做完前请按这个区分引用。</p>
+  <p><b>多包仓库按主体子树算，读数偏低。</b><b>78 个仓库里有 51 个是多包仓库</b>，这些取的是判定卡里写的「主体在 X」那一棵子树，不是整仓核心代码。例：<code>facebook/react</code> 在本数据集里是 17,537 行 / 7.3 小时（react-reconciler 子树）；整仓 <code>.js/.ts</code> 去掉测试、文档、示例、脚本实测 323,198 行 / 1,444 个文件（与 <code>data/recount-whole-v11.json</code> 同一口径）。要看整仓口径，用<a href="/appraise/">体检页现算</a>。重算多包仓库是待办，做完前请按这个区分引用。</p>
+  <p>表里的「整仓行数」是逐文件复算的（<code>data/recount-whole-v11.json</code>，47 个仓库有）；判定卡正文里的整仓行数走的是字节折算值，两者可能差几个百分点，卡上每条都注明了该引用哪个。</p>
   <p><b>超大仓库是下限。</b>文件树会被接口截断（truncated），这类仓库的数字只会少不会多。</p>
   <p><b>样本不是随机抽样。</b>78 个仓库是人工挑的主流前端项目。相关系数去掉任意一条会动 0.01–0.03，只当方向看，别当定律。</p>
   <div class="note">
@@ -132,5 +133,6 @@ CC BY 4.0</div>
     <br>本页累计被查看 <img src="https://hits.sh/codedigger.leongao.me/dataset.svg?label=&color=3ddc97" alt="访问计数" loading="lazy" referrerpolicy="no-referrer" style="height:15px;vertical-align:-3px"> 次（只记总数，不记个人）。
   </footer>
 </main>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>
