@@ -532,7 +532,7 @@ ${ogMeta(origin, `/cards/${slug}.html`, title, desc)}
     files: size.files,
   }).replace(/</g, '\u003c')}</script>
 <script src="./shot.js" defer></script>
-<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
 </body>
 </html>`;
 }
