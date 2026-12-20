@@ -144,7 +144,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718611216687611923">
+  <a class="post" href="juejin-7718611216687611923.html">
     <p class="post-meta"><span class="no">26</span><span class="date">2026-12-13</span><span>·</span><span>判断与边界</span></p>
     <h2 class="post-title">147 行的文件，比 1,500 行的更该先读</h2>
     <p class="post-hook">TanStack/table 的第一张卡让读者先读一个 1,500 行的单功能工具，而全仓 122 处引用都指向那个只有 147 行的 <code>index.ts</code>——它是整张表唯一的出口。小文件有三种身份：re-export 壳、类型表、公开出口，我用同一个阈值把三者一起判掉了。修的时候还顺手把 swr 弄歪过一次，因为规则只改了 A 路、忘了 B 路。</p>
@@ -155,7 +155,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718594541162643499">
+  <a class="post" href="juejin-7718594541162643499.html">
     <p class="post-meta"><span class="no">25</span><span class="date">2026-12-13</span><span>·</span><span>判断与边界</span></p>
     <h2 class="post-title">我给 React 判主体，第一次判给了它的 Rust 编译器</h2>
     <p class="post-hook">把 React 收进卡库，第一张卡说「主体在 <code>compiler/</code>，先读 <code>build_hir.rs</code>」——它是全仓最大（334,730 行），但一个想读懂 React 的人该进的是 <code>react-reconciler</code>。为修这一张卡写了三级降权，每一级都先写偏了判据；最后修好 React，却把 unocss 的卡弄成了「主体 110 行、占 0%」。审计全绿，一张都没报。</p>
@@ -166,7 +166,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718594541162545195">
+  <a class="post" href="juejin-7718594541162545195.html">
     <p class="post-meta"><span class="no">24</span><span class="date">2026-12-14</span><span>·</span><span>判断与边界</span></p>
     <h2 class="post-title">86,430 个文件，我不收</h2>
     <p class="post-hook">补卡时才发现 eslint、prettier、msw 都不在库里——我一直用「好不好读」筛，而不是「读者会装什么」筛。四个提交进去三个，webpack 被 86,430 个文件 / 250,396 个代码块挡在门外。它可以放进来了，我没有放：一张写着「先读这个，二十小时够了」的卡，更像免责声明。顺手还抓到数字页三处手抄错误。</p>
@@ -177,7 +177,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718429092378853418">
+  <a class="post" href="juejin-7718429092378853418.html">
     <p class="post-meta"><span class="no">23</span><span class="date">2026-12-13</span><span>·</span><span>方法与归因</span></p>
     <h2 class="post-title">证据全对，结论全错</h2>
     <p class="post-hook">prisma 卡的「先读」指向一个 246 个 interface 的类型文件，路径真实、行数准确，五条审计规则全过——结论却是错的。之后是三个不像 bug 的 bug：目录尾斜杠拼出 <code>//</code> 让判断永远为假、改文案不升版本号等于没改、axios 的 <code>scripts.version</code> 被当成版本号写进了开放数据。</p>
@@ -188,7 +188,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718429092378378282">
+  <a class="post" href="juejin-7718429092378378282.html">
     <p class="post-meta"><span class="no">22</span><span class="date">2026-12-13</span><span>·</span><span>工程与取舍</span></p>
     <h2 class="post-title">我以为 3GB 装不下，其实是闸门设低了</h2>
     <p class="post-hook">三个仓库进不来，我在 README 里写过「抬上去就会 OOM」。去翻 registry 的 error 字段才发现是 <code>块数超限：123113 &gt; 80000</code>——它们连内存都没碰到。索引改成读一个文件、切块、立刻落盘之后，峰值内存 304MB → 152MB，80 秒内三个仓库全部 ready。</p>
@@ -199,7 +199,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718342971972124713">
+  <a class="post" href="juejin-7718342971972124713.html">
     <p class="post-meta"><span class="no">21</span><span class="date">2026-12-13</span><span>·</span><span>体验与验证</span></p>
     <h2 class="post-title">我按 390 宽截了三次图，看到的全是假象</h2>
     <p class="post-hook">卡库扩到 65 个仓库，才发现这些页面我从没在真手机上打开过。<code>--window-size=390</code> 截出来的三张图全是右侧裁切，看着像页面烂了——其实是 Chrome headless 按 500 布局、再把 500 宽的画面裁成 390。换成 CDP 设备模拟之后，九个页面里才露出三个真的溢出：23px、292px、443px。</p>
@@ -210,7 +210,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718229355785338899">
+  <a class="post" href="juejin-7718229355785338899.html">
     <p class="post-meta"><span class="no">20</span><span class="date">2026-12-13</span><span>·</span><span>方法与归因</span></p>
     <h2 class="post-title">我把 50 个 Java 文件判成了 0 行源码</h2>
     <p class="post-hook">为了排掉 drizzle 的 138,654 行姓氏数据集，我给排除规则加了 <code>samples?</code>。spring-petclinic 的 Java 包正好叫 <code>org/springframework/samples/petclinic</code>——50 个 .java 全被当成示例排掉，卡上写「54 个文件里 0 行源码」。同一天还有 64MB 的 npm 文档把第 4 条逼成「无法核实」。</p>
@@ -221,7 +221,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718303554893185065">
+  <a class="post" href="juejin-7718303554893185065.html">
     <p class="post-meta"><span class="no">19</span><span class="date">2026-12-13</span><span>·</span><span>方法与归因</span></p>
     <h2 class="post-title">「暂不支持」是我写过最省事的一句话</h2>
     <p class="post-hook">四条 failed 里三条栽在我自己写死的上限上：8000 文件、30000 代码块。抬到 20000 / 80000 后 rollup（13,685 文件）和 solid 进来了，也立刻撞出 v50——同一张卡第 2 条说「先读最大的文件」，第 5 条说它「0 引用」。</p>
@@ -232,7 +232,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718303554893152297">
+  <a class="post" href="juejin-7718303554893152297.html">
     <p class="post-meta"><span class="no">18</span><span class="date">2026-12-13</span><span>·</span><span>方法论</span></p>
     <h2 class="post-title">我最怕的不是判断错，是每张卡都在说同一句话</h2>
     <p class="post-hook">审计报 0 高危，我又数了一遍重复：「多包仓库，按子包取用」出现在 27/50 张卡里。修第一轮换成另一句模板（18 张），第二轮才发现是拿行数猜「该装哪个包」。最后让每句话由三个独立事实拼出来，重复句从 27 降到 0。</p>
@@ -243,7 +243,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718229355785224211">
+  <a class="post" href="juejin-7718229355785224211.html">
     <p class="post-meta"><span class="no">17</span><span class="date">2026-12-13</span><span>·</span><span>产品取舍</span></p>
     <h2 class="post-title">我做了 50 张卡，但没给你一张排名表</h2>
     <p class="post-hook">排名需要一个全局标尺，可这 50 个仓库的问题不在同一根轴上：hono 是「改 <code>types.ts</code> 连累 57 处」，express 是「最大文件只有 1 处引用」。所以只做同类两两对读，现在 6 组。</p>
@@ -254,7 +254,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718342971971878953">
+  <a class="post" href="juejin-7718342971971878953.html">
     <p class="post-meta"><span class="no">16</span><span class="date">2026-12-13</span><span>·</span><span>判断边界</span></p>
     <h2 class="post-title">第 4 条判断只在 npm 的世界里成立</h2>
     <p class="post-hook">扩到 50 个仓库，fresh 的第 4 条又空着——它是 Deno 项目，根目录没有 <code>package.json</code>，四个探针全空。四个探针「没找到」和「这个仓库不发版」在代码里长得一模一样。接上 JSR 后回到 2.3.3。</p>
@@ -265,7 +265,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718342971971747881">
+  <a class="post" href="juejin-7718342971971747881.html">
     <p class="post-meta"><span class="no">15</span><span class="date">2026-12-13</span><span>·</span><span>措辞与数字</span></p>
     <h2 class="post-title">七个多月被我说成了「一年多」</h2>
     <p class="post-hook">216 天落进了「91 到 365 天」那一档，于是七个多月被说成一整年。同一轮扩库，unocss 的第 4 条整条空着——它的包在 <code>packages-presets/</code>，而我只认四个字面目录名。还有第三个错：改了 dist 忘了重启，验证一直在验旧代码。</p>
@@ -276,7 +276,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718342971971633193">
+  <a class="post" href="juejin-7718342971971633193.html">
     <p class="post-meta"><span class="no">14</span><span class="date">2026-12-13</span><span>·</span><span>扩库打脸</span></p>
     <h2 class="post-title">扩到 36 个仓库，第一件事是有两张卡把人带去了官网</h2>
     <p class="post-hook">trpc 的「主体」检出 <code>www/</code>（17,493 行 Next.js 站点），jotai 的「被引用最多的文件」指向官网 demo。同一个"什么不算实现"的概念，在主体候选、模块入度、文件池、审计脚本四处各写了一遍。</p>
@@ -287,7 +287,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718336931616407571">
+  <a class="post" href="juejin-7718336931616407571.html">
     <p class="post-meta"><span class="no">13</span><span class="date">2026-12-13</span><span>·</span><span>证据源</span></p>
     <h2 class="post-title">29 张卡都写「无法核实」，那就换一条路去拿</h2>
     <p class="post-hook">第 4 条判断问「这仓库明年还活着吗」，30 张卡里 29 张答不出来。换成包管理器的发布时间后，29/31 拿到了具体版本——中间被 Go 的墙、monorepo、<code>private: true</code>、38MB 的文档各打回来一次。</p>
@@ -298,7 +298,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718229355784978451">
+  <a class="post" href="juejin-7718229355784978451.html">
     <p class="post-meta"><span class="no">12</span><span class="date">2026-12-13</span><span>·</span><span>规则演进</span></p>
     <h2 class="post-title">抽检一张卡，改出五个版本，第五次是修第四次</h2>
     <p class="post-hook">一次抽检牵出五个版本：同一个盲区写在两个函数里、monorepo 的模块名匹配不上、根目录被当地基、最后又改过了头——单包仓库的主线整段消失。</p>
@@ -309,7 +309,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718217221274107946">
+  <a class="post" href="juejin-7718217221274107946.html">
     <p class="post-meta"><span class="no">11</span><span class="date">2026-12-13</span><span>·</span><span>扩库抽检</span></p>
     <h2 class="post-title">新加的第 5 个仓库，第一张卡就选了 benchmark 当骨架</h2>
     <p class="post-hook">卡库从 25 个仓库扩到 30 个。抽检第五张就愣了：immer 的卡让人先读 <code>perf-testing/immutability-benchmarks.mjs</code>——1,432 行的性能评测脚本。</p>
@@ -320,7 +320,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7717885604922621971">
+  <a class="post" href="juejin-7717885604922621971.html">
     <p class="post-meta"><span class="no">01</span><span class="date">2026-12-11</span><span>·</span><span>AI 扮演陌生用户</span></p>
     <h2 class="post-title">我让 AI 扮演一个陌生用户，然后我的产品崩了</h2>
     <p class="post-hook">产品自己看了一百遍，觉得哪都对。让 AI 扮成第一次来的人，五分钟里它问的每个问题，都踩在我没想过的地方。</p>
@@ -331,7 +331,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718018167830888482">
+  <a class="post" href="juejin-7718018167830888482.html">
     <p class="post-meta"><span class="no">02</span><span class="date">2026-12-12</span><span>·</span><span>线上 500 复盘</span></p>
     <h2 class="post-title">线上 500，我在服务器上抓了 32 秒包，发现请求根本没进来</h2>
     <p class="post-hook">nginx 日志干净得像没出事，应用日志一条错误没有，用户那边一直 500。抓了 32 秒包才看清：包在抵达网卡之前就被丢了。</p>
@@ -342,7 +342,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718204599928176674">
+  <a class="post" href="juejin-7718204599928176674.html">
     <p class="post-meta"><span class="no">03</span><span class="date">2026-12-13</span><span>·</span><span>判定卡是怎么错的</span></p>
     <h2 class="post-title">让机器读 9 个开源仓库，它判错了 6 次，每次都错得很有道理</h2>
     <p class="post-hook">九张判定卡跑完，我逐条核了一遍：六条是错的，而且每一条看第一眼都不像错。看起来对的错答案，比明摆着的错危险得多。</p>
@@ -353,7 +353,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718217221273108522">
+  <a class="post" href="juejin-7718217221273108522.html">
     <p class="post-meta"><span class="no">04</span><span class="date">2026-12-13</span><span>·</span><span>判定规则是怎么被骗过去的</span></p>
     <h2 class="post-title">它没报错，只是少读了一半文件：判定器 v13 的三处新错</h2>
     <p class="post-hook">卡库从 9 个扩到 18 个，判定器又错了 3 次，错法更安静：不报错，只少读一半文件，然后拿剩下的一半给出一个完全自洽的结论。自洽比错误更危险。</p>
@@ -364,7 +364,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718217221273337898">
+  <a class="post" href="juejin-7718217221273337898.html">
     <p class="post-meta"><span class="no">05</span><span class="date">2026-12-13</span><span>·</span><span>判定器开始读"人话"</span></p>
     <h2 class="post-title">判定器第一次读懂了仓库自己写的「遗书」</h2>
     <p class="post-hook">18 张卡上有 16 张写着"活跃度无法核实"。查下来不是网络，是我把一次 GitHub 限流写进了缓存，永久钉在卡上。修完之后顺手加了一层能力：让判定器读维护者自己说的话——然后就差点被 got 的"v11 不再维护"骗到。</p>
@@ -375,7 +375,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718219697041457188">
+  <a class="post" href="juejin-7718219697041457188.html">
     <p class="post-meta"><span class="no">06</span><span class="date">2026-12-13</span><span>·</span><span>规则之间互相吃掉</span></p>
     <h2 class="post-title">判定器把自己的主体吃了：一次"规则吃掉规则"的排查</h2>
     <p class="post-hook">同一张卡上，第一条说主体是根目录那个 58 行的文件、占 8%，第二条说全仓最大的一份是 712 行的 source/index.js。两条各自都对，拼在一页上是废话——地基规则先把主体抢走了。顺手还撞出 bundle 被当成源码读的第二处错。</p>
@@ -386,7 +386,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718271479657922623">
+  <a class="post" href="juejin-7718271479657922623.html">
     <p class="post-meta"><span class="no">07</span><span class="date">2026-12-13</span><span>·</span><span>给卡加一层预算</span></p>
     <h2 class="post-title">我给判定卡加了"读完要多久"，它先算出 21 小时，然后又被缓存骗了一次</h2>
     <p class="post-hook">卡能回答"值不值得读"，人看完却还是不动手——缺的不是第六条判断，是投入预算。第一版把整个模块当主线，vite 变成 21 小时；改了两轮才对，中间还被缓存喂了一次旧结果。</p>
@@ -397,7 +397,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718271479658086463">
+  <a class="post" href="juejin-7718271479658086463.html">
     <p class="post-meta"><span class="no">08</span><span class="date">2026-12-13</span><span>·</span><span>修一个不存在的缺陷</span></p>
     <h2 class="post-title">我为一个不存在的缺陷写了规则，跑完发现删掉的是真信号</h2>
     <p class="post-hook">上一篇断言 lodash 的 96% 是"产物被当源码"。这轮写完规则、数字变好看，打开文件才发现那 1.7 万行就是手写源码。三次修正，两次错在路径归一化，一次把配置文件算进了实现。</p>
@@ -408,7 +408,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718303554892513321">
+  <a class="post" href="juejin-7718303554892513321.html">
     <p class="post-meta"><span class="no">09</span><span class="date">2026-12-13</span><span>·</span><span>功能做对了，没接上</span></p>
     <h2 class="post-title">我给判定卡做了「读完要多久」，然后忘了把它接上去</h2>
     <p class="post-hook">数据算对了、组件写对了、调用了两次，用户一次也看不到：一处接错容器，一处根本没调。同一张卡有三条出口，我只验了其中两条，还都是自己知道路径的那两条。</p>
@@ -419,7 +419,7 @@ footer.foot a{color:var(--muted)}
     </div>
   </a>
 
-  <a class="post" href="https://juejin.cn/post/7718219697041850404">
+  <a class="post" href="juejin-7718219697041850404.html">
     <p class="post-meta"><span class="no">10</span><span class="date">2026-12-13</span><span>·</span><span>551 行测试混进主线</span></p>
     <h2 class="post-title">它说 p-map 要读 35 分钟，其中 551 行是类型测试</h2>
     <p class="post-hook">写完断言脚本第一次跑，26 个仓库报 27 项失败，其中 25 项是脚本自己错。剩下的两项里，一查明产品真的错了：主线「最重的 3 份」有两份是测试文件。</p>

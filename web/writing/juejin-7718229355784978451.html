@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抽检一张卡，改出五个版本，第五次是修第四次 · 码探</title>
+<meta name="description" content="一次抽检牵出五个版本：同一个盲区写在两个函数里、monorepo 的模块名匹配不上、根目录被当地基、最后又改过了头——单包仓库的主线整段消失。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="抽检一张卡，改出五个版本，第五次是修第四次">
+<meta property="og:description" content="一次抽检牵出五个版本：同一个盲区写在两个函数里、monorepo 的模块名匹配不上、根目录被当地基、最后又改过了头——单包仓库的主线整段消失。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718229355784978451.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718229355784978451.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 规则演进</div>
+<h1>抽检一张卡，改出五个版本，第五次是修第四次</h1>
+<p class="lede">一次抽检牵出五个版本：同一个盲区写在两个函数里、monorepo 的模块名匹配不上、根目录被当地基、最后又改过了头——单包仓库的主线整段消失。</p>
+<hr class="sep">
+<p>上午扩到 30 个仓库，抽检时发现 immer 的判定卡让人先读一份 1,432 行的性能评测脚本。修掉它只加了一行正则。</p>
+<p>我以为就完了。结果接下来两个小时里，v30 → v34，五个版本，每一次都是"上一版留下的新窟窿"。</p>
+<h2>v30：文件层的性能目录</h2>
+<pre><code>/(^|\/)(perf|perf-tests?|perf-testing|bench|benches|benchmarks?)\//i
+</code></pre>
+<p>加进「哪个文件是测试」的判定。immer 的骨架从 <code>perf-testing/immutability-benchmarks.mjs</code> 变成 <code>src/plugins/arrayMethods.ts</code>，投入 1.2 小时变 45 分钟。</p>
+<h2>v31：同一个盲区，另一套标准</h2>
+<p>改完顺手把 immer 整张卡读了一遍。第二条写着：</p>
+<pre><code>主体 src/：3,171 行纯代码，14 个文件
+主体 __performance_tests__/：479 行纯代码，5 个文件
+</code></pre>
+<p><code>__performance_tests__/</code> 又出现了。</p>
+<p>原因很蠢：判定"哪些模块算主体"的地方，有一份自己的排除名单——<code>test|tests|__tests__|bench|benchmark|fixture|example|docs|vendor</code>。它认识 <code>bench</code>，不认识 <code>__performance_tests__</code>。</p>
+<p>而"哪些文件算测试"的地方，是另一份名单。v30 只修了后面这份。</p>
+<p>同一个概念，在两个函数里各写了一遍，各认各的词。这就是为什么只改一处没用。</p>
+<p>v31 把 <code>__performance_tests__</code>、<code>perf</code>、<code>perf-testing</code>、<code>performance</code> 补进模块层名单。</p>
+<h2>v32：<code>packages/docs</code> 为什么没被排掉</h2>
+<p>改完跑了一遍全库审计（这个脚本后面讲）。唯一的高危项指向 zod：</p>
+<pre><code>主体 packages/docs/：2,785 行纯代码，42 个文件
+</code></pre>
+<p><code>docs</code> 明明在排除名单里。</p>
+<p>因为名单里的正则是这样写的：</p>
+<pre><code>/^(eval|test|tests|...|docs|doc|...)$/i
+</code></pre>
+<p><code>^</code> 和 <code>$</code> 要求整个模块名精确等于 <code>docs</code>。而 zod 是 monorepo，模块名是 <code>packages/docs</code>——它对不上。</p>
+<p>仓库一用 monorepo，"排除文件"就全部失效。这是结构性的，不是漏了一个词。</p>
+<p>v32 改成按最后一段匹配：<code>packages/docs</code> 取 <code>docs</code> 去比对。</p>
+<p>同一次还发现另一件事：zod 卡的骨架是 <code>packages/zod/src/v4/core/schemas.ts</code>，而主线的"最重的 3 份"里又有 <code>schemas.ts（2941）</code>。读者会以为要读两遍，投入也被重复计了一次。</p>
+<p>修法是主线选文件时排除骨架那一份。但这里藏着下一个坑——第五次就是它。</p>
+<h2>v33：卡上写着「先读 .（20 行）」</h2>
+<p>审计脚本没抓到这个，是我翻 zod 卡时看到的：</p>
+<pre><code>先读 .（20 行 / 2 文件）：被 2 个模块引用，是别人都依赖的地基
+</code></pre>
+<p><code>.</code> 是仓库根目录。它"小、被两处引用"，完全符合"地基"条件（薄、被多个模块依赖）。但没有人能"读一个目录"。</p>
+<p>顺带修了同名问题：<code>v4/core/schemas.ts</code> 和 <code>v4/classic/schemas.ts</code> 都显示成 <code>schemas.ts</code>。改成带上一级目录。</p>
+<p>v33 的改法是：根目录不进"地基"候选。</p>
+<h2>v34：改过头的代价</h2>
+<p>v33 发出去，跑断言：</p>
+<pre><code>检查 31 个仓库，失败 3 项
+✗ cobra：coreLines 2073 ≠ 逐步相加 6974
+✗ p-map：coreLines 664 ≠ 逐步相加 1132
+✗ slugify：coreLines 198 ≠ 逐步相加 498
+</code></pre>
+<p>三个仓库的卡只剩两步：骨架、边界。主线整段消失了。</p>
+<p>因为我排除根目录的方式太狠——直接把整个"名字叫 root、dir 是 ."的模块从候选池里删了。而 cobra、p-map、slugify 都是单包仓库：全部实现就在根目录。</p>
+<p>zod 的根目录是 20 行零散脚本，删掉没问题；cobra 的根目录是 <code>command.go</code>（2,073 行）+ 一堆实现，删掉就没有主线了。</p>
+<p>v34 的改法是把排除条件从"候选池"挪到"地基筛选"：根目录不能当<strong>地基</strong>，但可以是<strong>主体</strong>。</p>
+<h2>六次里，五次是同一类错误</h2>
+<ul>
+<li>v28：<code>*.config.ts</code> 被当成实现</li>
+<li>v29：<code>.test-d.ts</code> 被当实现</li>
+<li>v30：<code>perf-testing/</code> 被当骨架</li>
+<li>v31：<code>__performance_tests__/</code> 被当主体</li>
+</ul>
+<p>每次都是"我知道有一类文件不该算，但我的名单里少了这个词"。</p>
+<p>而 v32、v33、v34 是另一种：不是漏词，是<strong>判断的层级搞错了</strong>——正则的锚点假设了扁平结构（v32）、把"目录"当成可读单元（v33）、把"不该当地基"写成"不该存在"（v34）。</p>
+<h2>现在的两道闸</h2>
+<p>第一道，<code>check-route.mjs</code>，管"数字对不对"：骨架路径存在、行数一致、分钟数 = 行数 ÷ 40、coreLines 等于各步相加。</p>
+<p>它在 v34 抓到了回归——不是因为它懂"主线该不该消失"，而是因为"coreLines 不等于各步之和"这个恒等式被破坏了。<strong>结构坏了，算术先坏。</strong></p>
+<p>第二道，<code>audit-cards.mjs</code>，管"这张卡该不该这么写"：骨架落在测试/示例/文档目录、主体含非实现目录、主线混进测试文件、够用线极端、0 分钟。</p>
+<p>它抓到了 v32 的 zod。它抓不到 v33 的「先读 .」——因为 <code>.</code> 不匹配任何"非实现目录"的正则。所以两道闸之外，还得有人翻卡。</p>
+<h2>30 张卡，现在的状态</h2>
+<pre><code>node tools/check-route.mjs &#x3C;repos>   → 检查 31 个仓库，失败 0 项
+node tools/audit-cards.mjs &#x3C;cache>   → 审计 30 张卡：0 高 · 0 中 · 0 低
+</code></pre>
+<p>两道都绿，不代表没问题。它代表：<strong>我目前能想到的可疑形状，都已经不在卡上了。</strong></p>
+<p>下一次扩库，这两道闸会再抓出新的。因为规则的盲区，永远出现在你没写过的仓库里。</p>
+<p>卡库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a>
+规则演进（v1 到 v34）：<a href="https://codedigger.leongao.me/cards/method.html">codedigger.leongao.me/cards/metho…</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718229355784978451" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

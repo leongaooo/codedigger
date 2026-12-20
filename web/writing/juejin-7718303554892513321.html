@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我给判定卡做了「读完要多久」，然后忘了把它接上去 · 码探</title>
+<meta name="description" content="数据算对了、组件写对了、调用了两次，用户一次也看不到：一处接错容器，一处根本没调。同一张卡有三条出口，我只验了其中两条，还都是自己知道路径的那两条。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我给判定卡做了「读完要多久」，然后忘了把它接上去">
+<meta property="og:description" content="数据算对了、组件写对了、调用了两次，用户一次也看不到：一处接错容器，一处根本没调。同一张卡有三条出口，我只验了其中两条，还都是自己知道路径的那两条。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718303554892513321.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718303554892513321.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 功能做对了，没接上</div>
+<h1>我给判定卡做了「读完要多久」，然后忘了把它接上去</h1>
+<p class="lede">数据算对了、组件写对了、调用了两次，用户一次也看不到：一处接错容器，一处根本没调。同一张卡有三条出口，我只验了其中两条，还都是自己知道路径的那两条。</p>
+<hr class="sep">
+<p>上一篇结尾我说了一句：这张卡现在回答三个问题——要不要读、要花多少时间、读到哪算够。</p>
+<p>这句话对卡库成立。点开 <code>codedigger.leongao.me/cards/lodash-lodash.html</code>，三级台阶、够用线、横条，都在。</p>
+<p>但产品的正门不是卡库。正门是首页那个绿色的「判定」按钮：选一个仓库，点一下，右边滑出一张判定卡。那里面没有这一段。</p>
+<h2>功能是对的，出口是断的</h2>
+<p>代码我确实写了。<code>renderRoute(route)</code>，生成三级台阶：</p>
+<pre><code>骨架  lib/common/util.js      41 行    1 分钟
+主线  仓库根目录              17,260 行 7.2 小时
+边界  其余全仓                1,778 行  按需
+</code></pre>
+<p>调用也写了，在 <code>renderJudge</code> 上方的某个函数里：</p>
+<pre><code>cardEl.append(traceBlock(card.trace));
+if (card.route &#x26;&#x26; (card.route.steps ?? []).length > 0) {
+  judgeBody.append(renderRoute(card.route));
+}
+</code></pre>
+<p>问题就在最后这一行。<code>judgeBody</code> 是侧栏判定卡的容器，而这段代码所在的函数是<strong>对话内卡片</strong>的渲染。两个容器，写的时候脑子里是同一个"卡"。</p>
+<p>更致命的是另一半：<code>renderJudge</code>（真正给侧栏出卡的那个函数）里，从头到尾没有调用 <code>renderRoute</code>。</p>
+<p>于是结果就是：数据算对了、组件写对了、调用了两次、用户一次也看不到。</p>
+<h2>我为什么没发现</h2>
+<p>因为我验收的是"我知道它在哪"的地方。</p>
+<ul>
+<li>静态卡页：<code>curl .../cards/lodash-lodash.html</code>，有台阶，过。</li>
+<li>接口：<code>curl .../api/judge?repo=...</code>，<code>card.route</code> 三个 step，过。</li>
+<li>截图：卡库首页、hours 页、对读页，都正常。</li>
+</ul>
+<p>唯一没走的是用户路径：打开首页 → 点判定 → 看侧栏。而那条路上，功能是空白的。</p>
+<p>翻回上一篇的记录，验收清单里写着"hours 页截图确认布局""接口返回 route"。全是<strong>产物</strong>级验证，没有一次是<strong>入口</strong>级验证。产物是我造的，入口是用户走的，这两件事在代码里甚至不共享一个函数。</p>
+<h2>修法</h2>
+<p>三处，一处一行：</p>
+<ol>
+<li><code>renderJudge</code> 里在五条判断之后插入 route（用户点按钮看到的那张卡）。</li>
+<li>对话内卡片那行改成 <code>cardEl.append(renderRoute(card.route))</code>（原来塞错了容器）。</li>
+<li>首屏体检报告 <code>renderBrief</code> 也接上——它用的是同一个 <code>api/judge</code> 响应，只是从来没读过 <code>card.route</code>。</li>
+</ol>
+<p>第 3 条是这次撞出来的额外发现：首页打开就自动出五条判断，这是访客看到的第一屏。它也没有"读完要多久"。也就是说，我上一篇吹的那段，在访客的第一眼里根本不存在——要先进卡库才能看见。</p>
+<p>修完之后首页长这样：</p>
+<pre><code>读完要多久
+骨架  packages/vite/src/node/utils.ts        约 55 分钟
+主线  packages/vite/                          约 3.7 小时
+边界  其余全仓                                    按需
+读完前两步，11,017 行、占全仓 16%，约 4.6 小时——就够回答"它怎么工作"。
+</code></pre>
+<h2>一个功能有几个出口</h2>
+<p>这个产品里，同一张判定卡有三条出口：</p>
+<pre><code>/api/judge ─┬─→ 卡库静态页（每仓一个 HTML）
+            ├─→ 侧栏判定卡（点「判定」按钮）
+            └─→ 首屏体检报告（打开首页自动出）
+</code></pre>
+<p>三条出口共用一份数据，但各自有一份渲染代码。加一个字段，等于要改三处渲染；漏一处，那一处的用户就当这个功能不存在。</p>
+<p>上一轮我踩的是"规则的作用域比你以为的大"（改判定口径会波及别的仓库）。这一轮是它的镜像：<strong>渲染的出口比你以为的多</strong>。改判定时你只想着算法，改渲染时你只想着一个页面。</p>
+<h2>我学到的</h2>
+<p><strong>验收要走入口，不要只验产物。</strong> 我用 curl 验了卡页和接口，这两样都是"我知道路径"的东西。真正该做的是：打开首页，点那个按钮，看屏幕上有没有。这一步花 30 秒，比前面所有 curl 加起来都值钱。</p>
+<p><strong>"我写了"和"它在"是两件事。</strong> 代码里有一个 <code>renderRoute</code> 的调用，看着像接上了；可是它接到了一个不会出现在用户眼前的容器里。这种错不会报错，不会警告，TypeScript 也不知道——<code>judgeBody</code> 确实是合法元素。</p>
+<p><strong>先数出口，再改渲染。</strong> 下次给卡加东西，第一件事是 grep 这个产品里有几种方式打开卡，而不是打开一个页面开始写。</p>
+<p>顺带说，这一轮的改动是 <code>app.js</code> 从 v52 到 v54、<code>style.css</code> v63 到 v64，没有动判定规则（还是 v28），也就没重算任何一张卡。三处渲染、零次重算——修的是"看得见"，不是"算得对"。</p>
+<p>卡库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a>
+按时间挑：<a href="https://codedigger.leongao.me/cards/hours.html">codedigger.leongao.me/cards/hours…</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718303554892513321" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

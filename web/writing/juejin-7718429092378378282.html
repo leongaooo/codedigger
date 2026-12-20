@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我以为 3GB 装不下，其实是闸门设低了 · 码探</title>
+<meta name="description" content="三个仓库进不来，我在 README 里写过「抬上去就会 OOM」。去翻 registry 的 error 字段才发现是 块数超限：123113 &gt; 80000——它们连内存都没碰到。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我以为 3GB 装不下，其实是闸门设低了">
+<meta property="og:description" content="三个仓库进不来，我在 README 里写过「抬上去就会 OOM」。去翻 registry 的 error 字段才发现是 块数超限：123113 &gt; 80000——它们连内存都没碰到。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718429092378378282.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718429092378378282.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 工程与取舍</div>
+<h1>我以为 3GB 装不下，其实是闸门设低了</h1>
+<p class="lede">三个仓库进不来，我在 README 里写过「抬上去就会 OOM」。去翻 registry 的 error 字段才发现是 块数超限：123113 &gt; 80000——它们连内存都没碰到。索引改成读一个文件、切块、立刻落盘之后，峰值内存 304MB → 152MB，80 秒内三个仓库全部 ready。</p>
+<hr class="sep">
+<h2>3GB 的机器，索引 12 万个文件：一次把「内存不够」改成「闸门太低」的返工</h2>
+<p>码探跑在一台 3GB 内存的小机器上，这个约束不打算改。所以一直有三个仓库收不进来：prisma、pnpm、biome。它们的失败记录长这样：</p>
+<pre><code>prisma   12,913 个文件 / 123,113 个代码块   失败
+pnpm      6,177 个文件 /  87,052 个代码块   失败
+biome    16,434 个文件 / 144,117 个代码块   失败
+</code></pre>
+<p>我在 README 里写过一句结论：<strong>这三个仓库收不进来，不是因为代码上限写得低，是抬上去就会 OOM。</strong> 这句话很难听，但当时我觉得它诚实。</p>
+<p>现在回头看，它一半是错的。</p>
+<h3>先去看真实报错</h3>
+<p>我做了一件应该在第一分钟就做的事：把 registry 里那条失败记录的 error 字段打出来。</p>
+<pre><code>块数超限：123113 > 80000
+</code></pre>
+<p>不是内存，是闸门。<code>maxChunks: 80000</code> 这道限制把三个仓库全挡在外面，而它们连内存都没碰到——索引在写满 8 万个 chunk 之后就自己停了。</p>
+<p>我把「闸门」和「物理上限」混成了一件事，然后用一句"抬上去就会 OOM"把这个问题封死了。封死之后，它就不会再被检查。这是我这次最该记住的错。</p>
+<h3>真正的问题：一份文件在内存里活了太久</h3>
+<p>闸门能抬，但抬了之后呢？原来的索引流程是：把整个仓库读进内存 → 切成 chunk → 全部留在内存里 → 最后统一写库。峰值内存大致等于仓库正文大小，prisma 是 304MB。3GB 的机器不是放不下 304MB，是放不下"304MB + 数据库写入缓冲 + Node 自己的堆"。</p>
+<p>改法很朴素：<strong>别让一份文件的正文活过它被切完那一刻。</strong></p>
+<pre><code>// 之前：walkRepo 把每个文件的 text 都留在内存
+const files = walkRepo(root);
+
+// 现在：读完就把 text 丢掉，lines 仍按真实文本算
+const files = walkRepo(root, { keepText: false });
+for (const f of files) {
+  const text = readFileSync(f.absPath, 'utf8');   // 只为这一个文件读一次
+  for (const chunk of chunkFile({ ...f, text })) {
+    insert(chunk);                                 // 切完立刻落盘
+  }
+}                                                 // 然后 text 就被丢掉了
+</code></pre>
+<p>代价是 IO 多走一遍：原来读一次、切一次；现在读一次、切一次、再为需要正文的环节（README 摘要、import 解析）补读一次。</p>
+<h3>实测：内存减半，慢 1.8 秒</h3>
+<p>同一台机器，同一个仓库（prisma，12,941 个文件 / 123,642 块）：</p>
+<pre><code>旧代码   峰值内存 304,152,576 字节（304MB）   11.62 秒
+新代码   峰值内存 159,580,160 字节（152MB）   13.44 秒
+</code></pre>
+<p>内存砍掉一半，代价 1.8 秒。这个交换很值：1.8 秒我出得起，304MB 的峰值在 3GB 机器上出不起。</p>
+<p>然后我把 <code>DEFAULT_LIMITS</code> 抬到 40,000 文件 / 400,000 块，部署到服务器，重试这三个仓库。</p>
+<p><strong>80 秒后三个全部 ready。</strong> 机器没被压垮：<code>free -m</code> 显示已用 2,103MB、可用 1,620MB。</p>
+<pre><code>prisma   index.db 326MB
+pnpm     index.db 182MB
+biome    index.db 200MB
+</code></pre>
+<h3>然后卡就出错了</h3>
+<p>索引通了，判定卡跟着出来了。三张新卡，我一张一张看，问题比预想的严重：</p>
+<ul>
+<li>prisma 卡："先读 <code>packages/3-extensions/sql-orm-client/src/types.ts</code>"</li>
+<li>pnpm 卡："先读 <code>pnpm/crates/lockfile/src/next_format/tests.rs</code>"</li>
+<li>biome 卡："先读 <code>crates/biome_js_formatter/src/generated.rs</code>"</li>
+</ul>
+<p>第一条指向一个内部扩展包，第二条是<strong>测试文件</strong>，第三条是<strong>四万多行的生成文件</strong>。行数最多、被引用最多、证据齐全——审计脚本对这三张卡报的是 0 高 0 中 0 低。</p>
+<p>因为审计只检查"这个文件存在、行数对得上"，它不检查"这个文件该不该被推荐"。</p>
+<p>更糟的是 pnpm 卡上还有一句："最新版本 3.3.1，两年以上没发版，按停更对待。" pnpm 的 npm 包上个月才发新版。3.3.1 是 2016 年的版本号。</p>
+<h3>三处修改</h3>
+<p><strong>第一处：测试文件不算实现。</strong> 判据里原来只认 <code>*.test.ts</code>、<code>*_test.go</code>、<code>test_*.py</code>，Rust 的 <code>tests.rs</code> / <code>*_test.rs</code> 没认。补上之后，pnpm 那张卡的"先读"从测试夹具移开了。</p>
+<p><strong>第二处：生成文件不算实现。</strong> 文件名带 <code>generated</code>、<code>.gen.</code>、<code>_generated</code> 的一律不进候选。biome 的 <code>generated.rs</code> 是构建时按 AST 定义吐出来的，四万多行也确实被引用，但读它学不到这个项目怎么想。</p>
+<p><strong>第三处：npm 版本查到了别人的包。</strong> 这里有两个 bug 叠在一起：</p>
+<p>第一个是名字。pnpm 重构后仓库里根本没有叫 <code>pnpm</code> 的包（全是 <code>@repo/*</code> 内部包），候选列表里唯一有点像的那个拿去 npm 查，查到了别人的同名包。修法是：候选分数为 0 就直接放弃，宁可承认"这个仓库不直接发 npm 包"，也不拿一个不相干的包充数。</p>
+<p>第二个是<strong>下探深度不够</strong>。prisma 的包在 <code>packages/3-extensions/sql-orm-client/</code>，biome 在 <code>packages/@biomejs/biome/</code>，都比 <code>packages/&#x3C;name>/</code> 深一层。原来的扫描只看一层，于是一个包都拿不到，最后拿私有的根壳去 npm 查。改成往下多探一层之后，biome 查到了 <code>@biomejs/biome</code> 2.6.11，<strong>一天前刚发版</strong>。</p>
+<p>同一个修法还救回一个更隐蔽的错误：biome 的根 <code>package.json</code> 叫 <code>biome</code>（private），npm 上确实也有个叫 <code>biome</code> 的包——0.3.3，一个管环境变量的小工具，跟这个项目毫无关系。原来"无 scope 的包加分"这条规则让私有壳赢了，查到的就是那个 0.3.3。</p>
+<h3>顺手发现的一个坑：每改一次规则，就把 GitHub 额度打光</h3>
+<p>判定卡的"活跃度"那条要 GitHub 的 star 和推送时间。这些数据跟"判定规则改没改"完全无关，但原来它们和判定结果混在同一份缓存里。</p>
+<p>结果就是：规则版本号一升，65 个仓库的缓存全部失效，全部重新打 GitHub。匿名额度是每小时 60 次，一次批量重算就打光，下一轮有一半卡片变成"活跃度无法核实"。</p>
+<p>两道修：</p>
+<p>一是把外部元数据单独缓存一层（按 commit sha + 6 小时），规则怎么改都不用重打。</p>
+<p>二是给 API 加一条兜底。GitHub 仓库页里嵌了一份数据，star、fork、归档状态都在，<code>commits.atom</code> 里有最新一次提交时间，两条都不吃 API 额度。API 一撞限流就转去抓页面，第一张卡限流之后，后面 67 次请求直接跳过 API。</p>
+<p>实测限流状态下：ky → 17,327 star、4 天前推送；prisma → 47,825 star、3 天前推送。数字和 API 给的一致，只是少了 open issues。</p>
+<h3>这次的账</h3>
+<ul>
+<li>三个大仓库从"收不进来"变成"已经在库里"，索引结果 326MB / 182MB / 200MB。</li>
+<li>索引峰值内存 304MB → 152MB，代价是每次索引多花 1.8 秒。</li>
+<li>判定规则升到 v62：Rust 测试文件、生成文件不再当实现；npm 版本查不到就承认查不到；外层目录往下多探一层。</li>
+<li>审计脚本的能力缺口记在这里：它能查"证据在不在"，查不了"这个推荐合不合理"。后面得补这一层，否则下次还会出同样的问题。</li>
+</ul>
+<p>最该记住的不是这些数字，是开头那句话。我把"我没试过"写成了"抬上去就会 OOM"，然后用它关掉了整条路。<strong>一个没验证过的结论，比一个没结论更危险——因为它会让后来的人不再去看。</strong></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718429092378378282" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

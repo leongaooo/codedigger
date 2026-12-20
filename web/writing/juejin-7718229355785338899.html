@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我把 50 个 Java 文件判成了 0 行源码 · 码探</title>
+<meta name="description" content="为了排掉 drizzle 的 138,654 行姓氏数据集，我给排除规则加了 samples?。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我把 50 个 Java 文件判成了 0 行源码">
+<meta property="og:description" content="为了排掉 drizzle 的 138,654 行姓氏数据集，我给排除规则加了 samples?。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718229355785338899.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718229355785338899.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 方法与归因</div>
+<h1>我把 50 个 Java 文件判成了 0 行源码</h1>
+<p class="lede">为了排掉 drizzle 的 138,654 行姓氏数据集，我给排除规则加了 samples?。spring-petclinic 的 Java 包正好叫 org/springframework/samples/petclinic——50 个 .java 全被当成示例排掉，卡上写「54 个文件里 0 行源码」。同一天还有 64MB 的 npm 文档把第 4 条逼成「无法核实」。</p>
+<hr class="sep">
+<h2>一张卡的第五行写着「0 行源码」</h2>
+<p>卡库扩到 60 个仓库那天，我抽了八张卡看。spring-petclinic 那张，第一条判断是这样的：</p>
+<blockquote>
+<p>这个仓库的主体不是代码：54 个文件里只有 0 行源码</p>
+</blockquote>
+<p>我盯着这句话看了半分钟。spring-petclinic 是 Spring 官方的示例项目，仓库里 50 个 Java 文件，<code>PetController</code>、<code>Owner</code>、<code>Vet</code> 这些类一个不缺。它不是没有源码，是我没看见。</p>
+<p>往下翻，这张卡还没有「读完要多久」那条路径；审计脚本把它标成了唯一一处高危。三个症状，同一个病根。</p>
+<h2>病因在上一次的修复里</h2>
+<p>前一天我刚加了一条排除规则，因为 drizzle-orm：它的 <code>drizzle-seed/src/datasets/lastNames.ts</code> 有 138,654 行——一张姓氏数据集，把整个仓库的「主体」判成了 seed 包。</p>
+<p>于是我写了这么一条：</p>
+<pre><code>|| /(^|\/)(datasets?|fixtures?|mocks?|samples?|examples?|demos?)\//i.test(p)
+</code></pre>
+<p>数据集不是实现，示例不是实现，mock 不是实现。这条规则当时就治好了 drizzle，我顺手把 <code>samples</code> 也扔了进去——毕竟谁会拿 <code>samples/</code> 当生产代码。</p>
+<p>spring-petclinic 会。它的 Java 包名就叫：</p>
+<pre><code>src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+</code></pre>
+<p><code>samples</code> 在这里是 Maven 的包路径，不是目录性质的声明。我那条正则只看「路径里有没有这一段」，不看它在第几层。50 个文件全部命中，全部被判成「示例」→ 全部被排除 → 主体为空 → 卡说这个仓库没有源码。</p>
+<h2>一条正则同时命中了两件不相干的事</h2>
+<p>这是最值得记下来的一句：<strong>判断规则出问题，往往不是因为它写错了，而是因为它太短。</strong></p>
+<p><code>datasets</code> 在 drizzle 里是第 3 层（<code>drizzle-seed/src/datasets/</code>），在 spring-petclinic 的 <code>samples</code> 里是第 6 层（<code>src/main/java/org/springframework/samples/</code>）。前者是「这些文件是素材」，后者是「这个包叫这个名字」。同样的字，位置不同，含义完全相反。</p>
+<p>修法不是加白名单，是加一个维度：</p>
+<pre><code>|| (/(^|\/)(datasets?|fixtures?|mocks?|samples?|examples?|demos?)\//i.test(p)
+  &#x26;&#x26; p.split('/').findIndex((seg) => /^(datasets?|...|demos?)$/i.test(seg)) &#x3C;= 2)
+</code></pre>
+<p>只在前三级目录才承认「这是素材目录」。drizzle 的第 3 层照旧排除，spring-petclinic 的第 6 层不再命中——重算后它回到「主体在 <code>owner/</code>，1,142 行」，路由也有了，审计从 1 高危变 0。</p>
+<h2>同一个病根，换了个面孔</h2>
+<p>同一天还撞出第二例。drizzle-orm 的第四行写「活跃度无法核实」。这个仓库一周发三个版本，怎么会核实不了？</p>
+<p>因为我去抓 <code>registry.npmmirror.com/drizzle-orm</code>，那份 JSON 有 64MB，我的读取上限是 48MB，超了就返回 null，卡上就诚实地写「没拿到」。</p>
+<p>「活跃度无法核实」这句看起来是诚实，其实是懒惰——读者不知道是仓库奇怪，还是我能力不够。真实原因是我下载不完一份文档。</p>
+<p>改法有两层。一层是技术：超限时改用搜索接口 <code>/‑/v1/search</code>，几百字节，带版本号和发布时间，够判断「还在不在发版」。一层是措辞：拿不到时别只说「无法核实」，要说清为什么——Java 项目不发 npm，那版本看 <code>pom.xml</code>；自建工具没有包，那只能看最后一次提交。</p>
+<p>现在 60 张卡里，「活跃度无法核实」这张牌一张都不剩。</p>
+<h2>规则越加越准，也越加越瞎</h2>
+<p>这套规则从 v1 走到 v59。前面五十几个版本，我一直在加排除：官网目录不是实现、vendored 的 C 源码不是实现、构建产物不是实现、类型声明不是实现。每加一条，主体就更准一点。</p>
+<p>但排除规则有个反向成本：<strong>它看不见自己被误伤的东西</strong>。判错了，卡上不会报错，只会安静地少一块内容，然后用一句看起来很正常的话把缺口盖住——「主体不是代码」「活跃度无法核实」。</p>
+<p>所以现在每次加排除，我会顺手问三个问题：</p>
+<ul>
+<li>这个词在第几层？深层出现时还成立吗？</li>
+<li>误伤的表现是什么？是空数据，还是一句听起来合理的话？</li>
+<li>有没有一条断言能在我看不见的时候替我喊一声？</li>
+</ul>
+<p>第三个问题今天救了我：<code>check-route.mjs</code> 检查每个仓库有没有可读路径，spring-petclinic 缺路径所以红了。如果只看「0 高危」，那 50 个 Java 文件会一直躺在「0 行源码」里。</p>
+<h2>现在的数</h2>
+<ul>
+<li>60 个仓库，61 个索引 0 失败（路径与行数逐项核对）</li>
+<li>60 张卡，独立审计 0 高 / 0 中 / 0 低</li>
+<li>第 4 条「它还在发版吗」60 张卡全部有答案</li>
+<li>规则版本 v59，每条改动都在方法页写明「哪张卡撞出来的」</li>
+</ul>
+<p>码探：<a href="https://codedigger.leongao.me">codedigger.leongao.me</a>
+卡库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718229355785338899" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

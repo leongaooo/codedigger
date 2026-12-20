@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我做了 50 张卡，但没给你一张排名表 · 码探</title>
+<meta name="description" content="排名需要一个全局标尺，可这 50 个仓库的问题不在同一根轴上：hono 是「改 types.ts 连累 57 处」，express 是「最大文件只有 1 处引用」。所以只做同类两两对读，现在 6 组。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我做了 50 张卡，但没给你一张排名表">
+<meta property="og:description" content="排名需要一个全局标尺，可这 50 个仓库的问题不在同一根轴上：hono 是「改 types.ts 连累 57 处」，express 是「最大文件只有 1 处引用」。所以只做同类两两对读，现在 6 组。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718229355785224211.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718229355785224211.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 产品取舍</div>
+<h1>我做了 50 张卡，但没给你一张排名表</h1>
+<p class="lede">排名需要一个全局标尺，可这 50 个仓库的问题不在同一根轴上：hono 是「改 types.ts 连累 57 处」，express 是「最大文件只有 1 处引用」。所以只做同类两两对读，现在 6 组。</p>
+<hr class="sep">
+<p>卡库到 50 个仓库之后，被问得最多的一类是：<strong>能不能给个总排行，哪个最值得读？</strong></p>
+<p>做不出来。不是懒，是这张表需要一个统一的标尺，而这 50 个仓库的问题根本不在同一根轴上。</p>
+<h3>五条判断不是五个分数</h3>
+<p>看两张状态管理库的卡，第 2 条（先读哪份）：</p>
+<ul>
+<li><strong>zustand</strong>：先读 <code>src/vanilla.ts</code>，101 行的地基。</li>
+<li><strong>mobx</strong>：先读 <code>packages/mobx-react-plugin/src/transform.ts</code>——全仓最大的一份。</li>
+</ul>
+<p>zustand 的入口是个小内核，读完就懂了它的取舍；mobx 的最大文件是编译期插件，读完懂的是"它怎么把 observable 改成 React 能用的东西"。这两句话没法换算成同一把尺子上的刻度。</p>
+<p>再看第 5 条（最该小心的地方）：</p>
+<ul>
+<li><strong>hono</strong>：改 <code>src/types.ts</code> 会连累 57 处。</li>
+<li><strong>express</strong>：全仓最大的 <code>lib/response.js</code>，静态引用只有 1 处。</li>
+</ul>
+<p>一个是"改一个文件炸一片"，一个是"最大的文件没人引用"。都是真问题，但不是同一种风险，不能加成一个"风险分"。</p>
+<h3>同类的两个，才值得摆在一起</h3>
+<p>所以对读页只做一件事：<strong>两份卡，同一序号的判断左右对照。</strong></p>
+<p>现在有 6 组：</p>
+
+<table><thead><tr><th>对读</th><th>为什么是这一组</th></tr></thead><tbody><tr><td>express vs fastify</td><td>同一个问题两种解法，选型真会纠结</td></tr><tr><td>lodash vs moment</td><td>都老了，但老化方式不同</td></tr><tr><td>preact vs vue</td><td>同一个目标（小体积）的两条路</td></tr><tr><td>alpine vs jquery</td><td>都在 DOM 上动手，隔了一代</td></tr><tr><td>zustand vs mobx</td><td>状态管理两种范式：不可变 vs 可观察</td></tr><tr><td>hono vs express</td><td>新一代 HTTP 框架 vs 经典</td></tr></tbody></table>
+<p>每组只挑「读者真的会在这两个之间犹豫」的组合。这不是分类，是选型现场。</p>
+<h3>一组真实的左右对照</h3>
+<p>zustand 和 mobx 摆在一起，五条判断是这么对齐的：</p>
+
+<table><thead><tr><th>序号</th><th>zustand</th><th>mobx</th></tr></thead><tbody><tr><td>主体</td><td><code>src/</code>，1,771 行</td><td><code>packages/mobx/</code>，4,659 行</td></tr><tr><td>先读</td><td><code>src/vanilla.ts</code>，101 行地基</td><td>全仓最大的编译期插件 <code>transform.ts</code></td></tr><tr><td>怎么引入</td><td>多包仓库，按子包取用</td><td>多包仓库，按子包取用</td></tr><tr><td>还在发版吗</td><td>5.1.0，37 天前</td><td>7.1.8，16 天前</td></tr><tr><td>最该小心</td><td>最大文件 <code>devtools.ts</code> 只有 2 处静态引用</td><td>最大文件只有 3 处静态引用</td></tr></tbody></table>
+<p>看完这五行的结论不是"mobx 更好"或者"zustand 更简单"，而是：</p>
+<ul>
+<li>想学"极小的状态内核怎么写"，看 zustand 的 101 行；</li>
+<li>想看"响应式怎么翻译成 React"，看 mobx 的 <code>transform.ts</code>；</li>
+<li>两者都在活跃发版，也都不用担心明年死掉。</li>
+</ul>
+<p><strong>这三句话，任何一行排名都给不出来。</strong></p>
+<h3>一个数字，说明为什么不能跨类比</h3>
+<p>express 的主体 <code>lib/</code> 是 <strong>2,771 行</strong>；hono 的主体 <code>src/</code> 是 <strong>25,663 行</strong>。同样是"一个 HTTP 框架"，规模差 9 倍。</p>
+<p>如果只看行数，会得出"hono 复杂得多"。但拆开看：hono 单仓装了所有运行时适配器（Cloudflare、Deno、Bun、Node）和几十个中间件，核心 <code>context.ts</code> 只有 882 行；express 的 <code>lib/</code> 全是核心，<code>utils.js</code> 272 行是地基。</p>
+<p><strong>同一个数字，在两份卡里指向完全不同的东西。</strong> 跨类摆在一起，数字可比，结论不可比——那会给人一种"我替你比过了"的错觉。</p>
+<h3>榜单的问题不是不准，是不存在</h3>
+<p>排名需要一个全局目标函数。但"读代码"这件事的目标因人而异：有人要抄架构，有人要学 API 设计，有人只想确认"这个库还能不能用"。</p>
+<p>对这三种人，同一个仓库该排第几完全不同。</p>
+<p>所以卡上给的是条件句，不是名次：</p>
+<blockquote>
+<p>你如果是来做 X 的，这仓库值得读；如果是为了 Y，先别读。</p>
+</blockquote>
+<p>榜单给结论，卡片给判断依据。前者好看，后者能用来做决定。</p>
+<p>50 张卡、6 组对读、0 张排名表——这是刻意的。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718229355785224211" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

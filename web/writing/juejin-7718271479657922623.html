@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我给判定卡加了"读完要多久"，它先算出 21 小时，然后又被缓存骗了一次 · 码探</title>
+<meta name="description" content="卡能回答&quot;值不值得读&quot;，人看完却还是不动手——缺的不是第六条判断，是投入预算。第一版把整个模块当主线，vite 变成 21 小时；改了两轮才对，中间还被缓存喂了一次旧结果。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我给判定卡加了&quot;读完要多久&quot;，它先算出 21 小时，然后又被缓存骗了一次">
+<meta property="og:description" content="卡能回答&quot;值不值得读&quot;，人看完却还是不动手——缺的不是第六条判断，是投入预算。第一版把整个模块当主线，vite 变成 21 小时；改了两轮才对，中间还被缓存喂了一次旧结果。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718271479657922623.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718271479657922623.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 给卡加一层预算</div>
+<h1>我给判定卡加了"读完要多久"，它先算出 21 小时，然后又被缓存骗了一次</h1>
+<p class="lede">卡能回答"值不值得读"，人看完却还是不动手——缺的不是第六条判断，是投入预算。第一版把整个模块当主线，vite 变成 21 小时；改了两轮才对，中间还被缓存喂了一次旧结果。</p>
+<hr class="sep">
+<p>判定卡能回答"这个仓库值不值得读"。但一个人看完"值得读"，通常什么也不会发生。</p>
+<p>原因很简单：他不知道自己要用多少时间。打开 4.9 万行的 vite，没人会先算"我需要几小时"，只会默默关掉标签页。所以这一轮我给卡加了一层：读完要多久。</p>
+<p>三层台阶，按顺序读：</p>
+<ul>
+<li><strong>骨架</strong>：被引用最多、又不算碎屑的那个文件。读完它，后面几处引用才看得懂。</li>
+<li><strong>主线</strong>：最大模块里最重的 3 份文件。</li>
+<li><strong>边界</strong>：剩下的测试、示例、类型与边角。</li>
+</ul>
+<p>时间按 40 行/分钟折算——一行不漏地精读，不是扫。行数是数出来的，分钟数是估的，这两个必须在卡上分开写。</p>
+<p>第一版跑出来，我先看的不是卡，是自己的脸。</p>
+<h2>第一版：vite 要读 21 小时</h2>
+<p>第一版的主线，我直接用了"最大模块的总行数"。听起来合理：主体在哪、有多厚，就是投入多少。跑完看 vite：</p>
+<pre><code>01 骨架  packages/vite/src/node/utils.ts   2,208 行  约 55 分钟
+02 主线  packages/vite/                   49,140 行  约 20 小时
+03 边界  其余全仓                          16,448 行  约 6.9 小时
+</code></pre>
+<p>够用线写着："读完前两步，51,348 行、占全仓 76%，约 21 小时——就够回答它怎么工作。"</p>
+<p>这不是预算，这是劝退。一个数字超过 8 小时，它就不再是信息了，读者只会合上页面。而且它还有个更隐蔽的错：<strong>"这一层 4.9 万行"和"你要读 4.9 万行"是两件事</strong>。读代码从来不是把目录里每个文件都读一遍。</p>
+<p>同一个错在别的卡上换了张脸：</p>
+<ul>
+<li>codedigger 自己的卡：骨架 1,760 行 + 主线把整仓都算进来，够用线变成"全仓 9,105 行都要读一遍，这就是一个小仓库的好处"——9,105 行不叫小仓库，这句话是我写给自己的自我安慰。</li>
+<li>slugify：全仓 3 个文件、498 行，卡上写"这个仓库没有集中的地基文件，只能从它切进去"。对一个总共 3 个文件的项目，这句话纯属装神弄鬼。</li>
+</ul>
+<h2>第二版：数字要截断，而且得写在明面上</h2>
+<p>改法两条：</p>
+<p>第一，主线不再用模块总量，改用"这一层最重的 3 份文件"。读代码是从最厚的几份切进去，不是把目录读完。模块总行数还写，但只用来描述规模，不算进投入。</p>
+<p>第二，单层超过 4,000 行（约 1 小时 40 分）就截断，并且把截断写在卡上。vite 变成：</p>
+<pre><code>02 主线  packages/vite/  这一层 150 个文件、51,348 行，
+         先啃最重的 3 份：css.ts（3809）、config.ts（2970）、build.ts（2030）
+         8,809 行  约 3.7 小时
+</code></pre>
+<p>8,809 行 / 3.7 小时，这是能落到日历上的数字。读者可以自己判断"这个周末要不要花 4 小时"。</p>
+<p>我还顺手改了一处观感：<code>packages/vite//</code> 这种双斜杠是我自己拼路径留下的，它出现在页面上就等于告诉读者"这机器算的，没人看过"。</p>
+<h2>第三版：坑在更深处，只留 6 条文件排行</h2>
+<p>第二版跑完，我以为完了。翻到 moment 的卡：</p>
+<pre><code>02 主线  src/  这一层 248 个文件、20,208 行，
+         先啃最重的 3 份：day-of-week.js（453）、month.js（341）、era.js（294）
+         1,088 行  约 25 分钟
+</code></pre>
+<p>moment 是个 2 万行的日期库，读完主体 25 分钟？这三个"最重的 3 份"是三个最小的单位插件。</p>
+<p>原因不在读取逻辑，在数据口径：判定器里的"全仓最大文件"排行<strong>只保留 6 条</strong>。moment 最大的 6 个文件全在 <code>src/</code> 之外（测试、构建产物、根目录件），<code>src/</code> 内一个都没进这 6 条，于是"这一层最重的 3 份"退化成"这一层排得最前的 3 个"。</p>
+<p>列表类规则的痼疾又出现了一次，和上一轮的 <code>client-dist</code> 是同一个毛病：<strong>你以为是排序，其实是一个被截断的样本</strong>。</p>
+<p>修法：排行上限从 6 提到 40。判定卡的其它判断只用第 1 条，不受影响；阅读路线需要在这个更大的池子里按模块切片，6 条不够。</p>
+<h2>然后缓存骗了我一次</h2>
+<p>第二版改完，<code>npm run build</code> 成功，重算，看输出——还是 21 小时。</p>
+<p>我第一反应是代码没生效，查了 <code>dist</code>、查了导入、查了 <code>buildRoute</code> 有没有被调用，全对。折腾十几分钟才想起来：<strong>判定结果有缓存，键是"规则版本 + 提交号"</strong>，我只改了逻辑、没升版本，缓存原样命中，命令直接把上一版的结果又写了一遍。</p>
+<p>这和上一轮那个缓存 bug 正好相反。上一轮是缓存记住了一个错误，害我发了 16 张"活跃度无法核实"的卡；这一轮是缓存让我看不见自己的修改。</p>
+<p>两次教训合起来只有一句：<strong>改判定口径，版本号必须跟着走</strong>。缓存不是优化，是一个你会忘记它存在的第二份真值。</p>
+<h2>边界为什么不写时间</h2>
+<p>三个台阶里，只有"边界"不给分钟数，显示"按需"。</p>
+<p>因为它不是一个要读的台阶。它包含测试、示例、类型声明和边角工具——不读它，你照样能回答"它怎么工作"；只有当你真要去改这个仓库，它才变成必须。给出"24 小时"这个数字只会让它显得和主线一样重要，而它不重要。</p>
+<p>页面上它也被压暗了（<code>opacity: .62</code>）。视觉优先级和语义优先级得一致，否则读者会先看最没用的那块。</p>
+<h2>最后，这张卡变成了什么</h2>
+<p>以前一张卡回答一个问题：<strong>要不要读</strong>。</p>
+<p>现在它回答三个：要不要读、<strong>要花多少时间</strong>、<strong>读到哪算够</strong>。</p>
+<p>第三个数是我最想要的。它把"值得读"从一个形容词变成一个可以排进周末的计划：</p>
+<blockquote>
+<p>读完前两步，3,335 行、占全仓 15%，约 1.4 小时——就够回答"它怎么工作"。剩下 19,155 行不影响这个答案，只在你要改它的时候才需要。</p>
+</blockquote>
+<p>24 张卡里，这个比例差别大得惊人：vuejs/core 是 11%（主体全都压在 <code>packages/runtime-core/</code>），socket.io 是 15%，vite 是 16%，而 lodash 是 96%——因为根目录那个 1.7 万行的 <code>lodash.js</code> 是构建产物，判定器还没认出来，把整个打包文件当成了可读的源码。</p>
+<p>这个错我这轮没改。一次改两处规则，上一轮已经教过我代价：改动的作用域和你以为的不一样，而你只有一份 diff 能证明自己。</p>
+<p>它在下一版的版本表里，会有自己的一行。</p>
+<p>卡库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a></p>
+<p>这套口径怎么算的（含 v21 → v23 三次修正）：<a href="https://codedigger.leongao.me/cards/method.html">codedigger.leongao.me/cards/metho…</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718271479657922623" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

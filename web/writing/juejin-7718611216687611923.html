@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>147 行的文件，比 1,500 行的更该先读 · 码探</title>
+<meta name="description" content="TanStack/table 的第一张卡让读者先读一个 1,500 行的单功能工具，而全仓 122 处引用都指向那个只有 147 行的 index.ts——它是整张表唯一的出口。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="147 行的文件，比 1,500 行的更该先读">
+<meta property="og:description" content="TanStack/table 的第一张卡让读者先读一个 1,500 行的单功能工具，而全仓 122 处引用都指向那个只有 147 行的 index.ts——它是整张表唯一的出口。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718611216687611923.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718611216687611923.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 判断与边界</div>
+<h1>147 行的文件，比 1,500 行的更该先读</h1>
+<p class="lede">TanStack/table 的第一张卡让读者先读一个 1,500 行的单功能工具，而全仓 122 处引用都指向那个只有 147 行的 index.ts——它是整张表唯一的出口。小文件有三种身份：re-export 壳、类型表、公开出口，我用同一个阈值把三者一起判掉了。修的时候还顺手把 swr 弄歪过一次，因为规则只改了 A 路、忘了 B 路。</p>
+<hr class="sep">
+<p>TanStack/table 的判定卡第一版有两句话，摆在一起很别扭。</p>
+<p>02 条写着「先读 <code>table-core/src/features/cell-selection/cellSelectionFeature.utils.ts</code>：1,500 行，全仓最大的一份」。同一条的下面又说「被引用最多的是 <code>table-core/src/index.ts</code>，122 处」。</p>
+<p>读者的第一反应是：既然 122 个文件都指向它，为什么不让我先读它？</p>
+<p>因为我的规则当时只认一件事——行数。1,500 > 147，所以选前者。这条规则在 70 多个仓库上大体没错，但它在 table 上错得很典型：那个 147 行的 <code>index.ts</code> 是整张表对外唯一的出口，所有 feature、所有插件都从它注册进来。读它十分钟，能看清这个库把「表格」拆成了哪些事；读那 1,500 行的单功能工具，只能知道「单元格选择」这一个 feature 怎么实现。</p>
+<h2>行数回答体量，不回答角色</h2>
+<p>这两个问题被我混成过一个：<strong>这份文件有多大</strong>，和<strong>这份文件在仓库里干什么</strong>。</p>
+<p>「先读哪一份」要的是后者。行数只是前者。</p>
+<p>小文件在仓库里至少有三种完全不同的角色，而它们的行数可能一模一样：</p>
+<ul>
+<li><strong>re-export 壳</strong>：把子目录的东西汇总再抛出去，二十行以内。该排掉，读它等于读目录。</li>
+<li><strong>类型表</strong>：几百个 <code>interface</code> 堆在一起，一两千行。该排掉，读完只知道了字段长什么样。</li>
+<li><strong>公开出口</strong>：整个包对外的唯一入口，几十到几百行。<strong>必须留</strong>，而且往往是最该先读的。</li>
+</ul>
+<p>我原来用同一个阈值（不到 40 行、或不到全仓 1%）把三者一起判掉。判掉壳和类型表是对的，判掉出口就出事。</p>
+<h2>四处修正，都是同一类错</h2>
+
+<table><thead><tr><th>仓库</th><th>修正前的「先读」</th><th>修正后</th><th>错在哪</th></tr></thead><tbody><tr><td>TanStack/table</td><td><code>cellSelectionFeature.utils.ts</code>，1,500 行</td><td><code>table-core/src/index.ts</code>，147 行、122 处引用</td><td>出口被判「太小」</td></tr><tr><td>vuejs/router</td><td><code>packages/router/index.cjs</code></td><td><code>src/router.ts</code>，1,137 行、46 处引用</td><td>发布产物当入口</td></tr><tr><td>vuejs/router</td><td><code>src/typed-routes/index.ts</code>，6 行、48 处引用</td><td>同上</td><td>re-export 壳抢了位置</td></tr><tr><td>vercel/swr</td><td><code>src/_internal/types.ts</code>，1,215 行</td><td><code>src/index/use-swr.ts</code>，1,054 行</td><td>类型表被当骨架</td></tr></tbody></table>
+<p>第四行值得单说。swr 这个错是我修前三个时<strong>新引入</strong>的：为了让「被引用最多」的候选也过一遍「是不是类型表」的检查，我先把检查加到了「最大文件」那条路上，忘了另一条。结果 swr 的先读从 <code>use-swr.ts</code> 变成 <code>types.ts</code>——一个全是接口定义的文件，1,215 行，读完了然于参数长什么样，不知道它怎么工作。</p>
+<p>一条规则改在 A 路，B 路就不一致了。这类错在同一个仓库里能跑很久不被发现，因为两处文案各自都通顺，只有并排看才露馅。</p>
+<h2>试过更省事的办法，失败了</h2>
+<p>最快的修法是调阈值：把「图太稀」的相对线从 5% 封顶到 20 处引用，table 的 122 处立刻就过了。</p>
+<p>我跑了全量。78 张卡里 5 张变化，4 张变差：</p>
+<ul>
+<li>vite 的先读从 <code>plugins/css.ts</code> 变成 <code>node/utils.ts</code>（2,208 行）</li>
+<li>TanStack/query 从 <code>queryClient.ts</code> 变成 <code>utils.ts</code></li>
+<li>svelte/kit 从 <code>runtime/client/client.js</code> 变成 <code>messages/server-errors.js</code>——一张错误文案表</li>
+<li>vitest 从 tester 的 <code>context.ts</code> 变成 <code>locators.ts</code></li>
+</ul>
+<p>规律很清楚：<strong>大仓库里「被引用最多」的那个文件，几乎总是工具函数</strong>。谁都在 import 它，正因为它什么都不负责。把阈值放宽，等于把「工具」升级成「骨架」，一批卡会跟着歪。</p>
+<p>所以我回滚了那一条，改在源头判角色。全量重跑，78 张卡里只有 table 一张的判断变化，其余 77 张逐字段不动——这才是我要的影响面。</p>
+<h2>小结</h2>
+<p>判定「先读哪一份」时，我把三个信号按顺序用：先看引用图能不能连上（连不上说明是跨包别名或多入口，静态分析看不见），再看这份文件在仓库里承担什么角色（出口 / 壳 / 类型表 / 实现），最后才用行数兜底。行数排在最后，因为它最容易被读成「重要」。</p>
+<p>顺序反过来的那几版，错得都很有道理：1,500 行确实比 147 行重，只是重不等于该先读。</p>
+<p>这套判定跑在 78 个主流仓库上，每张卡的关键判断都能展开它当时读到的前 30 行源码，出处路径本身就是一条指向 GitHub 对应行的链接：<code>codedigger.leongao.me</code>。</p>
+<p>判错了会改，改完会重跑全量对比——上面那张表里的四处，就是这一轮的账。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718611216687611923" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

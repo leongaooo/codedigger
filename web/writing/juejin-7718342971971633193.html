@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扩到 36 个仓库，第一件事是有两张卡把人带去了官网 · 码探</title>
+<meta name="description" content="trpc 的「主体」检出 www/（17,493 行 Next.js 站点），jotai 的「被引用最多的文件」指向官网 demo。同一个&quot;什么不算实现&quot;的概念，在主体候选、模块入度、文件池、审计脚本四处各写了一遍。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="扩到 36 个仓库，第一件事是有两张卡把人带去了官网">
+<meta property="og:description" content="trpc 的「主体」检出 www/（17,493 行 Next.js 站点），jotai 的「被引用最多的文件」指向官网 demo。同一个&quot;什么不算实现&quot;的概念，在主体候选、模块入度、文件池、审计脚本四处各写了一遍。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718342971971633193.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718342971971633193.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 扩库打脸</div>
+<h1>扩到 36 个仓库，第一件事是有两张卡把人带去了官网</h1>
+<p class="lede">trpc 的「主体」检出 www/（17,493 行 Next.js 站点），jotai 的「被引用最多的文件」指向官网 demo。同一个"什么不算实现"的概念，在主体候选、模块入度、文件池、审计脚本四处各写了一遍。</p>
+<hr class="sep">
+<p>判定卡库从 31 个仓库扩到 36 个，加了 redux-toolkit、TanStack/query、jotai、h3、trpc。五个仓库全部拉取成功，断言 37 仓 0 失败。</p>
+<p>然后抽检新卡，第一张就不对。</p>
+<h3>trpc 的「主体」是它的官网</h3>
+<p>第一条判断本该说"实现主要在哪"。trpc 上它说：</p>
+<pre><code>主体在 www/，17,493 行
+129 个文件 · 占全仓 27%
+</code></pre>
+<p><code>www/</code> 是 trpc 的官网，一个 Next.js 站点。129 个文件、17,493 行，在"代码行数"这个口径下，它比真正的库实现还大。</p>
+<p>读者照着这张卡走，会先读一遍别人的官网。</p>
+<h3>jotai 的「被引用最多的文件」是官网 demo</h3>
+<p>jotai 第二条判断：</p>
+<pre><code>先读 src/vanilla/internals.ts：全仓最大的一份 1,363 行；
+被引用最多的是 website/src/atoms/index.js（12 处），那是被复用的工具，不是骨架
+</code></pre>
+<p>后半句是我之前加的解释——"那是被复用的工具，不是骨架"。但这里它连工具都不是，是官网里展示 atom 用法的示例文件。</p>
+<p>官网 import 库，本来就是天经地义的事。问题是我把官网的 import 也算进了"谁被引用最多"。</p>
+<h3>同一个概念，三个地方各写了一遍</h3>
+<p>修的时候发现，这跟 v31 那次"性能目录写在两个函数里"是同一个病，只是这次更深一层。</p>
+<p>"哪些目录不是实现"这件事，在三个位置各有一份判据：</p>
+
+<table><thead><tr><th>位置</th><th>决定什么</th><th>缺了会怎样</th></tr></thead><tbody><tr><td>模块候选池</td><td>谁能当「主体」</td><td>trpc 主体变成 <code>www/</code></td></tr><tr><td>模块引用统计</td><td>谁的入度最高</td><td>指向官网里的示例</td></tr><tr><td>文件级实现池</td><td>谁的"最大/最多引用"</td><td>jotai 指向 <code>website/src/atoms</code></td></tr></tbody></table>
+<p>第一层我补了 v43：<code>NON_CORE_MODULE</code> 加上 <code>www|website|web-?site|site|landing|homepage|blog</code>。</p>
+<p>跑完 trpc 正常了：主体变成 <code>packages/server/</code>，12,216 行、占 26%。但 jotai 那条还在。</p>
+<p>因为引用统计是另一段代码，它按名字全量累加，根本没看这份名单。v44 让它跳过非核心模块的边。</p>
+<p><code>website/src/atoms/index.js</code> 从排行里消失了。可卡上第二句还是那句解释——说明文件级的"被引用最多"又是第三处，v45 才修到。</p>
+<h3>审计脚本为什么也没抓到</h3>
+<p>我有一套自检：<code>audit-cards.mjs</code> 判"这张卡该不该这么写"，其中一条就是"主体落在非实现目录"。</p>
+<p>trpc 那张卡，它给了绿灯。</p>
+<p>原因很直白：审计脚本里有一份自己的非实现目录名单，跟判定逻辑那份不是同一个变量。扩库前两份碰巧长得差不多，扩库后判定逻辑加了站点目录，审计那份没加——于是审计用旧名单审新规则，通过了。</p>
+<p>这已经是第四处写"什么不算实现"的地方。</p>
+<p>我没有把这些名单合并成一个常量。合并听起来干净，但审计的价值恰恰在于<strong>独立判断</strong>：它如果直接 import 判定逻辑的名单，就只能校验"名单有没有被用上"，校验不了"名单本身对不对"。</p>
+<p>现在的做法是两边各写一份，但把差异显式记在 method 页上——扩库时人工对一次。</p>
+<h3>修第三层时的一个克制</h3>
+<p>文件级排斥名单里，我本来想顺手把 <code>scripts/</code>、<code>bin/</code> 也排掉——它们看起来也不像"实现"。</p>
+<p>停手了。工具型仓库（CLI、脚手架）的实现经常就在 <code>bin/</code> 和 <code>scripts/</code> 里，排掉它们，卡上会出现"主体 0 行"这种更糟的结果。</p>
+<p>最后只排明确的站点目录：<code>www</code>、<code>website</code>、<code>site</code>、<code>landing</code>、<code>homepage</code>、<code>blog</code>、<code>playground</code>、<code>docs</code>。</p>
+<h3>数字</h3>
+
+<table><thead><tr><th>卡</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>trpc 主体</td><td><code>www/</code> 17,493 行，27%</td><td><code>packages/server/</code> 12,216 行，26%</td></tr><tr><td>jotai 分母</td><td>6,196 行（含官网）</td><td>3,251 行</td></tr><tr><td>jotai 第 2 条</td><td>指向官网 demo 的"被引用最多"</td><td>全仓最大的一份 1,363 行，从它往下读</td></tr></tbody></table>
+<p>36 张卡重算后：<code>check-route.mjs</code> 37 仓 0 失败，<code>audit-cards.mjs</code> 36 卡 0 高 0 中 0 低。</p>
+<h3>顺带修的一处自相矛盾</h3>
+<p>zustand 那张卡，第 4 条已经写着「最新版本 5.1.0（37 天前发布）」，页脚的「这里我不知道」还写着「活跃度与贡献者无法评估」。</p>
+<p>同一张卡上两句话打架，读者只会信一句，而且大概率信坏的那句。</p>
+<p>改法：有发布数据时，页脚改说"提交频率与贡献者数无法统计（发版节奏已从 npm 补到）"。缺什么就说什么，不再重复"无法评估"。</p>
+<h3>一句话</h3>
+<p>扩库不是加数字，是拿新样本去打自己的规则。五个仓库进来，两张卡立刻把人带去了官网——而这些目录在旧仓库里从来没大到能抢走"主体"。</p>
+<p>同一个概念在多处各写一遍，平时看不出来，一扩大样本就同时炸三处。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718342971971633193" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

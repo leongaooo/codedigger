@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>86,430 个文件，我不收 · 码探</title>
+<meta name="description" content="补卡时才发现 eslint、prettier、msw 都不在库里——我一直用「好不好读」筛，而不是「读者会装什么」筛。四个提交进去三个，webpack 被 86,430 个文件 / 250,396 个代码块挡在门外。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="86,430 个文件，我不收">
+<meta property="og:description" content="补卡时才发现 eslint、prettier、msw 都不在库里——我一直用「好不好读」筛，而不是「读者会装什么」筛。四个提交进去三个，webpack 被 86,430 个文件 / 250,396 个代码块挡在门外。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718594541162545195.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718594541162545195.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-14 · 判断与边界</div>
+<h1>86,430 个文件，我不收</h1>
+<p class="lede">补卡时才发现 eslint、prettier、msw 都不在库里——我一直用「好不好读」筛，而不是「读者会装什么」筛。四个提交进去三个，webpack 被 86,430 个文件 / 250,396 个代码块挡在门外。它可以放进来了，我没有放：一张写着「先读这个，二十小时够了」的卡，更像免责声明。顺手还抓到数字页三处手抄错误。</p>
+<hr class="sep">
+<p>码探的卡库一直是 68 张。这个数字我看着挺满意，直到我在自己的筛选页上试着找 eslint。</p>
+<p>没找到。</p>
+<p>然后我找 prettier，也没有。msw，还是没有。</p>
+<p>这三个仓库，做前端的人几乎每天都在装。它们不在我的卡库里，原因只有一个：我从没提交过。最早那批仓库是我凭印象挑的——好读、有骨架、能讲出故事的那一批。<strong>我在用"好不好读"筛，而不是用"读者到底会装什么"筛。</strong></p>
+<p>这等于我替读者做了一次取舍，还没告诉他。</p>
+<h3>补了四个，进来三个</h3>
+<p>补起来很直接：服务有个 <code>/api/repo</code> 接口，提交 owner/repo，后台自己克隆、索引、判定。</p>
+
+<table><thead><tr><th>仓库</th><th>规模</th><th>结果</th></tr></thead><tbody><tr><td>eslint/eslint</td><td>1,997 文件 / 107,105 行</td><td>ready</td></tr><tr><td>prettier/prettier</td><td>6,950 文件</td><td>ready</td></tr><tr><td>mswjs/msw</td><td>485 文件</td><td>ready</td></tr><tr><td>webpack/webpack</td><td>86,430 文件 / 250,396 代码块</td><td>failed</td></tr></tbody></table>
+<p>前三个一次过，卡都出来了，质量不比其他卡差：</p>
+<p>eslint 的卡写着：主体在 <code>lib/rules/</code>，76,726 行，307 个文件，占全仓 72%；先读 <code>lib/rule-tester/rule-tester.js</code>——2,019 行的地基，全仓 293 处引用指向它。</p>
+<p>第四条卡住了。不是网络问题，不是 GitHub 限流，是我自己设的闸门：</p>
+<blockquote>
+<p>仓库结构过大（86430 文件 / 250396 代码块），暂不支持</p>
+</blockquote>
+<p><code>maxChunks: 80000</code>。</p>
+<h3>这条线为什么在那里</h3>
+<p>我之前写过一次类似的翻车：三条 failed，我第一反应是内存不够，翻日志才发现是 <code>maxChunks: 80000</code> 把大仓库挡了，而不是 3GB 装不下。那次我把索引改成流式落盘，峰值内存从 304MB 降到 152MB，闸门就再没挡过人。</p>
+<p>所以这次看到同样的报错，我很清楚该往哪改：调大上限，webpack 也就进来了。</p>
+<p>我盯着这行报错想了十分钟，最后没改。</p>
+<p>理由不是技术做不到。磁盘还剩 44G，内存流式处理能扛，索引慢一点也无所谓。<strong>真正的问题是：进来之后，这张卡能给你什么？</strong></p>
+<p>码探的每张卡都回答同一组问题：</p>
+<ol>
+<li>主体在哪，占全仓几成</li>
+<li>先读哪一份文件，读完够用多久</li>
+<li>装完会带进几个依赖</li>
+<li>自述和代码对得上吗</li>
+<li>什么时候别选它</li>
+</ol>
+<p>第五个问题是「够用线」：读到这里你就够用了，不用读完。71 张卡里，读完超过 3 小时的有 14 张，最长的是 biome，7.5 小时——那些卡我写着「读它等于接手它，别用零碎时间」。</p>
+<p>webpack 进来之后，这个数会变成什么？86,430 个文件、25 万个代码块，它的「够用线」大概是几十小时。一张告诉你「先读这个，二十小时够了」的卡，还算不算一张卡？</p>
+<p>它更像一份免责声明。</p>
+<h3>我改的不是上限，是说法</h3>
+<p>所以我做了两件事。</p>
+<p><strong>第一，不放宽。</strong> webpack 不收录。不是因为技术上做不了，是因为这个产品没有能力对它说出一句有用的话。硬塞进来，读者点开，看到「主体在 lib/，42,000 行」，合上——这是我写过的所有失败里最没价值的一种：不是错，是没用。</p>
+<p><strong>第二，把它写出来。</strong> 方法页的版本表里加了一行：</p>
+<blockquote>
+<p>v75：卡库从 68 张扩到 71 张……webpack 同样提交了，被 86,430 文件 / 250,396 代码块挡在门外——单仓上限这条线第一次有真实卡撞上，卡上不写它，报告里写。</p>
+</blockquote>
+<p>一个产品说自己「判过 71 个仓库」，和一个产品说「71 个判过了，webpack 我们读不了，原因在这」，可信度完全不是一个量级。前者是宣传，后者是交代。</p>
+<h3>顺手抓到三个手抄的数字</h3>
+<p>扩卡这件事还有个副作用：数字页上所有百分比都得重算。</p>
+<p>数字页原本是我一块一块手写 HTML 的，数字也是手抄的。68 张的时候抄一遍还行，改成 71 张我就得把每个 <code>&#x3C;span class="bn"></code> 挨个找出来改。改到一半我发现，<strong>旧的那批数字本来就有错的</strong>：</p>
+
+<table><thead><tr><th>页面上写的</th><th>实际</th></tr></thead><tbody><tr><td>读完超过 1.5 小时 33 个（49%）</td><td>36 个（51%）</td></tr><tr><td>15 个以上依赖 1 个</td><td>2 个（prettier 88、express 28）</td></tr><tr><td>依赖样本 22 个</td><td>23 个</td></tr></tbody></table>
+<p>三处里没有一处是我这次改坏的，它们从一开始就是错的。因为手抄的数字没有来源，也没有东西会去校验它。</p>
+<p>于是我把数字页的四个分布全部改成从 <code>data.json</code> 重算，写进脚本：</p>
+<pre><code>const shapes = count(items, x => x.shape);
+const buckets = count(items, x => minutesBucket(x.route.coreMinutes));
+const deps = items.filter(x => x.shape === 'library')
+                  .map(x => parseDeps(x.judgments[2].claim));
+</code></pre>
+<p>这是这次唯一让我不太舒服的部分：<strong>我一直在讲「每条结论都能回指源码」，却让统计页上的数字没有出处。</strong></p>
+<h3>结尾</h3>
+<p>现在卡库是 71 张，对读 17 组，两道审计 0 高 0 中 0 低，1,005 条内链全通。</p>
+<p>我没有因为多三张卡而更高兴。让我踏实的是另一件事：这个产品现在知道自己不收什么，并且愿意把它写在同一页上——就在那张「71 个仓库」的标题下面。</p>
+<p>判断力不只是「能判对多少」，还包括「敢承认判不了什么」。少一张卡不丢人，装作有才丢人。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718594541162545195" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

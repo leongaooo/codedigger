@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我为一个不存在的缺陷写了规则，跑完发现删掉的是真信号 · 码探</title>
+<meta name="description" content="上一篇断言 lodash 的 96% 是&quot;产物被当源码&quot;。这轮写完规则、数字变好看，打开文件才发现那 1.7 万行就是手写源码。三次修正，两次错在路径归一化，一次把配置文件算进了实现。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我为一个不存在的缺陷写了规则，跑完发现删掉的是真信号">
+<meta property="og:description" content="上一篇断言 lodash 的 96% 是&quot;产物被当源码&quot;。这轮写完规则、数字变好看，打开文件才发现那 1.7 万行就是手写源码。三次修正，两次错在路径归一化，一次把配置文件算进了实现。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718271479658086463.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718271479658086463.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 修一个不存在的缺陷</div>
+<h1>我为一个不存在的缺陷写了规则，跑完发现删掉的是真信号</h1>
+<p class="lede">上一篇断言 lodash 的 96% 是"产物被当源码"。这轮写完规则、数字变好看，打开文件才发现那 1.7 万行就是手写源码。三次修正，两次错在路径归一化，一次把配置文件算进了实现。</p>
+<hr class="sep">
+<p>上一篇的最后一段，我说 lodash 的 96% 是个缺陷：根目录那个 1.7 万行的 <code>lodash.js</code> 是打包产物，判定器却把它当成了可读的源码，所以"读完主体"变成了"读完整个仓库"。我还说，它会在下一版的版本表里有一行。</p>
+<p>这轮我动手了。规则写得很顺手：</p>
+<blockquote>
+<p>根目录、与包同名、超过 3,000 行的单文件 → 构建产物。</p>
+</blockquote>
+<p>跑完 24 张卡，lodash 主体从 19,244 行掉到 1,819 行，够用线从 96% 掉到 54%。数字好看了，看起来修好了。</p>
+<p>然后我去看了一眼那个文件本身。</p>
+<h2>那个"产物"其实是源码</h2>
+<pre><code>/**
+ * @license
+ * Lodash &#x3C;https://lodash.com/>
+ * ...
+ */
+;(function() {
+
+  /** Used as a safe reference for `undefined` in pre-ES5 environments. */
+  var undefined;
+</code></pre>
+<p>后面是逐条手写的函数：<code>chunk</code>、<code>compact</code>、<code>concat</code>、每一个都有 JSDoc、都有内联注释、都有边界处理。这不是 <code>tsc</code> 或 rollup 拼出来的东西，这是 lodash 的作者们一行一行写的单文件实现。</p>
+<p>真正的产物在 <code>dist/lodash.js</code>——而 <code>dist/</code> 早就在 v20 就被排掉了。</p>
+<p>我的规则没错在"想识别产物"，错在<strong>判据</strong>：文件名像、行数大，都不是产物的证据。它把一个手写库的主体重命名成了"脏数据"，然后从统计里删掉了。</p>
+<p>这是最糟的一类错误：它让指标变好，让结论变错。</p>
+<h2>真正的"成对双份"长什么样</h2>
+<p>我去找一个真的产物来对照。moment：</p>
+<pre><code>./moment.js        5,688 行   ← 根目录，UMD 单文件
+./src/moment.js       94 行   ← 模块版入口
+</code></pre>
+<p>这才是产物的形态：<strong>仓库里同时存在 <code>src/&#x3C;同名></code> 的模块版和根目录那份打好的单文件</strong>，后者由前者拼出来。lodash 没有 <code>src/lodash.js</code>，因为它的源码本来就是那一份。</p>
+<p>所以判据改成：</p>
+<blockquote>
+<p>根目录 + 与包同名 + 超过 3,000 行 + <strong>仓库里还存在 <code>src/&#x3C;同名></code> 模块版</strong> → 才算构建产物。</p>
+</blockquote>
+<h2>两次小错，都在细节里</h2>
+<p>第一次写这条规则，moment 没被排掉，边界反而比上一版多了 5,688 行——正好是根 <code>moment.js</code> 的行数。原因是我归一化路径时把 <code>src/moment.js</code> 变成了 <code>srcmoment</code>：去扩展名之前忘了先剥掉 <code>src/</code> 前缀。</p>
+<p>第二次是范围。lodash 的主体落在仓库根（<code>dir = '.'</code>），我原来的 <code>inDir</code> 对 <code>'.'</code> 直接返回 <code>true</code>，于是"仓库根目录这一层"把 <code>fp/_baseConvert.js</code>（570 行）、<code>fp/_mapping.js</code>（359 行）也算进了投入——它们不在根目录，在 <code>fp/</code>。</p>
+<p>修完 v27，两张卡变成：</p>
+<pre><code>lodash   骨架  lib/common/util.js      41 行
+         主线  仓库根目录            17,260 行（lodash.js 本身）
+         边界  其余全仓              1,778 行
+         够用线 17,301 行 / 91% / 7.2 小时
+
+moment   骨架  src/moment.js            94 行
+         主线  src/                   1,088 行
+         边界  其余全仓             36,659 行
+         够用线 1,182 行 / 3% / 30 分钟
+</code></pre>
+<h2>第四个版本：配置文件不算实现</h2>
+<p>修完 v27，我去看 lodash 卡片的提示文案，读到一句：</p>
+<blockquote>
+<p>这一层 1 个文件、17,260 行，先啃最重的 2 份：lodash.js（17260）、playwright.config.js（31）</p>
+</blockquote>
+<p>根目录其实有 2 个文件，另一个是 <code>playwright.config.ts</code>。它进了"最重的 2 份"，也进了主线行数。</p>
+<p>配置不是实现。<code>playwright.config.ts</code> 告诉你测试怎么跑，不告诉你这个库怎么工作；把它的行数算进"读懂主体"，等于把简历上的联系方式算进工作年限。</p>
+<p>所以 v28 只做一件事：把 <code>*.config.[cm]?[jt]s</code> 从主体、骨架、最大文件这三处都排掉。25 张卡重算，逐卡 diff 只有 lodash 一张变了——别的仓库根目录没有配置文件，符合预期。</p>
+<p>顺便说，这个错是我自己在<strong>读输出</strong>的时候撞见的，不是跑测试撞见的。规则不会报错，它只会安静地算错。</p>
+<h2>这两个极端数字都不是缺陷</h2>
+<p>lodash 的 91% 是因为它是单文件库：没有可以整段跳过的部分，读它就是读那 1.7 万行。想读 lodash，这个数字是实话。</p>
+<p>moment 的 3% 是因为它 3.6 万行里有几万行是 <code>src/locale/</code> 下的语言包——几百个国家/地区各一份月份、星期、格式串的翻译表。它们不是"深层实现"，是同一套逻辑的副本。读两三个就够，全读完只会记住各国月份怎么写。</p>
+<p>一个 91%，一个 3%，看起来像两个 bug，其实都是结构。判定器该做的是把它们说清楚，不是把它们抹平。</p>
+<h2>我学到的</h2>
+<p><strong>缺陷要先证实，再修。</strong> 上一篇我凭"文件名 + 行数"就断定那是产物，还写进了公开文章。这轮的第一件事本该是打开那个文件看三行，而不是先写规则。</p>
+<p><strong>"数字变好看"是最危险的验收信号。</strong> 24 张卡里只有 lodash 一张变了，占比从 96% 掉到 54%——如果我只盯着 diff 的规模，这就是一次完美修复。它同时是一次静默的数据删除。</p>
+<p><strong>规则的作用域永远比你以为的大。</strong> 这轮三个版本，两个错都不在"要不要排产物"，而在路径归一化和目录判定这些边角。上一篇文章里我写过一句"改动的作用域和你以为的不一样"，这次又验证了一遍。</p>
+<p>上一篇那段结论，我在此更正：lodash 的 96% 不是缺陷。真正的缺陷是我当时没有打开文件看一眼。</p>
+<h2>顺手排的一页：你有多少时间，就读哪个</h2>
+<p>规则修准之后，25 张卡都有了"读完前两步要多久"。我按这个数把它们排了一页，分四档：</p>
+<ul>
+<li>一杯咖啡（≤30 分钟）：4 个仓库，slugify、chalk、alpine、moment</li>
+<li>一个下午（≤3 小时）：15 个</li>
+<li>一个周末（≤8 小时）：6 个，vite、ripgrep、tailwindcss、zod、lodash</li>
+<li>一个项目周期：暂时没有</li>
+</ul>
+<p>全读完是 55 小时。最快的一个 10 分钟，最慢的 7.2 小时——同样是"开源仓库"，投入差 43 倍。判断"这个库值不值得读"之前，先知道自己愿意花多久，答案会变。</p>
+<p>卡库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a>
+按时间挑：<a href="https://codedigger.leongao.me/cards/hours.html">codedigger.leongao.me/cards/hours…</a></p>
+<p>这套口径怎么算的（含 v24 → v28 的修正）：<a href="https://codedigger.leongao.me/cards/method.html">codedigger.leongao.me/cards/metho…</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718271479658086463" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

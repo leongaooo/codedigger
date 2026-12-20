@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我给 React 判主体，第一次判给了它的 Rust 编译器 · 码探</title>
+<meta name="description" content="把 React 收进卡库，第一张卡说「主体在 compiler/，先读 build_hir.rs」——它是全仓最大（334,730 行），但一个想读懂 React 的人该进的是 react-reconciler。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我给 React 判主体，第一次判给了它的 Rust 编译器">
+<meta property="og:description" content="把 React 收进卡库，第一张卡说「主体在 compiler/，先读 build_hir.rs」——它是全仓最大（334,730 行），但一个想读懂 React 的人该进的是 react-reconciler。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718594541162643499.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718594541162643499.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 判断与边界</div>
+<h1>我给 React 判主体，第一次判给了它的 Rust 编译器</h1>
+<p class="lede">把 React 收进卡库，第一张卡说「主体在 compiler/，先读 build_hir.rs」——它是全仓最大（334,730 行），但一个想读懂 React 的人该进的是 react-reconciler。为修这一张卡写了三级降权，每一级都先写偏了判据；最后修好 React，却把 unocss 的卡弄成了「主体 110 行、占 0%」。审计全绿，一张都没报。</p>
+<hr class="sep">
+<p>卡库扩到 72 张，最后补的是 React。</p>
+<p>理由很直白：读者最可能想去读的开源仓库就是它，别的都判了，正主不在，这个库就不算完整。提交、索引、出卡，全自动，一次跑通。40,027 个文件、422,755 行代码、44 个模块。</p>
+<p>然后我打开卡，第一句话是：</p>
+<blockquote>
+<p>facebook/react 是多包仓库，主体在 <code>compiler/</code>，最重的是 <code>compiler/crates/react_compiler_lowering/src/build_hir.rs</code></p>
+</blockquote>
+<p>这张卡在告诉一个想读懂 React 的人：先去读它的 Rust 编译器。</p>
+<h2>「最大」为什么会指错</h2>
+<p>判定器选主体的规则一直很简单：按代码行数取最大，然后排除测试、示例、生成文件。对绝大多数仓库，这条规则是对的——谁的行数最多，谁就是承担主要逻辑的地方。</p>
+<p>React 是个反例。它的一级目录按行数排是这样的：</p>
+
+<table><thead><tr><th>目录</th><th>行数</th><th>是什么</th></tr></thead><tbody><tr><td><code>compiler/</code></td><td>334,730</td><td>React Compiler：Rust 核心 + TS 插件 + playground</td></tr><tr><td><code>packages/react-dom/</code></td><td>122,364</td><td>浏览器渲染器</td></tr><tr><td><code>packages/react-reconciler/</code></td><td>116,980</td><td>Fiber 协调器，React 的心脏</td></tr><tr><td><code>packages/react-devtools-shared/</code></td><td>89,856</td><td>DevTools 面板</td></tr></tbody></table>
+<p><code>compiler/</code> 确实是全仓最大，而且大得离谱——比渲染器加协调器还多。但它是 2024 年才进主仓的独立子项目：你想知道「React 怎么把一次 setState 变成屏幕上的像素」，答案不在 Rust 里，在 <code>react-reconciler</code> 里。</p>
+<p>这就是「按行数取最大」的边界：它假设仓库里最重的东西就是最核心的东西。这个假设在 React 上失效了，因为一个大型项目会在同一个仓库里养出第二个重心。</p>
+<h2>修一次，坏一个</h2>
+<p>第一版修法：给「工具链目录」降权。顶层目录不是 <code>packages</code>、<code>src</code>、<code>lib</code>、<code>crates</code> 这类产品代码常见位置的，排在后面——<code>compiler/</code>、<code>scripts/</code>、<code>tools/</code> 都算。</p>
+<p>改完编译、部署、清缓存、重跑。React 卡一个字没变。</p>
+<p>原因是我判断「单包还是多包」的写法：<code>dir.includes('/')</code> 为真就是多包。听起来对，但 monorepo 的顶层模块 dir 恰好就是 <code>compiler/</code>——去掉尾斜杠只剩 <code>compiler</code>，不含斜杠，于是被判成「单包仓库的顶层实现目录」，豁免了降权。规则写了，一次都没执行。</p>
+<p>第二版把判据换成「池子里有没有更深一层的模块」，这次生效了。主体从 <code>compiler/</code> 挪到了 <code>packages/react-devtools-shared</code>——还是不对，DevTools 是调试面板的 UI，读它学不到 React 怎么渲染。</p>
+<p>于是加第二级：名字里带 <code>devtools</code>、<code>eslint-plugin</code>、<code>playground</code> 这类词的生态包再降一档。主体终于落到了 <code>packages/react-reconciler</code>（51,027 行），先读 <code>ReactFiberWorkLoop.js</code>——5,640 行，被 25 处引用，Fiber 的工作循环。</p>
+<p>这一步也失败过一次。正则写的是 <code>(^|\/)devtools</code>，要求 <code>devtools</code> 前面是斜杠或开头；而包名是 <code>react-devtools-shared</code>，分隔符是连字符。补上 <code>[/-]</code> 才匹配。</p>
+<h2>真正的代价在别的仓库上</h2>
+<p>到这里 React 修好了。如果只验 React，我会以为这一轮结束。</p>
+<p>但我把 72 张卡的「主体在 X」全部对比了一遍新旧输出，发现有第二张卡变了：unocss 的主体从 <code>virtual-shared/</code> 变成了「仓库根目录」，110 行，占全仓 0%。</p>
+<p>原因是 <code>PRODUCT_ROOTS</code> 用了精确匹配：<code>packages|src|lib|...</code>，整词相等。而 unocss 的包目录叫 <code>packages-engine/</code>、<code>packages-presets/</code>——带后缀。它们全都不在白名单里，被统一判成工具链排到最后，只剩一个 110 行的根目录排在最前面。</p>
+<p>一个为了修 React 写的规则，把一张原本正常的卡弄成了「主体占 0%」。而我当时看的是审计结果：0 高、0 中、0 低，全绿。审计查的是证据是否齐全、行数是否一致——它查不出「主体选得对不对」。一张写着「主体在仓库根目录，110 行，占 0%」的卡，证据完全齐全。</p>
+<p>改成前缀匹配后，unocss 回到 <code>packages-presets/preset-wind4</code>（7,955 行、18%），比原来的 <code>virtual-shared/</code> 更接近真实——unocss 的核心是 preset 系统，不是共享工具。</p>
+<h2>三件事</h2>
+<p>第一，<strong>分类规则永远是二分类，而现实是连续谱</strong>。「这个目录是不是工具链」没有客观答案，只有「在更多仓库上更少犯错」的版本。每加一条规则，都是在用一批仓库的准确率换另一批。</p>
+<p>第二，<strong>修 bug 会把代价转移到你看不见的地方</strong>。React 的错是我主动去找的，unocss 的错是被顺手打出来的，而它不在我的注意力里。全量对比是唯一能把它捞回来的动作——不是靠审计绿灯，是靠逐张 diff。</p>
+<p>第三，<strong>「最大」是一个廉价判据，正因为它廉价才会到处用</strong>。它不需要理解仓库在做什么，只需要数行数。所以它会在最需要理解的地方失效，而失效的方式往往看起来很合理——一张证据齐全、行数一致、只是指向了错误方向的卡。</p>
+<p>现在 React 的卡上写着：主体在 <code>packages/react-reconciler/</code>，51,027 行，占全仓 12%；先读 <code>ReactFiberWorkLoop.js</code>。</p>
+<p>同时上线的还有一组对读：<strong>React vs Preact</strong>。422,755 行对 11,012 行，读完 10 小时对 40 分钟。同一件事的两种规模，摆在一起比任何形容都清楚。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718594541162643499" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

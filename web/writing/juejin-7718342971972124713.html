@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我按 390 宽截了三次图，看到的全是假象 · 码探</title>
+<meta name="description" content="卡库扩到 65 个仓库，才发现这些页面我从没在真手机上打开过。--window-size=390 截出来的三张图全是右侧裁切，看着像页面烂了——其实是 Chrome headless 按 500 布局、再把 500 宽的画面裁成 390">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我按 390 宽截了三次图，看到的全是假象">
+<meta property="og:description" content="卡库扩到 65 个仓库，才发现这些页面我从没在真手机上打开过。--window-size=390 截出来的三张图全是右侧裁切，看着像页面烂了——其实是 Chrome headless 按 500 布局、再把 500 宽的画面裁成 390">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718342971972124713.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718342971972124713.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 体验与验证</div>
+<h1>我按 390 宽截了三次图，看到的全是假象</h1>
+<p class="lede">卡库扩到 65 个仓库，才发现这些页面我从没在真手机上打开过。--window-size=390 截出来的三张图全是右侧裁切，看着像页面烂了——其实是 Chrome headless 按 500 布局、再把 500 宽的画面裁成 390。换成 CDP 设备模拟之后，九个页面里才露出三个真的溢出：23px、292px、443px。</p>
+<hr class="sep">
+<h2>我截了三张 390 宽的图，全是假的</h2>
+<p>卡库扩到 65 个仓库那天，我意识到一件事：这些页面我从来没在手机上真正看过。</p>
+<p>写了这么多「移动端优先」，断点 420、560、640、760、901 一个不落，但验证方式一直是把浏览器窗口拖窄。拖到最窄——Chrome 桌面窗口有下限，大约 500px。也就是说，我一直没看见过 390。</p>
+<p>那就截图。命令行一行就够：</p>
+<pre><code>chrome --headless --window-size=390,1500 \
+  --screenshot=index.png http://localhost/cards/
+</code></pre>
+<p>图出来了，390 宽。第一眼看过去：标题被切、正文被切、输入框被切，右边整整齐齐一条裁切线。三张图全是这样。</p>
+<p>结论很清楚：页面在手机上烂了。我打开 <code>style.css</code> 准备改布局。</p>
+<h2>假的</h2>
+<p>停手之前量了一下。如果页面真有横向溢出，<code>document.documentElement.scrollWidth</code> 应该大于 <code>clientWidth</code>。量出来是相等的。</p>
+<p>再看那张图：被裁掉的文字不是「溢出边界」，是<strong>布局宽度比截图宽度大</strong>。Chrome headless 的 <code>--window-size</code> 在 macOS 上有最小窗口宽度，我传 390，它按 500 布局，然后把 500 宽的画面裁成 390 存成 PNG。</p>
+<p>所以那三张图证明的不是「页面在 390 下溢出」，是「我用 500 的布局拍了张 390 的照片」。我差点去改一个不存在的问题。</p>
+<p>顺手试了 <code>--headless=old</code>，一样。这不是哪个版本的问题，是这条路本来就不通——窗口尺寸和视口尺寸是两件事，<code>--window-size</code> 只动前者。</p>
+<h2>真正的 390 视口</h2>
+<p>浏览器要按 390 布局，只能通过协议层的设备模拟。用 <code>puppeteer-core</code> 连本机 Chrome，一个 <code>setViewport</code> 就够，不用下载浏览器：</p>
+<pre><code>const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+</code></pre>
+<p><code>isMobile: true</code> 会同时把 <code>device-width</code> 报成 390，让 <code>&#x3C;meta name="viewport"></code> 生效——这才是手机看到的布局。截图前先量一次：</p>
+<pre><code>const res = await page.evaluate(() => {
+  const de = document.documentElement;
+  return { over: de.scrollWidth - de.clientWidth, vw: de.clientWidth };
+});
+</code></pre>
+<p>九个页面跑下来，三个真的溢出：</p>
+<ul>
+<li><strong>首页 23px</strong>：头部那排图标加起来比视口宽，<code>top-actions</code> 右边顶出去了。</li>
+<li><strong>卡库目录 292px</strong>：<code>owner/repo</code> 和判断句里有长路径，<code>packages/core/useFetch/index.ts</code> 这种字符串没有断词点，一行撑到 642px。缺一句 <code>overflow-wrap:anywhere</code>。</li>
+<li><strong>方法页 443px</strong>：表格 812px 宽，没有滚动容器。包一层 <code>overflow-x:auto</code> 之后可以横滑，不再挤破页面。</li>
+</ul>
+<p>修完再跑：九个页面 <code>scrollWidth - clientWidth</code> 全是 0。</p>
+<h2>一个会骗你的指标</h2>
+<p>修的过程中我加了个「越界元素」统计：遍历 <code>body *</code>，<code>getBoundingClientRect().right</code> 超出视口的记下来。修完首页是 0，方法页是 75。</p>
+<p>但方法页的 <code>scrollWidth</code> 是 0——页面本身没溢出，那 75 个是表格里的单元格，它们确实比视口宽，只是被外层 <code>overflow-x:auto</code> 接住了，用户横滑就能看完。</p>
+<p>所以：<strong>「有多少元素越界」不能当指标，「scrollWidth 减 clientWidth」才能。</strong> 前者会把「设计上就该横向滚动」的表格算成 bug，后者只回答一个问题：这页会不会左右晃。</p>
+<p>顺带一个反直觉的点：<code>isMobile: true</code> 下 <code>deviceScaleFactor: 2</code>，截图是 780×1688 的物理像素。肉眼看图会以为「字怎么这么大」，其实那是 390 的 CSS 宽度放大两倍的正常结果。要按 CSS 像素看图，把 <code>deviceScaleFactor</code> 设成 1。</p>
+<h2>留下的规矩</h2>
+<p>三条，都写进了 <code>tools/shoot.mjs</code>：</p>
+<ol>
+<li><strong>移动端验证必须走 CDP 设备模拟</strong>，不用 <code>--window-size</code>。窗口是相机，视口才是页面。</li>
+<li><strong>溢出只看 <code>scrollWidth - clientWidth</code></strong>，超过 1px 才算。越界元素数只用来定位，不用来判断。</li>
+<li><strong>每次改完样式，九页重跑一遍再截图</strong>。九个页面里有六个是生成器输出的，只改源码不重跑，本地测的是旧文件——这一条我踩过，目录页改完仍报 292px，因为量的还是上一版。</li>
+</ol>
+<p>最后一句：我之前写过「移动端是主战场，桌面是副手」，但一直没在真 390 里看过一眼。<strong>没测过的兼容性不算兼容性，只算意愿。</strong></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718342971972124713" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

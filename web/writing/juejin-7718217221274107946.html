@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新加的第 5 个仓库，第一张卡就选了 benchmark 当骨架 · 码探</title>
+<meta name="description" content="卡库从 25 个仓库扩到 30 个。抽检第五张就愣了：immer 的卡让人先读 perf-testing/immutability-benchmarks.mjs——1,432 行的性能评测脚本。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="新加的第 5 个仓库，第一张卡就选了 benchmark 当骨架">
+<meta property="og:description" content="卡库从 25 个仓库扩到 30 个。抽检第五张就愣了：immer 的卡让人先读 perf-testing/immutability-benchmarks.mjs——1,432 行的性能评测脚本。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718217221274107946.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718217221274107946.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 扩库抽检</div>
+<h1>新加的第 5 个仓库，第一张卡就选了 benchmark 当骨架</h1>
+<p class="lede">卡库从 25 个仓库扩到 30 个。抽检第五张就愣了：immer 的卡让人先读 perf-testing/immutability-benchmarks.mjs——1,432 行的性能评测脚本。</p>
+<hr class="sep">
+<p>上午我把判定卡库从 25 个仓库扩到 30 个，加的是 nanoid、dayjs、zustand、immer、ofetch——五个日常写前端都会碰到的库，体量都不大。</p>
+<p>扩完第一件事是抽检。第五张卡就出问题了。</p>
+<h2>一张卡长这样</h2>
+<p>immer 是 React 生态里那个"用草稿改状态"的库。它的卡，前两条这么写：</p>
+<pre><code>01 主体在 src/，3,171 行
+   14 个文件 · 被 1 个模块引用 · 占全仓 51%（分母 6,270 行）
+
+02 先读 perf-testing/immutability-benchmarks.mjs：全仓最大的一份
+   1,432 行；被引用最多的是 src/internal.ts（16 处），那是被复用的工具，不是骨架
+</code></pre>
+<p>第二条读完我就愣了：<code>perf-testing/immutability-benchmarks.mjs</code>，1,432 行，是这个仓库里最大的一份文件。但它是一堆<strong>性能基准测试</strong>——测 immer 5 和 immer 6 谁快、测不同数据规模下的开销。</p>
+<p>它确实大，确实是"全仓最重的一份"。但把读者推去先读它，等于让人先读一份评测脚本，再去看这个库到底怎么工作。</p>
+<p>按这个骨架算，immer 的"读完前两步"要 1.2 小时。</p>
+<h2>为什么没排掉</h2>
+<p>因为我的测试识别里，没有"性能测试"这个类别。</p>
+<p>规则认这些：</p>
+<pre><code>tests/  __tests__/  __mocks__/  e2e/  specs/  testdata/
+*.test.ts  *.spec.ts  test_*.py  *_test.go
+</code></pre>
+<p>immer 用的是 <code>perf-testing/</code>。它既不在 <code>tests/</code> 下，文件名也不叫 <code>*.test.mjs</code>——它是"性能测试"，是我脑子里没有的词。</p>
+<p>有趣的是，同一个仓库里 <code>benchmark</code>、<code>bench</code> 这些词我其实写过——但写在了另一个地方：判断"哪个模块是主体"时，<code>NON_CORE_MODULE</code> 里有 <code>bench|benchmark|benchmarks|fixture|examples|demo</code>。那个正则管的是"模块层"，不管"选哪份文件先读"。于是同一类东西，在两个地方被两种标准对待。</p>
+<p><strong>规则不是没有，是散在几个地方，各认各的。</strong></p>
+<h2>修法</h2>
+<p>v30 只加一行：</p>
+<pre><code>/(^|\/)(perf|perf-tests?|perf-testing|bench|benches|benchmarks?)\//i
+</code></pre>
+<p>加进 <code>isTest</code>，四个目录一起排掉。</p>
+<p>重算 30 张卡，4 张变化：immer、zod、socket.io、ripgrep。后三张只是"占全仓百分比"因为分母排掉了基准目录而微调，immer 是实打实换了骨架：</p>
+<pre><code>01 骨架 src/plugins/arrayMethods.ts     512 行   约 15 分钟
+02 主线 src/                            1,233 行 约 30 分钟
+03 边界 其余全仓                          1,959 行 按需
+
+读完前两步，1,745 行、占全仓 47%，约 45 分钟。
+</code></pre>
+<p>1.2 小时变成 45 分钟。骨架从一堆 benchmark 变成这个库真正的一个插件实现。</p>
+<h2>扩库这件事的另一面</h2>
+<p>加 5 个仓库，我原以为只是"多 5 张卡、页面上的 25 改成 30"。实际发生的是：<strong>每加一个新仓库，都是对规则的一次新测试</strong>。</p>
+<ul>
+<li>nanoid：31 个文件、264 行主体，5 分钟读完——最小的一个，直接顶掉了 slugify 的"最快"位置。</li>
+<li>dayjs：184 个文件、9,261 行，<code>src/index.js</code> 468 行是地基，91 处引用指向它，30 分钟。</li>
+<li>zustand：16 个文件、1,771 行，<code>src/vanilla.ts</code> 101 行，35 分钟。</li>
+<li>ofetch：7 个文件、809 行，<code>src/types.ts</code> 167 行，20 分钟。</li>
+<li>immer：14 个文件，第一版 1.2 小时（错），修正后 45 分钟。</li>
+</ul>
+<p>前四个都没问题，因为它们的目录结构在我见过的形状里。第五个出问题，因为它的测试目录叫 <code>perf-testing</code>。</p>
+<p>这跟 v28 的 <code>*.config.ts</code>、v29 的 <code>.test-d.ts</code> 是同一类事：<strong>规则的盲区总是出现在你没写过的仓库里。</strong></p>
+<p>按时间挑那一页现在是：24 个仓库 3 小时内读完主体、全部读完约 57 小时、一杯咖啡档 8 个仓库（最快 nanoid 约 5 分钟）。</p>
+<p>一个仓库读多久，取决于它测试写得有多认真——但读的人不该被这个惩罚。</p>
+<h2>现在的顺序</h2>
+<p>改规则之前先跑断言，改完再跑一遍：</p>
+<pre><code>node --experimental-sqlite tools/check-route.mjs /home/ubuntu/apps/codedigger-data/repos
+检查 31 个仓库，失败 0 项
+</code></pre>
+<p>31 个仓库（30 张卡 + 1 个超限没建卡的 rollup），0 失败。断言里有一条是"骨架路径必须真实存在、行数与文件一致"，它管不了"这个文件该不该当骨架"，但至少能保证卡片上的每一行数字都对得上一个真实文件。</p>
+<p>"该不该"这件事，还是得靠抽检——抽 5 张，第 5 张就抓到了。</p>
+<p>卡库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a>
+按时间挑：<a href="https://codedigger.leongao.me/cards/hours.html">codedigger.leongao.me/cards/hours…</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718217221274107946" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

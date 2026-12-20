@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我让 AI 扮演一个陌生用户，然后我的产品崩了 · 码探</title>
+<meta name="description" content="产品自己看了一百遍，觉得哪都对。让 AI 扮成第一次来的人，五分钟里它问的每个问题，都踩在我没想过的地方。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我让 AI 扮演一个陌生用户，然后我的产品崩了">
+<meta property="og:description" content="产品自己看了一百遍，觉得哪都对。让 AI 扮成第一次来的人，五分钟里它问的每个问题，都踩在我没想过的地方。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7717885604922621971.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7717885604922621971.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-11 · AI 扮演陌生用户</div>
+<h1>我让 AI 扮演一个陌生用户，然后我的产品崩了</h1>
+<p class="lede">产品自己看了一百遍，觉得哪都对。让 AI 扮成第一次来的人，五分钟里它问的每个问题，都踩在我没想过的地方。</p>
+<hr class="sep">
+<p>我做了一个工具，叫码探（CodeDigger）。</p>
+<p>它的定位很窄：把一个陌生的 GitHub 仓库丢进去，不用提问，直接出五条判断——这仓库值不值得读、从哪开始读、能不能直接装、敢不敢依赖、改哪里会疼。每条判断都带可点开的代码引用，五条看完能在十五分钟内决定"要不要在这上面花时间"。</p>
+<p>翻成一句话：<strong>我做了一个"替你先看一眼"的东西。</strong></p>
+<p>上线前我做了两轮测试。第一轮全过，我准备发布。第二轮全崩，我差点把一个假的东西推出去。</p>
+<p>这篇文章讲第二轮是怎么崩的，以及为什么第一轮"全过"才是真正的问题。</p>
+<hr>
+<h2>一、第一轮：三个明星项目，五条全对</h2>
+<p>我挑了三个仓库：zustand、hono、execa。都是 TypeScript 生态里结构规整、文档齐全的项目。</p>
+<p>跑出来的报告长这样（zustand）：</p>
+<ol>
+<li>主体在 <code>src/</code>，1,771 行</li>
+<li>先读 <code>src/vanilla.ts</code>：101 行的地基，全仓 12 处引用指向它</li>
+<li>可以直接装，运行时依赖 0 个，<code>node >=12.20.0</code></li>
+<li>59,263 star，3 天前有推送</li>
+<li>全仓最大的 <code>src/middleware/devtools.ts</code>，改动只会波及 2 处</li>
+</ol>
+<p>看完这五条，一个没读过 zustand 的人确实能决定：这是个小而稳的库，核心在 vanilla.ts，可以直接用。</p>
+<p>hono、execa 也一样，判断都对得上我后来人工核对的结果。</p>
+<p><strong>那一刻我的结论是：成了。</strong></p>
+<hr>
+<h2>二、问题出在我挑测试集的方式</h2>
+<p>冷静下来之后，我意识到一件更麻烦的事：<strong>这三个仓库是我挑的。</strong></p>
+<p>我挑的时候没有刻意作弊，但我确实挑了"结构最规整的一类"——标准 TypeScript 库，一个 <code>src/</code>，一个 <code>index.ts</code>，一个规规矩矩的 <code>package.json</code> 放在根目录。</p>
+<p>这是测试集选择的经典陷阱：<strong>你无意识地挑了你的工具最擅长处理的那一类数据。</strong></p>
+<p>真实世界的仓库不长这样。</p>
+<p>于是有了第二轮，规则换成三条：</p>
+<ol>
+<li>挑我完全没读过源码的仓库</li>
+<li>形态必须不同——不能全是库</li>
+<li><strong>只准看报告，不准看源码</strong></li>
+</ol>
+<p>第三条是关键。前两轮我都是先跑报告、再去翻源码核对，这样一来我其实在用"读源码"补报告的漏洞。这一轮我把自己锁死：只看报告，然后回答一个真用户会问的问题——<strong>这仓库我要不要用？</strong></p>
+<p>我选了三个：</p>
+<ul>
+<li><code>itskovacs/trip</code>：一个自托管的地图行程记录应用</li>
+<li><code>Code-with-Beto/snapai</code>：一个在终端里生成 App 图标的 CLI</li>
+<li><code>mcollina/skills</code>：一个给 AI 用的技能集合</li>
+</ul>
+<hr>
+<h2>三、3 个仓库，3 种不同的崩法</h2>
+<h3>trip：同一份报告，前后打架</h3>
+<p>报告第 3 条说：</p>
+<blockquote>
+<p>是应用不是库，要用得先把它跑起来
+没有安装期脚本，<code>npm i</code> 不会额外执行代码</p>
+</blockquote>
+<p>第 5 条说：</p>
+<blockquote>
+<p>有一处会绊住你，先说在前面
+仓库没有 <code>package.json</code>，无法判断依赖与安装成本</p>
+</blockquote>
+<p>一份报告里，第 3 条当成"有 package.json"在说话，第 5 条当成"没有"在说话。</p>
+<p>真相是：trip 是个 Angular 项目，根目录确实没有 <code>package.json</code>，它在 <code>src/package.json</code>。</p>
+<p><strong>根因</strong>：读依赖的代码只认仓库根目录，不认 <code>src/</code>、<code>app/</code>、<code>client/</code>、<code>packages/</code> 这些常见位置。而前后端分离的项目，包定义基本都不在根目录。</p>
+<h3>snapai：一句命令，被说成了库</h3>
+<p>报告说：</p>
+<blockquote>
+<p>是可安装的库，主体在 <code>src/</code>，2,706 行
+可以直接装，会带进 8 个运行时依赖</p>
+</blockquote>
+<p>但 snapai 是个命令行工具。它 <code>package.json</code> 里明明写着：</p>
+<pre><code>"bin": { "snapai": "./bin/snapai.js" }
+</code></pre>
+<p><strong>根因</strong>：判断"库还是命令"时只看了 <code>exports</code> / <code>main</code>，没看 <code>bin</code>。而这两类东西的读法完全不同——库是"装进来 import"，命令是"装完敲一下"。搞错这一条，后面四条全歪。</p>
+<p>顺带还有个更细的错：报告指路的入口是 <code>src/index.ts</code>。但对 CLI 来说，真正的入口是 <code>bin/snapai.js</code>——用户敲命令跑的是它，实现是从它往下展开的。</p>
+<h3>skills：31,117 行里，只有 92 行是代码</h3>
+<p>报告说：</p>
+<blockquote>
+<p>主体在 <code>skills/</code>，81 行
+1 个文件 · 占全仓 0%</p>
+</blockquote>
+<p>一个 1,986 star 的仓库，主体占 0%，1 个文件。</p>
+<p>真相是：这个仓库有 123 个文件、31,117 行，但绝大多数是 <code>SKILL.md</code>——它是给 AI 用的技能集合，主体是文档，不是代码。</p>
+<p><strong>根因</strong>：分母把 markdown 算进去了，分子只算代码。分母虚高 300 倍，占比直接归零。</p>
+<p>这个错最阴险的地方是：报告里每个数字都是"对"的。分母 31,117 是真的，分子 81 也是真的。<strong>但两个数字不是一个口径，放在一起就是假话。</strong></p>
+<hr>
+<h2>四、"通过"为什么会骗人</h2>
+<p>回头看我第一轮的三个样本，它们全都是 library 形态。</p>
+<p>而第二轮的三个样本，恰好是三种完全不同的形态：应用、CLI、文档型仓库。<strong>这三类在真实世界里比标准库多得多。</strong></p>
+<p>我建了一个什么模型？一个"只要仓库长得像教科书就说得对"的模型。它在我的测试集上 100% 通过，因为它只能处理我的测试集。</p>
+<p>这跟 AI 模型过拟合是同一件事，只不过发生在产品层：<strong>你不是在验证工具，你是在验证自己挑测试集的手感。</strong></p>
+<hr>
+<h2>五、修的过程里，又掉进两个坑</h2>
+<p>修完那三条根因，我加了一行"README 自述"，让报告开头先说清"这东西是干嘛的"。然后在这件小事上又翻车两次。</p>
+<p><strong>坑一：中文句号后面没有空格。</strong></p>
+<p>我取 README 第一句的正则写的是 <code>[。.!?](\s|$)</code>——要求句末后面跟一个空格或直接结束。</p>
+<p>英文是对的。中文里"插画。用 Brief 描述场景"中间根本没有空格，于是整段 110 个字被当成一句，在手机上占三行，把五条判断全挤出首屏。</p>
+<p>改成中英分开找句末才对。</p>
+<p><strong>坑二：README 常把标题重复一遍。</strong></p>
+<p>trip 的正文开头是 <code>TRIP TRIP (Tourism and Recreational Interest Points) is a ...</code>。第一行是标题 <code>TRIP</code>，第二行正文又从头说了一遍。</p>
+<p>直接引用会出来"TRIP TRIP"，像个 bug。加了个相邻重复词去重。</p>
+<p>这两个坑都不在设计里，它们只在<strong>真实数据 + 真实屏幕</strong>上才暴露。</p>
+<hr>
+<h2>六、修完之后的对照</h2>
+
+<table><thead><tr><th>场景</th><th>修之前</th><th>修之后</th></tr></thead><tbody><tr><td>trip（Angular 应用，包在 src/）</td><td>"没有 package.json"，且与第 3 条打架</td><td>"包定义在 src/package.json · Angular 项目"</td></tr><tr><td>snapai（CLI）</td><td>"是可安装的库"</td><td>"是命令行工具，装完在终端用，不进你的代码"；入口指 <code>bin/snapai.js</code></td></tr><tr><td>skills（文档型仓库）</td><td>"主体占全仓 0%"</td><td>"这个仓库的主体不是代码：123 个文件里只有 92 行源码"</td></tr><tr><td>我自己那个仓库</td><td>"主体占全仓 21%"</td><td>"占全仓 95%"（分母从 55,377 降到 9,703，只算代码）</td></tr></tbody></table>
+<p>最后一行值得多说一句：<strong>我自己的项目，之前也被自己的工具算错了</strong>。因为我一直用的分母含文档，21% 看起来"主体很小"，改成纯代码行之后是 95%——它本来就是个几乎全部由代码组成的仓库。</p>
+<p>如果我早一点做盲测，这个错会更早暴露。但它一直没暴露，因为它不影响"看起来对"。</p>
+<hr>
+<h2>七、还剩什么不知道</h2>
+<p>修完不是完事。还有两个盲区我留着没动：</p>
+<p><strong>一、报告不解释业务领域。</strong> 加了 README 自述之后好一些，但那只是"它说自己是什么"。trip 是地图行程记录，这句话是从 README 抄的，不是从代码里读出来的。</p>
+<p><strong>二、影响面只能说到"波及几处"，说不到"改了会坏哪些功能"。</strong> 因为依赖抽取只有静态 <code>import</code>，re-export、动态注册、装饰器挂载这些边全都抓不到。所以遇到 0 引用时，我只能老老实实写"静态引用数是 0，别据此认为它没用，先 grep 一下谁在调"——这不是判断，这是免责声明。</p>
+<p>这两条我故意没修。因为它们要动索引层，工作量不小，而现在没有任何真实用户抱怨过。<strong>在没有真实反馈之前动手，就是在替想象出来的用户写代码。</strong></p>
+<hr>
+<h2>八、这套方法可以复用</h2>
+<p>如果只留一条结论，是这个：</p>
+<blockquote>
+<p><strong>别让 AI 夸你的产品，让 AI 用你的产品去做一个决定，然后看它卡在哪。</strong></p>
+</blockquote>
+<p>具体怎么操作：</p>
+<ol>
+<li><strong>锁住信息源。</strong> 只准它看产品的输出，不准它去看底层的真实数据。一旦允许它"再看看源码"，它就会替你补漏洞，你测的就不是产品了。</li>
+<li><strong>换形态，不是换样本。</strong> 三个同类型的样本通过，说明不了任何事。要换的是"结构完全不同的对象"。</li>
+<li><strong>让 AI 选择一个它没见过的对象。</strong> 我第二轮挑的 <code>trip</code>、<code>snapai</code>、<code>mcollina/skills</code>，都是我确实没读过源码的。它知道 zustand 长什么样，那就不能拿 zustand 测。</li>
+<li><strong>要求它回答一个可错的判断。</strong> "这仓库要不要用"是可错的；"这报告写得清楚吗"不可错，问了等于白问。</li>
+</ol>
+<p>第一次跑完，我得到的是"三份报告都读不懂"。这个结论很疼，但它比第一轮的"五条全对"有用一百倍。</p>
+<hr>
+<h2>写在最后</h2>
+<p>我把这套东西做出来，最初的想法很简单：读一个陌生仓库要花很久，能不能先让人知道值不值得读。</p>
+<p>做完发现真正的难点不在"读代码"，在"敢不敢说不知道"。</p>
+<p>五条判断里，每一条都能落到一个可核对的文件和行号；拿不到的，就明说拿不到——比如"没有 git 历史，活跃度和贡献者无法评估"。这条看起来是弱点，但它是唯一能让另外四条被信任的东西。</p>
+<p>一个工具愿意告诉你它哪里不知道，你才会相信它说知道的部分。</p>
+<p>产品是这样，人也是。</p>
+<hr>
+<p>如果你手边正好有个想读但没空读的仓库，可以直接丢进去试试。不用注册，输个仓库地址就行。</p>
+<ul>
+<li>产品：<a href="https://codedigger.leongao.me">codedigger.leongao.me</a></li>
+<li>源码：<a href="https://github.com/leongaooo/codedigger">github.com/leongaooo/c…</a></li>
+<li>我：<a href="https://www.leongao.me">www.leongao.me</a></li>
+</ul>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7717885604922621971" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

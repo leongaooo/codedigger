@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>它没报错，只是少读了一半文件：判定器 v13 的三处新错 · 码探</title>
+<meta name="description" content="卡库从 9 个扩到 18 个，判定器又错了 3 次，错法更安静：不报错，只少读一半文件，然后拿剩下的一半给出一个完全自洽的结论。自洽比错误更危险。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="它没报错，只是少读了一半文件：判定器 v13 的三处新错">
+<meta property="og:description" content="卡库从 9 个扩到 18 个，判定器又错了 3 次，错法更安静：不报错，只少读一半文件，然后拿剩下的一半给出一个完全自洽的结论。自洽比错误更危险。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718217221273108522.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718217221273108522.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 判定规则是怎么被骗过去的</div>
+<h1>它没报错，只是少读了一半文件：判定器 v13 的三处新错</h1>
+<p class="lede">卡库从 9 个扩到 18 个，判定器又错了 3 次，错法更安静：不报错，只少读一半文件，然后拿剩下的一半给出一个完全自洽的结论。自洽比错误更危险。</p>
+<hr class="sep">
+<p>上一篇文章里，码探 CodeDigger 判 9 个仓库错了 6 次。那批错法很好看：把测试当主体、把示例当核心、把单文件库读成空。</p>
+<p>这一轮把卡库从 9 个扩到 18 个，新增 axios、vuejs/core、lodash、tailwindcss、fastify、zod、commander.js、moment、got。判定器又错了 3 次，而且错法变安静了：<strong>它没有报错，只是在文件集上少读了一半，然后拿剩下的一半给出了一个完全自洽的结论。</strong></p>
+<p>自洽比错误更危险。错误会让你停下来，自洽会让你继续往下走。</p>
+<h3>错误一：把打包产物当成源码</h3>
+<p>moment 的判定结果：主体在 <code>src/</code>，最重的是 <code>min/locales.js</code>。</p>
+<p>问题是 <code>min/</code> 不是源码，是打包产物目录。压缩后的分发文件，一个 400 行的源码文件压完可能剩 40 行，反过来一个 60 行的 locale 集合压完也可能膨胀成几千行。拿产物目录当主体，等于按“压缩后的体积”判断“哪个模块重要”。</p>
+<p>修法看似简单：<code>min</code> 进忽略列表。但这里有个陷阱——<strong>忽略规则写在目录名上，而目录名会骗人</strong>。所以真正要改的不是加一个 <code>min</code>，而是给忽略规则分层。</p>
+<h3>错误二：演示目录抢了主体</h3>
+<p>lodash 第一次判定：主体在 <code>perf/</code>，2 个文件 2,092 行，占 53%。</p>
+<p>原因藏在输入层：<code>lodash.js</code> 单文件 534KB、17,260 行，是真正的库主体。但当时的单文件上限是 240KB，<code>lodash.js</code> 超限被跳过，<code>perf/perf.js</code>（1,979 行）就成了“最大的文件”。</p>
+<p>注意这个错的形态：判定逻辑没错，权重计算没错，百分比也对。错的是<strong>喂进去的文件集里缺了最重要的那个文件</strong>——而且缺得毫无痕迹。日志里只有“跳过 1 个文件”，没有“你跳过的是这个仓库 90% 的代码”。</p>
+<p>修法两条：</p>
+<ul>
+<li><code>MAX_BYTES</code> 从 240KB 提到 600KB。只影响极少数单文件库，目录级产物（dist/build）本来就被忽略。</li>
+<li><code>perf</code>、<code>bench</code>、<code>example</code>、<code>demo</code>、<code>fixtures</code>、<code>samples</code> 这类“演示怎么用”的目录，进忽略列表。</li>
+</ul>
+<p>修完 lodash 变成：主体在仓库根目录，最重的是 <code>lodash.js</code>，1 个文件 17,260 行，占全仓 90%。</p>
+<p>到这里看起来都修好了。然后下一个仓库把我打醒。</p>
+<h3>错误三：修 lodash 的规则，把 Spring 应用读成了空仓库</h3>
+<p>spring-petclinic 的判定结果：<strong>暂时读不了</strong>，4 个文件、0 行代码。扫到的 4 个文件是 docker-compose.yml、k8s/db.yml、k8s/petclinic.yml、README.md。</p>
+<p>但磁盘上明明有 50 个 <code>.java</code>。我一度怀疑语言映射坏了，直接验证：<code>langOfExt('.java')</code> 返回 <code>java</code>，正常。目录权限 755，正常。在 <code>src/main/java</code> 子目录上单独跑扫描，还是 0。</p>
+<p>根因在上一段刚加的规则里：</p>
+<pre><code>spring-petclinic 的代码路径是
+src/main/java/org/springframework/samples/petclinic/owner/PetController.java
+                                              ^^^^^^^
+</code></pre>
+<p><code>samples</code> 在忽略列表里，于是整棵包树被砍掉。Spring 官方示例项目把包名就叫 <code>samples</code>，这是历史命名，不是“演示目录”。</p>
+<p>这就是规则打架：<strong>为 lodash 加的 <code>samples</code>，把 petclinic 的整个应用读空了。</strong> 而系统没有报错——它安静地返回“这个仓库只有 4 个配置文件”，然后如实生成一张“暂时读不了”的卡。</p>
+<p>改法是给忽略规则分两级：</p>
+<pre><code>// 任意深度都忽略：这些目录名在任何项目里都不是“这个仓库自己的代码”
+const IGNORE_DIRS = new Set([
+  '.git', 'node_modules', 'dist', 'build', '.next', 'coverage',
+  '.turbo', '.venv', '__pycache__', 'out', 'tmp',
+  'vendor', 'testdata', 'third_party', 'third-party',
+]);
+
+// 只在一级子目录忽略：这些名字在深层往往是真实包名
+const IGNORE_TOP = new Set([
+  'perf', 'bench', 'benchmark', 'benchmarks',
+  'example', 'examples', 'demo', 'demos', 'fixtures', 'samples', 'min',
+]);
+</code></pre>
+<p>遍历时传深度，<code>depth === 0</code> 才查 <code>IGNORE_TOP</code>。lodash 的 <code>perf/</code> 在根级，照样砍；petclinic 的 <code>org/springframework/samples/</code> 在第四层，放行。</p>
+<p>修完 petclinic：<strong>应用</strong>，主体在 <code>owner/</code>，12 个文件 1,142 行，最重的是 <code>PetController.java</code>，占全仓 59%。从“读不了”到给出可执行的切入点，中间只差一个深度判断。</p>
+<h3>错误四：绝对阈值漏掉 0.2% 的文件</h3>
+<p>lodash 修完主体后，第二条判断还指着 <code>lib/common/util.js</code>：41 行，被 8 处引用。</p>
+<p>原判据是 <code>lines &#x3C; 40</code> 算“太小，不值得先读”。41 行刚好过线。但这个文件占全仓 19,079 行的 0.2%——它被 8 处引用是因为它是所有方法的公共工具，不是因为它是这个库的地基。</p>
+<p>改成绝对值和相对值双条件：</p>
+<pre><code>const tooSmall = lines &#x3C; 40 || lines / totalLines &#x3C; 0.01;
+</code></pre>
+<p>同样的逻辑补到“最重文件”判断里。</p>
+<h3>这一轮真正的收获：错误分两层</h3>
+<p>回过头看，这几次错分别落在两层：</p>
+<p><strong>判据层</strong>（阈值写错）：<code>lines &#x3C; 40</code> 漏掉 41 行的 util.js、240KB 上限跳掉 lodash.js。改法是把绝对值换成相对值、把上限调到覆盖真实单文件库。</p>
+<p><strong>输入层</strong>（喂进去的文件集不对）：<code>min/</code> 产物目录没排除、<code>perf/</code> 演示目录抢主体、<code>samples</code> 误伤真实包名。这一层的错不报错，只是安静地少读文件，然后用剩下的文件给出自洽结论。</p>
+<p>判据层的错容易发现——结果荒谬，你一眼就看出来。输入层的错最贵：<strong>它错得很合理。</strong></p>
+<p>所以现在的流程加了一条硬规定：任何规则改动，<code>RULES_VERSION</code> 加一，18 张卡全量重算，逐张看哪些判定翻了、为什么翻。这一轮从 v10 到 v13 三个版本，每次都至少翻一张卡，每次翻动都是一条规则和另一条规则在打架。</p>
+<h3>18 张卡的判定现状</h3>
+
+<table><thead><tr><th>仓库</th><th>类型</th><th>主体</th><th>规模</th></tr></thead><tbody><tr><td>gin-gonic/gin</td><td>库</td><td>仓库根目录 <code>context.go</code></td><td>19 文件 5,405 行</td></tr><tr><td>expressjs/express</td><td>库</td><td><code>lib/</code></td><td>6 文件 2,771 行</td></tr><tr><td>vitejs/vite</td><td>monorepo</td><td><code>packages/vite/</code></td><td>150 文件 51,348 行</td></tr><tr><td>spf13/cobra</td><td>库</td><td>仓库根目录</td><td>14 文件 6,152 行</td></tr><tr><td>BurntSushi/ripgrep</td><td>monorepo</td><td><code>crates/core/</code></td><td>21 文件 13,940 行</td></tr><tr><td>spring-projects/spring-petclinic</td><td>应用</td><td><code>owner/</code></td><td>12 文件 1,142 行</td></tr><tr><td>sindresorhus/slugify</td><td>库</td><td>仓库根目录</td><td>3 文件 498 行</td></tr><tr><td>leongaooo/ai-graph</td><td>脚本集合</td><td><code>tools/</code></td><td>42 文件 11,698 行</td></tr><tr><td>leongaooo/codedigger</td><td>脚本集合</td><td><code>src/</code></td><td>24 文件 7,345 行</td></tr><tr><td>axios/axios</td><td>库</td><td><code>lib/</code></td><td>74 文件 10,207 行</td></tr><tr><td>vuejs/core</td><td>monorepo</td><td><code>packages/runtime-core/</code></td><td>66 文件 21,732 行</td></tr><tr><td>lodash/lodash</td><td>库</td><td>根目录 <code>lodash.js</code></td><td>1 文件 17,260 行</td></tr><tr><td>tailwindlabs/tailwindcss</td><td>monorepo</td><td><code>packages/tailwindcss/</code></td><td>88 文件 30,451 行</td></tr><tr><td>fastify/fastify</td><td>库</td><td><code>lib/</code></td><td>32 文件 8,911 行</td></tr><tr><td>colinhacks/zod</td><td>monorepo</td><td><code>packages/zod/</code></td><td>134 文件 39,008 行</td></tr><tr><td>tj/commander.js</td><td>库</td><td><code>lib/</code></td><td>6 文件 4,203 行</td></tr><tr><td>moment/moment</td><td>库</td><td><code>src/</code></td><td>248 文件 20,208 行</td></tr><tr><td>sindresorhus/got</td><td>库</td><td><code>source/</code></td><td>26 文件 12,727 行</td></tr></tbody></table>
+<p>18 张卡在这里：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a></p>
+<h3>最后</h3>
+<p>判定器现在有四层判断：哪些文件算代码 → 哪个目录是主体 → 哪个文件最重 → 值不值得读。</p>
+<p>这四层里，前三层都可能在“输入不对”的情况下给出正确答案形状的错误内容。一个人读代码会先建立“这个仓库大概长什么样”的全局印象，判定器没有这个直觉，它只有文件列表和行数。</p>
+<p>所以这套东西的真正价值不是“替你读代码”，是<strong>把它的判断理由一条条摆出来，让你能在三十秒内推翻它</strong>。它判错的地方，恰好就是你该先读的地方。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718217221273108522" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

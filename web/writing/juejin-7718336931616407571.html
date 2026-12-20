@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29 张卡都写「无法核实」，那就换一条路去拿 · 码探</title>
+<meta name="description" content="第 4 条判断问「这仓库明年还活着吗」，30 张卡里 29 张答不出来。换成包管理器的发布时间后，29/31 拿到了具体版本——中间被 Go 的墙、monorepo、private: true、38MB 的文档各打回来一次。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="29 张卡都写「无法核实」，那就换一条路去拿">
+<meta property="og:description" content="第 4 条判断问「这仓库明年还活着吗」，30 张卡里 29 张答不出来。换成包管理器的发布时间后，29/31 拿到了具体版本——中间被 Go 的墙、monorepo、private: true、38MB 的文档各打回来一次。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718336931616407571.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718336931616407571.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 证据源</div>
+<h1>29 张卡都写「无法核实」，那就换一条路去拿</h1>
+<p class="lede">第 4 条判断问「这仓库明年还活着吗」，30 张卡里 29 张答不出来。换成包管理器的发布时间后，29/31 拿到了具体版本——中间被 Go 的墙、monorepo、private: true、38MB 的文档各打回来一次。</p>
+<hr class="sep">
+<p>判定卡的第 4 条问的是：<strong>这仓库明年还活着吗</strong>。</p>
+<p>30 张卡里，29 张的答案是「活跃度无法核实」。理由写得很诚实——服务端仓库是从镜像 clone 的，没有 <code>.git</code>，<code>git log</code> 全空；GitHub 匿名 API 每小时 60 次，31 个仓库重算两轮就见底。</p>
+<p>诚实是好事，但一条永远回答不了的判断，等于没有这条判断。</p>
+<h3>先问一句：这个数据只有一条路能拿吗</h3>
+<p>"还在维护吗"的直觉答案是看提交。但提交不是唯一证据，甚至不是最好的证据——commit 可以只改 README、只调 CI、只更新依赖版本号。</p>
+<p><strong>发版不能。</strong> 一个版本号发出去，意味着有人决定这套代码可以给别人用了。npm、Go module proxy、crates.io、PyPI 都提供公开 JSON，不占 GitHub 额度。</p>
+<p>于是加了 <code>src/judge/registry.ts</code>，从包管理器读发布时间。</p>
+<p>第一版跑完：31 张卡里 17 张拿到数据。</p>
+<h3>剩下 14 张，五种不同的死法</h3>
+<p><strong>一、Go 的官方 proxy 在大陆连不上。</strong> gin、cobra、ripgrep 全空。手动 curl 一下：</p>
+<pre><code>proxy.golang.org/... -> 000   （超时）
+</code></pre>
+<p>改成 <code>goproxy.cn</code>（七牛镜像），三个仓库立刻回来。这不是代码问题，是网络地理问题——但代码里不写这个分支，就等于永远拿不到。</p>
+<p><strong>二、monorepo 的根目录没有 <code>package.json</code>。</strong> zod、vite、tailwindcss 的根目录只有 workspace 清单。按仓库名去 <code>packages/</code> 下找同名子包才对得上。</p>
+<p><strong>三、<code>private: true</code> 不等于没发包。</strong> 修完 monorepo 兜底，zustand 还是空。它的根 <code>package.json</code> 标着 <code>private: true</code>——但 <code>zustand</code> 在 npm 上是公开包，每周几百万下载。我把 private 当成了"不发布"的判据，误杀了真包。</p>
+<p>改成减分而不是排除。</p>
+<p><strong>四、<code>@vue/runtime-core</code> 和 <code>vue</code> 是两个东西。</strong> 带 scope 的包是内部零件，无 scope 的那个才是仓库的主包。候选包排序必须是：与仓库名匹配 → 无 scope → 名字短。</p>
+<p><strong>五、vite 的 npm 文档有 38MB。</strong> 这个最费时间。tailwindcss 11MB，撞上我设的 8MB 上限，直接丢弃。</p>
+<p>但那份文档里 99% 是历史版本的 tarball 元数据，我要的只有两样：<code>dist-tags.latest</code> 和这个版本的发布时间。整体 <code>JSON.parse</code> 会把 38MB 字符串变成几百 MB 对象——完全没必要。</p>
+<pre><code>const tagHit = /"dist-tags"\s*:\s*\{[^}]*?"latest"\s*:\s*"([^"]+)"/.exec(raw);
+const t = new RegExp(`"${esc(latest)}"\\s*:\\s*"(\\d{4}-[^"]+Z)"`).exec(raw);
+</code></pre>
+<p>流式收文本、正则抠两个字段、上限提到 48MB。</p>
+<h3>最尴尬的一次：数据拿全了，被自己埋掉</h3>
+<p>29/31 这天我以为收工了。</p>
+<p>第二天 GitHub 额度恢复，重算——统计里「有最新版本」变成 <strong>0 张</strong>。</p>
+<p>原因是我把发布节奏写在了"拿不到 GitHub 数据"的兜底分支里。GitHub 一可用，31 张卡全走前面那条路，新证据被整段跳过。</p>
+<p>一条新证据不该是旧证据失败时的替补，它应该一直在场。改成所有活跃度分支都带上：</p>
+<pre><code>59,182 star，6 天前有推送
+2736 fork · 已存在 7.7 年 · 提交频率要完整 git 历史才算得出
+最新版本 5.1.0（37 天前发布）
+</code></pre>
+<p>moment 那张更典型：README 自己写着「legacy project, now in maintenance mode」，后面还跟着「最新版本 2.31.0（89 天前发布）」。作者的自述和数据各说一半，合起来才完整。</p>
+<h3>为什么不去申请一个 token</h3>
+<p>还有一条更直接的路：给服务端配一个只读 <code>GITHUB_TOKEN</code>，额度从 60/h 变成 5000/h，所有问题一次解决。</p>
+<p>我没走。原因是这个产品要能被别人跑起来——换成别人的机器、别人的额度，判定卡不该跟着塌一半。发布节奏这条路不依赖任何凭证，谁 clone 下来都能得到同样的数字。</p>
+<p>如果哪天访问量真上来了，token 是加在缓存层的东西，不是判定逻辑的前提。这个顺序不能反。</p>
+<h3>数字</h3>
+
+<table><thead><tr><th>版本</th><th>覆盖</th><th>修的是什么</th></tr></thead><tbody><tr><td>v35</td><td>17/31</td><td>接 npm</td></tr><tr><td>v36</td><td>19/31</td><td>goproxy.cn + monorepo 兜底</td></tr><tr><td>v37</td><td>23/31</td><td>private 减分、无 scope 优先</td></tr><tr><td>v39→v41</td><td>29/31</td><td>并入所有分支、大文档正则抠字段</td></tr></tbody></table>
+<p>剩下两张缺口是真实的：codedigger 自己没发包，spring-petclinic 是 Maven 示例工程。这两个"无法核实"我留着——它们是事实，不是漏洞。</p>
+<h3>一句话</h3>
+<p>遇到数据缺口，最容易的动作是写「不可评估」然后翻篇。但"不可评估"往往只说明<strong>第一条路走不通</strong>，不说明这件事没有答案。</p>
+<p>GitHub 是获取活跃度最直觉的渠道，也是最容易限流的那个。换一条不占额度的路，29 张卡从"没有判断"变成"有判断，且能回指来源"。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718336931616407571" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

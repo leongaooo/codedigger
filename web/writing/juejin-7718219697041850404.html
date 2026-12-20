@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>它说 p-map 要读 35 分钟，其中 551 行是类型测试 · 码探</title>
+<meta name="description" content="写完断言脚本第一次跑，26 个仓库报 27 项失败，其中 25 项是脚本自己错。剩下的两项里，一查明产品真的错了：主线「最重的 3 份」有两份是测试文件。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="它说 p-map 要读 35 分钟，其中 551 行是类型测试">
+<meta property="og:description" content="写完断言脚本第一次跑，26 个仓库报 27 项失败，其中 25 项是脚本自己错。剩下的两项里，一查明产品真的错了：主线「最重的 3 份」有两份是测试文件。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718219697041850404.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718219697041850404.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 551 行测试混进主线</div>
+<h1>它说 p-map 要读 35 分钟，其中 551 行是类型测试</h1>
+<p class="lede">写完断言脚本第一次跑，26 个仓库报 27 项失败，其中 25 项是脚本自己错。剩下的两项里，一查明产品真的错了：主线「最重的 3 份」有两份是测试文件。</p>
+<hr class="sep">
+<p>上一篇末尾我承认了一件事：判定卡的三条出口，我只接通了一条。</p>
+<p>这一篇是接着往下挖的。因为上一篇讲完之后我去写了个断言脚本，想让"接通了没有"这种问题以后能被机器发现，而不是靠我点开页面看。脚本第一次跑，26 个仓库报了 27 项失败。</p>
+<p>其中 25 项是脚本自己错。</p>
+<h2>先修断言，再修产品</h2>
+<p>失败最多的一类是这句：</p>
+<pre><code>✗ express：边界 分钟数 0 与 300 行 ÷ 40 = 7.5 差太多
+✗ ripgrep：边界 分钟数 0 与 40355 行 ÷ 40 = 1008.9 差太多
+</code></pre>
+<p>我把断言写成了"每个步骤的分钟数都应该等于行数 ÷ 40"。但"边界"那一层是故意不给分钟数的——它是测试、示例、类型声明，不影响你回答"它怎么工作"，给了 1,008 分钟只会把人吓走。</p>
+<p>所以这 25 条不是产品的错，是断言的错：<strong>我把"这一层该有什么"和"所有层都该有什么"混成了一条规则。</strong></p>
+<p>改法不是把断言删掉，而是分开写：</p>
+<ul>
+<li><code>basis === 'code'</code> 的层：分钟数必须等于行数 ÷ 40（误差 1 分钟内）。</li>
+<li><code>basis === 'infer'</code> 的层：分钟数必须是 0，给了数字反而算失败。</li>
+</ul>
+<p>改完再跑，25 项消失。剩下 2 项是真的。</p>
+<h2>剩下的两项</h2>
+<pre><code>! p-map：骨架 664 行 > 主线 75 行（检查是否骨架取到了整仓主体）
+! commander：骨架 2,804 行 > 主线 1,262 行
+</code></pre>
+<p>"骨架比主线还长"听起来就不对：先读 1.2 小时的骨架，再读 30 分钟的主线？</p>
+<p>commander 那条查完是合理的——它的 <code>index.js</code> 本身就是主体（2,804 行），<code>lib/</code> 里最重的三份加起来才 1,262 行。这个库没有"地基文件"，入口即全部。所以我把这条从失败降级成提示。</p>
+<p>p-map 那条查下去，是产品真的错了。它当时的卡片写着：</p>
+<pre><code>主线  仓库根目录
+这一层 7 个文件、1,731 行，先啃最重的 3 份：
+  index.test-d.ts（551）、count-array-work.js（64）、test-pmap-iterable-performance.js（29）
+644 行 · 约 15 分钟
+</code></pre>
+<p>三份里两份是测试。<code>index.test-d.ts</code> 是 tsd 的类型断言——551 行，比这个库任何一份实现都长；<code>test-pmap-iterable-performance.js</code> 是一个性能测试脚本。</p>
+<p>于是 p-map 的"读完要多久"被算成 35 分钟，够用线 76%。</p>
+<p>真实数字是：骨架 <code>index.js</code> 664 行 15 分钟，主线 <code>count-array-work.js</code>（64）+ <code>assert-in-range.js</code>（11）= 75 行 3 分钟，一共 20 分钟，够用线 65%。</p>
+<h2>为什么没认出来</h2>
+<p>因为我的测试识别规则是照着"我记得的写法"写的：</p>
+<pre><code>/\.(test|spec)\.[cm]?[jt]sx?$/
+</code></pre>
+<p><code>.test.ts</code>、<code>.spec.ts</code> 都认。但 p-map 用的是 <strong>tsd</strong>，文件名是 <code>index.test-d.ts</code>；测试脚本用的是 <strong>ava</strong> 风格，<code>test-pmap-iterable-performance.js</code>，放在仓库根目录。</p>
+<p>这两种写法我从来没在"测试文件长什么样"里想过。规则写的时候只考虑了我自己写过的仓库。</p>
+<p>这和 v28 那次一模一样：<code>*.config.ts</code> 没被当成配置，因为 lodash 的 <code>playwright.config.js</code> 只有 31 行，一直躲在我看不见的地方。<strong>漏掉的东西不会喊疼，它只是安静地算进不该算的地方。</strong></p>
+<h2>修完的影响</h2>
+<p>v29 只加了两条正则：</p>
+<pre><code>/\.(test|spec)-d\.[cm]?ts$/      // tsd 类型测试
+/(^|\/)test-[^/]*\.[cm]?[jt]sx?$/  // 根目录 test-xxx.js
+</code></pre>
+<p>25 张卡重算，7 张数字变了：p-map（主线 644 → 75）、chalk、slugify、socket.io、moment、vite、zod。</p>
+<p>后 6 张变的是"占全仓百分比"——因为分母也一起排掉了测试文件。socket.io 的够用线从 15% 变 16%，vite 还是 16%。这些数字本来就该不含测试，只是之前漏算了。</p>
+<p>真正被改写的是 p-map 的位置：它从"一个下午"（≤3 小时）掉进了"一杯咖啡"（≤30 分钟）。按时间挑那一页，一杯咖啡从 4 个变成 5 个，一个下午从 15 个变成 14 个。</p>
+<p>一个仓库读多久，不该由它测试写得多好来决定。</p>
+<h2>断言这件事本身</h2>
+<p>我原本写断言是为了防"上一篇那种漏接"。结果第一次跑就发现：<strong>断言本身也需要断言。</strong></p>
+<p>25 条误报如果我不看就去"修产品"，会把边界的分钟数填成一个吓人的数字，产品反而更糟。所以我现在的顺序是：先确认失败项里哪些是断言写错了，再改产品；断言全部变绿之前，不去动判定规则。</p>
+<p>跑完是这句：</p>
+<pre><code>检查 26 个仓库，失败 0 项
+! p-map：骨架 664 行 > 主线 75 行（检查是否骨架取到了整仓主体）
+</code></pre>
+<p>最后那条提示留着。它现在是对的（p-map 就一个 index.js 是主体），但它值得每次都被看一眼——因为同样的形状，下次可能真的是骨架取错了。</p>
+<p>脚本在 <code>tools/check-route.mjs</code>，不联网、不耗 GitHub 额度，只读已经抓下来的仓库产物。改完判定规则先跑它，再跑全量重算。</p>
+<p>卡库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a>
+按时间挑：<a href="https://codedigger.leongao.me/cards/hours.html">codedigger.leongao.me/cards/hours…</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718219697041850404" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

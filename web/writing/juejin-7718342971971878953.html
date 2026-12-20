@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 条判断只在 npm 的世界里成立 · 码探</title>
+<meta name="description" content="扩到 50 个仓库，fresh 的第 4 条又空着——它是 Deno 项目，根目录没有 package.json，四个探针全空。四个探针「没找到」和「这个仓库不发版」在代码里长得一模一样。接上 JSR 后回到 2.3.3。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="第 4 条判断只在 npm 的世界里成立">
+<meta property="og:description" content="扩到 50 个仓库，fresh 的第 4 条又空着——它是 Deno 项目，根目录没有 package.json，四个探针全空。四个探针「没找到」和「这个仓库不发版」在代码里长得一模一样。接上 JSR 后回到 2.3.3。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718342971971878953.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718342971971878953.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 判断边界</div>
+<h1>第 4 条判断只在 npm 的世界里成立</h1>
+<p class="lede">扩到 50 个仓库，fresh 的第 4 条又空着——它是 Deno 项目，根目录没有 package.json，四个探针全空。四个探针「没找到」和「这个仓库不发版」在代码里长得一模一样。接上 JSR 后回到 2.3.3。</p>
+<hr class="sep">
+<p>卡库扩到 50 个仓库。这一轮 8 个全部 ready——react-router 1,131 文件、headlessui 403、vue-router 544、sveltekit 1,977、nitro 1,025、fresh 516、vitest 2,947、mobx 286。上一轮 9 个进了 3 个失败的，这次一个没挂。</p>
+<p>但爬起来看卡，<code>denoland/fresh</code> 的第 4 条又空着：</p>
+<blockquote>
+<p>活跃度与贡献者无法评估。</p>
+</blockquote>
+<p>它明明在发版。我打开它的仓库根目录，第一眼就明白了：<strong>没有 <code>package.json</code>。</strong></p>
+<h3>一个「理所当然」的前提</h3>
+<p>第 4 条问「它明年还活着吗」，实现上靠的是包管理器那边的发布时间。从 v35 到 v48，这条路是这么长的：</p>
+<pre><code>npm（registry.npmmirror.com）
+  → Go（goproxy.cn，官方的在大陆超时）
+  → crates.io
+  → PyPI
+</code></pre>
+<p>四种生态，四个探针，依次试。每加一种都是被真实数据打回来的，不是提前设计的。</p>
+<p>fresh 是 Deno 项目。它的包不发到 npm，发到 JSR——Deno 官方那个包仓库。</p>
+<p>于是四个探针全空：没有 <code>package.json</code>（npm 探针直接 return null）、没有 <code>go.mod</code>、没有 <code>Cargo.toml</code>、没有 <code>pyproject.toml</code>。</p>
+<p>四个探针都"没找到"，跟"这个仓库不发版"在代码里长得一模一样：都返回 null，卡上都写"无法评估"。</p>
+<p><strong>这是一个判断边界，不是数据缺口。</strong> 缺口是"拿不到"，边界是"我没考虑这种存在方式"。</p>
+<h3>JSR 那边长什么样</h3>
+<p>Deno 项目的配置在 <code>deno.json</code>，一个 workspace 根长这样：</p>
+<pre><code>{
+  "workspace": ["./packages/*", "./www"],
+  "nodeModulesDir": "manual"
+}
+</code></pre>
+<p>根的配置里连 name 都没有——包名在子包里。<code>packages/fresh/deno.json</code>：</p>
+<pre><code>{
+  "name": "@fresh/core",
+  "version": "2.3.3",
+  "exports": { ".": "./src/mod.ts" }
+}
+</code></pre>
+<p>JSR 的接口比 npm 干净得多。<code>https://jsr.io/@fresh/core/meta.json</code> 直接给：</p>
+<pre><code>{
+  "latest": "2.3.3",
+  "versions": {
+    "2.3.3": { "createdAt": "2026-03-27T07:48:28.361197Z" }
+  }
+}
+</code></pre>
+<p><code>latest</code> 加 <code>createdAt</code>，就是我要的两个字段。不用像 npm 那样去处理 38MB 的文档、拿正则抠 <code>dist-tags</code>。</p>
+<p>接上之后，fresh 回到「最新版本 2.3.3，半年多没发版（229 天前）」。</p>
+<h3>复用上一轮修的「分组目录」</h3>
+<p><code>packages/*</code> 这种 workspace 写法，正好用得上 v47 那个改动。</p>
+<p>v47 之前，扫子包只认 <code>packages|libs|modules|apps</code> 四个字面目录名；v47 改成扫所有 <code>packages-*</code>、<code>apps-*</code>。fresh 用的是最标准的 <code>packages/</code>，本来就在覆盖范围内。</p>
+<p>也就是说：v47 修的是 unocss 的 <code>packages-presets</code>，到 v48 时它顺手把 fresh 的 <code>packages/fresh</code> 也带上了。</p>
+<p><strong>这两个改动看起来无关，实际是同一条链路</strong>：先解决"目录名不只一种叫法"，才有"在子目录里找 deno.json"这件事可做。如果 v47 没修，v48 还得再解决一遍目录名问题。</p>
+<h3>现在的覆盖</h3>
+<ul>
+<li>50 个仓库，50 张卡</li>
+<li><code>check-route.mjs</code> 51 仓 0 失败</li>
+<li><code>audit-cards.mjs</code> 50 张卡：0 高 · 0 中 · 0 低</li>
+<li>第 4 条覆盖 48/50</li>
+<li>五种数据源：npm、Go module proxy、crates.io、PyPI、JSR</li>
+</ul>
+<p>剩两张不是能力问题，是事实问题：codedigger 自己没发包，spring-petclinic 是 Maven 示例工程。</p>
+<p>每加一个生态，我都在干同一件事：<strong>先承认「我以为的普遍情况」只是一个案例，再去找它之外还有几个世界。</strong> npm 不是全部，<code>packages/</code> 不是全部，<code>systemctl restart</code> 也不是可选项。</p>
+<p>这四条判断的边界，就是这么一条一条撞出来的。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718342971971878953" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

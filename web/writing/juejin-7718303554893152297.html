@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我最怕的不是判断错，是每张卡都在说同一句话 · 码探</title>
+<meta name="description" content="审计报 0 高危，我又数了一遍重复：「多包仓库，按子包取用」出现在 27/50 张卡里。修第一轮换成另一句模板（18 张），第二轮才发现是拿行数猜「该装哪个包」。最后让每句话由三个独立事实拼出来，重复句从 27 降到 0。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="我最怕的不是判断错，是每张卡都在说同一句话">
+<meta property="og:description" content="审计报 0 高危，我又数了一遍重复：「多包仓库，按子包取用」出现在 27/50 张卡里。修第一轮换成另一句模板（18 张），第二轮才发现是拿行数猜「该装哪个包」。最后让每句话由三个独立事实拼出来，重复句从 27 降到 0。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718303554893152297.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718303554893152297.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 方法论</div>
+<h1>我最怕的不是判断错，是每张卡都在说同一句话</h1>
+<p class="lede">审计报 0 高危，我又数了一遍重复：「多包仓库，按子包取用」出现在 27/50 张卡里。修第一轮换成另一句模板（18 张），第二轮才发现是拿行数猜「该装哪个包」。最后让每句话由三个独立事实拼出来，重复句从 27 降到 0。</p>
+<hr class="sep">
+<p>卡库做到 50 个仓库、规则到 v48，审计脚本报「0 高 · 0 中 · 0 低」。我盯着那张体检表看了很久，忽然想到一个审计查不出来的问题：</p>
+<p>这 50 张卡，是不是每张都在说同一句话？</p>
+<p>于是我写了一条命令，把每张卡的五条判断抓出来，把数字抹掉，数重复：</p>
+<pre><code>for f in $(ls *.html | grep -v -E "^(index|hours|method|report)"); do
+  grep -o '&#x3C;h2[^>]*class="claim"[^>]*>[^&#x3C;]*&#x3C;/h2>' $f \
+  | sed "s/&#x3C;[^>]*>//g" | sed "s/[0-9,\.]*//g"
+done | sort | uniq -c | sort -rn
+</code></pre>
+<p>第一条结果就把我看愣了：</p>
+<pre><code>27 多包仓库，按子包取用，别整仓引入
+</code></pre>
+<p><strong>27 张卡，占一半以上，第 3 条是同一句话。</strong></p>
+<h3>一句对的话，为什么会变成废话</h3>
+<p>这句话本身没错。<code>mobx</code>、<code>zustand</code>、<code>hono</code>、<code>unocss</code>、<code>preact</code>、<code>postcss</code> 都是多包仓库，整仓装确实不合适。</p>
+<p>但正因为它们都是，这句话对它们谁都不构成判断。</p>
+<p>一张卡的价值在于：看完这五条，你能<strong>决定要不要用、从哪读起、会不会踩坑</strong>。而「多包仓库，按子包取用」只完成了前半句——它告诉你「这是个多包仓库」，而这个事实卡的标题、封面、仓库名已经告诉你了。</p>
+<p>剩下的「按子包取用」，是句正确的废话。取哪个子包？哪个子包是这个仓库的内容？哪些是插件、适配、示例？这句话一个字都没答。</p>
+<p><strong>审计脚本查不出这个，因为它只查「有没有胡说」，不查「有没有说新东西」。</strong></p>
+<h3>第一次修，我修出了另一个模板</h3>
+<p>定位到代码，改法很直接：多包仓库，第 3 条指名主角子包。</p>
+<pre><code>claim = `多包仓库，主角是 ${main.dir}（${fmt(main.lineCount)} 行，占 ${share}%）`
+</code></pre>
+<p>重算 50 张，再数一遍：</p>
+<pre><code>27 多包仓库，按子包取用，别整仓引入
+</code></pre>
+<p>一条没少。</p>
+<p>原因很蠢：<code>facts.core.main[0]</code> 的 <code>lines</code> 全是 0。代码里我用文件名前缀去匹配 <code>code</code> 这张表：</p>
+<pre><code>for (const [p, v] of code) if (p.startsWith(`${dir}/`)) lines += v.lines;
+</code></pre>
+<p>但 <code>code</code> 是按<strong>模块</strong>聚合的，key 是 <code>packages/mobx</code> 这种两级目录名，不是文件路径。前缀匹配一个都命中不了，<code>heavy</code> 是空的，代码落回原来的兜底句。</p>
+<p>改成直接查：</p>
+<pre><code>const lines = code.get(dir)?.lines ?? 0;
+</code></pre>
+<p>这才对。</p>
+<p>第二层问题紧接着出现：<code>unocss</code> 的子包在 <code>packages-presets/</code>、<code>packages-engine/</code>、<code>packages-integrations/</code>，而模块切分只认字面上那七个目录名（<code>packages</code>、<code>libs</code>、<code>apps</code>…）。整个 <code>packages-engine</code> 被当成一个模块，下面 43 个子包的行数还是 0。</p>
+<p>补一条正则，让 <code>packages-*</code> 也算容器目录：</p>
+<pre><code>const MONO_RE = /^(packages?|apps?|crates?|modules?|libs?|services?|internal|plugins?)([-_].*)?$/;
+</code></pre>
+<h3>第二次修，我又修出一个模板</h3>
+<p>有了行数，第 3 条终于能指名子包了，重算：</p>
+<pre><code>18 根包不发布（private），43 个子包得按需挑，装不到整仓
+</code></pre>
+<p>27 台变成 18 台。同一个问题换了个说法：<strong>50 个仓库里有 18 个是 private 的 monorepo，这是行业常态，我还是在为常态写同一句话。</strong></p>
+<p>而且这句还藏着一个更危险的错误。</p>
+<p><code>unocss</code> 最重的子包是 <code>@unocss/preset-wind4</code>（7,955 行），我一开始就让它这么写：</p>
+<blockquote>
+<p>根包不发布（private），得装子包：<code>@unocss/preset-wind4</code></p>
+</blockquote>
+<p>这是错的。要装 <code>unocss</code> 的人，装的是 <code>unocss</code> 或 <code>@unocss/core</code>，不是那个 preset。<strong>行数最大，不等于该装谁。</strong></p>
+<p>按行数排序去猜「用户要装哪个包」，是拿一个真实数字去支撑一个不成立的推断——比模板句更糟，因为它看起来很有根据。</p>
+<h3>第三次：让每句话都由三个事实拼出来</h3>
+<p>最后落到的做法是：这句话不许有固定句式，必须由三个事实拼：</p>
+<ol>
+<li>根包是不是 private（能不能 <code>npm i</code> 根包）</li>
+<li>子包里有多少个标了 <code>private: false</code>（对外到底发布几个）</li>
+<li>发布出去的子包里最大的那个叫什么</li>
+</ol>
+<p>于是 <code>mobx</code> 的第 3 条变成：</p>
+<blockquote>
+<p>根包是 private 壳；5 个子包里 5 个对外发布，最大的是 mobx</p>
+</blockquote>
+<p><code>unocss</code> 变成：</p>
+<blockquote>
+<p>根包是 private 壳；43 个子包里 40 个对外发布，最大的是 @unocss/preset-wind4</p>
+</blockquote>
+<p><code>hono</code> 变成：</p>
+<blockquote>
+<p>标了 workspaces，但没对外拆包；装还是装根包 hono</p>
+</blockquote>
+<p>三句话结构相似，内容不同，因为它们是<strong>从三个不同的事实渲染出来的</strong>。而前两版是：一句话 + 一个插值。</p>
+<p>重数一遍，那句模板句已经从 27 掉到 0。剩下的高频句是「最新版本 X，还在发版（N 天前）」35 次——每张卡的版本号和天数都不同，这句是事实播报，不是我替它下的判断，可以留。</p>
+<h3>留下的规矩</h3>
+<p>我把这条写进了流程，以后每加 10 个仓库就跑一次重复度统计：</p>
+<ul>
+<li><strong>任何一句话如果出现在超过 15% 的卡里，它就不是判断，是模板</strong>，要么补事实，要么删掉。</li>
+<li>判断必须由<strong>至少两个独立事实</strong>拼出来。一个事实 + 一句话术，等于穿西装的模板。</li>
+<li>用数字支撑推断时，先问这个数字<strong>是否真的指向那个结论</strong>。行数最大 ≠ 该装它，star 最多 ≠ 最好用。</li>
+<li>审计脚本负责「不胡说」，重复度统计负责「说新东西」。两个都得跑。</li>
+</ul>
+<p>50 张卡里出现 27 次同一句话，这件事没能被任何一次审计发现。它也不该由审计发现——审计管的是错误，重复管的是价值。一张挑不出错的卡，也可以是一张没有用的卡。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718303554893152297" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

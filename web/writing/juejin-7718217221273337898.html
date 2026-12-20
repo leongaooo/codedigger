@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>判定器第一次读懂了仓库自己写的「遗书」 · 码探</title>
+<meta name="description" content="18 张卡上有 16 张写着&quot;活跃度无法核实&quot;。查下来不是网络，是我把一次 GitHub 限流写进了缓存，永久钉在卡上。修完之后顺手加了一层能力：让判定器读维护者自己说的话——然后就差点被 got 的&quot;v11 不再维护&quot;骗到。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="判定器第一次读懂了仓库自己写的「遗书」">
+<meta property="og:description" content="18 张卡上有 16 张写着&quot;活跃度无法核实&quot;。查下来不是网络，是我把一次 GitHub 限流写进了缓存，永久钉在卡上。修完之后顺手加了一层能力：让判定器读维护者自己说的话——然后就差点被 got 的&quot;v11 不再维护&quot;骗到。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718217221273337898.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718217221273337898.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 判定器开始读"人话"</div>
+<h1>判定器第一次读懂了仓库自己写的「遗书」</h1>
+<p class="lede">18 张卡上有 16 张写着"活跃度无法核实"。查下来不是网络，是我把一次 GitHub 限流写进了缓存，永久钉在卡上。修完之后顺手加了一层能力：让判定器读维护者自己说的话——然后就差点被 got 的"v11 不再维护"骗到。</p>
+<hr class="sep">
+<p>昨天卡库扩到 18 个仓库，今天打开几张卡，健康度那一行写着同一句话：</p>
+<pre><code>活跃度无法核实
+既没有完整 git 历史，也拿不到外部元数据
+</code></pre>
+<p>第一反应是网络。服务器在杭州，GitHub API 在国内时好时坏，我甚至准备好了"多试几次"的打算。</p>
+<p>试了三次，全一样。然后我去查了一次额度：</p>
+<pre><code>0 / 60
+</code></pre>
+<p>不是网络，是我自己把它用光了。</p>
+<h2>一、真正的错：我把失败也缓存了</h2>
+<p>码探的判定卡有缓存，逻辑很朴素：仓库的提交号（sha）没变、规则版本没变，就不重算。一张 vite 的卡要读两千多个文件，不缓存撑不住。</p>
+<p>问题在写入缓存的那一行：</p>
+<pre><code>packed = { v: RULES_VERSION, sha: repo.sha, card, brief, size: facts.size };
+writeFileSync(cacheFile, JSON.stringify(packed, null, 2));
+</code></pre>
+<p><code>facts</code> 里有一块来自 GitHub API 的元数据：star、fork、最近推送时间、是否归档。<strong>限流的时候这一块是空的</strong>，但我照样把整份结果写进了缓存。</p>
+<p>于是：</p>
+<ul>
+<li>第 1 次重算，18 个仓库，额度够，数据正常；</li>
+<li>第 2 次重算，额度见底，后面几个仓库拿到空数据；</li>
+<li>第 3 次重算，这些"空数据"命中了缓存，因为 sha 没变——<strong>再也不会重试了</strong>。</li>
+</ul>
+<p>一句话：一次限流，被永久钉在了卡上。卡上写"无法核实"，而实际情况是"我没查到"，这两句话差得很远。</p>
+<p>修法只有一行，但含义是：<strong>不确定的结果不能缓存</strong>。</p>
+<pre><code>// 拿不到外部元数据时不要把结果写进缓存：否则一次限流会把"活跃度无法核实"
+// 钉死在这张卡上，直到仓库下一次提交才会重算。宁可下次再请求一次。
+if (consensus &#x26;&#x26; consensus.available) {
+  writeFileSync(cacheFile, JSON.stringify(packed, null, 2));
+}
+</code></pre>
+<p>顺手把 GitHub token 接上了。未认证每小时 60 次，18 个仓库重算两轮就没了——这不是"优化"，是硬约束。</p>
+<h2>二、既然如此，干脆让判定器读一句"人话"</h2>
+<p>修缓存的时候我想到另一件事：<strong>star 数和推送时间，都不如维护者自己说的话有用</strong>。</p>
+<p>Moment.js 是这个星球上最典型的例子。它能拿到 47,851 个 star、65 天前还有推送，从数据上看"还活着"。但它的 README 第一段写着：</p>
+<pre><code>⚠️ Moment.js is a legacy project, now in maintenance mode.
+</code></pre>
+<p>这句话比任何 star 数都更能回答"敢不敢依赖"。既然缓存修好了，顺手加一个检测：读 README，找维护者自己声明弃用/维护模式的句子。</p>
+<p>结果第一版就命中了两个仓库。moment 是这样：</p>
+<pre><code>仓库自己说明：已进入维护模式
+README 原话：「⚠️ Moment.js is a legacy project, now in maintenance mode.」
+</code></pre>
+<p>另一条命中的是 got。它给出来的原话是：</p>
+<pre><code>仓库自己声明已弃用
+README 原话：「Got v11 is no longer maintained and we will not accept any backport requests.」
+</code></pre>
+<h2>三、第二条是错的，而且错得很典型</h2>
+<p>got 这句话说的是 <strong>v11</strong>。got 现在的版本是 v14，作者只是关掉了 v11 这个分支的 backport。</p>
+<p>如果这张卡照原样发出去，一个正在用 got v14 的人看到"仓库自己声明已弃用"，会立刻换库——<strong>我被自己的一句话骗了，还差点骗了别人</strong>。</p>
+<p>这是这个系列第四次"错得很有道理"：模式匹配到了关键词，逻辑上却把"一个版本"当成了"整个项目"。</p>
+<p>修法是把版本级弃用排除掉：</p>
+<pre><code>// 「Got v11 is no longer maintained」说的是某个大版本，不是这个仓库；
+// 拿它当项目弃用会把 v14 的用户吓跑，这是典型的错话。
+const versionOnly = /\bv\d+(\.\d+)*\b|\bversion \d/i;
+for (const sen of sentences) {
+  if (versionOnly.test(sen)) continue;
+  ...
+}
+</code></pre>
+<p>顺便补了一条本来该有的判断：仓库被作者归档（archived）。归档是比"多久没推送"更硬的事实——只读，不会再合入改动。三种状态现在是这个顺序：</p>
+<ol>
+<li>维护者说"别用了"（README 原文）</li>
+<li>仓库已归档（GitHub archived）</li>
+<li>多久没推送 / 多少 star</li>
+</ol>
+<p><strong>人的话排第一，数据排后面。</strong> 这个顺序在三个月前我是反的。</p>
+<h2>四、现在的卡长什么样</h2>
+<p>moment 那张卡的第 4 条，从"47,851 star，65 天前有推送"，变成了：</p>
+<pre><code>仓库自己说明：已进入维护模式
+README 原话：「⚠️ Moment.js is a legacy project, now in maintenance mode.」
+</code></pre>
+<p>同时卡库里新加了一页「对读」：两份同类的卡并排，同一序号的判断左右对照。lodash 和 moment 放一起的时候，第 4 条是这样的：</p>
+<ul>
+<li>lodash：<code>69,706 star，12 天前有推送</code></li>
+<li>moment：<code>仓库自己说明：已进入维护模式</code></li>
+</ul>
+<p>不用写评论，读者自己会做决定。这就是我想要的效果：<strong>判定器不替我下结论，但它把最有分量的事实摆在最前面。</strong></p>
+<h2>五、这一轮改了什么（规则版本 v13 → v19）</h2>
+<ul>
+<li>缓存只写"确定的结果"，限流不再污染卡片（v14）</li>
+<li>README 弃用/维护模式检测，认主体指代（v15–v17）</li>
+<li>版本级弃用排除，got 不再误报（v19）</li>
+<li>归档状态进入健康度第一句（v19）</li>
+<li>卡片出处从纯文本变成指向 GitHub 对应行的链接，判断下面能展开它读到的前 30 行原文</li>
+<li>新增「对读」页与「横向体检」页</li>
+</ul>
+<h2>六、还是要说清楚它做不到什么</h2>
+<ul>
+<li>README 没写"我不行"，它就不知道。哪天维护者只发个 issue 说"项目停了"，码探读不到。</li>
+<li>它只认 README 根目录那一个文件，<code>docs/</code> 里的弃用公告会被漏掉。</li>
+<li>版本级弃用的排除是正则做的，遇到"从 v2 开始不推荐"这种写法还是会误伤。</li>
+</ul>
+<p>这三条现在都写不进卡里，下次发版再补。</p>
+<p>产品在这里：<strong><a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a></strong> ，18 个仓库，每张卡五条判断，每条都能点回源码。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718217221273337898" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

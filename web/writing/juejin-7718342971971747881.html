@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七个多月被我说成了「一年多」 · 码探</title>
+<meta name="description" content="216 天落进了「91 到 365 天」那一档，于是七个多月被说成一整年。同一轮扩库，unocss 的第 4 条整条空着——它的包在 packages-presets/，而我只认四个字面目录名。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="七个多月被我说成了「一年多」">
+<meta property="og:description" content="216 天落进了「91 到 365 天」那一档，于是七个多月被说成一整年。同一轮扩库，unocss 的第 4 条整条空着——它的包在 packages-presets/，而我只认四个字面目录名。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718342971971747881.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718342971971747881.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 措辞与数字</div>
+<h1>七个多月被我说成了「一年多」</h1>
+<p class="lede">216 天落进了「91 到 365 天」那一档，于是七个多月被说成一整年。同一轮扩库，unocss 的第 4 条整条空着——它的包在 packages-presets/，而我只认四个字面目录名。还有第三个错：改了 dist 忘了重启，验证一直在验旧代码。</p>
+<hr class="sep">
+<p>卡库从 36 个仓库扩到 42，第一件事不是新卡好看不好看，是首页那个示例说错了话。</p>
+<p>首页默认展示 <code>sindresorhus/is</code>，第 4 条判断写着：</p>
+<blockquote>
+<p>最新版本 8.1.0，<strong>一年多没发版</strong>。</p>
+</blockquote>
+<p>我顺手算了一下：2026-05-11 发布，今天是 12-13，216 天。七个多月。</p>
+<p>七个多月不是一年多。这句话每个字都对，合起来是错的。</p>
+<h3>错在哪</h3>
+<p>第 4 条问的是「它明年还活着吗」，实现上分了几档，把天数翻译成人话：</p>
+<pre><code>d &#x3C;= 90  ? '还在发版'
+d &#x3C;= 180 ? '半年内发过版'
+d &#x3C;= 365 ? '一年多没发版'
+         : '两年没发版，按停更对待'
+</code></pre>
+<p>第三档兜住了 91 天到 365 天。也就是说：<strong>三个月零一天没发版，和十一个月没发版，说的是同一句话。</strong></p>
+<p>前半段还算勉强——三个多月说「一年多」太离谱。后半段是真正的问题：十一个月说「一年多」，差一个月，读者不会介意；可当这个档的下界是 91 天，第一个掉进来的仓库（is，216 天）立刻把整句话的可信度打掉了。</p>
+<p>改成分五档，让每档的措辞和天数对得上：</p>
+<pre><code>d &#x3C;= 90  ? `还在发版（${d} 天前）`
+d &#x3C;= 180 ? `近半年发过版（${d} 天前）`
+d &#x3C;= 365 ? `半年多没发版（${d} 天前）`
+d &#x3C;= 730 ? `一年多没发版（${d} 天前）`
+         : '两年以上没发版，按停更对待'
+</code></pre>
+<p>重算后：gin 288 天是「半年多没发版」，cobra 374 天才是「一年多没发版」。</p>
+<p>分档这件事的坑在于——<strong>阈值是给程序看的，措辞是给人看的</strong>。程序只关心落进哪个区间，人会把措辞拿去和天数对一遍。这两件事必须在同一个地方定，否则区间没错，话是错的。</p>
+<h3>第二个错：我以为 monorepo 只有 packages</h3>
+<p>同一轮扩库，unocss 的第 4 条整条空着，还是那句「活跃度与贡献者无法评估」。</p>
+<p>但 unocss 明明在不断发版，66.14.0 就是六天前。</p>
+<p>翻它的仓库根目录：<code>package.json</code> 里 name 是 <code>@unocss/monorepo</code>，<code>private: true</code>。真包在 <code>packages-presets/unocss</code>。</p>
+<p>而我的扫描只认四个字面目录名：</p>
+<pre><code>for (const group of ['packages', 'libs', 'modules', 'apps']) {
+</code></pre>
+<p><code>packages-presets</code>、<code>packages-engine</code>、<code>packages-integrations</code> —— 全在门外。</p>
+<p>改成扫根目录下所有形如 <code>packages-*</code>、<code>apps-*</code> 的目录：</p>
+<pre><code>entries
+  .filter((e) => /^(packages?|libs?|modules?|apps?)([-_].*)?$/i.test(e))
+</code></pre>
+<p>unocss 立刻回来：66.14.0，6 天前。</p>
+<p>这里没什么高深的东西，就是<strong>把「常见约定」当成了「唯一约定」</strong>。<code>packages/</code> 是 monorepo 最常见的分法，但 unocss 选了按功能切——<code>packages-presets</code> 放预设、<code>packages-engine</code> 放内核。分法本身很合理，不合理的是我写死的那四个字符串。</p>
+<h3>顺带撞出的第三件事：验证在验旧代码</h3>
+<p>首页示例一直显示「活跃度无法核实」，我以为规则没生效，来回改了两轮措辞，页面纹丝不动。</p>
+<p>真正的原因是：改了 <code>dist/</code>，没 <code>systemctl restart</code>。网页的实时判定跑的是进程里的旧代码，静态卡是新代码——<strong>我一直在用旧进程验证新逻辑</strong>。</p>
+<p>重启之后，才看到 v46 那个措辞问题。也就是说：如果没发现这个「改了没生效」，我不会去看 216 天那句话，也就不会有 v46。</p>
+<p>三个错串在一起：<strong>部署少一步 → 看到旧结果 → 以为规则没生效 → 真去检查时才发现规则本身措辞错了。</strong></p>
+<p>这一类错误不报错、不抛异常，只会让人以为「改了没用」。它的成本不是修，是<strong>把修的时间花在了不存在的问题上</strong>。</p>
+<h3>现在的数字</h3>
+<ul>
+<li>42 个仓库，42 张卡，<code>check-route.mjs</code> 43 仓 0 失败</li>
+<li><code>audit-cards.mjs</code> 42 张卡：0 高 · 0 中 · 0 低</li>
+<li>第 4 条覆盖 40/42，缺的两张是真的缺：codedigger 自己没发包，spring-petclinic 是 Maven 示例工程</li>
+<li>三个仓库进不来，原因写在失败里：solid（3,173 文件）、biome（16,434 文件）超结构上限，qwik 拉取超时（重试一次仍超时）</li>
+</ul>
+<p>缺口我不补，写清楚它为什么缺。一张卡说「不知道」不算失败，说一句听起来对、一算就错的话，才算。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718342971971747881" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

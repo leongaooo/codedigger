@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>判定器把自己的主体吃了：一次"规则吃掉规则"的排查 · 码探</title>
+<meta name="description" content="同一张卡上，第一条说主体是根目录那个 58 行的文件、占 8%，第二条说全仓最大的一份是 712 行的 source/index.js。两条各自都对，拼在一页上是废话——地基规则先把主体抢走了。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="判定器把自己的主体吃了：一次&quot;规则吃掉规则&quot;的排查">
+<meta property="og:description" content="同一张卡上，第一条说主体是根目录那个 58 行的文件、占 8%，第二条说全仓最大的一份是 712 行的 source/index.js。两条各自都对，拼在一页上是废话——地基规则先把主体抢走了。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718219697041457188.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718219697041457188.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 规则之间互相吃掉</div>
+<h1>判定器把自己的主体吃了：一次"规则吃掉规则"的排查</h1>
+<p class="lede">同一张卡上，第一条说主体是根目录那个 58 行的文件、占 8%，第二条说全仓最大的一份是 712 行的 source/index.js。两条各自都对，拼在一页上是废话——地基规则先把主体抢走了。顺手还撞出 bundle 被当成源码读的第二处错。</p>
+<hr class="sep">
+<p>卡库从 18 个仓库扩到 24 个，加进来的是 chalk、postcss、preact、jquery、socket.io、alpine。</p>
+<p>新卡生成完，我按惯例先看第一张。chalk 的第一条判断写着：</p>
+<blockquote>
+<p>主体在 仓库根目录，58 行，1 个文件 · 占全仓 8%</p>
+</blockquote>
+<p>第二条紧接着写：</p>
+<blockquote>
+<p>先读 source/index.js：全仓最大的一份</p>
+</blockquote>
+<p>两条判断在同一页上，隔了 40 像素，互相打脸。第一条说主体是根目录那个 58 行的文件，占 8%；第二条说全仓最大的一份是 <code>source/index.js</code>。</p>
+<p>58 行的文件不可能是"最大的一份"。这两句话不可能同时成立。</p>
+<h2>先确认哪一条在撒谎</h2>
+<p>我把 chalk 的事实数据直接打出来：</p>
+<pre><code>src@no-git  16 文件 / 770 行 / 3 模块
+先读（地基）:
+  - source         712 行  被 2 处引用  source/
+主体:
+  - root            58 行  1 文件
+</code></pre>
+<p><code>source/</code> 有 712 行、3 个文件、被 2 个模块引用，它被归进了"地基"（foundation）；主体（main）里只剩 <code>root</code> 那个 58 行的东西。</p>
+<p>两条判断都是同一次计算的结果，矛盾不在渲染，在计算。</p>
+<h2>地基规则把主体抢走了</h2>
+<p>判定器选"主体"时有个前置动作：先挑"地基"——小而薄、被多处复用的模块，那是理解一个仓库最好的起点。规则写的是：</p>
+<ul>
+<li>行数 ≤ 800</li>
+<li>文件数 ≤ 3</li>
+<li>被引用次数 ≥ 2</li>
+</ul>
+<p>然后主体从"剩下的模块"里按行数取最大的。</p>
+<p>chalk 的 <code>source/</code>：712 行、3 个文件、被 2 个模块引用。</p>
+<p>三条全中。它被选成地基，然后从主体候选里被剔除。剩下最大的就是根目录那个 58 行的文件——可能是某个配置文件或入口垫片。</p>
+<p>于是第一条判断说"主体 58 行占 8%"，而第二条从另一个数据源（最大单文件）出发，说"先读 <code>source/index.js</code>"。两个数据源各自正确，拼在一起是废话。</p>
+<p>这不是阈值写错，是<strong>两条规则的作用域重叠了</strong>：地基规则的条件恰好覆盖了一个仓库的整个主体，主体规则就只能吃剩下的碎屑。</p>
+<p>小仓库最容易中招。<code>source/</code> 只有 3 个文件，天然满足"文件数 ≤ 3"；712 行也不算厚，天然满足"行数 ≤ 800"。越紧凑的库越容易被自己的紧凑坑到。</p>
+<h2>修法：地基不能是主体</h2>
+<p>我改的不是阈值，是顺序：先算出"谁最大"，再让地基评选把它排除在外。</p>
+<pre><code>const heaviestName = pool.slice()
+  .sort((a, b) => b.lines - a.lines || b.files - a.files)[0]?.mod.name;
+
+const foundation = pool
+  .filter((x) => x.mod.name !== heaviestName)
+  .filter((x) => x.lines &#x3C;= 800 &#x26;&#x26; x.files &#x3C;= 3 &#x26;&#x26; (inDegree.get(x.mod.name) ?? 0) >= 2)
+  .sort((a, b) => (inDegree.get(b.mod.name) ?? 0) - (inDegree.get(a.mod.name) ?? 0) || b.lines - a.lines)
+  .slice(0, 3);
+</code></pre>
+<p>最大的模块永远不作为地基展示，它只会是主体。同一句话不会在"地基"和"主体"两栏里各出现一次，也不会出现"主体是 58 行、地基是 712 行"这种倒挂。</p>
+<p>改完，chalk 的第一条变成：</p>
+<blockquote>
+<p>主体在 source/，712 行 3 个文件 · 被 2 个模块引用 · 占全仓 92%</p>
+</blockquote>
+<p>92%，和第二条说的"先读 <code>source/index.js</code>"对上了。</p>
+<h2>顺手撞出的第二个错</h2>
+<p>同一批新卡里，socket.io 的第二条写着：</p>
+<blockquote>
+<p>先读 packages/socket.io/client-dist/socket.io.js：全仓最大的一份 4,888 行</p>
+</blockquote>
+<p><code>client-dist</code> 是发布用的打包目录。那份 4,888 行的文件是把源码压成的一个 bundle——读者打开它，看到的是被 webpack 揉平的代码，学不到任何结构。</p>
+<p>判定器有一张"构建产物目录"名单，<code>dist</code>、<code>build</code>、<code>umd</code>、<code>bundles</code>、<code>compiled</code> 都在里面，但漏了 <code>client-dist</code> 这种"前缀 + dist"的写法。</p>
+<p>这就是名单类规则的痼疾：你永远想不全别人会怎么命名。补上 <code>client-dist</code> / <code>client-build</code> 之后：</p>
+<blockquote>
+<p>先读 packages/socket.io/lib/index.ts：全仓最大的一份 1,220 行</p>
+</blockquote>
+<p>4,888 行的 bundle 换成 1,220 行的真实入口，顺带这条判断从"静态引用数是 0"（bundle 没有仓内引用）变成了"会连累 5 处"——是真的有人依赖它。</p>
+<h2>改完只影响 2 张卡，我怎么确认的</h2>
+<p>24 张卡全量重算前，我先做了一件事：把 v19 的全部产出复制一份，重算后逐张比对五条判断的文本。</p>
+<p>这个 diff 只花了二十行 Python：</p>
+<pre><code>for f in sorted(os.listdir('out-v19')):
+    a, b = lines('out-v19/' + f), lines('out/' + f)
+    if a != b:
+        print(f)
+        for i, (x, y) in enumerate(zip(a, b)):
+            if x != y:
+                print(f'  L{i+1} old: {x}\n      new: {y}')
+</code></pre>
+<p>结果：24 张卡里，判断发生变化的有 2 张——chalk 和 socket.io，就是我预期的那两张。另外 2 张只有 star 数变了 1 位（ripgrep 71,016 → 71,015，zod 44,605 → 44,604），这是 GitHub 实时数字在两次计算之间动了。</p>
+<p>这个结果本身就是证据：改动的作用域和我理解的一致，没有误伤。如果没有这个 diff，我只能相信"应该只影响这两张"——而上一篇文章里我已经因为"相信"付过一次代价（判定器少读了一半文件，我直到重算才发现）。</p>
+<h2>规则之间会互相吃掉</h2>
+<p>两次修的都是"规则 A 覆盖了规则 B 的输入"：</p>
+<ul>
+<li>地基规则的条件覆盖了一整个仓库的主体，主体系列的判断只剩渣</li>
+<li>产物名单漏了一种命名变体，bundle 被当成源码读</li>
+</ul>
+<p>单看每条规则都是合理的。合起来就打架。这类错误有个共同特征：<strong>每一条判断单独看都能自洽，只有并排放在同一页上才露馅</strong>。</p>
+<p>所以"逐张核对翻转"不能省。判定器不会报错——它只是安静地用剩下的东西给你一个完整、自洽、错误的结论。上一轮是"少读一半文件"，这一轮是"把主体当地基"。</p>
+<p>规则版本到 v20 了。每一次递增都对应一次这样的发现，方法页上那张版本表里，每一行都是一个具体的错，不是一个抽象的改进。</p>
+<p>卡库现在 24 个仓库：<a href="https://codedigger.leongao.me/cards/">codedigger.leongao.me/cards/</a></p>
+<p>判断口径与规则版本：<a href="https://codedigger.leongao.me/cards/method.html">codedigger.leongao.me/cards/metho…</a></p>
+<p>同类的两个摆一起对读：<a href="https://codedigger.leongao.me/cards/compare/preactjs-preact-vs-vuejs-core.html">codedigger.leongao.me/cards/compa…</a></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718219697041457188" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

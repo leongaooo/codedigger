@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线上 500，我在服务器上抓了 32 秒包，发现请求根本没进来 · 码探</title>
+<meta name="description" content="nginx 日志干净得像没出事，应用日志一条错误没有，用户那边一直 500。抓了 32 秒包才看清：包在抵达网卡之前就被丢了。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="线上 500，我在服务器上抓了 32 秒包，发现请求根本没进来">
+<meta property="og:description" content="nginx 日志干净得像没出事，应用日志一条错误没有，用户那边一直 500。抓了 32 秒包才看清：包在抵达网卡之前就被丢了。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718018167830888482.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718018167830888482.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-12 · 线上 500 复盘</div>
+<h1>线上 500，我在服务器上抓了 32 秒包，发现请求根本没进来</h1>
+<p class="lede">nginx 日志干净得像没出事，应用日志一条错误没有，用户那边一直 500。抓了 32 秒包才看清：包在抵达网卡之前就被丢了。</p>
+<hr class="sep">
+<h2>一、故障长什么样</h2>
+<p>晚上九点多，产品页面打不开了。</p>
+<pre><code>$ curl -s -o /dev/null -w "%{http_code} %{time_total}\n" https://codedigger.leongao.me/
+500 0.412
+</code></pre>
+<p>500，内容长度 0。过了几分钟再试，变成 15 秒超时。</p>
+<p>第一反应是服务挂了。但同一台机器的源站直连是好的：</p>
+<pre><code>$ curl -s -o /dev/null -w "%{http_code} %{time_total}\n" http://x.x.x.x/codedigger/api/health
+200 0.047
+</code></pre>
+<p>47 毫秒。服务活着，数据也在，前端资源也在。<strong>问题偏偏出在"从外网走进来"这一段。</strong></p>
+<p>这就变成一个分层问题了。线上链路是：浏览器 → 域名（DNS 到 Vercel）→ Vercel 函数（反代）→ 源站 80。四段里有一段坏了，得先证明是哪一段。</p>
+<h2>二、先把自己这边洗干净</h2>
+<p>我的第一反应总是"我是不是改坏了什么"。因为白天刚动过 nginx 限流配置。</p>
+<pre><code>$ sudo iptables -L INPUT -n | head
+Chain INPUT (policy ACCEPT)
+target     prot opt source      destination
+YJ-FIREWALL-INPUT  all  --  0.0.0.0/0  0.0.0.0/0
+</code></pre>
+<p>policy 是 ACCEPT，只有一条腾讯云云镜自动加的规则链（里面 310 条全是 <code>REJECT tcp dpt:22</code>，防 SSH 爆破，跟 80 无关）。</p>
+<pre><code>$ sudo ss -lntp | grep -E ':80|:4173'
+LISTEN 0 511 0.0.0.0:80     users:(("nginx",pid=...))
+LISTEN 0 511 127.0.0.1:4173 users:(("node",pid=...))
+</code></pre>
+<p>nginx 在听 80，应用在听本地 4173，都对。</p>
+<p>再确认配置没被动过：</p>
+<pre><code>$ sudo find /etc/nginx -newermt '17:00' -type f
+（无输出）
+</code></pre>
+<p><code>/etc/nginx</code> 目录的 mtime 是 17:36，吓了我一下，但那只是目录元数据，里面没有一个文件是今天下午之后改的。</p>
+<p>到这一步，服务器内部的所有软件原因基本排除了：防火墙放行、端口在听、配置没动、进程活着、本地 curl 通。</p>
+<p><strong>但"排除了软件"不等于"知道问题在哪"。</strong> 中间还隔着一整层：包到底有没有到达这台机器。</p>
+<h2>三、抓 32 秒包，174 个包里没有一个是外人</h2>
+<p>这是整晚最有价值的一步。</p>
+<pre><code>sudo timeout 32 tcpdump -i any -n 'tcp port 80' -c 300
+</code></pre>
+<p>同时从本机发请求触发。32 秒后，抓到 174 个包。<strong>全部是服务器自己跟 <code>169.254.0.4:80</code> 的内部流量</strong>——那是腾讯云云镜在发 <code>POST /ca_report.cgi</code> 上报。</p>
+<p>一条外部入站 SYN 都没有。</p>
+<p>这个结论的杀伤力在于它的排他性：SYN 是 TCP 三次握手的第一步，如果连 SYN 都没到网卡，那服务器上任何软件都不可能"处理失败"——它压根没收到请求。所有关于 nginx 配置、Node 崩溃、端口占用、限流误伤的猜测，在这一刻全部作废。</p>
+<p>因为<strong>包在抵达网卡之前就被丢了。</strong> 丢它的只能是云厂商的公网入口。</p>
+<h2>四、答案其实在对面</h2>
+<p>有意思的是，最后给出明确原因的，是 Vercel 那边的日志。</p>
+<p>函数日志里一条红色的 <code>TypeError: fetch failed</code>，展开详情：</p>
+<pre><code>[cause]: [Error [ConnectTimeoutError]: Connect Timeout Error
+  (attempted address: x.x.x.x:80, timeout: 10000ms)]
+code: "UND_ERR_CONNECT_TIMEOUT"
+Region: Singapore (sin1)
+Runtime: nodejs22.x
+</code></pre>
+<p><code>Region: Singapore</code>。</p>
+<p>我去后台看了一眼 Function Region 设置，实际是 <strong>iad1（Washington D.C., us-east-1）</strong>。也就是说，我部署在美东的函数，每次要跨太平洋连一台广州的机器。</p>
+<p>同时确认源站出站是好的：<code>curl https://www.cloudflare.com</code> 200，<code>https://registry.npmmirror.com</code> 200，<code>https://www.baidu.com</code> 200。只有 <code>api.ipify.org</code> 不通。</p>
+<p>所以不是整机断网，是<strong>海外到广州这条入站链路在晚高峰拥塞</strong>。</p>
+<h2>五、能修的先修</h2>
+<h3>5.1 把函数挪近一点</h3>
+<p>Hobby 计划只能选一个 region。把 iad1 取消、改勾 hkg1（香港）。</p>
+<p>改完立刻见效——22:14 连续十次请求全 200，耗时 0.5–0.9 秒。但 22:19 之后又开始间歇 502。<strong>说明 region 只是缓解，不是根治</strong>：香港到广州也走公网，晚高峰照样堵。</p>
+<h3>5.2 代理层加抗抖</h3>
+<p>原来的反代写得很朴素，<code>fetch</code> 没有超时、没有重试，挂了就往回扔一个空白：</p>
+<pre><code>// 之前
+const res = await fetch(target, init);
+</code></pre>
+<p>改成：单次 8 秒超时、最多 4 次尝试、退避重试、彻底失败时返回一句人话。</p>
+<pre><code>const ATTEMPT_TIMEOUT_MS = 8000;
+const MAX_RETRIES = 4;
+
+for (let i = 0; i &#x3C; MAX_RETRIES; i++) {
+  try {
+    const res = await fetch(target, {
+      ...init,
+      signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+    });
+    ...
+  } catch (err) {
+    if (i === MAX_RETRIES - 1) {
+      return Response.json(
+        { error: `源站暂时连不上（${code}），稍等十秒再点一次` },
+        { status: 502, headers: { 'cache-control': 'no-store' } },
+      );
+    }
+    await new Promise((r) => setTimeout(r, 300 * (i + 1)));
+  }
+}
+</code></pre>
+<p>这一步的意义不在于"能连上"，而在于<strong>用户看到的是"稍等再点"，不是白屏</strong>。故障不可怕，不知道发生了什么才可怕。</p>
+<h3>5.3 顺手怀疑一下端口封锁</h3>
+<p>中间有个岔路：会不会 80 端口被运营商封了？如果 80 封了、443 通，那解法就是换端口，成本完全不同。</p>
+<p>为了不猜，直接在服务器上起一个临时 443：</p>
+<pre><code># 自签证书 + 一个只回 "ok443" 的 location
+sudo nginx -t &#x26;&#x26; sudo systemctl reload nginx
+</code></pre>
+<p>再从 Vercel 那边用一个临时接口同时打 80 和 443，各三轮：</p>
+<pre><code>{"region":"hkg1","rounds":[
+  {"http80":"302 ...","https443":"200 ok443"},
+  {"http80":"302 ...","https443":"200 ok443"},
+  {"http80":"302 ...","https443":"200 ok443"}
+]}
+</code></pre>
+<p><strong>80 和 443 当时都通。</strong> "端口被封"这个假设被证伪了。</p>
+<p>然后立刻清理：删掉临时配置、删掉临时接口、reload、<code>ss -lntp | grep 443</code> 确认没有残留。</p>
+<p>（这一步花了不少时间，但值得。如果跳过它直接上 443 + 证书，可能花了两个小时，问题还在。）</p>
+<h2>六、真正有意思的是后面这两个 bug</h2>
+<p>链路问题属于"环境不好"，只能缓解。但排查过程中，产品里两个真 bug 被逼出来了——这两个才是能带走的经验。</p>
+<h3>6.1 每次请求，我都不是我了</h3>
+<p>用户反馈：加了仓库，列表里看不见。</p>
+<p>我先查了数据库的访问表：</p>
+<pre><code>sid           ua         ts
+7ae31811...   gin        22:17
+a3f0c92e...   gin        22:18
+7ae31811...   gin        22:21
+b81d55a4...   gin        22:21
+</code></pre>
+<p><strong>同一个用户（同一个 UA），半小时里换了四个 sid。</strong> 每次 POST 都被当成新访客，于是"加仓库"加给了一个不存在的会话。</p>
+<p>原因：cookie 在「浏览器 → Vercel 函数 → 源站」这条链路上没落住。</p>
+<p>修法不是去调 cookie 的 SameSite（隔着代理本来就不该指望），而是<strong>让身份显式穿透</strong>：</p>
+<ul>
+<li>前端启动时自己生成一个 32 位 hex，存 localStorage</li>
+<li>包一层 <code>fetch</code>，所有 <code>/api/*</code> 请求带上 <code>x-sid</code> 头</li>
+<li>代理层把这个头透传下去</li>
+<li>后端 <code>sidOf()</code> 优先读 cookie，没有就认这个头，并且用正则校验格式</li>
+</ul>
+<pre><code>function sidOf(req) {
+  const cookieSid = parseCookie(req)['cd_sid'];
+  if (cookieSid) return cookieSid;
+  const headerSid = req.headers['x-sid'];
+  if (/^[a-f0-9]{32}$/.test(headerSid)) return headerSid;  // 显式穿透
+  return null;
+}
+</code></pre>
+<p>改完本地验证：同一个 sid POST → <code>/api/repos</code> 里能查到 → <code>/api/judge</code> 正常出卡。上线后用户的"仓库消失"没了。</p>
+<p><strong>这条经验不限于这个项目：任何"多层代理 + cookie 鉴权"的架构，都别假设 cookie 能跨层活下来。</strong></p>
+<h3>6.2 一行 CSS，全站按钮点不动</h3>
+<p>第二个 bug 更阴。</p>
+<p>表现是：判定卡的按钮点不动。自动化工具一直报同一句话：</p>
+<pre><code>Blocked by element=&#x3C;div> bounds=(0,65,602,752.5)
+</code></pre>
+<p>意思是：你要点的那个按钮，被另一个 div 挡住了，那个 div 覆盖了整个视口。</p>
+<p>去看 DOM，被点的是判定卡面板：</p>
+<pre><code>&#x3C;section class="judge" id="judge" hidden> ... &#x3C;/section>
+</code></pre>
+<pre><code>.judge {
+  position: fixed;
+  inset: 0;          /* 铺满整个视口 */
+  z-index: 60;       /* 压在所有东西上面 */
+  display: flex;     /* ← 元凶 */
+  opacity: 0;
+}
+</code></pre>
+<p><code>hidden</code> 属性在 HTML 里的语义是"不渲染"，浏览器默认样式表给它 <code>display: none</code>。但<strong>作者样式表里的 <code>display: flex</code> 优先级高于 UA 样式表</strong>，于是：</p>
+<ul>
+<li>面板逻辑上"没打开"（<code>hidden</code> 还在）</li>
+<li>视觉上"看不见"（<code>opacity: 0</code>）</li>
+<li>但物理上<strong>铺满全屏、在最上层、接收所有点击</strong></li>
+</ul>
+<p>整个页面像盖了一层玻璃。所有按钮都点不动。</p>
+<p>修一行：</p>
+<pre><code>.judge[hidden] { display: none; }
+</code></pre>
+<p>项目里之前给 <code>.pop[hidden]</code> 和 <code>.scrim[hidden]</code> 都写过这条，唯独漏了 <code>.judge</code>。而这种漏，代码评审看不出来——CSS 是对的，HTML 是对的，只有真点一下才会露。</p>
+<p><strong>记住这条：只要你在 CSS 里给某个元素写过 <code>display</code>，它的 <code>hidden</code> 属性就失效了。</strong> 用 <code>hidden</code> 控制显隐，就得自己把 <code>[hidden] { display: none }</code> 补回来。</p>
+<h2>七、这一晚学到了什么</h2>
+<p><strong>一、把"什么都没反应"拆成层，每层给一个能证伪的判断。</strong></p>
+<p>服务器软件 → 网卡收包 → 应用日志 → 端口通断。四层，四个问题，四次取证。tcpdump 那一步之所以关键，是因为它给出的结论是否定式的、排他的：<strong>包没进来</strong>，一句话砍掉服务器上所有软件嫌疑。</p>
+<p><strong>二、先证伪，再动手。</strong></p>
+<p>"是不是端口被封"这个假设，如果不去验，最可能的结局是花两小时配 HTTPS 和证书，然后发现一样堵。花二十分钟起个探针，答案就出来了。</p>
+<p><strong>三、故障时给用户一句人话，比修好更重要。</strong></p>
+<p>8 秒超时 + 4 次重试，未必能让请求成功；但失败时返回"源站暂时连不上，稍等十秒再点一次"，用户知道该干什么。空白 500 只有一个意思：这产品坏了。</p>
+<p><strong>四、最贵的 bug 都藏在"本地一定复现不了"的地方。</strong></p>
+<p>身份在代理链路上丢失、<code>hidden</code> 被 <code>display</code> 打败——这两个问题，本地跑一万次都正常。它们只在真实链路、真实点击里出现。所以产品必须早点出门见人，不是为了宣传，是为了让这些 bug 有机会暴露。</p>
+<hr>
+<p>产品在这儿：<a href="https://codedigger.leongao.me">codedigger.leongao.me</a>
+源码在这儿：<a href="https://github.com/leongaooo/codedigger">github.com/leongaooo/c…</a></p>
+<hr>
+<p>这是它遇到真实仓库时导出的样子，丢个仓库地址进去，出来就是这张：</p>
+<p><img src="img/juejin-7718018167830888482-1.png" alt="codedigger-card.png" loading="lazy"></p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718018167830888482" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

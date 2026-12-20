@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「暂不支持」是我写过最省事的一句话 · 码探</title>
+<meta name="description" content="四条 failed 里三条栽在我自己写死的上限上：8000 文件、30000 代码块。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="「暂不支持」是我写过最省事的一句话">
+<meta property="og:description" content="四条 failed 里三条栽在我自己写死的上限上：8000 文件、30000 代码块。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718303554893185065.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718303554893185065.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 方法与归因</div>
+<h1>「暂不支持」是我写过最省事的一句话</h1>
+<p class="lede">四条 failed 里三条栽在我自己写死的上限上：8000 文件、30000 代码块。抬到 20000 / 80000 后 rollup（13,685 文件）和 solid 进来了，也立刻撞出 v50——同一张卡第 2 条说「先读最大的文件」，第 5 条说它「0 引用」。</p>
+<hr class="sep">
+<p>卡库停在 50 个仓库的时候，registry 里有四条记录是这样的：</p>
+<pre><code>rollup/rollup    failed   仓库结构过大（13685 文件 / 33573 代码块），暂不支持
+solidjs/solid    failed   仓库结构过大（3173 文件 / 44710 代码块），暂不支持
+biomejs/biome    failed   仓库结构过大（16434 文件 / 144117 代码块），暂不支持
+qwikdev/qwik     failed   拉取仓库超时，网络不稳，稍后再试
+</code></pre>
+<p>每一句看起来都合理。它们也确实都是我亲手写进代码里的。</p>
+<p>问题在于：我把这四句当成了<strong>客观事实</strong>在汇报。</p>
+<h3>那个上限是我自己定的</h3>
+<p>代码里是这样：</p>
+<pre><code>export const DEFAULT_LIMITS: Limits = {
+  maxFiles: 8000,
+  maxChunks: 30000,
+  ...
+};
+</code></pre>
+<p>8000。这个数字没有任何外部依据，就是当初写的时候觉得「差不多够了吧」。</p>
+<p>然后它变成了「rollup 暂不支持」。</p>
+<p>rollup 是什么仓库？前端构建工具里最老牌的那个，13,685 个文件。它不支持，不是因为它太大，是因为我设了 8000。</p>
+<p><strong>一条自己写死的限制，被我讲成了对方的属性。</strong></p>
+<p>这跟第七篇那个「七个多月被说成一年多」是同一类错误，只不过那次错在措辞，这次错在归因：把「我没做」说成「它不行」。</p>
+<h3>抬闸门</h3>
+<p>改起来只要两行：</p>
+<pre><code>maxFiles: 20000,
+maxChunks: 80000,
+</code></pre>
+<p>重试之后：</p>
+<ul>
+<li>rollup：<strong>ready</strong>，13,685 文件 / 33,573 块，索引建完</li>
+<li>solid：<strong>ready</strong>，3,173 文件 / 44,710 块</li>
+<li>biome：仍然失败——16,434 文件 / 144,117 块，超了新上限</li>
+<li>qwik：仍然失败——900 秒没拉下来</li>
+</ul>
+<p>四条里进来两条。rollup 的卡出来是：</p>
+<blockquote>
+<p>主体在 <code>src/</code>，37,731 行
+改 <code>src/Chunk.ts</code> 会连累 17 处
+最新版本 4.70.2，还在发版（4 天前）</p>
+</blockquote>
+<p>这三条以前根本拿不到，因为仓库连门都没进。</p>
+<h3>但抬闸门之后，立刻撞出另一种错</h3>
+<p>solid 的卡第一版长这样：</p>
+<blockquote>
+<p>第 2 条：先读 <code>packages/web/src/server.ts</code>：全仓最大的一份
+第 5 条：全仓最大的 <code>packages/web/src/server.ts</code>，静态引用数是 0</p>
+</blockquote>
+<p>两句都对。放在一起读：<strong>先读一个没人引用的文件？</strong></p>
+<p>第 2 条说"先读它"，第 5 条说"没人引用它"。读者只会得出一个结论：这五条判断是拼出来的，不是想出来的。</p>
+<p>真相是：7,705 行的 <code>server.ts</code> 是 Solid 的 SSR 入口，它由框架和构建配置调起，仓库里当然没有文件 <code>import</code> 它。0 引用不是缺陷，是入口的特征。</p>
+<p>改法是把这句话说完整：</p>
+<pre><code>claim: isolated
+  ? `先读 ${bigEntry.path}：全仓最大的一份，独立入口`
+  : `先读 ${bigEntry.path}：全仓最大的一份`
+detail: `7,705 行；仓库里没有文件引用它——多包仓库跨包调用静态图看不见，从它往下读`
+</code></pre>
+<p>不是换一个文件，是让第 2 条自己把「为什么没人引用它」交代掉。第 5 条继续陈述数字，两条不再打架。</p>
+<p>这就是 v50。</p>
+<h3>剩下的两条，现在能说清原因了</h3>
+<p>biome 进不来，我现在的错误信息是：</p>
+<blockquote>
+<p>仓库结构过大（16434 文件 / 144117 代码块），超出当前收纳上限 20000 文件 / 80000 块</p>
+</blockquote>
+<p>qwik 进不来：</p>
+<blockquote>
+<p>拉取超时：GitHub 直连 900 秒未完成，gitcode 无镜像</p>
+</blockquote>
+<p>这两句和原来的「暂不支持」「网络不稳」的区别在于：<strong>读者能判断该不该等、能不能提需求、下次会不会好</strong>。</p>
+<p>「暂不支持」什么信息都没有——它只表达了我的态度，不表达系统的状态。</p>
+<h3>留下的规矩</h3>
+<ul>
+<li>凡是输出里出现「暂不支持 / 暂不可用 / 稍后再试」，先问一句：<strong>这是我设的限制，还是对方的属性？</strong></li>
+<li>限制要带数字和位置。「上限 8000 文件」是事实，「结构过大」是判断。</li>
+<li>抬闸门之后一定会撞出新错，因为原来被挡住的东西第一次被读到了。别把新错当成回归——那是之前根本不存在的观察面。</li>
+<li>同一个文件在两处被描述时，两处必须互相解释，不能互相拆台。</li>
+</ul>
+<p>50 个仓库变 52 个，数字只多了 2。但「为什么是 50 而不是 54」这件事，从四个沉默的 failed，变成了四句能被人反驳的话。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718303554893185065" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

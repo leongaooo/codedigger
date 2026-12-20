@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>让机器读 9 个开源仓库，它判错了 6 次，每次都错得很有道理 · 码探</title>
+<meta name="description" content="九张判定卡跑完，我逐条核了一遍：六条是错的，而且每一条看第一眼都不像错。看起来对的错答案，比明摆着的错危险得多。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="让机器读 9 个开源仓库，它判错了 6 次，每次都错得很有道理">
+<meta property="og:description" content="九张判定卡跑完，我逐条核了一遍：六条是错的，而且每一条看第一眼都不像错。看起来对的错答案，比明摆着的错危险得多。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/juejin-7718204599928176674.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/juejin-7718204599928176674.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:0 0 30px}
+img{max-width:100%;height:auto;border-radius:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+<div class="meta">2026-12-13 · 判定卡是怎么错的</div>
+<h1>让机器读 9 个开源仓库，它判错了 6 次，每次都错得很有道理</h1>
+<p class="lede">九张判定卡跑完，我逐条核了一遍：六条是错的，而且每一条看第一眼都不像错。看起来对的错答案，比明摆着的错危险得多。</p>
+<hr class="sep">
+<p>读一个陌生仓库，最贵的不是看懂代码，是决定要不要花时间看。</p>
+<p>这件事没有标准答案，但有一批能算出来的事实：主体在哪个目录、哪个文件被引用最多、装起来会拖进多少依赖、最后一次推送是什么时候。这些算清楚了，"要不要读"能答掉一半。</p>
+<p>我给码探加了这么一个功能：丢一个仓库进去，不提问，先出五条判断——值不值得读、从哪读起、能不能直接装、敢不敢依赖、改哪里会疼。每条判断下面必须挂上它读过的文件和行号。</p>
+<p>九张卡跑完，我自己核对了一遍。<strong>六条是错的，而且每一条都错得很有道理</strong>——看第一眼你不会怀疑，看第二眼才发现它把两件不同的事混成了一件。</p>
+<p>这篇文章讲这六次是怎么错的。因为我觉得"看起来对的错答案"比"明摆着的错"危险得多，而这类错只有真仓库才撞得出来。</p>
+<h3>先看成品长什么样</h3>
+<p>拿 gin 举例：</p>
+<blockquote>
+<p><strong>gin 是可安装的库，主体在仓库根目录，最重的是 context.go</strong></p>
+<p>01 主体在仓库根目录，5,405 行 · 19 个文件、占全仓 67%
+02 先读 context.go：全仓最大的一份 · 1,545 行
+03 可以直接装，会带进 15 个运行时依赖 · 主要是 bytedance/sonic、gin-contrib/sse、go-playground/validator
+04 89,762 star，14 天前有推送 · 8,855 fork、已存在 12.5 年
+05 全仓最大的 context.go，静态引用数是 0 · Go 库的入口由外部调用方 import，包内静态图天然看不到这类引用</p>
+</blockquote>
+<p>每条判断都标了来源：<strong>代码事实</strong>（索引里数出来的）、<strong>仓库自述</strong>（README 原文）、<strong>推断</strong>（模型判断，可能与事实不符）。第三类会明说"未验证"，而不是混进前两类凑数。</p>
+<p>拿不到的东西直接写"这里我不知道"。这 9 个仓库全是镜像 clone，没有 <code>.git</code>，所以卡片上不出现提交频率、贡献者集中度——算不出来就不写。</p>
+<h3>错法一：把"没有 main 字段"当成"不是库"</h3>
+<p>express 的 <code>package.json</code> 里没有 <code>main</code>，也没有 <code>exports</code>。</p>
+<p>我的第一版判定逻辑很朴素：有 <code>bin</code> 当 CLI，有 <code>exports</code> 或 <code>main</code> 当库，两个都没有、又有一堆散文件，就当"脚本集合"。于是 express 被判成脚本集合——一个 17 年历史、每星期下载上千万次的框架，被判成"一堆脚本"。</p>
+<p>问题在于：Node 的解析规则里，没有 <code>main</code> 时默认找根目录的 <code>index.js</code>。express 就是靠这条默认规则被 <code>require</code> 的。</p>
+<p>改成三个条件一起看：</p>
+<pre><code>// 没有 exports/main，但根目录有 index.js，它仍然是个可 require 的入口
+const hasRootIndex = ['index.js', 'index.mjs', 'index.cjs']
+  .some((f) => existsSync(join(pkgRoot, f)));
+</code></pre>
+<p>修完 express 变成 <code>library</code>。这个错误提醒我：<strong>"字段不存在"和"功能不存在"是两件事</strong>，判形态不能只查配置文件。</p>
+<h3>错法二：把"没用 workspaces 字段"当成"不是多包仓库"</h3>
+<p>同一类错误的第二个版本。</p>
+<p>vite 是个 monorepo，<code>packages/</code> 下面一堆包。我的判定逻辑去 <code>package.json</code> 里找 <code>workspaces</code> 字段——没有。于是又判成脚本集合。</p>
+<p>vite 用的是 <code>pnpm-workspace.yaml</code>。</p>
+<p>我把判定改成同时认三种写法：<code>package.json</code> 的 <code>workspaces</code>、根目录的 <code>pnpm-workspace.yaml</code>、根目录的 <code>lerna.json</code>。修完 vite 变成 <code>monorepo</code>，主体落在 <code>packages/vite/</code>，51,348 行，占全仓 76%。</p>
+<p>同一个坑踩两次，说明我当时的思路是"配置文件里写了什么"，而不是"这个仓库实际按什么方式组织"。前者是查表，后者才叫判断。</p>
+<h3>错法三：整条判断消失了，而且不报错</h3>
+<p>这是我目前最警惕的一种错。</p>
+<p>判断"从哪读起"时，我的逻辑是：找入度最高的文件，如果它确实被很多地方引用，就说"这是骨架，从这里开始读"；如果引用关系太稀疏，就退回"全仓最大的那份"。</p>
+<p>gin 的入度冠军是 <code>internal/bytesconv/bytesconv.go</code>，被 8 处引用——看着很像个核心件。但它只有 <strong>22 行</strong>。</p>
+<p>22 行的文件被 8 个地方引用，它是个工具函数，不是骨架。我的第一版在这种情况下两边都不满足（不够"大"、也不够"稀疏"），函数直接返回 <code>null</code>，于是第 2 条判断<strong>整条从卡片上消失</strong>。</p>
+<p>卡片本来五条判断，只剩四条。而页面上什么都不说——不报错、不提示，读者会以为 gin 只有四条可讲。</p>
+<p>修法是给"被引用最多的文件太小"这种情况一条明确的兜底：</p>
+<pre><code>// 被普遍引用但只有几十行的，是共用工具，不是骨架
+const tooSmall = !!top &#x26;&#x26; top.lines &#x3C; 40;
+if (graphThin || tooSmall) return bigEntry();  // 退回"全仓最大的一份"
+</code></pre>
+<p>现在 gin 的第 2 条是"先读 context.go：全仓最大的一份 · 1,545 行"，并且会补一句"被引用最多的是 bytesconv.go（8 处），那是被复用的工具，不是骨架"。</p>
+<p>我更在意的不是这条修好了，而是：<strong>判断函数返回 null 时，页面应该长什么样</strong>。这件事我当时没设计，所以它安静地消失了。沉默是最难被发现的 bug。</p>
+<h3>错法四：把测试当主体</h3>
+<p><code>sindresorhus/slugify</code> 是个很小的库。它下面最大的文件是 <code>test.js</code>。</p>
+<p>我的规则里排掉了 <code>*.test.js</code>、<code>*.spec.js</code>、<code>tests/</code> 目录、<code>__tests__/</code>，唯独漏了"就叫 test.js、放在根目录"这一种。于是"全仓最重的实现"落在了测试文件上，卡片标题写着"最重的是 test.js"。</p>
+<p>把测试代码当核心实现，对读者的误导比数字算错更严重——他会去读测试，然后以为那是这个库的设计。</p>
+<p>补一条正则：</p>
+<pre><code>// 有的库把测试直接放根目录、就叫 test.js
+|| /(^|\/)(tests?|spec|specs)\.[cm]?[jt]sx?$/i.test(p)
+</code></pre>
+<p>修完主体落回 <code>index.js</code>。</p>
+<h3>错法五：把类型声明当实现</h3>
+<p>同一张卡，修完上一条，<code>index.js</code> 排第一了。我又顺手核了一遍，发现如果库里 <code>.d.ts</code> 比实现大，它会顶上来——slugify 之前就顶过 <code>index.d.ts</code>。</p>
+<p><code>.d.ts</code> 是类型声明，不是实现。它行数多，是因为把类型拆得很细，不代表逻辑复杂。</p>
+<p>排掉 <code>.d.ts</code>，但留一个退路：纯类型库（比如 DefinitelyTyped 那种只有 <code>.d.ts</code> 的包）排完就空了，这时候退回不过滤的版本，别把主体判成"不存在"。</p>
+<p>这个细节没什么技术含量，但它体现了一个原则：<strong>过滤规则一定要有"全被过滤掉"的分支</strong>，否则特殊仓库会突然显示"我不知道"，而它其实是知道的。</p>
+<h3>错法六：一句话套在所有仓库上</h3>
+<p>最后这个错最蠢，也最典型。</p>
+<p>第 5 条判断是"改哪里会疼"：找最大的文件，看它被多少处引用。如果引用数很低（≤3），说明改它比较安全。</p>
+<p>我写的解释文案是：</p>
+<blockquote>
+<p>引用数偏低 —— <strong>多包仓库里</strong>跨包调用、动态注册静态图都看不见，改前先 grep 一遍调用点</p>
+</blockquote>
+<p>这句话对 vite（monorepo）成立。但 express 也触发了这个分支，于是 express 的卡片上写着"多包仓库里跨包调用"——express 根本不是多包仓库，它是个单包库。</p>
+<p>同一个数字，在不同形态的仓库里原因完全不同：</p>
+<ul>
+<li>monorepo：跨包调用、动态注册，静态图看不见</li>
+<li>库：入口是给使用方 <code>require</code> 的，仓内静态图看不到外部引用</li>
+<li>应用：文件是被路由和框架回调调起来的，静态图只看得见 <code>import</code></li>
+<li>Go 库：入口由外部调用方 <code>import</code></li>
+<li>Java：由注解装配，没有谁 <code>import</code> 它</li>
+</ul>
+<p>现在这段按形态和生态分开写。错的不是数字，是<strong>我给数字配的那句解释</strong>。数字对了、解释错了，杀伤力更大——因为读者信的是解释。</p>
+<h3>三条约束，决定了这些卡片能不能当证据</h3>
+<p>这九张卡是纯静态 HTML：不跑 JS、没有登录、断网也能读。</p>
+<p>不是因为我喜欢复古，是因为三条约束：</p>
+<p><strong>1. 每条判断必须能回指到具体的文件和行号。</strong> 回指不了的，不许写进"代码事实"那一栏，只能算"推断"，并且要标明。</p>
+<p><strong>2. 只写已经算出来的东西。</strong> 没有 git 历史，就不写提交频率。宁可空着，不许估。</p>
+<p><strong>3. 页面不跑 JS。</strong> 爬虫能抓、断网能读、贴到任何地方都不会白屏。这也顺带解决了一个现实问题：我的反代链路会间歇性断，内容页不能跟着一起死。</p>
+<p>这三条合起来，让卡片从"一个 AI 工具的产物"变成"一份可以被当面质证的材料"。你打开 gin 那张卡，觉得"主体在仓库根目录"说错了，可以立刻 <code>ls</code> 一下、<code>wc -l</code> 一下，数字对不上就是它错。</p>
+<p>这是我觉得 AI 产品最该有的姿态：<strong>不是让你相信它，是让你能验证它。</strong></p>
+<h3>现在长这样</h3>
+<p>九张卡都在这里：<strong>codedigger.leongao.me/cards/</strong></p>
+<p>gin、express、vite、cobra、ripgrep、spring-petclinic、slugify、ai-graph，还有码探自己。一页一个仓库，一屏看完五条判断。</p>
+<p>产品本身在 <a href="https://codedigger.leongao.me">codedigger.leongao.me</a> ，丢仓库地址进去就能出一张新的。</p>
+<p>如果你手边有熟的仓库，欢迎去看它有没有判错。<strong>说对了不用夸我，说错了才有用</strong>——上面那六条，全是自己核对出来的，一条都不是别人告诉我的。多一双眼睛，就能多挖出几条。</p>
+<div class="foot">
+<p>这篇最早发在掘金（<a href="https://juejin.cn/post/7718204599928176674" rel="nofollow">原链接</a>）。这里是同一篇的自存版本，站里所有数字都能在 <a href="../dataset/">数据集页</a> 或 <a href="../cards/">判定卡</a> 里对上。</p>
+</div>
+</div>
+<script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+</body>
+</html>

@@ -24,7 +24,7 @@
 - https://codedigger.leongao.me/bias/ — 拒绝采样计算器（把 nanoid 里 `1.6` 那个系数算成表）
 - https://codedigger.leongao.me/badges/ — 可嵌入 README 的接手成本徽章
 - https://codedigger.leongao.me/appraisal/ — 人工报告（三页，逐条可回指源码）
-- https://codedigger.leongao.me/writing/ — 27 篇实战记录，全部是自己撞出来的问题
+- https://codedigger.leongao.me/writing/ — 27 篇实战记录，全部是自己撞出来的问题。2026-12-20 起正文全部自存站内（`/writing/juejin-<postid>.html`），不再依赖掘金页面
 
 ## 数据
 
