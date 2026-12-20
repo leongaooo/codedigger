@@ -10,6 +10,10 @@
 <meta property="og:site_name" content="码探 CodeDigger">
 <meta property="og:title" content="数据集：78 个前端仓库的读通成本">
 <meta property="og:description" content="中位 92.8 分钟，p90 321.6 分钟；star 和读通时间几乎没关系（Pearson 0.355）。JSON/CSV 开放下载，CC BY 4.0。">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#0e1316;--panel:#161d21;--panel2:#212c32;--line:#2b3740;--text:#e7eef1;--muted:#93a6ad;--faint:#6b7d84;--green:#3ddc97;--cyan:#6fd3ff;--amber:#f5b453;--code:#0b1012;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}
@@ -90,13 +94,32 @@ footer{margin:44px 0 60px;padding-top:18px;border-top:1px solid var(--line);colo
     </tbody>
   </table></div>
 
+  <p>2026-12-19 这份数据被 <a href="https://github.com/1c7/chinese-independent-developer" target="_blank" rel="noopener">中国独立开发者项目列表</a>（6.2 万 star，程序员版）收录。</p>
   <h2>口径与边界</h2>
   <p><b>行数是折算的。</b>GitHub 的树接口不返回行数，按字节数 ÷ 33 折算。对压缩产物和短行语言会偏。</p>
+  <p><b>多包仓库按主体子树算，读数偏低。</b>**78 个仓库里有 51 个是多包仓库**，这些取的是判定卡里写的「主体在 X」那一棵子树，不是整仓核心代码。例：<code>facebook/react</code> 在本数据集里是 17,537 行 / 7.3 小时（react-reconciler 子树）；整仓 <code>.js/.ts</code> 去掉测试、文档、示例、脚本实测 323,198 行 / 1,444 个文件（与 <code>data/recount-whole-v11.json</code> 同一口径）。要看整仓口径，用<a href="/appraise/">体检页现算</a>。重算多包仓库是待办，做完前请按这个区分引用。</p>
   <p><b>超大仓库是下限。</b>文件树会被接口截断（truncated），这类仓库的数字只会少不会多。</p>
   <p><b>样本不是随机抽样。</b>78 个仓库是人工挑的主流前端项目。相关系数去掉任意一条会动 0.01–0.03，只当方向看，别当定律。</p>
   <div class="note">
     2026-12-17 把 78 条 <code>keyPath</code> 全部回 GitHub 核了一遍：逐条读原文件，按「纯 re-export 行占比」和「是否只有类型定义」筛出转发壳。78 条路径全部存在，其中 5 条指向的是壳或类型文件（ofetch、axios、mobx、TanStack table、preact），已用 <code>keyPathReview</code> 标注，对应卡片正文也加了更正说明。原值不覆盖——数据集描述的是当时发出去的东西，订正单列。
   </div>
+
+
+  <h2>仓库会搬家：6 个已经换了地址</h2>
+  <p>2026-12-20 把 78 条 <code>repo</code> 逐个回 <code>GET /repos/{owner}/{name}</code> 核了一遍：<b>6 个仓库的 GitHub 地址已经变了</b>（返回的 <code>full_name</code> 和数据集里的写法不一致），一个 404 都没有，也没有一个被归档。</p>
+  <table>
+    <thead><tr><th>数据集里的写法</th><th>现在叫</th></tr></thead>
+    <tbody><tr><td><code>facebook/react</code></td><td><code>react/react</code></td></tr><tr><td><code>prisma/prisma</code></td><td><code>prisma/orm</code></td></tr><tr><td><code>tiangolo/fastapi</code></td><td><code>fastapi/fastapi</code></td></tr><tr><td><code>unjs/h3</code></td><td><code>h3js/h3</code></td></tr><tr><td><code>unjs/nitro</code></td><td><code>nitrojs/nitro</code></td></tr><tr><td><code>denoland/fresh</code></td><td><code>freshframework/fresh</code></td></tr></tbody>
+  </table>
+  <p style="color:#93a6ad;font-size:13px">原值不覆盖（数据集描述的是当时发出去的东西），迁移记录单列在 <code>data/repo-moves.json</code>。体检页输入旧地址会自己跳到新地址算，并在结果顶部写明已迁移。</p>
+
+  <h2>主包 vs 整仓：这个差本身才是信息</h2>
+  <p>同一个 monorepo 里，client、runtime、compiler 是三套东西。下表左边是「接手者真正要读的那一块」（判定卡里的「主体在 X」），右边是整仓手写实现（已排除测试、文档、示例、脚本、生成物、locale、registry）。差多少倍，就意味着你「以为只读一块，实际还有多少别的东西」。</p>
+  <table>
+    <thead><tr><th>仓库</th><th>主包行数</th><th>整仓行数</th><th>倍数</th></tr></thead>
+    <tbody><tr><td><code>facebook/react</code></td><td>17,537</td><td>323,198</td><td>×18.4</td></tr><tr><td><code>vuejs/core</code></td><td>6,531</td><td>66,402</td><td>×10.2</td></tr><tr><td><code>vitejs/vite</code></td><td>11,017</td><td>57,962</td><td>×5.3</td></tr><tr><td><code>nestjs/nest</code></td><td>4,613</td><td>99,728</td><td>×21.6</td></tr><tr><td><code>honojs/hono</code></td><td>2,930</td><td>28,419</td><td>×9.7</td></tr><tr><td><code>unocss/unocss</code></td><td>4,267</td><td>43,022</td><td>×10.1</td></tr></tbody>
+  </table>
+  <p style="color:#93a6ad;font-size:13px">整仓数字由 <code>tools/recount-whole-repo.mjs</code> 直接下 tarball 本地计数得到，可复现；单条读数见仓库里 <code>data/recount-whole-v11.json</code>。</p>
 
   <h2>引用</h2>
   <p>数据以 CC BY 4.0 发布：可以复制、改编、商用，署名即可。</p>

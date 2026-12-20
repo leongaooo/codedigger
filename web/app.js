@@ -77,6 +77,25 @@ const state = {
   turns: [],
 };
 
+
+/* 接口一律带上限：源站（3GB 小机器）偶尔会卡住不返回，
+   没有超时的话界面就永远停在骨架屏上，用户只会以为坏了 */
+const API_TIMEOUT_MS = 20000;
+async function apiFetch(url, init) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), API_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...(init || {}), signal: ctrl.signal });
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      throw new Error('接口 20 秒没回话，源站可能忙或断了，等十秒再点一次');
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -141,7 +160,7 @@ async function loadSamplesMap() {
   const repo = state.repos.find((r) => r.id === state.activeId);
   if (!repo || repo.status !== 'ready' || state.mapCache[repo.id]) return;
   try {
-    const map = await fetch(`api/map?repo=${repo.id}`).then((r) => r.json());
+    const map = await apiFetch(`api/map?repo=${repo.id}`).then((r) => r.json());
     state.mapCache[repo.id] = map.modules ?? [];
     if (!inner.querySelector('.intro')?.isConnected) return;
     const host = $('samples');
@@ -329,7 +348,7 @@ async function loadBrief() {
   try {
     let data = briefCache.get(repo.id);
     if (!data) {
-      const res = await fetch(`api/judge?repo=${encodeURIComponent(repo.id)}`);
+      const res = await apiFetch(`api/judge?repo=${encodeURIComponent(repo.id)}`);
       if (!res.ok) throw new Error(String(res.status));
       data = await res.json();
       briefCache.set(repo.id, data);
@@ -337,13 +356,16 @@ async function loadBrief() {
     if (seq !== briefSeq) return;
     if (!data?.brief) throw new Error('no brief');
     renderBrief(data.brief, host, intro, data.card?.route);
-  } catch {
+  } catch (e) {
     if (seq !== briefSeq) return;
     host.hidden = true;
     host.innerHTML = '';
     host.removeAttribute('data-repo');
     intro?.querySelector('.jcard')?.removeAttribute('hidden');
     intro?.querySelector('.samples')?.classList.remove('compact');
+    // 别静默失败：卡住了要说一句，否则用户以为页面坏了
+    const he = document.getElementById('hero-err');
+    if (he) he.textContent = (e && e.message) || '简报没取到，稍后再点一次';
   }
 }
 
@@ -424,7 +446,7 @@ function renderPop() {
       const renew = el('button', 'ghost small', '续期 7 天');
       renew.type = 'button';
       renew.onclick = async () => {
-        const res = await fetch(`api/repo/${active.id}/renew`, { method: 'POST' });
+        const res = await apiFetch(`api/repo/${active.id}/renew`, { method: 'POST' });
         if (!res.ok) { $('repo-error').textContent = '今天已经续过期了'; return; }
         $('repo-error').textContent = '';
         await refreshRepos();
@@ -432,7 +454,7 @@ function renderPop() {
       const del = el('button', 'ghost small danger', '删除仓库');
       del.type = 'button';
       del.onclick = async () => {
-        await fetch(`api/repo/${active.id}`, { method: 'DELETE' });
+        await apiFetch(`api/repo/${active.id}`, { method: 'DELETE' });
         if (state.activeId === active.id) state.activeId = '';
         await refreshRepos();
         if (state.mapOpen) loadMap();
@@ -729,7 +751,7 @@ async function shareCard(card, btn) {
   btn.disabled = true;
   btn.textContent = '生成中…';
   try {
-    const res = await fetch('api/share', {
+    const res = await apiFetch('api/share', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ repo: state.activeId, card }),
@@ -757,7 +779,7 @@ async function openSnapshot(id) {
   $('repo-line').disabled = true;
   $('foot-note').textContent = '只读快照 · 30 天有效';
   inner.innerHTML = '';
-  const res = await fetch(`api/share?id=${encodeURIComponent(id)}`);
+  const res = await apiFetch(`api/share?id=${encodeURIComponent(id)}`);
   if (!res.ok) {
     const box = el('div', 'snap-banner');
     box.append(el('span', null, '这个快照不存在或已过期'));
@@ -1065,7 +1087,10 @@ async function ask(question) {
   } catch (error) {
     pending.remove();
     const message = String(error?.message ?? '');
-    const human = /429|too many|频率/.test(message)
+    const offline = /404|Failed to fetch|NetworkError|Load failed/.test(message);
+    const human = offline
+      ? '线上主站跑在静态托管上，没有开索引后端，所以追问这一块用不了。要看一个仓库读通要多久，体检页在浏览器里现算，不需要后端。'
+      : /429|too many|频率/.test(message)
       ? '问得太快了，等十几秒再试一次'
       : /409|准备中/.test(message)
         ? '这个仓库还在建索引，几十秒后再问'
@@ -1074,14 +1099,22 @@ async function ask(question) {
           : `这次没跑通（${message.slice(0, 60)}），稍后重试`;
     const fail = el('div', 'card');
     const panel = el('div', 'miss-panel');
-    panel.append(el('div', 'big', '这次没有拿到结果'));
+    panel.append(el('div', 'big', offline ? '这一块线上没有开' : '这次没有拿到结果'));
     panel.append(el('div', null, human));
     fail.append(panel);
     const row = el('div', 'try');
-    const retry = el('button', 'sample small', '再试一次');
-    retry.type = 'button';
-    retry.onclick = () => { fail.remove(); ask(text); };
-    row.append(retry);
+    if (offline) {
+      const go = document.createElement('a');
+      go.className = 'sample small';
+      go.href = 'appraise/?repo=' + encodeURIComponent(state.activeId || '');
+      go.textContent = '去体检页现算这个仓库';
+      row.append(go);
+    } else {
+      const retry = el('button', 'sample small', '再试一次');
+      retry.type = 'button';
+      retry.onclick = () => { fail.remove(); ask(text); };
+      row.append(retry);
+    }
     fail.append(row);
     holder.append(fail);
   } finally {
@@ -1107,7 +1140,7 @@ function selectRepo(id) {
 }
 
 async function refreshRepos() {
-  const data = await (await fetch('api/repos')).json();
+  const data = await (await apiFetch('api/repos')).json();
   state.repos = data.repos ?? [];
   if (data.quota?.maxRepos) {
     const used = data.quota.used?.repos ?? state.repos.filter((r) => !r.featured).length;
@@ -1283,7 +1316,7 @@ async function loadMap() {
   if (!repo) { body.append(el('div', 'map-empty', '先加一个仓库')); return; }
   if (repo.status !== 'ready') { body.append(el('div', 'map-empty', statusLine(repo))); return; }
   try {
-    const map = await (await fetch(`api/map?repo=${repo.id}`)).json();
+    const map = await (await apiFetch(`api/map?repo=${repo.id}`)).json();
     const modules = map.modules ?? [];
     state.mapCache[repo.id] = modules;
     if (modules.length === 0) body.append(el('div', 'map-empty', '这个仓库还没生成结构'));
@@ -1345,7 +1378,7 @@ async function loadMap() {
 async function addRepo(url, errBox, inputEl) {
   if (!url) return false;
   if (errBox) errBox.textContent = '';
-  const res = await fetch('api/repo', {
+  const res = await apiFetch('api/repo', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ url }),
@@ -1363,12 +1396,22 @@ async function addRepo(url, errBox, inputEl) {
   return true;
 }
 
-$('repo-form').onsubmit = async (event) => {
+// 「我的仓库」添加：线上没有后端索引（/api 已下线），所以统一交给浏览器端体检页现算，
+// 不再假装在排队，也不让人对着一个永远失败的输入框。
+$('repo-form').onsubmit = (event) => {
   event.preventDefault();
-  const ok = await addRepo($('repo-input').value.trim(), $('repo-error'), $('repo-input'));
-  if (!ok) return;
+  const input = $('repo-input');
+  const raw = (input.value || '').trim();
+  const hit = raw.match(/github\.com\/([^\/\s]+)\/([^\/\s?#]+)/);
+  const repo = hit ? `${hit[1]}/${hit[2]}` : raw.replace(/^https?:\/\//, '').replace(/^github\.com\//, '').replace(/\/$/, '');
+  const box = $('repo-error');
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+    if (box) box.textContent = '写成 owner/name，比如 sindresorhus/p-map';
+    input.focus();
+    return;
+  }
   setPop(false);
-  if (state.mapOpen) loadMap();
+  location.href = 'appraise/?repo=' + encodeURIComponent(repo);
 };
 
 // 首屏输入框：添加成功后直接等首屏报告自己刷新，不弹窗
@@ -1604,7 +1647,7 @@ async function openJudge() {
 
   try {
     const q = state.activeId ? `?repo=${encodeURIComponent(state.activeId)}` : '';
-    const res = await fetch(`api/judge${q}`);
+    const res = await apiFetch(`api/judge${q}`);
     if (!res.ok) throw new Error(String(res.status));
     renderJudge(await res.json());
   } catch (e) {

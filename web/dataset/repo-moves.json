@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-20",
+  "method": "GET /repos/{owner}/{name}，比较返回的 full_name 与数据集里的写法；301 也算迁移",
+  "total": 78,
+  "movedCount": 6,
+  "moved": [
+    {
+      "from": "unjs/h3",
+      "to": "h3js/h3"
+    },
+    {
+      "from": "denoland/fresh",
+      "to": "freshframework/fresh"
+    },
+    {
+      "from": "unjs/nitro",
+      "to": "nitrojs/nitro"
+    },
+    {
+      "from": "prisma/prisma",
+      "to": "prisma/orm"
+    },
+    {
+      "from": "tiangolo/fastapi",
+      "to": "fastapi/fastapi"
+    },
+    {
+      "from": "facebook/react",
+      "to": "react/react"
+    }
+  ],
+  "missing": [],
+  "archived": []
+}

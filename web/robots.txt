@@ -1,11 +1,7 @@
 User-agent: *
-Allow: /cards/
-Allow: /dataset/
-Allow: /rank/
-Allow: /appraise/
-Allow: /appraisal/
-Allow: /$
+Allow: /
 Disallow: /api/
 Disallow: /chat
 
+Sitemap: https://codedigger.leongao.me/sitemap.xml
 Sitemap: https://codedigger.leongao.me/cards/sitemap.xml

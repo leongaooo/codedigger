@@ -126,12 +126,23 @@ footer.foot a{color:var(--muted)}
   </div>
 
   <header class="hero">
-    <span class="kicker">实战记录 · 26 篇</span>
-    <h1 class="headline">二十六篇，全是自己撞出来的问题</h1>
+    <span class="kicker">实战记录 · 27 篇</span>
+    <h1 class="headline">二十七篇，全是自己撞出来的问题</h1>
     <p class="about">没有方法论总结，也没有"AI 时代如何如何"。每一篇都是一个具体的东西坏了、我把它拆开、找到根因、修掉，然后把过程写下来。里面的数字都来自当时的真实输出，不是事后估的。</p>
   </header>
 
   <div class="sectitle">articles</div>
+
+  <a class="post" href="no-timeout-hang.html">
+    <p class="post-meta"><span class="no">27</span><span class="date">2026-12-20</span><span>·</span><span>线上故障</span></p>
+    <h2 class="post-title">页面永远停在「算…」：一个没有超时的 fetch</h2>
+    <p class="post-hook">国内打开体检页，输入一个没量过的仓库，按钮变灰、永远等待、不报错。查到是一条 <code>raw.githubusercontent.com</code> 的请求既没有超时也没有兜底，而这条域名在国内会静默挂住。我之前两次测试都成功，因为测的全是缓存过的仓库。</p>
+    <div class="post-stats">
+      <span class="stat"><b>3</b> 处修复</span>
+      <span class="stat"><b>12</b> 个接口补上限</span>
+      <span class="stat"><b>36</b> 条外链换新址</span>
+    </div>
+  </a>
 
   <a class="post" href="https://juejin.cn/post/7718611216687611923">
     <p class="post-meta"><span class="no">26</span><span class="date">2026-12-13</span><span>·</span><span>判断与边界</span></p>

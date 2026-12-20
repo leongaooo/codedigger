@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面永远停在「算…」：一个没有超时的 fetch · 码探</title>
+<meta name="description" content="国内打开体检页，输入一个没量过的仓库，按钮变灰、永远停在算…、不报错。查到是一条 raw.githubusercontent.com 的请求没有超时。这篇记下排查过程、影响面，和最后改的三处。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="码探 CodeDigger">
+<meta property="og:title" content="页面永远停在「算…」：一个没有超时的 fetch">
+<meta property="og:description" content="不报错、不超时、不动。查到最后是一条请求没有上限，而我一直没发现，因为我测的都是已经缓存过的仓库。">
+<meta property="og:url" content="https://codedigger.leongao.me/writing/no-timeout-hang.html">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<link rel="canonical" href="https://codedigger.leongao.me/writing/no-timeout-hang.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
+<style>
+:root{--page:#070a0c;--bg:#0e1316;--panel:#111a1e;--line:#243138;
+  --text:#e7eef1;--muted:#94a7ae;--faint:#6b7d84;--green:#3ddc97;--amber:#f5b453;--cyan:#6fd3ff;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{display:flex;gap:14px;justify-content:space-between;padding:18px 0 6px;font-size:13.5px;color:var(--faint);
+  border-bottom:1px solid var(--line);margin-bottom:34px}
+.nav a{color:var(--muted)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+h1{font-size:32px;line-height:1.35;letter-spacing:-.02em;margin:12px 0 18px;font-weight:750}
+@media(max-width:560px){h1{font-size:26px}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 30px;line-height:1.85}
+.lede b{color:var(--text);font-weight:600}
+h2{font-size:19px;margin:44px 0 12px;font-weight:680}
+h3{font-size:16px;margin:26px 0 8px;font-weight:650;color:var(--text)}
+p{margin:0 0 15px}
+code{font-family:var(--mono);font-size:13.5px;background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.65;color:#cfe0e6;margin:14px 0}
+pre .c{color:#6b7d84}
+pre .bad{color:#ef6f6f}
+pre .good{color:#3ddc97}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12.5px;letter-spacing:.06em}
+td code{font-size:12.5px}
+blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--amber);color:var(--muted);font-size:15px}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px}
+.figure .cap{font-size:12.5px;color:var(--faint);margin-top:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:132px 1fr 88px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{color:var(--muted);font-family:var(--mono);font-size:12px}
+.bar .track{height:9px;background:#182329;border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .val{text-align:right;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tail{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+.tail a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="nav">
+  <a href="./">← 实战记录</a>
+  <a href="../appraise/">试一个仓库</a> · <a href="../cards/">判定卡库</a>
+</div>
+
+<div class="meta">2026-12-20 · 线上故障 · 一个没有上限的请求</div>
+<h1>页面永远停在「算…」</h1>
+<p class="lede">今天上午我想验证一句话：这个站对陌生人到底能不能用。答案是<b>不能</b>。输入一个我们没量过的仓库，按钮变成灰的，中间显示「算…」，然后就没有然后了：不报错，不超时，不动。<b>而我自己之前测了两次都成功，因为我测的全是已经缓存过的仓库。</b></p>
+
+<h2>现象只有一个状态：还在等</h2>
+<p>不转圈，不变红，也不告诉你哪里错了。按钮的 <code>disabled</code> 是 <code>true</code>，提示区是空的，报告区是空的。等了 25 秒、等了 40 秒，一样。</p>
+<p>这种状态最难查，因为它既不是报错也不是成功，是「还在等」。而浏览器对「还在等」这件事没有耐心上限——<code>fetch()</code> 默认永远不会自己放弃。</p>
+
+<h2>先排除掉的两个方向</h2>
+<p>第一个怀疑是跨域。体检页在浏览器里直接调 <code>api.github.com</code>，这种直连很容易出问题。结果我在这台机器上直连了一次：</p>
+<pre>fetch('https://api.github.com/repos/facebook/react')
+<span class="good">→ ok 200 3ms full_name=react/react</span></pre>
+<p>3 毫秒，正常。第二个怀疑是 GitHub 匿名接口的 60 次/小时额度用完了——如果是这个，请求会立刻返回 403，页面会显示「接口额度用完了」，不会卡住。所以也不是。</p>
+
+<h2>卡住的是第三件事</h2>
+<p>体检页要判断「入口文件是哪个」，除了拿到文件树，它还会去取一份 <code>package.json</code> 看 <code>main</code> / <code>exports</code> 字段。这一步不走 API，走的是 <code>raw.githubusercontent.com</code>。原来的写法是：</p>
+<pre><span class="bad">var raw = await fetch('https://raw.githubusercontent.com/' + owner + '/' + name + '/' + branch + '/package.json');
+if (raw.ok) { ... }</span></pre>
+<p>没有超时，没有 catch 兜底，<code>await</code> 直接等。而这条域名在国内会<b>静默挂住</b>：不是返回 404，不是返回 403，不是连接被重置，是请求发出去之后没有任何回应。TCP 连上了，TLS 大概也完成了，就是不会有响应回来。</p>
+<p>所以整条链路是这样的：接口 3 毫秒返回 → 文件树很快算完 → 卡在最后一步 → <code>await</code> 永不结束 → 按钮永远不恢复。</p>
+
+<h2>影响面比想象的大</h2>
+<p>这个页面有两种路径：量过的 78 个仓库走本地数据（<code>cards/data.json</code>），不碰网络；没量过的走实时接口。第二条路径是绝大多数人会走的那条——他输入的是自己的仓库。</p>
+<div class="figure">
+  <div class="bars">
+    <div class="bar"><span class="lbl">已量过的仓库</span><span class="track"><span class="fill" style="width:100%;background:#3ddc97"></span></span><span class="val">能出结果</span></div>
+    <div class="bar"><span class="lbl">第一次来的仓库</span><span class="track"><span class="fill" style="width:100%;background:#ef6f6f"></span></span><span class="val">永远等待</span></div>
+  </div>
+  <div class="cap">两种路径在同一个输入框后面。用户分不出区别，只能看到一个能用一个不能用。</div>
+</div>
+<p>这解释了另一件事：访问计数一直在 40 多，但「现算」的日计数每天只有 1 到 3 次。我原以为是人太少，现在看，很可能是人来了、点了、卡住了、走了。</p>
+
+<h2>改了三处，都不复杂</h2>
+<table>
+  <tr><th>改哪里</th><th>怎么改</th><th>为什么</th></tr>
+  <tr><td><code>raw</code> 那次请求</td><td>加 4 秒上限，拿不到就当没有</td><td>它是可选信息，缺了不影响结论，没理由为它卡住整页</td></tr>
+  <tr><td>整个流程</td><td>25 秒兜底闸，到点强制恢复按钮并说清原因</td><td>不管卡在哪一步，界面必须还给用户</td></tr>
+  <tr><td>深链启动</td><td>先等 <code>data.json</code> 就位再跑</td><td>原来 <code>?repo=</code> 一进来就发请求，还没加载完本地数据，本来能命中缓存的仓库也去打了接口</td></tr>
+</table>
+<p>改完的请求长这样：</p>
+<pre><span class="good">async function fetchT(url, ms) {
+  var ctrl = new AbortController();
+  var t = setTimeout(() =&gt; ctrl.abort(), ms);
+  try { return await fetch(url, { signal: ctrl.signal }); }
+  catch (e) { return null; }        // 拿不到就当没有，不抛
+  finally { clearTimeout(t); }
+}</span></pre>
+<p>顺手把全站其它接口也扫了一遍，发现 <code>api/judge</code>、<code>api/map</code>、<code>api/repos</code> 这些走源站的请求同样没有上限。源站是台 3GB 的机器，忙起来不返回的时候，首页的骨架屏会一直闪——用户看到的也是「坏了」。这些统一改成 20 秒。</p>
+
+<h2>这次真正学到的一句</h2>
+<blockquote>验证要用「第一次来的人」的路径，不能用自己熟的路径。<br>我测的两个仓库都在缓存里，所以两次都很快；真正的陌生人一条都进不来。</blockquote>
+<p>还有一条更基础的：任何离开自己域名的请求都要有上限，<code>fetch</code> 不会替你收尾。这条以前写在文档里，但只写在了「重试」那一节，没写进代码。</p>
+
+<h2>现在的状态</h2>
+<p>改完实测：<code>sindresorhus/globby</code> 9 秒出结果（6 个核心文件、6,192 行、2.6 小时）；<code>facebook/react</code> 深链直接命中缓存，并且顶部提示「地址已迁移：现在叫 react/react」。同一批还修了 36 条还指着旧地址的外链。</p>
+<p>但我没法说这就「有人用了」。修完一个 bug 只是把门打开，门口还得有人路过。这一条我记在日报里，不算结果。</p>
+
+<div class="tail">
+  <p>相关：<a href="../appraise/">体检页</a> · <a href="../dataset/">78 仓数据集</a> · <a href="../appraisal/">人工报告</a></p>
+</div>
+
+</div>
+</body>
+</html>

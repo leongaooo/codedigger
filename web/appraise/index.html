@@ -211,6 +211,26 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
 .smp .rt.warm{color:var(--amber)}
 .smphead{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 0}
 @media (prefers-color-scheme:light){.smp a:hover{background:rgba(0,150,100,.06)}}
+
+.known{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px 22px;margin:22px 0 0}
+.known .kt{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--faint);letter-spacing:.03em}
+.known .moved{margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--muted);
+  border-left:2px solid var(--amber);padding-left:10px}
+.known .moved a{color:var(--amber)}
+.known h3{margin:8px 0 6px;font-size:20px;line-height:1.45}
+.known h3 em{color:var(--green);font-style:normal;font-family:ui-monospace,monospace}
+.known p{margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.known .ka{display:inline-flex;gap:10px;flex-wrap:wrap}
+.known .ka a,.known .ka button{font:inherit;font-size:13px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;text-decoration:none}
+.known .ka a:hover,.known .ka button:hover{border-color:rgba(61,220,151,.5)}
+.known .k3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:14px 0 16px;
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line)}
+.known .k3 div{background:var(--bg);padding:13px 14px}
+.known .k3 .k{font-size:12px;color:var(--faint);letter-spacing:.02em}
+.known .k3 .v{font-size:22px;font-weight:740;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.known .k3 .v small{font-size:12px;color:var(--faint);font-weight:400;margin-left:4px}
+.known .k3 .v.mono{font-family:ui-monospace,monospace;font-size:14px;font-weight:600;word-break:break-all}
+@media(max-width:560px){.known .k3{grid-template-columns:1fr}}
 </style>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"陌生仓库体检 · 码探 CodeDigger","url":"https://codedigger.leongao.me/appraise/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (browser)","description":"输入任意公开 GitHub 仓库，算出接手要读多久、测试撑不撑得住、先读哪几个文件；两个仓库可并排比较。浏览器直连 GitHub，不上传代码。","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"creator":{"@type":"Person","name":"LeonGao"}}</script>
@@ -218,12 +238,13 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
 <body>
 <div class="wrap">
   <div class="top">
-    <span><a href="../">码探 CodeDigger</a> · <a href="../cards/compare/">对读</a> · <a href="../rank/">排行榜</a> · <a href="../cards/">判定卡</a> · <a href="../appraisal/">人工报告</a></span>
+    <span><a href="../">码探 CodeDigger</a> · <a href="../cards/compare/">对读</a> · <a href="../rank/">排行榜</a> · <a href="../cards/">判定卡</a> · <a href="../appraisal/">人工报告</a> · <a href="../bookmarklet/">存成书签</a></span>
     <span>在浏览器里算，不上传</span>
   </div>
 
   <div class="hero">
     <div class="kicker">Repo Checkup · 免费</div>
+    <p class="hint" style="margin-top:14px">2026-12-19 被 <a href="https://github.com/1c7/chinese-independent-developer" target="_blank" rel="noopener">中国独立开发者项目列表</a>（6.2 万 star，程序员版）收录。数字口径与边界写在 <a href="../dataset/">数据集页</a>。</p>
     <h1>输一个仓库，<br>10 秒出<em>该不该接</em>。</h1>
     <p class="lead">接手外包要报价、选型要拍板、尽调要给结论——都需要同一个东西：一个能站得住的判断。这里给出四条可核实的事实，和一句结论。选型时把两个候选放进来比，能直接回答「先读哪个」。</p>
   </div>
@@ -286,7 +307,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   </div>
 
   <div class="foot">
-    <span>数据全部来自 GitHub 公开接口，结论由 <code>RULES_VERSION 94</code> 的判定规则算出。</span>
+    <span>数据全部来自 GitHub 公开接口，结论由 <code>RULES_VERSION 95</code> 的判定规则算出（判定卡库那一套是 v94，两套独立计数，所以同一个仓库两边数字会有差）。</span>
     <span class="hits">累计被查看 <img src="https://hits.sh/codedigger.leongao.me/appraise.svg?label=&color=3ddc97" alt="访问计数" loading="lazy" referrerpolicy="no-referrer"> 次（只记总数，不记个人）</span>
     <span>要三页正式文档？<a href="../appraisal/">人工报告</a></span>
   </div>
@@ -403,7 +424,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   var hrs = function(m){
     if (!isFinite(m)) return '—';
     if (m < 5) return '不到 5 分钟';
-    if (m < 60) return '约 ' + Math.round(m) + ' 分钟';
+    if (m < 60) return Math.round(m) + ' 分钟';
     var h = m / 60;
     if (h >= 40) return '40 小时以上';
     return (h < 10 ? h.toFixed(1) : Math.round(h)) + ' 小时';
@@ -453,8 +474,27 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     stepEl.hidden = false;
   }
 
+  // 任何外部请求都要有上限：raw 域名在国内会静默挂住，不给超时页面就永远停在「算…」
+  async function fetchT(url, ms){
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms || 5000) : null;
+    try { return await fetch(url, ctrl ? { signal: ctrl.signal } : undefined); }
+    catch(e){ return null; }
+    finally { if (t) clearTimeout(t); }
+  }
+
   async function getJSON(url){
-    var r = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } });
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 15000) : null;
+    var r;
+    try {
+      r = await fetch(url, ctrl ? { headers: { 'Accept': 'application/vnd.github+json' }, signal: ctrl.signal } : { headers: { 'Accept': 'application/vnd.github+json' } });
+    } catch(e) {
+      if (e && (e.name === 'AbortError')) throw new Error('timeout:15 秒没拿到 GitHub 的回应。可能是网络抽风，刷新再来一次。');
+      throw e;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     if (r.status === 404) throw new Error('404:仓库不存在，或者是私有的（私有仓库这里读不到）');
     if (r.status === 403 || r.status === 429) {
       var body = '';
@@ -481,6 +521,17 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     try { localStorage.setItem(CACHE_KEY + slug, JSON.stringify({ t: Date.now(), r: r })); } catch(e){}
   }
 
+  // 每日现算计数器：每跑一次真实现算，打一次 hits.sh 的日路径；不记录仓库、不记录个人
+  function countRun(){
+    try{
+      var d = new Date();
+      var day = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      var img = new Image();
+      img.referrerPolicy = 'no-referrer';
+      img.src = 'https://hits.sh/codedigger.leongao.me/run-' + day + '.svg?label=&color=3ddc97&r=' + Math.random().toString(36).slice(2);
+    }catch(e){}
+  }
+
   async function analyze(slug, opts){
     var p = parseRepo(slug);
     if (!p) throw new Error('parse:看不懂这个地址。要 owner/name，比如 lukeed/clsx');
@@ -496,6 +547,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     }
 
     resetSteps();
+    countRun();
     mark('meta','on');
     var meta = await getJSON('https://api.github.com/repos/' + p.owner + '/' + p.name);
     mark('meta','done');
@@ -547,8 +599,9 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     // 类型声明放最后——它不是可读逻辑，只是给编辑器的说明书
     var entry = null;
     try {
-      var raw = await fetch('https://raw.githubusercontent.com/' + p.owner + '/' + p.name + '/' + branch + '/package.json');
-      if (raw.ok) {
+      // raw 域名在国内经常整段连不上，不给超时就会一直转圈——这里只等 4 秒，拿不到就跳过
+      var raw = await fetchT('https://raw.githubusercontent.com/' + p.owner + '/' + p.name + '/' + branch + '/package.json', 4000);
+      if (raw && raw.ok) {
         var pkg = await raw.json();
         var cands = [];
         var types = [];
@@ -677,6 +730,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     var OUT = {
       slug: p.slug, meta: meta, branch: branch,
       truncated: !!tree.truncated,
+      movedTo: (meta.full_name && meta.full_name.toLowerCase() !== p.slug.toLowerCase()) ? meta.full_name : '',
       core: core.length, coreLines: coreLines,
       test: test.length, testLines: testLines, testRatio: testRatio, testLevel: testLevel,
       dirs: dirs, picks: picks, entry: entry,
@@ -883,7 +937,10 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     }).join('');
 
     var truncNote = r.truncated
-      ? '<div class="note"><b>注意：</b>这个仓库的文件树太大，GitHub 接口只返回了前 10 万个条目，体量数字是下限，结论会偏保守。</div>' : '';
+      ? '<div class="note"><b>注意：</b>这个仓库的文件树超过 GitHub 单次返回上限（约 10 万条 / 7MB，实测 torvalds/linux 在 7.1 万条就截断），下面所有体量数字都是下限，不是全量。</div>' : '';
+
+    var moveNote = r.movedTo
+      ? '<div class="note"><b>地址已迁移：</b>GitHub 上这个仓库现在叫 <a href="https://github.com/' + esc(r.movedTo) + '" target="_blank" rel="noopener">' + esc(r.movedTo) + '</a>，本页已按新地址算（2026-12-20 核对）。</div>' : '';
 
     var html =
       '<div class="rhead">' +
@@ -893,6 +950,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
         '</div>' +
         '<span class="verdict ' + LEVEL_CLASS[v] + '"><i></i>' + LEVEL_LABEL[v] + '</span>' +
       '</div>' +
+      moveNote + truncNote +
 
       '<div class="nums">' +
         '<div class="num"><div class="k">核心代码</div><div class="v">' + nf(r.core) + '</div><div class="s">个文件</div></div>' +
@@ -935,6 +993,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
         '<button class="btn" id="share">复制这份结论的链接</button>' +
         '<button class="btn ghost" id="print">导出 / 打印成 PDF</button>' +
         '<button class="btn ghost" id="poster">存成图片</button>' +
+        '<button class="btn ghost" id="copymd">复制 Markdown 摘要</button>' +
         (hasBadge(r.slug) ? '<button class="btn ghost" id="badge">把这枚徽章贴到 README</button>' : '') +
         (hasBadge(r.slug) ? '<a class="btn ghost" href="../cards/' + r.slug + '.html">看这个仓库的判定卡</a>' : '') +
         '<a class="btn ghost" href="../appraisal/">要三页正式报告</a>' +
@@ -971,6 +1030,35 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(done, done);
       else done();
     });
+    var cmd = $('copymd');
+    if (cmd) cmd.addEventListener('click', function(){
+      var b = this, t = b.textContent;
+      var url = 'https://codedigger.leongao.me/appraise/?repo=' + encodeURIComponent(r.slug);
+      var mins = Math.round((r.coreLines || 0) / 40);
+      var first = (r.picks && r.picks[0] && r.picks[0].path) || (r.entry && r.entry.path) || '—';
+      var up = (r.pushDays != null) ? (r.pushDays + ' 天前有推送') : '推送时间未知';
+      var md = [
+        '**' + r.slug + '**' + (r.meta && r.meta.description ? '：' + r.meta.description : ''),
+        '',
+        '| 项 | 数 |',
+        '| --- | --- |',
+        '| 结论 | ' + LEVEL_LABEL[r.level] + ' |',
+        '| 核心代码 | ' + r.core + ' 个文件 / ' + nf(r.coreLines) + ' 行 |',
+        '| 读通要多久 | ' + hrs(mins) + ' |',
+        '| 先读 | `' + first + '` |',
+        '| 维护 | ' + up + ' |',
+        (r.truncated ? '| 注意 | 文件树被 GitHub 截断，以上是下限 |' : ''),
+        '',
+        url,
+        '',
+        '_行数按每行 33 字节折算，不含测试与文档；链接打开可以复核_'
+      ].filter(function(x){ return x !== ''; }).join('\n');
+      function done(){ b.textContent = '已复制，可以直接贴'; setTimeout(function(){ b.textContent = t; }, 2200); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(md).then(done, function(){ window.prompt('复制下面这段', md); b.textContent = t; });
+      } else { window.prompt('复制下面这段', md); b.textContent = t; }
+    });
+
     $('poster').addEventListener('click', function(){
       var b = this, t = b.textContent;
       b.textContent = '正在出图…';
@@ -1092,11 +1180,205 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   }
 
   var running = false;
+
+  var KNOWN = {};
+  var knownReady = fetch('../cards/data.json').then(function(r){ return r.json(); }).then(function(d){
+    (d.repos || []).forEach(function(x){
+      var route = x.route || {};
+      if (route.coreMinutes == null) return;
+      KNOWN[x.repo.toLowerCase()] = { repo: x.repo, files: x.files, core: route.coreLines, mins: route.coreMinutes, kp: route.keyPath, card: x.card, url: x.url || '' };
+    });
+  }).catch(function(){});
+
+  // 已经量过的仓库也得出图：有些人只想拿走一张能转发的卡，不想读一整页
+  function posterKnown(k){
+    var W = 1000, H = 596, PAD = 68;
+    var cv = document.createElement('canvas');
+    var c = cv.getContext('2d');
+    var F = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+    var M = 'ui-monospace,SFMono-Regular,Menlo,monospace';
+    cv.width = W; cv.height = H;
+
+    c.fillStyle = '#070a0c'; c.fillRect(0, 0, W, H);
+    var rg = c.createRadialGradient(W * 0.8, -120, 0, W * 0.8, -120, 900);
+    rg.addColorStop(0, 'rgba(61,220,151,.15)'); rg.addColorStop(1, 'rgba(61,220,151,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    var lg = c.createLinearGradient(0, 0, W, 0);
+    lg.addColorStop(0, 'rgba(61,220,151,0)'); lg.addColorStop(.45, '#3ddc97');
+    lg.addColorStop(.75, '#6fd3ff'); lg.addColorStop(1, 'rgba(111,211,255,0)');
+    c.fillStyle = lg; c.fillRect(0, 0, W, 3);
+
+    c.fillStyle = '#3ddc97';
+    c.beginPath(); c.arc(PAD + 5, 60, 5, 0, 6.2832); c.fill();
+    c.fillStyle = '#e7eef1'; c.font = '600 21px ' + F;
+    c.fillText('码探 CodeDigger', PAD + 20, 67);
+    c.fillStyle = '#65777e'; c.font = '13px ' + M;
+    c.textAlign = 'right'; c.fillText('数据集口径 · 2026-12-13 实测', W - PAD, 67); c.textAlign = 'left';
+
+    c.fillStyle = '#65777e'; c.font = '14px ' + M;
+    c.fillText('READING COST', PAD, 138);
+
+    c.fillStyle = '#e7eef1'; c.font = '700 52px ' + F;
+    var nm = String(k.repo || '');
+    while (c.measureText(nm).width > W - PAD * 2 && nm.length > 6) nm = nm.slice(0, -1);
+    c.fillText(nm, PAD, 196);
+
+    var nowName = String(k.url || '').replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+    if (nowName && nowName.toLowerCase() !== String(k.repo || '').toLowerCase()){
+      c.fillStyle = '#f5b453'; c.font = '15px ' + F;
+      c.fillText('已迁移到 ' + nowName + ' · 2026-12-20 核对', PAD, 224);
+    }
+
+    c.fillStyle = '#93a6ad'; c.font = '27px ' + F;
+    c.fillText('一个人通读核心代码要 ', PAD, 258);
+    var lead = c.measureText('一个人通读核心代码要 ').width;
+    c.fillStyle = '#3ddc97'; c.font = '700 27px ' + F;
+    c.fillText(hrs(k.mins), PAD + lead, 258);
+
+    var bx = PAD, by = 316, bw = W - PAD * 2, bh = 150;
+    c.fillStyle = '#0e1316'; 
+    c.beginPath();
+    if (c.roundRect) c.roundRect(bx, by, bw, bh, 14); else c.rect(bx, by, bw, bh);
+    c.fill();
+    c.strokeStyle = '#2b3740'; c.lineWidth = 1; c.stroke();
+
+    var cols = [
+      { k: '核心行数', v: (k.core != null ? nf(k.core) : '—'), s: '精读口径 · 排掉测试与文档' },
+      { k: '文件树条目', v: (k.files != null ? nf(k.files) : '—'), s: 'GitHub 树接口返回' },
+      { k: '先读这个', v: String(k.kp || '见判定卡'), s: '路径可直接打开', mono: true }
+    ];
+    var cw = bw / 3;
+    cols.forEach(function(col, i){
+      var x = bx + cw * i + 26;
+      if (i) { c.strokeStyle = '#202a2f'; c.beginPath(); c.moveTo(bx + cw * i, by + 26); c.lineTo(bx + cw * i, by + bh - 26); c.stroke(); }
+      c.fillStyle = '#6b7d84'; c.font = '13px ' + M;
+      c.fillText(col.k, x, by + 44);
+      if (col.mono){
+        c.fillStyle = '#e7eef1'; c.font = '600 19px ' + M;
+        var segs = String(col.v).split('/');
+        var t = col.v;
+        // 从整条开始，放不下就一段一段从头部丢，保证不出现半截文件名
+        while (c.measureText(t).width > cw - 52 && segs.length > 2){
+          segs.shift();
+          t = '…/' + segs.join('/');
+        }
+        // 只剩文件名还放不下，就保住扩展名截中间，别把 .ts 的尾巴吃掉
+        if (c.measureText(t).width > cw - 52){
+          var base = segs[segs.length - 1];
+          var dot = base.lastIndexOf('.');
+          var ext = dot > 0 ? base.slice(dot) : '';
+          var stem = dot > 0 ? base.slice(0, dot) : base;
+          t = '…' + stem + ext;
+          while (c.measureText(t).width > cw - 52 && stem.length > 3){
+            stem = stem.slice(0, -1);
+            t = '…' + stem + '…' + ext;
+          }
+        }
+        c.fillText(t, x, by + 82);
+      } else {
+        c.fillStyle = '#e7eef1'; c.font = '700 34px ' + F;
+        c.fillText(col.v, x, by + 88);
+      }
+      c.fillStyle = '#6b7d84'; c.font = '12px ' + F;
+      c.fillText(col.s, x, by + 118);
+    });
+
+    c.fillStyle = '#93a6ad'; c.font = '17px ' + F;
+    c.fillText('按每分钟 40 行精读。同一把尺量了 78 个热门仓库，star 数只能解释约 12% 的差异。', PAD, 502);
+
+    c.fillStyle = '#3ddc97'; c.font = '600 16px ' + M;
+    c.fillText('codedigger.leongao.me/appraise/?repo=' + String(k.repo || ''), PAD, 548);
+
+    cv.toBlob(function(blob){
+      if (!blob) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = String(k.repo || 'repo').replace('/', '-') + '-reading-cost.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    }, 'image/png');
+  }
+
+  function renderKnown(slug, k){
+    var el = $('report');
+    var pct = k.card ? k.card.replace(/^https?:\/\/codedigger\.leongao\.me\//, '../') : '';
+    // 数据集里这条 url 已经是新地址，但 slug 还是旧的——对不上就说明仓库搬过家
+    var nowName = (k.url || '').replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+    var movedNote = (nowName && nowName.toLowerCase() !== String(k.repo).toLowerCase())
+      ? '<div class="moved">地址已迁移：GitHub 上现在叫 <a href="https://github.com/' + nowName + '" target="_blank" rel="noopener">' + nowName + '</a>，卡片文件名还是旧的（' + k.repo + '）。2026-12-20 逐个核对过。</div>'
+      : '';
+    el.innerHTML = '<div class="known">'
+      + '<div class="kt">这个仓库我们量过 · 2026-12-13 实测</div>'
+      + movedNote
+      + '<h3>' + k.repo + '：数据集口径下，一个人通读 <em>' + hrs(k.mins) + '</em></h3>'
+      + '<div class="k3">'
+      +   '<div><div class="k">核心行数</div><div class="v">' + (k.core != null ? nf(k.core) : '—') + '<small>行</small></div></div>'
+      +   '<div><div class="k">文件树条目</div><div class="v">' + (k.files != null ? nf(k.files) : '—') + '<small>个</small></div></div>'
+      +   '<div><div class="k">先读</div><div class="v mono">' + esc(k.kp || '见判定卡') + '</div></div>'
+      + '</div>'
+      + '<p>多包仓库的读数按主体子树算；要看全仓口径，点下面的「现算」，数字会换成整仓核心行数。</p>'
+      + '<div class="ka">'
+      + (pct ? '<a href="' + pct + '">看完整判定卡 →</a>' : '')
+      + '<button type="button" id="livego">顺便现算一次（走 GitHub 接口）</button>'
+      + '<button type="button" id="copyknown">复制 Markdown 摘要</button>'
+      + '<button type="button" id="postknown">存成图片</button>'
+      + '</div></div>';
+    el.classList.add('on');
+    document.body.classList.add('has-report');
+    try { history.replaceState(null, '', '?repo=' + encodeURIComponent(k.repo)); } catch(e){}
+    var b = document.getElementById('livego');
+    if (b) b.addEventListener('click', function(){ delete KNOWN[k.repo.toLowerCase()]; el.innerHTML=''; el.classList.remove('on'); document.body.classList.remove('has-report'); run(k.repo); });
+    var pk = document.getElementById('postknown');
+    if (pk) pk.addEventListener('click', function(){
+      var self = this, t0 = self.textContent;
+      self.textContent = '正在出图…';
+      setTimeout(function(){ posterKnown(k); self.textContent = '已保存'; setTimeout(function(){ self.textContent = t0; }, 1600); }, 30);
+    });
+    var ck = document.getElementById('copyknown');
+    if (ck) ck.addEventListener('click', function(){
+      var t0 = this.textContent, self = this;
+      var md = [
+        '**' + k.repo + '**',
+        '',
+        '| 项 | 数 |',
+        '| --- | --- |',
+        '| 通读时间 | ' + hrs(k.mins) + ' |',
+        '| 核心代码 | ' + (k.core != null ? nf(k.core) + ' 行' : '—') + ' |',
+        '| 全仓文件 | ' + (k.files != null ? nf(k.files) + ' 个' : '—') + ' |',
+        '| 先读 | `' + (k.kp || '—') + '` |',
+        '',
+        'https://codedigger.leongao.me/appraise/?repo=' + encodeURIComponent(k.repo),
+        '',
+        '_数据集口径：逐仓精读、排掉测试与示例；同一份结论打开链接可复核_'
+      ].join('\n');
+      function done(){ self.textContent = '已复制，可以直接贴'; setTimeout(function(){ self.textContent = t0; }, 2200); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(done, function(){ window.prompt('复制下面这段', md); self.textContent = t0; });
+      else { window.prompt('复制下面这段', md); self.textContent = t0; }
+    });
+  }
+
+  // 兜底闸：不管卡在哪一步，25 秒后必须把界面还给用户，不能永远停在「算…」
+  function armWatch(){
+    return setTimeout(function(){
+      if (!running) return;
+      running = false;
+      $('go').disabled = false;
+      $('go2').disabled = false;
+      $('go').textContent = '评估';
+      $('go2').textContent = '比较';
+      $('scan').classList.remove('on');
+      showErr('timeout:25 秒还没算完，多半是某一步的网络请求卡住了。刷新页面再来一次；已经量过的 78 个仓库不走接口，可以直接查。');
+    }, 25000);
+  }
+
   async function run(input){
     if (running) return;
     var p = parseRepo(input);
     if (!p) { showErr('parse:要 owner/name 的形式，比如 lukeed/clsx'); return; }
+    var k = KNOWN[p.slug];
+    if (k) { renderKnown(p.slug, k); return; }
     running = true;
+    var wd = armWatch();
     $('go').disabled = true;
     $('go').textContent = '算…';
     $('err').classList.remove('on');
@@ -1111,6 +1393,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     } catch(ex) {
       showErr(ex.message || String(ex));
     } finally {
+      if (wd) clearTimeout(wd);
       running = false;
       $('go').disabled = false;
       $('go2').disabled = false;
@@ -1127,6 +1410,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     if (!pB) { showErr('parse:第二个要 owner/name 的形式'); return; }
     if (pA.slug === pB.slug) { showErr('parse:两个填的是同一个仓库'); return; }
     running = true;
+    var wd2 = armWatch();
     $('go').disabled = true;
     $('go2').disabled = true;
     $('go2').textContent = '算两个…';
@@ -1143,6 +1427,7 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     } catch(ex) {
       showErr(ex.message || String(ex));
     } finally {
+      if (wd2) clearTimeout(wd2);
       running = false;
       $('go').disabled = false;
       $('go2').disabled = false;
@@ -1208,18 +1493,21 @@ td.path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   var qs = new URLSearchParams(location.search);
   var preset = qs.get('repo');
   var presetVs = qs.get('vs');
-  if (preset && presetVs) {
-    $('vsBox').hidden = false;
-    $('vstog').classList.add('on');
-    syncGo();
-    $('q').value = preset;
-    $('q2').value = presetVs;
-    goLabel();
-    runCompare(preset, presetVs);
-  } else if (preset) {
-    $('q').value = preset;
-    run(preset);
-  }
+  // 等数据集就位再跑：已经量过的仓库直接命中缓存，不必去 GitHub 再造一次请求
+  knownReady.then(function(){
+    if (preset && presetVs) {
+      $('vsBox').hidden = false;
+      $('vstog').classList.add('on');
+      syncGo();
+      $('q').value = preset;
+      $('q2').value = presetVs;
+      goLabel();
+      runCompare(preset, presetVs);
+    } else if (preset) {
+      $('q').value = preset;
+      run(preset);
+    }
+  });
   paintRecent();
 })();
 </script>

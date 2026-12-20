@@ -20,14 +20,23 @@
 - https://codedigger.leongao.me/cards/hours.html — 按读通时间排序
 - https://codedigger.leongao.me/rank/ — 接手成本排名
 - https://codedigger.leongao.me/appraise/ — 输任意仓库，现场估算
+- https://codedigger.leongao.me/bookmarklet/ — 一个书签：在 GitHub 仓库页点一下直接跳到体检结果
 - https://codedigger.leongao.me/bias/ — 拒绝采样计算器（把 nanoid 里 `1.6` 那个系数算成表）
 - https://codedigger.leongao.me/badges/ — 可嵌入 README 的接手成本徽章
+- https://codedigger.leongao.me/appraisal/ — 人工报告（三页，逐条可回指源码）
+- https://codedigger.leongao.me/writing/ — 27 篇实战记录，全部是自己撞出来的问题
 
 ## 数据
 
 - https://codedigger.leongao.me/cards/data.json — 全量数据（JSON）
 - https://codedigger.leongao.me/cards/sitemap.xml — 全部页面
 - https://github.com/leongaooo/open-source-read-cost — 数据集与构建脚本
+
+## 2026-12-20 的三条更新
+
+- **仓库会搬家**：78 个仓库里有 6 个换了地址，`facebook/react` → `react/react`、`prisma/prisma` → `prisma/orm`、`tiangolo/fastapi` → `fastapi/fastapi`、`unjs/h3` → `h3js/h3`、`unjs/nitro` → `nitrojs/nitro`、`denoland/fresh` → `freshframework/fresh`。核对记录见 /dataset/ 与数据集仓的 `data/repo-moves.json`。
+- **文件树会截断**：GitHub 的 `/git/trees?recursive=1` 在路径字符串总量约 7MB 时返回 `truncated: true`，不是按 10 万条目截。实测 `torvalds/linux` 在 71,473 条就断，kubernetes 38,307 / vscode 26,481 / next.js 55,830 均未截断。遇到截断，所有体量数字都只是下限。
+- **快速估算与精读口径会差一倍**：`react/react` 整仓实测 1,444 个文件 / 323,198 行，按字节折算的当场估算与之不符属于正常现象；引用请注明用的是哪一套口径。
 
 ## 口径与边界
 

@@ -78,7 +78,7 @@
     <a class="cards-link" href="./start/" title="78 个仓库，每个只给一个文件：从这里开始读">先读哪个文件</a>
     <a class="cards-link" href="./badges/" title="78 个仓库的接手成本徽章，复制一行就能贴进自己的 README">徽章</a>
     <a class="cards-link" href="./cards/map.html" title="77 个仓库铺在一张图上：横轴多久没推送，纵轴读通要多久">星图</a>
-    <a class="cards-link" href="./writing/" title="二十篇实战复盘：陌生用户测试、线上 500 抓包、判定卡判错、规则骗过自己、读完要多久、修不存在的缺陷、做对却没接上、测试混进主线、benchmark 当骨架、一次抽检五个版本、29 张卡换证据源、官网抢主体、七个多月被说成一年多、第 4 条只在 npm 世界成立、50 张卡没有排名表、每张卡都在说同一句话">实战记录</a>
+    <a class="cards-link" href="./writing/" title="二十七篇实战复盘：陌生用户测试、线上 500 抓包、判定卡判错、规则骗过自己、读完要多久、修不存在的缺陷、做对却没接上、测试混进主线、benchmark 当骨架、一次抽检五个版本、29 张卡换证据源、官网抢主体、七个多月被说成一年多、第 4 条只在 npm 世界成立、50 张卡没有排名表、每张卡都在说同一句话">实战记录</a>
     <button class="icon" id="new-chat" type="button" title="新对话" aria-label="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.46-5.94"/><path d="M20.4 3.9v5h-5"/></svg></button>
     <button class="icon" id="map-btn" type="button" title="仓库结构" aria-label="仓库结构"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 20.6 8.1 12 12.6 3.4 8.1 12 3.6Z"/><path d="m3.8 12.5 8.2 4.1 8.2-4.1"/><path d="m3.8 16.7 8.2 4.1 8.2-4.1"/></svg></button>
     <button class="icon" id="theme" type="button" title="切换主题" aria-label="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2Z" fill="currentColor" stroke="none"/></svg></button>
@@ -91,7 +91,8 @@
   <a href="./badges/">徽章<small>接手成本，复制一行贴进 README</small></a>
   <a href="./cards/map.html">星图<small>多久没推送 × 读通要多久</small></a>
   <a href="./bias/">拒绝采样计算器<small>拖一下，看随机字节被扔掉多少</small></a>
-  <a href="./writing/">实战记录<small>二十篇复盘：判错、抓包、抽检</small></a>
+  <a href="./bookmarklet/">书签<small>在 GitHub 仓库页点一下，直接看读多久</small></a>
+  <a href="./writing/">实战记录<small>二十七篇复盘：判错、抓包、抽检</small></a>
 </nav>
 
 <div class="pop" id="repopop" hidden>
@@ -102,7 +103,7 @@
     <input id="repo-input" placeholder="owner/repo 或 GitHub 链接" autocomplete="off" spellcheck="false">
     <button class="add" type="submit">添加</button>
   </form>
-  <div class="pop-note">支持 JS/TS、Go、Python、Rust、Java（Maven / Gradle）。C/C++、Kotlin、Ruby、PHP、C# 能识别语言，但读不了代码——与其让你白等，不如先说清。</div>
+  <div class="pop-note">线上主站没有后端索引，填完会跳到体检页当场算，不用排队。支持 JS/TS、Go、Python、Rust、Java（Maven / Gradle）；C/C++、Kotlin、Ruby、PHP、C# 能认出语言但读不了代码。</div>
   <div class="pop-foot">
     <span id="repo-quota"></span>
     <span class="pop-err" id="repo-error"></span>
@@ -158,8 +159,8 @@
           <span style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.5">goals</span>
           <span style="font-size:15px;opacity:.8">按目标挑：你想搞懂哪一块</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px">
-          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 34px;align-items:start">
+          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
             <p style="margin:0 0 8px;font-size:14px;font-weight:600">状态管理：为什么会算出不同的东西</p>
             <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
               <a href="./cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html">zustand vs mobx</a> ·
@@ -169,7 +170,7 @@
               <a href="./cards/reduxjs-redux-toolkit.html">redux-toolkit</a>
             </p>
           </div>
-          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
             <p style="margin:0 0 8px;font-size:14px;font-weight:600">构建工具：谁在把模块拼成文件</p>
             <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
               <a href="./cards/compare/rollup-rollup-vs-evanw-esbuild.html">rollup vs esbuild</a> ·
@@ -179,7 +180,7 @@
               <a href="./cards/postcss-postcss.html">postcss</a>
             </p>
           </div>
-          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
             <p style="margin:0 0 8px;font-size:14px;font-weight:600">HTTP 这一段：请求从哪进、从哪出</p>
             <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
               <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">express vs fastify</a> ·
@@ -193,7 +194,7 @@
         <a href="./cards/compare/expressjs-express-vs-tiangolo-fastapi.html">express vs fastapi</a>
             </p>
           </div>
-          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
             <p style="margin:0 0 8px;font-size:14px;font-weight:600">数据与类型：校验、日期、不可变</p>
             <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
               <a href="./cards/compare/iamkun-dayjs-vs-date-fns-date-fns.html">dayjs vs date-fns</a> ·
@@ -203,7 +204,7 @@
               <a href="./cards/drizzle-team-drizzle-orm.html">drizzle-orm</a>
             </p>
           </div>
-          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
             <p style="margin:0 0 8px;font-size:14px;font-weight:600">框架内核：响应式是怎么长出来的</p>
             <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
               <a href="./cards/compare/preactjs-preact-vs-vuejs-core.html">preact vs vue</a> ·
@@ -213,7 +214,7 @@
               <a href="./cards/vueuse-vueuse.html">vueuse</a>
             </p>
           </div>
-          <div style="padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)">
+          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
             <p style="margin:0 0 8px;font-size:14px;font-weight:600">小工具与大工程：两种写法长什么样</p>
             <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
               <a href="./cards/lukeed-clsx.html">clsx（58 行）</a> ·

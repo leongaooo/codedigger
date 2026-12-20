@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>陌生仓库评估报告 · 接之前先出一份结论</title>
-<meta name="description" content="接手一个陌生开源仓库之前，先拿到一份能拿去开会、报价、做决定的评估：能不能接、读通要多少工时、改哪里会疼。3 页，数据全部回指源码。">
+<title>陌生仓库评估报告 · 接手之前先知道要读多久</title>
+<meta name="description" content="接手别人的代码之前先拿到三个数：读通要多少工时、先读哪几个文件、改哪里会疼。三页，每个数字带路径，能逐条回仓库核对。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="陌生仓库评估报告 · 接之前先出一份结论">
-<meta property="og:description" content="能不能接、读通要多少工时、改哪里会疼。3 页，数据全部回指源码。">
+<meta property="og:title" content="陌生仓库评估报告 · 接手之前先知道要读多久">
+<meta property="og:description" content="读通要多少工时、先读哪几个文件、改哪里会疼。三页，每个数字带路径。">
+<meta property="og:image" content="https://codedigger.leongao.me/og.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://codedigger.leongao.me/appraisal/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1713'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%233ddc97'/%3E%3C/svg%3E">
 <style>
@@ -30,9 +34,20 @@ h1{font-size:36px;line-height:1.28;letter-spacing:-.02em;margin:0 0 18px;font-we
 @media(max-width:560px){h1{font-size:29px}}
 .lead{font-size:17px;color:var(--muted);margin:0 0 26px;line-height:1.8}
 .lead b{color:var(--text);font-weight:600}
-.price{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}
-.price b{font-size:40px;letter-spacing:-.03em;line-height:1}
-.price span{color:var(--faint);font-size:13.5px}
+
+/* 价目改成收据式：三行明码，一行退款条件 */
+.receipt{margin:26px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.receipt .row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:13px 2px;border-bottom:1px dashed rgba(43,55,64,.75);font-size:15px}
+.receipt .row:last-of-type{border-bottom:0}
+.receipt .who{color:var(--text)}
+.receipt .who small{display:block;font-size:12.5px;color:var(--faint);margin-top:3px;letter-spacing:0}
+.receipt .amt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:19px;font-weight:700;
+  letter-spacing:-.02em;white-space:nowrap}
+.receipt .amt i{font-style:normal;font-size:12px;color:var(--faint);font-weight:400;margin-left:6px}
+.receipt .fine{padding:12px 2px 14px;font-size:13px;color:var(--muted);line-height:1.7}
+.receipt .fine b{color:var(--text)}
+
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#06231a;
   font-weight:700;font-size:15px;padding:12px 22px;border-radius:999px;
@@ -47,10 +62,16 @@ p{margin:0 0 14px}
 ul{margin:0 0 14px;padding-left:19px}
 li{margin:7px 0;color:var(--muted)}
 li b{color:var(--text);font-weight:600}
-.cases{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.cases div{background:var(--panel);padding:20px}
-.cases h3{margin:0 0 6px;font-size:15.5px}
-.cases p{margin:0;font-size:14px;color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;
+  background:rgba(111,211,255,.09);color:var(--cyan);padding:1px 5px;border-radius:4px}
+
+/* 场景不做三张等宽卡：左侧一条竖轴 + 不等的行，避免卡片墙 */
+.cases{margin:0;border-left:2px solid var(--line);padding:2px 0 2px 18px}
+.case{margin:0 0 18px}
+.case:last-child{margin-bottom:0}
+.case h3{margin:0 0 4px;font-size:15.5px}
+.case p{margin:0;font-size:14px;color:var(--muted)}
+
 .samples{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .sample{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;
   padding:16px 16px 14px;color:var(--text);transition:border-color .15s,transform .15s}
@@ -58,17 +79,26 @@ li b{color:var(--text);font-weight:600}
 .sample .nm{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;font-weight:600}
 .sample .vd{font-size:12.5px;margin-top:6px;color:var(--green)}
 .sample .mt{font-size:12px;color:var(--faint);margin-top:8px;line-height:1.6}
-.tiers{display:grid;gap:12px}
-.tier{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel)}
+
+/* 三档：一主两从，尺寸和底色都拉开，不做三张一样大的卡 */
+.tiers{display:grid;gap:14px}
+.tier{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--panel)}
+.tier.main{border-color:rgba(61,220,151,.45);background:linear-gradient(180deg,rgba(61,220,151,.07),transparent);
+  padding:26px 22px}
 .tier .head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
-.tier.main{border-color:rgba(61,220,151,.45);background:linear-gradient(180deg,rgba(61,220,151,.07),transparent)}
 .tier h3{margin:0 0 6px;font-size:16px}
+.tier.main h3{font-size:19px}
 .tier .head h3{margin:0}
-.tier p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
-.tier .p{font-size:22px;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
-.tier .body{margin-top:8px}
+.tier .p{font-size:19px;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+.tier.main .p{font-size:26px}
+.tier .body{margin-top:10px}
+.tier .body p{margin:0 0 8px;font-size:13.5px;color:var(--muted);line-height:1.7}
+.tier .body p:last-child{margin:0}
+.tier .body ul{margin:6px 0 0;font-size:13.5px}
+.tier .body li{margin:5px 0}
 .tier .p small{display:block;font-size:11.5px;color:var(--faint);font-weight:400;letter-spacing:0;margin-top:2px}
-@media(max-width:520px){.tier .p{font-size:19px}}
+@media(max-width:520px){.tier .p{font-size:17px}.tier.main .p{font-size:21px}}
+
 .note{border-left:2px solid var(--line);padding:2px 0 2px 16px;color:var(--muted);font-size:14px;margin:18px 0}
 .note b{color:var(--text)}
 .about{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:32px 0 0}
@@ -86,43 +116,87 @@ footer{margin:64px 0 0;padding-top:20px;border-top:1px solid var(--line);
   </div>
 
   <div class="kicker">Repository Appraisal · 仓库评估报告</div>
-  <h1>接手一个陌生仓库之前<br>先花一顿饭钱买份结论</h1>
-  <p class="lead">外包接了个项目，代码是别人的；要不要引入某个库，团队里没人读过；尽调要做，可对方只给了个 GitHub 地址。
-    <b>这份报告只回答三件事：能不能接、读通要多少工时、改哪里会疼。</b>三页纸，每个数字都能回指到具体文件。</p>
+  <h1>接手别人的代码之前<br>先知道要读多久</h1>
+  <p class="lead">三个场合：外包接了个别人的项目，报价前得知道工作量；团队要引入一个没人读过的库；尽调对方只丢过来一个 GitHub 地址。
+    <b>这份报告给三个数：能不能接、读通要多少工时、先读哪几个文件。</b>三页，每个数字后面带路径和行号，你可以照着去仓库里逐条打开核对。</p>
 
-  <div class="price">
-    <b>599</b><span>元 / 份 · 3 个工作日交付 · 第 2 个仓库起 399</span>
+  <div class="receipt">
+    <div class="row">
+      <span class="who">标准报告<small>一个仓库 · 三页 · 第 2 个仓库起 ¥399</small></span>
+      <span class="amt">¥599<i>/ 3 个工作日</i></span>
+    </div>
+    <div class="row">
+      <span class="who">加急<small>内容一样，只改交付时间</small></span>
+      <span class="amt">¥999<i>/ 1 个工作日</i></span>
+    </div>
+    <div class="row">
+      <span class="who">对比选型<small>2—3 个候选仓库并排</small></span>
+      <span class="amt">¥1,499<i>/ 5 个工作日</i></span>
+    </div>
+    <div class="fine"><b>退款条件写死</b>：报告里任意一个数字、任意一条路径，去仓库里对不上，全额退，不用解释。交付后 24 小时内都可以提。</div>
   </div>
+
   <div class="cta">
     <a class="btn" href="../appraise/">先免费体检（10 秒）</a>
     <a class="btn ghost" href="#order">要一份正式报告 →</a>
     <a class="btn ghost" href="honojs-hono.html">看样张（hono）</a>
   </div>
 
-  <h2>什么情况下值得买</h2>
+  <form class="qck" id="qck" novalidate>
+    <span>手边正好有个仓库？填进去，免费先看这个：</span>
+    <input id="qck-in" type="text" spellcheck="false" autocomplete="off" placeholder="owner/name 或 GitHub 链接" aria-label="仓库地址">
+    <button type="submit">看这一个</button>
+  </form>
+  <style>
+  .qck{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 0;font-size:14.5px;color:var(--faint)}
+  .qck span{flex:0 0 100%;color:var(--faint)}
+  .qck input{flex:1 1 220px;padding:11px 13px;background:var(--bg);border:1px solid var(--line);
+    border-radius:8px;color:var(--text);font-size:15px;font-family:inherit}
+  .qck input:focus{outline:none;border-color:#3ddc9766}
+  .qck button{padding:11px 18px;background:rgba(61,220,151,.1);border:1px solid #3ddc9766;color:var(--green);
+    border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+  .qck button:hover{background:rgba(61,220,151,.18)}
+  @media(max-width:560px){.qck input{flex:1 1 100%}.qck button{width:100%}}
+  </style>
+  <script>
+  (function(){
+    var f=document.getElementById('qck'), i=document.getElementById('qck-in');
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v=(i.value||'').trim();
+      if(!v){ i.focus(); return; }
+      var m=v.match(/github\.com\/([^\/\s]+)\/([^\/\s?#]+)/);
+      var repo = m ? (m[1]+'/'+m[2]) : v.replace(/^https?:\/\//,'').replace(/^github\.com\//,'').replace(/\/$/,'');
+      if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ i.style.borderColor='#ef6f6f'; i.placeholder='写成 owner/name 就行'; i.value=''; return; }
+      location.href='../appraise/?repo='+encodeURIComponent(repo);
+    });
+  })();
+  </script>
+
+  <h2>三个真实场合</h2>
   <div class="cases">
-    <div>
+    <div class="case">
       <h3>接了个不熟的代码库</h3>
-      <p>报价之前先知道要读多久、坑在哪。报价报低了，是因为没人告诉你有 28,000 行没文档。</p>
+      <p>报价的时候只看到 README。签完才发现主体有 28,000 行，一半没文档。报告要解决的就是这一句：读通主线到底要几天。</p>
     </div>
-    <div>
+    <div class="case">
       <h3>要引入一个依赖</h3>
-      <p>它能带来多少维护风险、上次发版是什么时候、最近一次推送在几天前。选型会上要的不是 star 数。</p>
+      <p>选型会上没人说得出它上次发版是什么时候、最近一次推送在几天前。star 数不能回答问题，"964 天没推送"能。</p>
     </div>
-    <div>
+    <div class="case">
       <h3>做技术尽调</h3>
-      <p>对方给个仓库地址就要你出结论。能拿去开会的材料，比一段聊天记录有用。</p>
+      <p>对方给个地址就要你出结论。要的是能贴进文档的一页纸，不是聊天记录里的一段判断。</p>
     </div>
   </div>
 
   <h2>报告里有什么</h2>
   <ul>
-    <li><b>一句话结论</b>：可以接 / 有条件接 / 不建议接，以及触发这个判断的那句话。</li>
-    <li><b>体量与结构</b>：文件数、代码行数、模块数、主体目录在哪、关键文件多少行。</li>
-    <li><b>先读清单</b>：只要读这三处就能做判断，顺序不能颠倒，每处都写明为什么是它。</li>
-    <li><b>工时预算</b>：读通主线要多久、全仓读完要多久。按每分钟 40 行精读估算，行数是数出来的。</li>
-    <li><b>维护状态</b>：最近推送、最新版本、发版节奏。区分「写完了的小库」和「没人管了」，这两件事经常被混为一谈。</li>
-    <li><b>风险面</b>：改哪里会疼、哪些地方静态分析看不见、接手时该先 grep 什么。</li>
+    <li><b>一句话结论</b>：可以接 / 有条件接 / 不建议接。三个档怎么触发写在规则里，触发它的那一句会原文附上。</li>
+    <li><b>体量与结构</b>：文件数、核心行数、各目录占比、最大的那个文件多少行。<code>git/trees</code> 取的字节数，按每行 33 字节折算，折算方式写在页脚。</li>
+    <li><b>先读清单</b>：2—3 处，每处给路径、行数、字节数，以及"为什么先读它"。顺序不能颠倒。</li>
+    <li><b>工时预算</b>：读通主线、全仓读完，两个数。按每分钟 40 行精读算，行数是数出来的不是估的。</li>
+    <li><b>维护状态</b>：最近推送、最新版本、发版节奏。写清楚是"还没写完"还是"早就写完了"——这两件事在选型里经常被当成同一件。</li>
+    <li><b>风险面</b>：改哪里会疼、哪些东西静态分析看不见、接手第一天该先 grep 什么。</li>
   </ul>
 
   <h2>先看三份样张</h2>
@@ -143,48 +217,80 @@ footer{margin:64px 0 0;padding-top:20px;border-top:1px solid var(--line);
       <div class="mt">10 文件 / 76 行 / 9,854 star · 964 天没动</div>
     </a>
   </div>
-  <p class="note">第三份最能说明问题：<b>964 天没推送，但结论是「可以接」</b>。76 行的库、9,854 star，它不是在衰退，是写完了。把「长期不动」一律当成停维，是选型里最常见的误判。</p>
+  <p class="note">第三份最能说明问题：<b>964 天没推送，结论还是「可以接」</b>。76 行的库、9,854 star，它不是没人管，是写完了。把"长期不动"一律当成停维，是选型里最常见的误判。</p>
 
-  <h2>价格</h2>
+  <h2>三档具体交付什么</h2>
   <div class="tiers">
     <div class="tier main">
       <div class="head">
-        <h3>标准报告</h3>
-        <div class="p">599<small>3 个工作日</small></div>
+        <h3>标准报告 · 599</h3>
+        <div class="p">¥599<small>3 个工作日</small></div>
       </div>
-      <div class="body"><p>一个仓库，三页。能不能接、先读清单、工时预算、维护状态、风险面。</p></div>
+      <div class="body">
+        <p>一个仓库，三页 PDF，加一份可点链接的网页版。</p>
+        <ul>
+          <li>第 1 页：结论 + 触发这个结论的三条理由</li>
+          <li>第 2 页：体量结构表 + 先读清单（2—3 处，带路径与行号）</li>
+          <li>第 3 页：工时预算 + 维护状态 + 风险面 + 接手第一天的 grep 清单</li>
+          <li>含 1 次免费返工：口径写错、数字对不上仓库，改到对为止</li>
+        </ul>
+      </div>
     </div>
     <div class="tier">
       <div class="head">
         <h3>加急</h3>
-        <div class="p">999<small>1 个工作日</small></div>
+        <div class="p">¥999<small>1 个工作日</small></div>
       </div>
-      <div class="body"><p>同上，24 小时内交付。</p></div>
+      <div class="body"><p>同样三页，24 小时内交。加急只改交付时间，不砍页数、不砍返工。</p></div>
     </div>
     <div class="tier">
       <div class="head">
         <h3>对比选型</h3>
-        <div class="p">1,499<small>5 个工作日</small></div>
+        <div class="p">¥1,499<small>5 个工作日</small></div>
       </div>
-      <div class="body"><p>两到三个候选仓库并排出报告：体量、维护、上手成本、迁移代价放在一张表里，给出推荐项与理由。</p></div>
+      <div class="body"><p>2—3 个候选仓库并排：一张对比表（体量、维护、上手成本、迁移代价），各自的先读清单，最后给一个推荐项和不再考虑的项，理由各写一句。</p></div>
     </div>
   </div>
 
   <h2 id="order">怎么下单</h2>
-  <p>发仓库地址（<code>owner/name</code> 或 GitHub 链接）+ 你的用途（接手维护 / 二次开发 / 选型对比）到微信：<b>Mintopia_</b>。</p>
-  <p>先回一句「这个仓库大概会是什么结论」——不合适的话不用买。确认后再收款、出报告；报告不满意，24 小时内全额退。</p>
+  <p>把仓库地址（<code>owner/name</code> 或 GitHub 链接）和用途（接手维护 / 二次开发 / 选型对比）发到微信 <b>Mintopia_</b>。</p>
+  <p>收到先免费回你一句"这个仓库大概率会是什么结论"。不合适就不用买。确认之后再收款、出报告。</p>
 
-  <h2>这份能力是怎么来的</h2>
-  <p>底子是 <a href="../cards/">78 个真实仓库的判定卡</a>：每个仓库都按同一套规则判过一遍，指出主体目录、先读文件、引入代价、维护活跃度、风险面，每条判断下面都贴着它读到的源码前 30 行，路径本身就是一条指向 GitHub 对应行的链接。</p>
-  <p>报告是这套判定的产品化：机器出数据、按场景重写叙事、交付前人工复核一遍。所以每个数字都能查——你可以拿着报告里的任意一行路径，去仓库里打开核对。查出来是错的，全额退。</p>
+  <div class="cta" style="margin-top:18px">
+    <button class="btn" id="copy-order">复制下单格式（含微信号）</button>
+    <span id="copy-tip" class="fine" style="align-self:center"></span>
+  </div>
+
+  <script>
+  (function(){
+    var box = document.getElementById('copy-order');
+    var tip = document.getElementById('copy-tip');
+    var text = '码探报告下单\n仓库：（填 owner/name 或 GitHub 链接）\n用途：接手维护 / 二次开发 / 选型对比\n档位：标准 599 / 加急 999 / 对比 1499\n微信：Mintopia_';
+    function say(m){ tip.textContent = m; setTimeout(function(){ tip.textContent=''; }, 2600); }
+    box.addEventListener('click', function(){
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){ say('已复制，去微信粘贴给 Mintopia_'); },
+          function(){ window.prompt('复制下面这段发给 Mintopia_：', text); });
+      } else {
+        window.prompt('复制下面这段发给 Mintopia_：', text);
+      }
+    });
+  })();
+  </script>
+
+  <h2>这份判定是怎么来的</h2>
+  <p>底子是 <a href="../cards/">78 个真实仓库的判定卡</a>：同一套规则过一遍，指出主体目录、先读文件、引入代价、维护活跃度、风险面，每张卡下面贴着它读到的源码前 30 行，路径本身就是一条指向 GitHub 对应行的链接。</p>
+  <p>这套东西每天在自己身上出错，也都记下来了。2026-12-20 那天量出三件事：78 个仓库里有 <b>6 个源头地址已经改了</b>（<code>facebook/react</code> 变成了 <code>react/react</code>，<code>prisma/prisma</code> 变成 <code>prisma/orm</code>）；<code>torvalds/linux</code> 的文件树一次只能拿到 <b>71,473 条</b>，7MB 就断；<code>react/react</code> 整仓实测 <b>1,444 个文件 / 323,198 行</b>，比按字节折算的估算法差了一大截。</p>
+  <p>报告是这套判定的产品化：机器出数据、按你的用途重写叙事、交付前人工复核一遍。所以每个数字都能查——你拿着报告里任意一行路径去仓库里打开，对不上就退钱。</p>
 
   <div class="about">
-    <p><b>不做什么</b>：不做安全审计、不做性能压测、不评价代码写得好不好看。这三件事需要跑起来看，静态分析给不了。<b>能保证什么</b>：报告里出现的每一个数字、每一条路径，都在仓库里真实存在。</p>
+    <p><b>不做什么</b>：不做安全审计、不做性能压测、不评价代码写得好看不好看。这三件事要跑起来看，静态分析给不了，给了也是编的。</p>
+    <p><b>能保证什么</b>：报告里出现的每一个数字、每一条路径，都在仓库里真实存在。查不到，全额退。</p>
   </div>
 
   <footer>
     <span>码探 CodeDigger · codedigger.leongao.me</span>
-    <span>判定规则 v94 · 78 个仓库的公开数据</span>
+    <span>判定规则 v94（卡库口径）· 78 个仓库的公开数据 · 2026-12-20</span>
   </footer>
 
 </div>
