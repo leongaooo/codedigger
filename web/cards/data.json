@@ -1744,7 +1744,7 @@
     },
     {
       "repo": "unjs/h3",
-      "url": "https://github.com/unjs/h3",
+      "url": "https://github.com/h3js/h3",
       "card": "https://codedigger.leongao.me/cards/unjs-h3.html",
       "shape": "monorepo",
       "files": 239,
@@ -2430,7 +2430,7 @@
     },
     {
       "repo": "unjs/nitro",
-      "url": "https://github.com/unjs/nitro",
+      "url": "https://github.com/nitrojs/nitro",
       "card": "https://codedigger.leongao.me/cards/unjs-nitro.html",
       "shape": "monorepo",
       "files": 1025,
@@ -2479,7 +2479,7 @@
     },
     {
       "repo": "denoland/fresh",
-      "url": "https://github.com/denoland/fresh",
+      "url": "https://github.com/freshframework/fresh",
       "card": "https://codedigger.leongao.me/cards/denoland-fresh.html",
       "shape": "app",
       "files": 516,
@@ -2976,7 +2976,7 @@
     },
     {
       "repo": "tiangolo/fastapi",
-      "url": "https://github.com/tiangolo/fastapi",
+      "url": "https://github.com/fastapi/fastapi",
       "card": "https://codedigger.leongao.me/cards/tiangolo-fastapi.html",
       "shape": "library",
       "files": 2997,
@@ -3074,7 +3074,7 @@
     },
     {
       "repo": "prisma/prisma",
-      "url": "https://github.com/prisma/prisma",
+      "url": "https://github.com/prisma/orm",
       "card": "https://codedigger.leongao.me/cards/prisma-prisma.html",
       "shape": "monorepo",
       "files": 12913,
@@ -3515,7 +3515,7 @@
     },
     {
       "repo": "facebook/react",
-      "url": "https://github.com/facebook/react",
+      "url": "https://github.com/react/react",
       "card": "https://codedigger.leongao.me/cards/facebook-react.html",
       "shape": "monorepo",
       "files": 6388,

@@ -89,7 +89,7 @@
 
     var cols = [
       { k: '主体行数', v: nf(d.coreLines || 0), s: '只算代码，不含测试与文档' },
-      { k: '全仓代码', v: nf(d.lines || 0), s: '手写实现，不含生成物' },
+      { k: '全仓文件', v: nf(d.files || 0), s: 'GitHub 树接口条目' },
       { k: '先读这个', v: String(d.keyPath || '见判定卡'), s: '路径可直接打开', mono: true }
     ];
     var cw = bw / 3;

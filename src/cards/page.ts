@@ -529,7 +529,7 @@ ${ogMeta(origin, `/cards/${slug}.html`, title, desc)}
     coreLines: card.route?.coreLines ?? null,
     coreMinutes: card.route?.coreMinutes ?? null,
     keyPath: card.route?.steps?.[0]?.path ?? null,
-    lines: size.lines,
+    files: size.files,
   }).replace(/</g, '\u003c')}</script>
 <script src="./shot.js" defer></script>
 </body>
