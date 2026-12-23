@@ -26,7 +26,7 @@
 
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iLjUiIHk9Ii41IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2LjUiIGZpbGw9IiMwYzE3MTMiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiwxMikgc2NhbGUoMS4xKSB0cmFuc2xhdGUoLTEyLC0xMikiPjxwYXRoIGQ9Ik0yLjIgMTloMTEuNCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjYgMTlxMy42IDIuOSA3LjIgMCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjIgMTlxLjk1LTEuNiAyIDBaIiBmaWxsPSIjM0FBMTg0Ii8+PHBhdGggZD0iTTUuNCAxMy4zIDkuMiAxMy4zIDguNzUgMTkgOCAxNy4xIDcuMiAxOSA1LjkgMTlaIiBmaWxsPSIjM0REQzk3Ii8+PGNpcmNsZSBjeD0iNy4zIiBjeT0iMTEuNCIgcj0iMi4zIiBmaWxsPSIjRkZEOUE4Ii8+PHBhdGggZD0iTTQuMSA5LjI1YTMuMTUgMy4xNSAwIDAgMSA2LjMgMFpNMy44NSA5LjE1aDYuOHYxLjNoLTYuOFoiIGZpbGw9IiNGRkM5M0MiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgyNCA4LjggMTQuOCkiPjxsaW5lIHgxPSI4LjgiIHkxPSIxNC44IiB4Mj0iMTYuMiIgeTI9IjE0LjgiIHN0cm9rZT0iI0RDRThFMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNS45IDEzLjc1IDE5LjggMTIuNTVRMjAuNzUgMTQuOCAxOS44IDE3LjA1TDE1LjkgMTUuODVaIiBmaWxsPSIjQ0RERUQ4Ii8+PHBhdGggZD0iTTE2LjggMTQuMTUgMTkuMTUgMTMuNFExOS43NSAxNC44IDE5LjE1IDE2LjJMMTYuOCAxNS40NVoiIGZpbGw9IiM4RkE4QTAiLz48L2c+PGNpcmNsZSBjeD0iOC44IiBjeT0iMTQuOCIgcj0iMS41IiBmaWxsPSIjRkZEOUE4Ii8+PC9nPjwvc3ZnPg==">
 <link rel="stylesheet" href="style.css?v=72">
-<link rel="stylesheet" href="home.css?v=1">
+<link rel="stylesheet" href="home.css?v=2">
 </head>
 <body class="home">
 <header class="top">
@@ -118,9 +118,10 @@
     <div class="intro" id="intro">
 
       <header class="hero">
-        <p class="hero-eyebrow"><span class="dot"></span>只读 · 不生成修改 · 全部在你的浏览器里跑</p>
+        <span class="hero-spine" aria-hidden="true">Code Digger — read-only</span>
+        <p class="hero-eyebrow"><span class="bar"></span><span class="dot"></span>只读 · 不生成修改 · 全部在你的浏览器里跑<span class="bar"></span></p>
         <h1 id="intro-title">打开一个仓库<br><span class="hl">先出一份体检报告</span></h1>
-        <p class="hero-sub">不用想问题。五条判断替你先说掉，每条都能点回源码，再附一份「读完要多久」的预算。</p>
+        <p class="hero-sub">不用想问题，五条判断先替你说掉，每条都能点回源码。<span class="hsub-more">再附一份「读完要多久」的预算。</span></p>
         <form class="hero-add" id="hero-form" autocomplete="off">
           <input id="hero-input" placeholder="owner/repo，比如 sindresorhus/is" spellcheck="false" aria-label="GitHub 仓库">
           <button type="submit">出报告</button>
@@ -128,6 +129,12 @@
         </form>
         <p class="hero-note" id="hero-note">公开仓库都行，不用注册。纠结时把两个候选填进去，它会直接说先读哪个。<br><a href="./cards/">或先看已判过的 78 个 →</a></p>
       </header>
+
+      <div class="ruler" aria-hidden="true">
+        <span class="rk">read cost · min</span>
+        <span class="ticks"></span>
+        <span class="rk">78 repos · audited</span>
+      </div>
 
       <div class="report" id="report" hidden></div>
 
@@ -152,6 +159,7 @@
       <div class="sec-head ask-block">
         <span class="sec-kicker">ask</span>
         <h2 class="sec-title">也可以直接问</h2>
+        <span class="sec-rule"></span>
         <span class="sec-sub">每个问题都会指回文件与行号</span>
       </div>
       <div class="samples" id="samples"></div>
@@ -161,6 +169,7 @@
         <div class="sec-head">
           <span class="sec-kicker">shelf</span>
           <h2 class="sec-title">已经判过的仓库</h2>
+          <span class="sec-rule"></span>
           <span class="sec-sub">每个先出五条判断</span>
           <a class="sec-more" href="./cards/">全部 78 个 →</a>
         </div>
@@ -181,6 +190,7 @@
         <div class="sec-head">
           <span class="sec-kicker">goals</span>
           <h2 class="sec-title">按目标挑</h2>
+          <span class="sec-rule"></span>
           <span class="sec-sub">你想搞懂哪一块</span>
         </div>
         <div class="goals-grid">
@@ -259,6 +269,7 @@
         <div class="sec-head">
           <span class="sec-kicker">tools</span>
           <h2 class="sec-title">挑仓库的几种走法</h2>
+          <span class="sec-rule"></span>
           <a class="sec-more" href="./cards/compare/">对读目录 →</a>
         </div>
         <div class="tools-grid">
@@ -330,5 +341,17 @@
 <script type="module" src="app.js?v=57"></script>
 <script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
 <script>(function(){var b=document.getElementById('samples-more');var s=document.getElementById('samples');if(!b||!s)return;b.addEventListener('click',function(){var on=s.classList.toggle('all');b.setAttribute('aria-expanded',on?'true':'false');b.textContent=on?'收起示例':'更多示例';});})()</script>
+<script>(function(){
+  if(!('IntersectionObserver' in window))return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var root=document.getElementById('stream');
+  var els=[].slice.call(document.querySelectorAll('.ask-block, #samples, .samples-more, .shelf-block, .goals-block, .tools-block, .tail'));
+  if(!els.length)return;
+  els.forEach(function(el){el.classList.add('rv')});
+  var io=new IntersectionObserver(function(list){
+    list.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  },{root:root, rootMargin:'0px 0px -8% 0px', threshold:.06});
+  els.forEach(function(el){io.observe(el)});
+})()</script>
 </body>
 </html>
