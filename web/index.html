@@ -26,8 +26,9 @@
 
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iLjUiIHk9Ii41IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2LjUiIGZpbGw9IiMwYzE3MTMiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiwxMikgc2NhbGUoMS4xKSB0cmFuc2xhdGUoLTEyLC0xMikiPjxwYXRoIGQ9Ik0yLjIgMTloMTEuNCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjYgMTlxMy42IDIuOSA3LjIgMCIgc3Ryb2tlPSIjM0FBMTg0IiBzdHJva2Utd2lkdGg9IjEuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzLjIgMTlxLjk1LTEuNiAyIDBaIiBmaWxsPSIjM0FBMTg0Ii8+PHBhdGggZD0iTTUuNCAxMy4zIDkuMiAxMy4zIDguNzUgMTkgOCAxNy4xIDcuMiAxOSA1LjkgMTlaIiBmaWxsPSIjM0REQzk3Ii8+PGNpcmNsZSBjeD0iNy4zIiBjeT0iMTEuNCIgcj0iMi4zIiBmaWxsPSIjRkZEOUE4Ii8+PHBhdGggZD0iTTQuMSA5LjI1YTMuMTUgMy4xNSAwIDAgMSA2LjMgMFpNMy44NSA5LjE1aDYuOHYxLjNoLTYuOFoiIGZpbGw9IiNGRkM5M0MiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgyNCA4LjggMTQuOCkiPjxsaW5lIHgxPSI4LjgiIHkxPSIxNC44IiB4Mj0iMTYuMiIgeTI9IjE0LjgiIHN0cm9rZT0iI0RDRThFMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNS45IDEzLjc1IDE5LjggMTIuNTVRMjAuNzUgMTQuOCAxOS44IDE3LjA1TDE1LjkgMTUuODVaIiBmaWxsPSIjQ0RERUQ4Ii8+PHBhdGggZD0iTTE2LjggMTQuMTUgMTkuMTUgMTMuNFExOS43NSAxNC44IDE5LjE1IDE2LjJMMTYuOCAxNS40NVoiIGZpbGw9IiM4RkE4QTAiLz48L2c+PGNpcmNsZSBjeD0iOC44IiBjeT0iMTQuOCIgcj0iMS41IiBmaWxsPSIjRkZEOUE4Ii8+PC9nPjwvc3ZnPg==">
 <link rel="stylesheet" href="style.css?v=72">
+<link rel="stylesheet" href="home.css?v=1">
 </head>
-<body>
+<body class="home">
 <header class="top">
   <div class="brand">
     <svg class="mark" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
@@ -67,6 +68,13 @@
     <span class="pick-caret">▾</span>
   </button>
 
+  <nav class="hnav" aria-label="主要入口">
+    <a href="./start/">先读哪个文件</a>
+    <a href="./cards/">判定卡库</a>
+    <a href="./cards/map.html">星图</a>
+    <a href="./writing/">实战记录</a>
+  </nav>
+
   <button class="judge-btn" id="judge-open" type="button" title="给这个仓库出一张判定卡">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v6.1c0 4.2-2.9 7.3-7 8.7-4.1-1.4-7-4.5-7-8.7V6l7-2.8Z"/><path d="m8.9 12.2 2.2 2.2 4-4.3"/></svg>
     <span>判定</span>
@@ -74,11 +82,6 @@
 
   <div class="top-actions">
     <button class="icon nav-toggle" id="nav-toggle" type="button" title="全部入口" aria-label="全部入口" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="cards-link" href="./cards/" title="已经判过的仓库，每个五条判断">判定卡库</a>
-    <a class="cards-link" href="./start/" title="78 个仓库，每个只给一个文件：从这里开始读">先读哪个文件</a>
-    <a class="cards-link" href="./badges/" title="78 个仓库的接手成本徽章，复制一行就能贴进自己的 README">徽章</a>
-    <a class="cards-link" href="./cards/map.html" title="77 个仓库铺在一张图上：横轴多久没推送，纵轴读通要多久">星图</a>
-    <a class="cards-link" href="./writing/" title="二十七篇实战复盘：陌生用户测试、线上 500 抓包、判定卡判错、规则骗过自己、读完要多久、修不存在的缺陷、做对却没接上、测试混进主线、benchmark 当骨架、一次抽检五个版本、29 张卡换证据源、官网抢主体、七个多月被说成一年多、第 4 条只在 npm 世界成立、50 张卡没有排名表、每张卡都在说同一句话">实战记录</a>
     <button class="icon" id="new-chat" type="button" title="新对话" aria-label="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.46-5.94"/><path d="M20.4 3.9v5h-5"/></svg></button>
     <button class="icon" id="map-btn" type="button" title="仓库结构" aria-label="仓库结构"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 20.6 8.1 12 12.6 3.4 8.1 12 3.6Z"/><path d="m3.8 12.5 8.2 4.1 8.2-4.1"/><path d="m3.8 16.7 8.2 4.1 8.2-4.1"/></svg></button>
     <button class="icon" id="theme" type="button" title="切换主题" aria-label="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2Z" fill="currentColor" stroke="none"/></svg></button>
@@ -113,135 +116,163 @@
 <main class="main" id="main">
   <section class="stream" id="stream">
     <div class="intro" id="intro">
-      <h1 id="intro-title">打开一个仓库，先出一份体检报告</h1>
-      <p>不用想问题。五条判断，每条都能点回代码；再给一份"读完要多久"的预算。</p>
-      <form class="hero-add" id="hero-form" autocomplete="off">
-        <input id="hero-input" placeholder="owner/repo，比如 sindresorhus/is" spellcheck="false" aria-label="GitHub 仓库">
-        <button type="submit">出一张卡</button>
-        <span class="hero-err" id="hero-err"></span>
-      </form>
-      <p class="hero-note" id="hero-note">公开仓库都行，不用注册，不出网也能算——全部在你浏览器里跑。选型纠结时把两个候选填进去，它会直接说先读哪个。想看已经判过的 78 个，去<a href="./cards/">判定卡库</a>。</p>
+
+      <header class="hero">
+        <p class="hero-eyebrow"><span class="dot"></span>只读 · 不生成修改 · 全部在你的浏览器里跑</p>
+        <h1 id="intro-title">打开一个仓库<br><span class="hl">先出一份体检报告</span></h1>
+        <p class="hero-sub">不用想问题。五条判断替你先说掉，每条都能点回源码，再附一份「读完要多久」的预算。</p>
+        <form class="hero-add" id="hero-form" autocomplete="off">
+          <input id="hero-input" placeholder="owner/repo，比如 sindresorhus/is" spellcheck="false" aria-label="GitHub 仓库">
+          <button type="submit">出报告</button>
+          <span class="hero-err" id="hero-err"></span>
+        </form>
+        <p class="hero-note" id="hero-note">公开仓库都行，不用注册。纠结时把两个候选填进去，它会直接说先读哪个。<br><a href="./cards/">或先看已判过的 78 个 →</a></p>
+      </header>
+
       <div class="report" id="report" hidden></div>
-      <div class="jcard" id="jcard">
+
+      <section class="jcard" id="jcard">
         <div class="jcard-top">
           <span class="jcard-kicker">还没选仓库</span>
           <span class="jcard-repo" id="jcard-repo"></span>
         </div>
         <p class="jcard-line">选一个仓库，体检报告会自己出来。</p>
-        <ul class="jcard-spec">
-          <li><b>核心在哪</b><span>哪个文件被引用最多，该从哪读起</span></li>
-          <li><b>自述对照</b><span>README 说的，代码是否支持</span></li>
-          <li><b>能不能用</b><span>依赖、类型、维护活跃度、什么时候别选</span></li>
-          <li><b>读多久</b><span>骨架 → 主线 → 边界，估到分钟，给出够用线</span></li>
+        <ul class="checks">
+          <li><span class="n">01</span><div><b>核心在哪</b><span>哪个文件被引用最多，该从哪读起</span></div></li>
+          <li><span class="n">02</span><div><b>自述对照</b><span>README 说的，代码是否支持</span></div></li>
+          <li><span class="n">03</span><div><b>能不能用</b><span>依赖、类型、维护活跃度、什么时候别选</span></div></li>
+          <li><span class="n">04</span><div><b>读多久</b><span>骨架 → 主线 → 边界，估到分钟，给出够用线</span></div></li>
         </ul>
         <button class="jcard-go" id="jcard-go" type="button">
           选仓库 / 出报告
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
         </button>
+      </section>
+
+      <div class="sec-head ask-block">
+        <span class="sec-kicker">ask</span>
+        <h2 class="sec-title">也可以直接问</h2>
+        <span class="sec-sub">每个问题都会指回文件与行号</span>
       </div>
       <div class="samples" id="samples"></div>
+      <button class="samples-more" id="samples-more" type="button" aria-expanded="false" aria-controls="samples">更多示例</button>
 
-      <a class="cardshelf" href="./cards/">
-        <div class="shelf-head">
-          <span class="shelf-k">判定卡库</span>
-          <span class="shelf-n">78 个仓库，每个先出五条判断</span>
-          <span class="shelf-go">全部 →</span>
+      <section class="shelf-block">
+        <div class="sec-head">
+          <span class="sec-kicker">shelf</span>
+          <h2 class="sec-title">已经判过的仓库</h2>
+          <span class="sec-sub">每个先出五条判断</span>
+          <a class="sec-more" href="./cards/">全部 78 个 →</a>
         </div>
-        <div class="shelf-list">
-          <span class="shelf-item"><b>vitejs/vite</b><i>多包 · 主体在 packages/vite</i></span>
-          <span class="shelf-item"><b>lodash/lodash</b><i>单文件库 · 一个 lodash.js 占九成</i></span>
-          <span class="shelf-item"><b>spring-petclinic</b><i>应用 · 先从 owner/ 读起</i></span>
+        <div class="shelf-grid">
+          <a class="shelf-card" href="./cards/vitejs-vite.html"><b>vitejs/vite</b><i>多包 · 主体在 packages/vite</i></a>
+          <a class="shelf-card" href="./cards/lodash-lodash.html"><b>lodash/lodash</b><i>单文件库 · 一个 lodash.js 占九成</i></a>
+          <a class="shelf-card" href="./cards/spring-projects-spring-petclinic.html"><b>spring-petclinic</b><i>应用 · 先从 owner/ 读起</i></a>
         </div>
-      </a>
-      <p class="shelf-proof">每一版规则都在线上跑过断言：<b>78 仓 0 失败</b>（路径与行数逐项核对）· <b>78 卡 0 高危</b>（该不该这么写的独立审计）· <b>78/78</b> 能回答「它还在发版吗」。9 张拿不到版本号的卡上直接写着原因，不假装有。</p>
-      <div class="goals" style="margin:26px 0 6px;border-top:1px solid rgba(255,255,255,.08);padding-top:22px">
-        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px">
-          <span style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.5">goals</span>
-          <span style="font-size:15px;opacity:.8">按目标挑：你想搞懂哪一块</span>
+        <div class="proof">
+          <div><b>78</b><span>仓 · 路径与行数 0 失败</span></div>
+          <div><b>78</b><span>卡 · 独立审计 0 高危</span></div>
+          <div><b>78/78</b><span>能回答「还在发版吗」</span></div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 34px;align-items:start">
-          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
-            <p style="margin:0 0 8px;font-size:14px;font-weight:600">状态管理：为什么会算出不同的东西</p>
-            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
-              <a href="./cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html">zustand vs mobx</a> ·
-              <a href="./cards/compare/pmndrs-zustand-vs-pmndrs-valtio.html">zustand vs valtio</a> ·
-              <a href="./cards/pmndrs-jotai.html">jotai</a> ·
-              <a href="./cards/statelyai-xstate.html">xstate</a> ·
+        <p class="proof-note">每一版规则都在线上跑过断言。9 张拿不到版本号的卡上直接写着原因，不假装有。</p>
+      </section>
+
+      <section class="goals-block">
+        <div class="sec-head">
+          <span class="sec-kicker">goals</span>
+          <h2 class="sec-title">按目标挑</h2>
+          <span class="sec-sub">你想搞懂哪一块</span>
+        </div>
+        <div class="goals-grid">
+          <article class="goal">
+            <h3>状态管理</h3>
+            <p>为什么会算出不同的东西</p>
+            <div class="pills">
+              <a href="./cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html">zustand vs mobx</a>
+              <a href="./cards/compare/pmndrs-zustand-vs-pmndrs-valtio.html">zustand vs valtio</a>
+              <a href="./cards/pmndrs-jotai.html">jotai</a>
+              <a href="./cards/statelyai-xstate.html">xstate</a>
               <a href="./cards/reduxjs-redux-toolkit.html">redux-toolkit</a>
-            </p>
-          </div>
-          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
-            <p style="margin:0 0 8px;font-size:14px;font-weight:600">构建工具：谁在把模块拼成文件</p>
-            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
-              <a href="./cards/compare/rollup-rollup-vs-evanw-esbuild.html">rollup vs esbuild</a> ·
-              <a href="./cards/vitejs-vite.html">vite</a> ·
-              <a href="./cards/unocss-unocss.html">unocss</a> ·
-              <a href="./cards/tailwindlabs-tailwindcss.html">tailwindcss</a> ·
+            </div>
+          </article>
+          <article class="goal">
+            <h3>构建工具</h3>
+            <p>谁在把模块拼成文件</p>
+            <div class="pills">
+              <a href="./cards/compare/rollup-rollup-vs-evanw-esbuild.html">rollup vs esbuild</a>
+              <a href="./cards/vitejs-vite.html">vite</a>
+              <a href="./cards/unocss-unocss.html">unocss</a>
+              <a href="./cards/compare/tailwindlabs-tailwindcss-vs-unocss-unocss.html">tailwind vs unocss</a>
               <a href="./cards/postcss-postcss.html">postcss</a>
-            </p>
-          </div>
-          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
-            <p style="margin:0 0 8px;font-size:14px;font-weight:600">HTTP 这一段：请求从哪进、从哪出</p>
-            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
-              <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">express vs fastify</a> ·
-              <a href="./cards/compare/honojs-hono-vs-expressjs-express.html">hono vs express</a> ·
-              <a href="./cards/compare/axios-axios-vs-sindresorhus-ky.html">axios vs ky</a> ·
-              <a href="./cards/nodejs-undici.html">undici</a> ·
-              <a href="./cards/compare/vuejs-core-vs-sveltejs-svelte.html">对读：vue 和 svelte 先读哪个 →</a>
-        <a href="./cards/compare/tailwindlabs-tailwindcss-vs-unocss-unocss.html">对读：tailwind 和 unocss 先读哪个 →</a>
-        <a href="./cards/compare/unjs-ofetch-vs-axios-axios.html">对读：ofetch 和 axios 先读哪个 →</a>
-        <a href="./cards/compare/denoland-fresh-vs-nuxt-nuxt.html">对读：fresh 和 nuxt 先读哪个（两种 SSR）→</a>
-        <a href="./cards/compare/expressjs-express-vs-tiangolo-fastapi.html">express vs fastapi</a>
-            </p>
-          </div>
-          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
-            <p style="margin:0 0 8px;font-size:14px;font-weight:600">数据与类型：校验、日期、不可变</p>
-            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
-              <a href="./cards/compare/iamkun-dayjs-vs-date-fns-date-fns.html">dayjs vs date-fns</a> ·
-              <a href="./cards/colinhacks-zod.html">zod</a> ·
-              <a href="./cards/immerjs-immer.html">immer</a> ·
-              <a href="./cards/graphql-graphql-js.html">graphql-js</a> ·
+            </div>
+          </article>
+          <article class="goal">
+            <h3>HTTP 这一段</h3>
+            <p>请求从哪进、从哪出</p>
+            <div class="pills">
+              <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">express vs fastify</a>
+              <a href="./cards/compare/honojs-hono-vs-expressjs-express.html">hono vs express</a>
+              <a href="./cards/compare/axios-axios-vs-sindresorhus-ky.html">axios vs ky</a>
+              <a href="./cards/compare/unjs-ofetch-vs-axios-axios.html">ofetch vs axios</a>
+              <a href="./cards/compare/expressjs-express-vs-tiangolo-fastapi.html">express vs fastapi</a>
+              <a href="./cards/nodejs-undici.html">undici</a>
+            </div>
+          </article>
+          <article class="goal">
+            <h3>数据与类型</h3>
+            <p>校验、日期、不可变</p>
+            <div class="pills">
+              <a href="./cards/compare/iamkun-dayjs-vs-date-fns-date-fns.html">dayjs vs date-fns</a>
+              <a href="./cards/colinhacks-zod.html">zod</a>
+              <a href="./cards/immerjs-immer.html">immer</a>
+              <a href="./cards/graphql-graphql-js.html">graphql-js</a>
               <a href="./cards/drizzle-team-drizzle-orm.html">drizzle-orm</a>
-            </p>
-          </div>
-          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
-            <p style="margin:0 0 8px;font-size:14px;font-weight:600">框架内核：响应式是怎么长出来的</p>
-            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
-              <a href="./cards/compare/preactjs-preact-vs-vuejs-core.html">preact vs vue</a> ·
-              <a href="./cards/compare/solidjs-solid-vs-preactjs-preact.html">solid vs preact</a> ·
-              <a href="./cards/remix-run-react-router.html">react-router</a> ·
-              <a href="./cards/nuxt-nuxt.html">nuxt</a> ·
+            </div>
+          </article>
+          <article class="goal">
+            <h3>框架内核</h3>
+            <p>响应式是怎么长出来的</p>
+            <div class="pills">
+              <a href="./cards/compare/preactjs-preact-vs-vuejs-core.html">preact vs vue</a>
+              <a href="./cards/compare/solidjs-solid-vs-preactjs-preact.html">solid vs preact</a>
+              <a href="./cards/compare/vuejs-core-vs-sveltejs-svelte.html">vue vs svelte</a>
+              <a href="./cards/compare/denoland-fresh-vs-nuxt-nuxt.html">fresh vs nuxt</a>
+              <a href="./cards/remix-run-react-router.html">react-router</a>
               <a href="./cards/vueuse-vueuse.html">vueuse</a>
-            </p>
-          </div>
-          <div style="padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.07)">
-            <p style="margin:0 0 8px;font-size:14px;font-weight:600">小工具与大工程：两种写法长什么样</p>
-            <p style="margin:0;font-size:13px;line-height:1.9;opacity:.72">
-              <a href="./cards/lukeed-clsx.html">clsx（58 行）</a> ·
-              <a href="./cards/sindresorhus-ky.html">ky</a> ·
-              <a href="./cards/pinojs-pino.html">pino</a> ·
-              <a href="./cards/vitest-dev-vitest.html">vitest</a> ·
+            </div>
+          </article>
+          <article class="goal">
+            <h3>小工具与大工程</h3>
+            <p>两种写法长什么样</p>
+            <div class="pills">
+              <a href="./cards/lukeed-clsx.html">clsx（58 行）</a>
+              <a href="./cards/sindresorhus-ky.html">ky</a>
+              <a href="./cards/pinojs-pino.html">pino</a>
+              <a href="./cards/vitest-dev-vitest.html">vitest</a>
               <a href="./cards/denoland-std.html">denoland/std</a>
-            </p>
-          </div>
+            </div>
+          </article>
         </div>
-      </div>
-      <div class="shelf-extra">
-        <a href="./cards/plan.html">三周读完 10 个仓库：每周 4 小时，每步一个可验证的产出 →</a>
-        <a href="./cards/compare/">对读目录：20 组该并排看的仓库 →</a>
-        <a href="./cards/compare/expressjs-express-vs-fastify-fastify.html">对读：express 和 fastify 先读哪个 →</a>
-        <a href="./cards/compare/pmndrs-zustand-vs-mobxjs-mobx.html">对读：zustand 和 mobx 先读哪个 →</a>
-        <a href="./cards/compare/honojs-hono-vs-expressjs-express.html">对读：hono 和 express 先读哪个 →</a>
-        <a href="./cards/compare/rollup-rollup-vs-evanw-esbuild.html">对读：rollup 和 esbuild 先读哪个 →</a>
-        <a href="./cards/compare/solidjs-solid-vs-preactjs-preact.html">对读：solid 和 preact 先读哪个 →</a>
-        <a href="./cards/compare/pmndrs-zustand-vs-pmndrs-valtio.html">对读：zustand 和 valtio 先读哪个 →</a>
-        <a href="./cards/compare/iamkun-dayjs-vs-date-fns-date-fns.html">对读：dayjs 和 date-fns 先读哪个 →</a>
-        <a href="./cards/compare/expressjs-express-vs-tiangolo-fastapi.html">对读：express 和 fastapi 先读哪个（跨语言）→</a>
-        <a href="./cards/filter.html">按条件筛：时间预算 + 形态 + 体量，剩下的都算候选 →</a>
-        <a href="./cards/hours.html">按时间挑：你现在有多少时间，就读哪个 →</a>
-        <a href="./cards/facts.html">78 个仓库的数字：形态、投入、依赖、主体位置 →</a>
-        <a href="./cards/report.html">横向体检：78 个仓库摆在一起看 →</a>
-        <a href="./cards/method.html">方法：五条判断怎么算出来的 →</a>
+      </section>
+
+      <section class="tools-block">
+        <div class="sec-head">
+          <span class="sec-kicker">tools</span>
+          <h2 class="sec-title">挑仓库的几种走法</h2>
+          <a class="sec-more" href="./cards/compare/">对读目录 →</a>
+        </div>
+        <div class="tools-grid">
+          <a class="tool" href="./cards/plan.html"><b>读法计划</b><span>三周读完 10 个仓库，每周 4 小时，每步一个可验证的产出</span></a>
+          <a class="tool" href="./cards/filter.html"><b>按条件筛</b><span>时间预算 + 形态 + 体量，剩下的都算候选</span></a>
+          <a class="tool" href="./cards/hours.html"><b>按时间挑</b><span>你现在有多少时间，就读哪个</span></a>
+          <a class="tool" href="./cards/report.html"><b>横向体检</b><span>78 个仓库摆在一起看</span></a>
+          <a class="tool" href="./cards/facts.html"><b>数字全表</b><span>形态、投入、依赖、主体位置</span></a>
+          <a class="tool" href="./cards/method.html"><b>方法</b><span>五条判断怎么算出来的</span></a>
+        </div>
+      </section>
+
+      <div class="tail">
+        <p>只读工具：给结论，不生成修改。</p>
       </div>
     </div>
   </section>
@@ -298,5 +329,6 @@
 
 <script type="module" src="app.js?v=57"></script>
 <script>(function(){try{var t=new Date(Date.now()+28800000).toISOString().slice(0,10);fetch("https://abacus.jasoncameron.dev/hit/codedigger-gaolimin/pv-"+t,{mode:"cors"}).catch(function(){})}catch(e){}})()</script>
+<script>(function(){var b=document.getElementById('samples-more');var s=document.getElementById('samples');if(!b||!s)return;b.addEventListener('click',function(){var on=s.classList.toggle('all');b.setAttribute('aria-expanded',on?'true':'false');b.textContent=on?'收起示例':'更多示例';});})()</script>
 </body>
 </html>
