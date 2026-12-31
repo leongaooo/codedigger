@@ -1,3 +1,5 @@
+<p align="center"><img src="https://codedigger.leongao.me/brand/codedigger-256.png" width="80" height="80" alt="码探 CodeDigger：会心跳的体检报告卡"></p>
+
 # 码探 CodeDigger
 
 ![接手成本](https://codedigger.leongao.me/badges/leongaooo-codedigger.svg)
